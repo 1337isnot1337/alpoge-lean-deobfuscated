@@ -46,17 +46,17 @@ unreduced fractions.
 
 The [adapter](../EntryPoints/project-03/EffectiveRidout.lean#L20-L33) follows
 `Statements.EffectiveRidoutProved 4–17`. It identifies five definitions by
-`rfl` and uses `w079463` directly. In `P.M59793 81–82` the projection
-`.2.2.2.1` selects the fourth component of `P.M86714 22–26`.
-`P.M41319 155–165` constructs that component by feeding a binary-form
+`rfl` and uses `w079463` directly. In [`P.M59793 81–82`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L87-L88) the projection
+`.2.2.2.1` selects the fourth component of [`P.M86714 22–26`](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L28-L32).
+[`P.M41319 155–165`](../Edition/P/Roth/R/ReductionChainToMainBounds.lean#L161-L171) constructs that component by feeding a binary-form
 estimate with primes removed to the Ridout implication. The actual implication
-is `P.M29870 106–107`, supplied with two lemmas at `P.M29870 269`.
+is [`P.M29870 106–107`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L111-L112), supplied with two lemmas at [`P.M29870 269`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L274).
 
 For a nonzero integer $m$, let $V_S(m)=\sum_{p\notin S}v_p(m)\log p$.
 The original estimate counts each prime with multiplicity capped at $n-1$.
 Split that sum into primes in $S$ and those outside. The former contribute
 at most $(n-1)\sigma$, the latter at most $V_S(m)$
-(`P.M65598 10–16` and `P.M96789 8–27`).
+([`P.M65598 10–16`](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L16-L22) and [`P.M96789 8–27`](../Edition/P/Roth/T/TruncatedCountReduction.lean#L14-L33)).
 
 Write $H=\log\max(|x|,y)$. For an integral homogeneous binary form $G$
 of degree $D$ squarefree over $\mathbb Q$, the resulting estimate has the form
@@ -67,7 +67,7 @@ $$
 
 It requires coprimality, $G(x,y)\ne0$, admissible parameters and a lower
 bound on $H$ depending on the coefficient norm. See `P.M21204 15–18`,
-`P.M65598 20–22` and `P.M65598 34–37`. The capped estimate itself is
+[`P.M65598 20–22`](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L26-L28) and [`P.M65598 34–37`](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L40-L43). The capped estimate itself is
 a substantive input to this reduction.
 
 ### Why the same constant works after splitting the sum
@@ -121,7 +121,7 @@ The split predicate requires every member of $S$ to be prime.
 The splitting lemma itself works for any finite set of natural numbers.
 The underscore after `S` in line 26 discards the primality proof.
 The later Ridout argument uses it, for example to prove nonnegativity
-of the log sum in `P.M29870 127`.
+of the log sum in [`P.M29870 127`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L132).
 
 This passage assumes the capped estimate for homogeneous forms squarefree
 over $\mathbb Q$ (`P.M21204 17–18`). It does not derive the estimate or
@@ -131,11 +131,11 @@ the admissibility criterion.
 ## Why the degree increases by two
 
 Set $F(X,Y)=\sum_i f_i X^iY^{d-i}$ and $G(X,Y)=XYF(X,Y)$
-(`P.M56035 10–11` and `P.M61493 11–17`). The nonzero leading and constant
-coefficients keep $Y$ and $X$ from already dividing $F$ (`P.M47374 52–96`).
+([`P.M56035 10–11`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L16-L17) and [`P.M61493 11–17`](../Edition/P/Roth/R/RidoutReductionConditions.lean#L17-L23)). The nonzero leading and constant
+coefficients keep $Y$ and $X$ from already dividing $F$ ([`P.M47374 52–96`](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L58-L102)).
 The resulting form has degree $D=d+2$, remains squarefree over $\mathbb Q$,
 and has the same coefficient norm $L$. Also $F(x,y)=y^df(x/y)\ne0$ by
-irreducibility and $d\ge2$ (`P.M29870 106–125`).
+irreducibility and $d\ge2$ ([`P.M29870 106–125`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L111-L130)).
 
 Removing the primes of $S$ from the product $mxy$ gives
 
@@ -146,7 +146,7 @@ $$
 
 The first inequality retains all prime factors of $m$ as an upper bound.
 The factors of $x,y$ over $S$ cancel via $\log P_S$.
-See `P.M61493 19–23` and `P.M95698 30–84`. Apply this with $m=F(x,y)$.
+See [`P.M61493 19–23`](../Edition/P/Roth/R/RidoutReductionConditions.lean#L25-L29) and [`P.M95698 30–84`](../Edition/P/Roth/P/PadicProductLogBounds.lean#L35-L89). Apply this with $m=F(x,y)$.
 
 ## Recovering the exponent
 
@@ -158,7 +158,7 @@ $$
 K=\log d+\log L+d\log(L+1).
 $$
 
-The proof establishes $e>0$ before taking logs (`P.M29870 174–185` and
+The proof establishes $e>0$ before taking logs ([`P.M29870 174–185`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L179-L190) and
 `P.M29870 207–226`). Set
 $n=12(\lfloor\log_2 D\rfloor+1)(t+1)^2+2$,
 $\kappa=2+2\varepsilon/3$ and $\beta=\varepsilon/12$.
@@ -168,7 +168,7 @@ give $n$ and the step $12t+11$ that yields $\beta$. The
 (`P.M29870 187–205`) checks the cutoff and uses the estimate with left side $(d-5\varepsilon/6)H$.
 
 The cutoff also pays for $K+(n-1)\sigma\le\varepsilon\log y/6$
-(`P.M29870 227–246`). To see the cancellation, first use $\log|x|\le H$.
+([`P.M29870 227–246`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L232-L251)). To see the cancellation, first use $\log|x|\le H$.
 
 $$
 (d-1-5\varepsilon/6)H
@@ -176,12 +176,12 @@ $$
 $$
 
 Since $d-1-5\varepsilon/6\ge0$ and $H\ge\log y$, this gives precisely
-$(-2-\varepsilon)\log y<\log(eP_S)$ (`P.M29870 20–25`).
+$(-2-\varepsilon)\log y<\log(eP_S)$ ([`P.M29870 20–25`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L25-L30)).
 
 For $e>1$, split at $|x|=2Ly$. Below that size use $P_S\ge1/(|x|y)$
 directly. Above it, $e\ge |x|/(2y)$ by the root bound. Both give
 $eP_S\ge1/(2Ly^2)$, sufficient because $\log(2L)<\varepsilon\log y$
-(`P.M29870 161–173` and `P.M29870 247–266`).
+([`P.M29870 161–173`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L166-L178) and [`P.M29870 247–266`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L252-L271)).
 
 ## Why the dimension grows quadratically in $t+1$
 
@@ -191,7 +191,7 @@ for admissibility requires $\kappa\ge2$ and
 Dividing by $\kappa^{2n}$ gives $Dq^n\le1$, where
 $q=4(\kappa-1)/\kappa^2$. How many factors of $q$ suffice to halve the product?
 
-In `P.M29870 27–104`, write $T=t+1$. With $\kappa=2+2/(3T)$, the
+In [`P.M29870 27–104`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L32-L109), write $T=t+1$. With $\kappa=2+2/(3T)$, the
 [choice of $M=3T(3T+2)$](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L32-L60)
 gives $q(1+1/M)=1$. Since $T\ge1$, we have $M\le15T^2$.
 [Bernoulli’s inequality](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L61-L84)
@@ -1194,7 +1194,7 @@ count bound.
 
 ## Where the explicit constant enters
 
-The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
+The working cutoff is defined in [`P.M77217 14–17`](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L20-L23). [`P.M59793 39–49`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L45-L55)
 bounds $2^{2(n-1)}$ by $b$, and `P.M59793 58–79` compares the full
 working cutoff with $C$. The final step uses monotonicity in the threshold
 since $1+\log L+\sigma$ is nonnegative (`P.M59793 8–20`).
