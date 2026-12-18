@@ -142,6 +142,17 @@ $\exp(-\log t)=t^{-1}$ for $t\ne0$ finish the analytic identity
 ([logarithm to determinant](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L84-L93),
 `P.M41335 78–87`).
 
+The eigenbasis is built from the semisimple decomposition. The eigenspaces
+of $A$ span $W$, so a linearly independent set of eigenvectors with the same
+span is a basis $b$, and induction on $k$ gives $A^kb_i=d_i^kb_i$
+([the eigenbasis](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L48-L65),
+`P.M41335 42–59`). In that basis $A^k$ and $1-zA$ have diagonal matrices by
+`toMatrix_eq_diagonal_of_eigenbasis` (`w791809`), which turns the trace into
+$\sum_i d_i^k$ and the determinant into $\prod_i(1-zd_i)$
+([the diagonal matrix](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L27-L36),
+`P.M41335 21–30`). The [note on this identity](../Notes/FiniteOrderTraceLog/README.md)
+works the example $A=\operatorname{diag}(1,-1)$.
+
 Finally `P.M81545` applies this at $z=(Nv)^{-s}$, where $\Re s>1$ gives
 $|z|<1$ because $Nv\ge2$
 ([norm powers in the disc](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L34-L41),
