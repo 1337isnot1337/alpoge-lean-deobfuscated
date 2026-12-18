@@ -31,7 +31,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | Published target | Project | Original module | Verification |
 | --- | --- | --- | --- |
 | [AbcInequalityFields.Statement](project-13/AbcInequalityFields.lean) | project-13 | `Statements.AbcInequalityFieldsProved` | Draft |
-| [AbcInequalityRationals.Statement](project-11/AbcInequalityRationals.lean) | project-11 | `Statements.AbcInequalityRationalsProved` | **Checked** · The radical, power and tower unfold to the published definitions. ArithmeticCore.rational_abc takes the first projection of PrimeBounds.abc_and_gap and proves the complete rational statement. |
+| [AbcInequalityRationals.Statement](project-11/AbcInequalityRationals.lean) | project-11 | `Statements.AbcInequalityRationalsProved` | Draft |
 | [AbcInequalityRelative.RelativeForm](project-13/AbcInequalityRelativeA.lean) | project-13 | `Statements.AbcInequalityRelativeProvedA` | Draft |
 | [AbcInequalityRelative.AllDegrees](project-02/AbcInequalityRelativeB.lean) | project-02 | `Statements.AbcInequalityRelativeProvedB` | Draft |
 | [ArtinHolomorphy.Statement](project-zeros/ArtinHolomorphy.lean) | project-zeros | `Statements.ArtinHolomorphyProved` | Draft |
@@ -62,7 +62,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [FueterPolyaExplicit.Statement](project-03/FueterPolyaExplicit.lean) | project-03 | `Statements.FueterPolyaExplicitProved` | Draft |
 | [HeightConjecture.Statement](project-03/HeightConjecture.lean) | project-03 | `Statements.HeightConjectureProved` | Draft |
 | [LangSilvermanConjecture.Statement](project-01/LangSilvermanConjecture.lean) | project-01 | `Statements.LangSilvermanConjectureProved` | Draft |
-| [MordellPlaneCurves.Statement](project-11/MordellPlaneCurves.lean) | project-11 | `Statements.MordellPlaneCurvesProved` | **Checked** · HasLargeHeight encodes irreducibility and genus at least two. The bound on coefficient heights is a separate hypothesis in the plane curve theorem. |
+| [MordellPlaneCurves.Statement](project-11/MordellPlaneCurves.lean) | project-11 | `Statements.MordellPlaneCurvesProved` | Draft |
 | [PolynomialValues.FewValues](project-07/PolynomialValuesA.lean) | project-07 | `Statements.PolynomialValuesProvedA` | Draft |
 | [PolynomialValues.Sectors](project-07/PolynomialValuesB.lean) | project-07 | `Statements.PolynomialValuesProvedB` | Draft |
 | [SerreUniformityQuestion.LargeImageAbove (2 ^ 2 ^ 2 ^ 20)](project-06/SerreUniformityQuestionWA.lean) | project-06 | `Statements.SerreUniformityQuestionProvedWA` | Draft |
