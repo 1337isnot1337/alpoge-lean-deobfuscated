@@ -37,11 +37,11 @@ $$
 
 The witness may depend on $x$. The height bound for $y$ involves only $r$ and $h_L$. The degree, discriminant, exceptional places and approximation exponent affect how large $x$ must be.
 
-`P.M50883 16–35` rewrites the exponential in the published hypothesis as the power above and the logarithm of a product of norms as a finite sum. `P.M55144 5–8` and `P.M21481 84–86` give the comparison of the internal bound with $A$. In the internal argument, $n$ often denotes dimension and $t$ indexes the exponent. We retain the public notation here.
+[`P.M50883 16–35`](../Edition/P/ExplicitBounds/E/ExplicitSubspaceHeightConclusion.lean#L21-L41) rewrites the exponential in the published hypothesis as the power above and the logarithm of a product of norms as a finite sum. [`P.M55144 5–8`](../Edition/P/Roth/E/ExplicitSplitSubspaceConstant.lean#L11-L14) and [`P.M21481 84–86`](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L92-L96) give the comparison of the internal bound with $A$. In the internal argument, $n$ often denotes dimension and $t$ indexes the exponent. We retain the public notation here.
 
 ## Why a gap has to occur
 
-**Normalize.** `P.M49589 16–46` handles a zero among the selected values by taking that form itself. Linear independence makes the row nonzero. Otherwise multiply each form by a positive integer to obtain integral coefficients, and rescale $x$ by $\mu\in K^\times$ to get an integral point $x'$. The proof tracks the cost of clearing denominators. Rescaling the point preserves its height and the normalized product (`P.M49589 65–105`).
+**Normalize.** [`P.M49589 16–46`](../Edition/P/ExplicitBounds/S/ScaledFormSubspaceBoundAssembly.lean#L21-L52) handles a zero among the selected values by taking that form itself. Linear independence makes the row nonzero. Otherwise multiply each form by a positive integer to obtain integral coefficients, and rescale $x$ by $\mu\in K^\times$ to get an integral point $x'$. The proof tracks the cost of clearing denominators. Rescaling the point preserves its height and the normalized product ([`P.M49589 65–105`](../Edition/P/ExplicitBounds/S/ScaledFormSubspaceBoundAssembly.lean#L71-L112)).
 
 **Use the point as a measuring stick.** For each infinite place take $b_{w,i}=\log|L'_{w,i}(x')|_w$. At the finite places in $T$ choose integer exponents $a_{v,i}$ from the values at $x'$. Consider integral $z$ satisfying the finite constraints $|L'_{v,i}(z)|_v\le N_v^{-a_{v,i}}$, and measure their size by
 
@@ -49,7 +49,7 @@ $$
 B(z)=\max_{w\mid\infty,\,i} e^{-b_{w,i}} |L'_{w,i}(z)|_w.
 $$
 
-`P.M49589 106–115` shows that $x'$ is admissible with $B(x')=1$. In `P.M77914 29–46` the independent vectors $z_0,\ldots,z_{r-1}$ attain successive minima $\lambda_j=B(z_j)$ outside the span of the preceding vectors. Let $k_0$ be the least number of initial vectors spanning $x'$. Then $1\le k_0\le r$ and $\lambda_{k_0-1}\le1$, since $x'$ itself was eligible at that step (`P.M49589 158–177`).
+[`P.M49589 106–115`](../Edition/P/ExplicitBounds/S/ScaledFormSubspaceBoundAssembly.lean#L113-L124) shows that $x'$ is admissible with $B(x')=1$. In [`P.M77914 29–46`](../Edition/P/ExplicitBounds/L/LocalSchemesAndExteriorCoordinates.lean#L34-L51) the independent vectors $z_0,\ldots,z_{r-1}$ attain successive minima $\lambda_j=B(z_j)$ outside the span of the preceding vectors. Let $k_0$ be the least number of initial vectors spanning $x'$. Then $1\le k_0\le r$ and $\lambda_{k_0-1}\le1$, since $x'$ itself was eligible at that step ([`P.M49589 158–177`](../Edition/P/ExplicitBounds/S/ScaledFormSubspaceBoundAssembly.lean#L169-L190)).
 
 **Suppose every later gap were small.** Put $\eta=h(x)/(n+1)$ and $\delta=\eta/r^2$. If $\log(\lambda_k/\lambda_{k-1})<\delta$ for every $k_0\le k<r$, summing from a minimum at most one gives
 
@@ -57,7 +57,7 @@ $$
 \sum_j\log\lambda_j\le\frac{r(r-1)}{2}\delta\le\eta/2.
 $$
 
-This is the estimate in `P.M49589 288–315`. The comparison in `P.M30141 23–30` bounds the absolute value of
+This is the estimate in [`P.M49589 288–315`](../Edition/P/ExplicitBounds/S/ScaledFormSubspaceBoundAssembly.lean#L311-L340). The comparison in [`P.M30141 23–30`](../Edition/P/ExplicitBounds/S/SubspaceTheoremReductionStatements.lean#L29-L36) bounds the absolute value of
 
 $$
 d\sum_j\log\lambda_j+
@@ -65,26 +65,26 @@ d\sum_j\log\lambda_j+
 \sum_{v\in T}\sum_i a_{v,i}\log N_v
 $$
 
-by a controlled error. The approximation inequality contributes $-rdh(x)-d\eta$ on taking logs. After restoring the local denominators, the $rdh(x)$ terms cancel. The upper bound on the sum of log minima leaves at least $d\eta/2$ to be absorbed by the errors. `P.M49589 316–391` shows that this would bound $h(x)$ by the very threshold it strictly exceeds.
+by a controlled error. The approximation inequality contributes $-rdh(x)-d\eta$ on taking logs. After restoring the local denominators, the $rdh(x)$ terms cancel. The upper bound on the sum of log minima leaves at least $d\eta/2$ to be absorbed by the errors. [`P.M49589 316–391`](../Edition/P/ExplicitBounds/S/ScaledFormSubspaceBoundAssembly.lean#L341-L420) shows that this would bound $h(x)$ by the very threshold it strictly exceeds.
 
 ## From a large gap to a short equation
 
 Take a gap at $k\ge k_0$ and let $U$ be the span of the first $k$ vectors. It contains $x$ since $x'=\mu x$. Let $\omega$ be the vector of all $k$-row minors of a basis matrix of $U$, its Plücker coordinates. For a $k$-tuple $J$ of forms from the list, let $L_J$ denote their corresponding vector of minors.
 
-The key condition `w833705` in `P.M77914 63–88` says that $U$ is nonzero and proper, and
+The key condition `w833705` in [`P.M77914 63–88`](../Edition/P/ExplicitBounds/L/LocalSchemesAndExteriorCoordinates.lean#L68-L93) says that $U$ is nonzero and proper, and
 
 $$
 \{v:\ \forall J,\ L_J\cdot\omega=0\Rightarrow L_J\cdot v=0\}=K\omega.
 $$
 
-Thus the equations from the list that vanish on $\omega$ determine its line. To get this condition, the large-gap estimate in `P.M30141 79–91` is used at parameters giving $R^r h(\omega)\le\delta/2$. A separate error is strictly below $\delta/2$. `P.M49589 250–287` combines these with the gap and transfers the equations back from the scaled forms.
+Thus the equations from the list that vanish on $\omega$ determine its line. To get this condition, the large-gap estimate in [`P.M30141 79–91`](../Edition/P/ExplicitBounds/S/SubspaceTheoremReductionStatements.lean#L85-L97) is used at parameters giving $R^r h(\omega)\le\delta/2$. A separate error is strictly below $\delta/2$. [`P.M49589 250–287`](../Edition/P/ExplicitBounds/S/ScaledFormSubspaceBoundAssembly.lean#L269-L310) combines these with the gap and transfers the equations back from the scaled forms.
 
 Two lemmas now remove the remaining dependence on $x$.
 
-* `w070808` (`P.M25325 224–246` and `P.M25325 355–377`) bounds the height of the Plücker line by $4^r r(h_L+r)$. The coordinate count $\binom rk\le2^r$ enters near the start.
-* `w919296` (`P.M63654 186–212`) obtains a nonzero normal vector $y$ to $U$. Each entry is zero or a signed minor. The resulting local suprema give $h(y)\le h(\omega)$.
+* `w070808` ([`P.M25325 224–246`](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L229-L251) and [`P.M25325 355–377`](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L360-L382)) bounds the height of the Plücker line by $4^r r(h_L+r)$. The coordinate count $\binom rk\le2^r$ enters near the start.
+* `w919296` ([`P.M63654 186–212`](../Edition/P/ExplicitBounds/S/SmallHeightSubspaceAnnihilator.lean#L191-L217)) obtains a nonzero normal vector $y$ to $U$. Each entry is zero or a signed minor. The resulting local suprema give $h(y)\le h(\omega)$.
 
-`P.M16428 43–60` finishes with $r(h_L+r)\le(r+1)^2(1+h_L)$.
+[`P.M16428 43–60`](../Edition/P/ExplicitBounds/S/SubspaceTheoremFinalAssembly.lean#L49-L66) finishes with $r(h_L+r)\le(r+1)^2(1+h_L)$.
 
 ### Following the three steps in the source
 
@@ -94,9 +94,9 @@ $$
 R^r h(\omega)\le\frac{h(x)}{2r^2(n+1)}=\frac\delta2 .
 $$
 
-The scaled forms are $L'_j=m_jL_j$ with positive integers $m_j$. Their coefficient bound is $h_1=C_s(1+h_L)$ (lines 39–46). Lines 269–276 show that $C_7$ times the field error term at $h_1$ is below $\delta/2$. The sum is therefore below the gap, which is the hypothesis of `P.M30141 102–112`. Lines 277–278 obtain the line condition for $L'$ at $\omega$. Since $L'_J=\bigl(\prod_a m_{J(a)}\bigr)L_J$ with a nonzero factor, `w879615` (`P.M17469 34–43`) shows that the relation space is the same for $L$ and $L'$. `w907734` (`P.M17469 120–132`) passes from the minima to the basis of $U$ chosen in Lean. A change of basis $P$ multiplies the minor vector by $\det P\ne0$ (lines 53–76), and $1\le k<r$ makes $U$ nonzero and proper. Finally $x'$ lies in the span of the first $k_0\le k$ vectors and $x=\mu^{-1}x'$ (lines 284–287).
+The scaled forms are $L'_j=m_jL_j$ with positive integers $m_j$. Their coefficient bound is $h_1=C_s(1+h_L)$ (lines 39–46). Lines 269–276 show that $C_7$ times the field error term at $h_1$ is below $\delta/2$. The sum is therefore below the gap, which is the hypothesis of [`P.M30141 102–112`](../Edition/P/ExplicitBounds/S/SubspaceTheoremReductionStatements.lean#L108-L118). Lines 277–278 obtain the line condition for $L'$ at $\omega$. Since $L'_J=\bigl(\prod_a m_{J(a)}\bigr)L_J$ with a nonzero factor, `w879615` ([`P.M17469 34–43`](../Edition/P/ExplicitBounds/W/WedgeRigidityAndInitialSpans.lean#L39-L48)) shows that the relation space is the same for $L$ and $L'$. `w907734` ([`P.M17469 120–132`](../Edition/P/ExplicitBounds/W/WedgeRigidityAndInitialSpans.lean#L125-L137)) passes from the minima to the basis of $U$ chosen in Lean. A change of basis $P$ multiplies the minor vector by $\det P\ne0$ (lines 53–76), and $1\le k<r$ makes $U$ nonzero and proper. Finally $x'$ lies in the span of the first $k_0\le k$ vectors and $x=\mu^{-1}x'$ (lines 284–287).
 
-**Eliminating $x$.** From here on `w070808` (`P.M25325 224–377`) uses only the line condition. Put $k=\dim U$ and $N=\binom rk$. Line 234 records $N\le2^r$. Since the basis is independent, at least one minor is nonzero, so $\omega\ne0$. By rank–nullity, the rows $L_J$ with $L_J\cdot\omega=0$ span a space of dimension $N-1$ (`w895140`, lines 92–191). Choose $N-1$ independent rows of this kind and a unit vector $e_{j_0}$ outside their span. The resulting matrix $A$ is invertible, with row $i_0$ equal to $e_{j_0}$. Its Cramer vector $v$ satisfies $Av=\det(A)\,e_{i_0}$. Therefore $v$ is orthogonal to every relation row, and the line condition gives $v=c\,\omega$ with $c\ne0$. The coordinate $v_j$ is the determinant of $A$ with column $j$ replaced by $e_{i_0}$. In row $i\ne i_0$ the replacement entry is zero. Each remaining entry is a $k\times k$ minor, and `w069745` (lines 194–211) bounds it by
+**Eliminating $x$.** From here on `w070808` ([`P.M25325 224–377`](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L229-L382)) uses only the line condition. Put $k=\dim U$ and $N=\binom rk$. Line 234 records $N\le2^r$. Since the basis is independent, at least one minor is nonzero, so $\omega\ne0$. By rank–nullity, the rows $L_J$ with $L_J\cdot\omega=0$ span a space of dimension $N-1$ (`w895140`, lines 92–191). Choose $N-1$ independent rows of this kind and a unit vector $e_{j_0}$ outside their span. The resulting matrix $A$ is invertible, with row $i_0$ equal to $e_{j_0}$. Its Cramer vector $v$ satisfies $Av=\det(A)\,e_{i_0}$. Therefore $v$ is orthogonal to every relation row, and the line condition gives $v=c\,\omega$ with $c\ne0$. The coordinate $v_j$ is the determinant of $A$ with column $j$ replaced by $e_{i_0}$. In row $i\ne i_0$ the replacement entry is zero. Each remaining entry is a $k\times k$ minor, and `w069745` (lines 194–211) bounds it by
 
 $$
 |(L_J)_I|_w\le c_w\prod_{a=1}^k\|(1,L_{J(a)})\|_w,\qquad c_w=k!\ \text{for}\ w\mid\infty,\quad c_w=1\ \text{otherwise}.
@@ -108,7 +108,7 @@ $$
 h(\omega)=h(v)\le\log\bigl(N!\,(k!)^N\bigr)+Nk\,h_L .
 $$
 
-`w778729` (`P.M36955 107–148`) uses $\log N!\le N\log N\le Nr$, which comes from $N\le2^r$, and $\log k!+kh_L\le r^2+rh_L$. Together with $1+r+h_L\le2^r(h_L+r)$ these give
+`w778729` ([`P.M36955 107–148`](../Edition/P/ExplicitBounds/R/RigidSubspaceHeightBound.lean#L113-L154)) uses $\log N!\le N\log N\le Nr$, which comes from $N\le2^r$, and $\log k!+kh_L\le r^2+rh_L$. Together with $1+r+h_L\le2^r(h_L+r)$ these give
 
 $$
 \log\bigl(N!\,(k!)^N\bigr)+Nk\,h_L\le Nr(1+r+h_L)\le4^r\,r\,(h_L+r).
@@ -116,7 +116,7 @@ $$
 
 The three helpers in this step are proved as follows. The determinant bounds they call, and the local suprema comparison behind the height bound, are traced after the factorial estimate.
 
-**The Cramer matrix.** `w895140` (`P.M25325 92–191`), reading [exists_cramer_matrix_of_wedge_line](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L97-L196), collects every $J$ with $L_J\cdot\omega=0$ into a matrix $F$ whose rows are those $L_J$. The kernel of $F$ is the relation space by definition.
+**The Cramer matrix.** `w895140` ([`P.M25325 92–191`](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L97-L196)), reading [exists_cramer_matrix_of_wedge_line](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L97-L196), collects every $J$ with $L_J\cdot\omega=0$ into a matrix $F$ whose rows are those $L_J$. The kernel of $F$ is the relation space by definition.
 
 The line condition makes that kernel one-dimensional. Rank and nullity then give $\dim\operatorname{span}(\text{rows of }F)+1=N$.
 
@@ -126,13 +126,13 @@ The Cramer vector $v$ satisfies $Av=\det(A)e_{i_0}$, where row $i_0$ of $A$ is $
 
 The unit row gives $v_{j_0}=\det A$, so $v\ne0$. Span induction extends the orthogonality from $s$ to every relation row $L_J$. Hence $v$ lies in the relation space, which the line condition identifies with $K\omega$. So $v$ is a nonzero multiple of $\omega$, row $i_0$ is a unit vector, and every other row is a selected wedge $L_J$.
 
-**The minor bound.** `w069745` (`P.M25325 194–211`), reading [abs_wedge_entry_le_prod_sup](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L199-L216), writes the entry $(L_J)_I$ as the determinant of the $k\times k$ matrix with entries $L_{J(a)}$ at the coordinates of $I$. The transpose in the definition does not change the determinant.
+**The minor bound.** `w069745` ([`P.M25325 194–211`](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L199-L216)), reading [abs_wedge_entry_le_prod_sup](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L199-L216), writes the entry $(L_J)_I$ as the determinant of the $k\times k$ matrix with entries $L_{J(a)}$ at the coordinates of $I$. The transpose in the definition does not change the determinant.
 
 Each entry in row $a$ is one coordinate of the form $L_{J(a)}$. It is therefore at most $\|(1,L_{J(a)})\|_w$, since the extra coordinate only enlarges the supremum.
 
 Two determinant bounds finish the estimate. At an archimedean place, the factorial-weighted bound charges one factor of $k!$ for the $k!$ terms of the expansion. At a nonarchimedean place, the ultrametric bound charges nothing, because a sum is at most its largest term. Either way the bound is the product over $a$ of the suprema $\|(1,L_{J(a)})\|_w$, with the constant $k!$ or $1$ as displayed above.
 
-**The factorial estimate.** `w778729` (`P.M36955 107–148`), reading [log_factorial_bound_le](../Edition/P/ExplicitBounds/R/RigidSubspaceHeightBound.lean#L113-L154), proves the packaged form
+**The factorial estimate.** `w778729` ([`P.M36955 107–148`](../Edition/P/ExplicitBounds/R/RigidSubspaceHeightBound.lean#L113-L154)), reading [log_factorial_bound_le](../Edition/P/ExplicitBounds/R/RigidSubspaceHeightBound.lean#L113-L154), proves the packaged form
 $\log\bigl(N!\,(k!\,e^{h_1 k})^N\bigr)\le4^r r(h_1+r)$ for $1\le k\le r$, $1\le N\le2^r$ and $h_1\ge0$. The bound $m!\le m^m$ gives $\log N!\le N\log N$ and $\log k!\le k\log k$. From $N\le2^r$ and $\log2<1$ comes $\log N\le r$. From $\log k\le k-1$ comes $\log k\le r$.
 
 Expanding the logarithm gives $\log N!+N(\log k!+kh_1)$. The inner bracket is at most $r^2+rh_1$. The total is therefore at most $Nr(1+r+h_1)$. Using $N\le2^r$ once and $1+r+h_1\le2^r(h_1+r)$ once more gives $4^r r(h_1+r)$. At $h_1=h_L$ the left side is $\log(N!(k!)^N)+Nkh_L$, so this is the closing estimate above with no step left over.
@@ -155,7 +155,7 @@ The nonarchimedean product only decreases, using finite support of the suprema a
 
 Helpers below these three bounds, such as finite support of nonarchimedean suprema and the height splitting formulas, stay cited by statement.
 
-**A normal vector from signed minors.** Let $u_1,\dots,u_k$ be the chosen basis of $U$, with $k<r$. `w054260` (`P.M63654 96–184`) finds a $k$-set $I$ of coordinates with nonzero minor (lines 57–94) and picks $j\notin I$. Order $I\cup\{j\}$ as $e_0<\dots<e_k$ and set
+**A normal vector from signed minors.** Let $u_1,\dots,u_k$ be the chosen basis of $U$, with $k<r$. `w054260` ([`P.M63654 96–184`](../Edition/P/ExplicitBounds/S/SmallHeightSubspaceAnnihilator.lean#L101-L189)) finds a $k$-set $I$ of coordinates with nonzero minor (lines 57–94) and picks $j\notin I$. Order $I\cup\{j\}$ as $e_0<\dots<e_k$ and set
 
 $$
 y_{e_i}=(-1)^i\det\bigl(u_b(e_{i'})\bigr)_{i'\ne i,\ 1\le b\le k},\qquad y_m=0\ \ (m\notin I\cup\{j\}).
@@ -173,14 +173,14 @@ See the reading [gap step](../Edition/P/ExplicitBounds/S/ScaledFormSubspaceBound
 
 ## Where the Witt polynomials enter
 
-The step bounding $h(\omega)$ **relative to the gap** uses substantial arithmetic. A useful point of entry is `P.M51821 20–35`. Under local bounds on $N-1$ independent integral vectors and a strict quantitative saving in their total log sizes, this intermediate theorem bounds the height of an annihilating vector by $J/(u+1)$. `P.M21481 30–62` builds the input using the following two results assembled in `P.M50883 12–14`.
+The step bounding $h(\omega)$ **relative to the gap** uses substantial arithmetic. A useful point of entry is `P.M51821 20–35`. Under local bounds on $N-1$ independent integral vectors and a strict quantitative saving in their total log sizes, this intermediate theorem bounds the height of an annihilating vector by $J/(u+1)$. [`P.M21481 30–62`](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L36-L70) builds the input using the following two results assembled in [`P.M50883 12–14`](../Edition/P/ExplicitBounds/E/ExplicitSubspaceHeightConclusion.lean#L17-L19).
 
 See the line-anchored passage translation at the end of this guide for the entry-point statement read hypothesis by hypothesis.
 
-1. **Produce a nonzero polynomial by counting.** For an exponent block $\alpha$, put $w(\alpha)=\sum_{j=0}^m p^j\alpha_j$. `P.M17711 44–77` factors the sum of $\exp(-cw(\alpha)/(\theta p^m))$ into geometric series. `P.M56745 334–464` uses the estimate to find a total weight $S$ for which the number of arrays of weight $S$ exceeds $q$ times the sum of the counts with an undersized block (`P.M42929 10–36`). Each of $q$ substitutions imposes linear conditions killing those unwanted coefficients. The strict count gives a nonzero kernel vector in `P.M44981 143–166`. Its polynomial is nonzero and satisfies the weight restrictions (`P.M44981 177–204`).
-2. **Extract a common factor.** For a Witt vector $u$, write $a=[u_0]$ for its Teichmüller representative. The difference $u-a$ has zeroth coordinate zero, so $(u-a)^{m+1}$ vanishes after truncation to length $m+1$. In the binomial expansion of $u^s$, $s\ge m$, each surviving term has a factor $a^{s-m}$ (`P.M23324 30–48`). `P.M51462 224–282` uses this in a polynomial substitution. The conclusion in `P.M42929 38–49` extracts a common product of powers while keeping the remaining polynomial's weight at most $(s+1)\gamma$.
+1. **Produce a nonzero polynomial by counting.** For an exponent block $\alpha$, put $w(\alpha)=\sum_{j=0}^m p^j\alpha_j$. [`P.M17711 44–77`](../Edition/P/ExplicitBounds/W/WittWeightExponentialSumComparison.lean#L49-L82) factors the sum of $\exp(-cw(\alpha)/(\theta p^m))$ into geometric series. [`P.M56745 334–464`](../Edition/P/ExplicitBounds/W/WeightedTupleCountingByExponentialTails.lean#L339-L469) uses the estimate to find a total weight $S$ for which the number of arrays of weight $S$ exceeds $q$ times the sum of the counts with an undersized block ([`P.M42929 10–36`](../Edition/P/ExplicitBounds/W/WittWeightCountingAndFactorization.lean#L15-L41)). Each of $q$ substitutions imposes linear conditions killing those unwanted coefficients. The strict count gives a nonzero kernel vector in [`P.M44981 143–166`](../Edition/P/ExplicitBounds/H/HomogeneousWittActionAndTupleCounting.lean#L149-L172). Its polynomial is nonzero and satisfies the weight restrictions ([`P.M44981 177–204`](../Edition/P/ExplicitBounds/H/HomogeneousWittActionAndTupleCounting.lean#L183-L210)).
+2. **Extract a common factor.** For a Witt vector $u$, write $a=[u_0]$ for its Teichmüller representative. The difference $u-a$ has zeroth coordinate zero, so $(u-a)^{m+1}$ vanishes after truncation to length $m+1$. In the binomial expansion of $u^s$, $s\ge m$, each surviving term has a factor $a^{s-m}$ ([`P.M23324 30–48`](../Edition/P/ExplicitBounds/N/NilpotentBinomialWittPowerExpansion.lean#L35-L53)). [`P.M51462 224–282`](../Edition/P/ExplicitBounds/W/WittPowerFactorExtractionAndWeights.lean#L230-L288) uses this in a polynomial substitution. The conclusion in `P.M42929 38–49` extracts a common product of powers while keeping the remaining polynomial's weight at most $(s+1)\gamma$.
 
-There is a concrete overlap with [Effective Roth](EffectiveRoth.md). `P.M21481 56–62` and `P.M00090 101–107` invoke the same uniform prime-selection theorem from `P.M51623 32–33`. The [uniform selection translation](../Integration/UniformSelection.lean#L44-L51) displays the two inputs. The two applications use different index sets and lead to different height inequalities.
+There is a concrete overlap with [Effective Roth](EffectiveRoth.md). [`P.M21481 56–62`](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L64-L70) and [`P.M00090 101–107`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L110-L116) invoke the same uniform prime-selection theorem from `P.M51623 32–33`. The [uniform selection translation](../Integration/UniformSelection.lean#L44-L51) displays the two inputs. The two applications use different index sets and lead to different height inequalities.
 
 ## Unpacking the elimination and Witt-witness assembly behind $w155753$
 
