@@ -15,18 +15,18 @@ namespace translation_gives_choice
 
 variable {K F : Type} [Field K] [Field F] [Algebra K F]
 
-theorem coordinate_le_sup3 (w : Valuation F Γ) (b : Fin 4 → F) (i : Fin 4) : w (b i) ≤ maxCoordValuation w b :=
+theorem coordinate_le_sup3 (w : Valuation F Γ) (b : Fin 4 → F) (i : Fin 4) : w (b i) ≤ supCoordValuation w b :=
   Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ i)
 
 theorem coordinate_sup_eq_pair_max (w : Valuation F Γ) (b : Fin 4 → F) :
-    maxCoordValuation w b = max (max (w (b 0)) (w (b 1))) (max (w (b 2)) (w (b 3))) := by
+    supCoordValuation w b = max (max (w (b 0)) (w (b 1))) (max (w (b 2)) (w (b 3))) := by
   apply le_antisymm
   · refine Finset.sup_le fun i _ => ?_
     fin_cases i <;> simp
   · simp only [max_le_iff]
     exact ⟨⟨coordinate_le_sup3 w b 0, coordinate_le_sup3 w b 1⟩, coordinate_le_sup3 w b 2, coordinate_le_sup3 w b 3⟩
 
-theorem coordinate_sup_pos (w : Valuation F Γ) (b : Fin 4 → F) (h : ∀ i, b i ≠ 0) : 0 < maxCoordValuation w b :=
+theorem coordinate_sup_pos (w : Valuation F Γ) (b : Fin 4 → F) (h : ∀ i, b i ≠ 0) : 0 < supCoordValuation w b :=
   lt_of_lt_of_le ((Valuation.pos_iff w).2 (h 0)) (coordinate_le_sup3 w b 0)
 
 theorem both_eq_max_of_octic_diff_lt2 (w : Valuation F Γ) {x y : F} {N : Γ} (hm : max (w x) (w y) = N)
@@ -57,27 +57,27 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F]
 def minorSup (D : Derivation K F F) (w : Valuation F Γ) (b : Fin 4 → F) : Γ :=
   Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)
 
-theorem coordinate_sup_swap_pairs (w : Valuation F Γ) (b : Fin 4 → F) : maxCoordValuation w (swapPairs3 b) = maxCoordValuation w b := by
+theorem coordinate_sup_swap_pairs (w : Valuation F Γ) (b : Fin 4 → F) : supCoordValuation w (swapPairs3 b) = supCoordValuation w b := by
   rw [coordinate_sup_eq_pair_max, coordinate_sup_eq_pair_max]; simp [swapPairs3, max_comm]
 
 theorem admissible_valuation_dichotomy (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F)
     (hNonzero : ∀ i, b i ≠ 0) (heq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) (h : IsAdmissibleBlock D w δ b) :
-    (max (w (b 0)) (w (b 1)) < maxCoordValuation w b ∧ w (b 2) = maxCoordValuation w b ∧ w (b 3) = maxCoordValuation w b) ∨
-    ((∀ i, w (b i) = maxCoordValuation w b) ∧ w (derivativeBracket D b 0 1) < minorSup D w b ∧ w (derivativeBracket D b 2 3) < minorSup D w b) := by
+    (max (w (b 0)) (w (b 1)) < supCoordValuation w b ∧ w (b 2) = supCoordValuation w b ∧ w (b 3) = supCoordValuation w b) ∨
+    ((∀ i, w (b i) = supCoordValuation w b) ∧ w (derivativeBracket D b 0 1) < minorSup D w b ∧ w (derivativeBracket D b 2 3) < minorSup D w b) := by
   have hN := coordinate_sup_pos w b hNonzero
-  have hNormEighthPos : (0 : Γ) < maxCoordValuation w b ^ 8 := pow_pos hN 8
+  have hNormEighthPos : (0 : Γ) < supCoordValuation w b ^ 8 := pow_pos hN 8
   have hbe : b 2 ^ 8 - b 3 ^ 8 = b 0 ^ 8 - b 1 ^ 8 := by linear_combination -heq
   unfold IsAdmissibleBlock at h
   split_ifs at h with hem
   · left
-    have hm : max (w (b 0)) (w (b 1)) < maxCoordValuation w b := by
+    have hm : max (w (b 0)) (w (b 1)) < supCoordValuation w b := by
       rwa [firstPairMaxRatio, div_lt_one₀ hN] at hem
-    have h23 : max (w (b 2)) (w (b 3)) = maxCoordValuation w b := by
+    have h23 : max (w (b 2)) (w (b 3)) = supCoordValuation w b := by
       rw [coordinate_sup_eq_pair_max w b] at hm ⊢
       rcases max_choice (max (w (b 0)) (w (b 1))) (max (w (b 2)) (w (b 3))) with h' | h' <;>
         rw [h'] at hm ⊢
       · exact absurd hm (lt_irrefl _)
-    have hs : w (b 2 ^ 8 - b 3 ^ 8) < maxCoordValuation w b ^ 8 := by
+    have hs : w (b 2 ^ 8 - b 3 ^ 8) < supCoordValuation w b ^ 8 := by
       rw [hbe]
       refine lt_of_le_of_lt (Valuation.map_sub _ _ _) ?_
       rw [map_pow, map_pow]
@@ -86,20 +86,20 @@ theorem admissible_valuation_dichotomy (D : Derivation K F F) (w : Valuation F �
     exact ⟨hm, both_eq_max_of_octic_diff_lt2 w h23 hs⟩
   · right
     obtain ⟨hSpec29, hnb, hnn, -⟩ := h
-    have hMaxLowEq : max (w (b 0)) (w (b 1)) = maxCoordValuation w b := by
+    have hMaxLowEq : max (w (b 0)) (w (b 1)) = supCoordValuation w b := by
       refine le_antisymm (max_le (coordinate_le_sup3 w b 0) (coordinate_le_sup3 w b 1)) ?_
       rw [firstPairMaxRatio, div_lt_one₀ hN] at hem
       exact not_lt.1 hem
-    have hMaxHighEq : max (w (b 2)) (w (b 3)) = maxCoordValuation w b := by
+    have hMaxHighEq : max (w (b 2)) (w (b 3)) = supCoordValuation w b := by
       rw [firstPairMaxRatio, coordinate_sup_swap_pairs, div_eq_one_iff_eq (ne_of_gt hN)] at hSpec29
       rw [← hSpec29]; simp [swapPairs3]
-    have hs : w (b 0 ^ 8 - b 1 ^ 8) < maxCoordValuation w b ^ 8 := by
+    have hs : w (b 0 ^ 8 - b 1 ^ 8) < supCoordValuation w b ^ 8 := by
       rwa [normalizedOcticDifference, div_lt_one₀ hNormEighthPos] at hnb
-    have hs' : w (b 2 ^ 8 - b 3 ^ 8) < maxCoordValuation w b ^ 8 := by rwa [hbe]
+    have hs' : w (b 2 ^ 8 - b 3 ^ 8) < supCoordValuation w b ^ 8 := by rwa [hbe]
     obtain ⟨h0, h1⟩ := both_eq_max_of_octic_diff_lt2 w hMaxLowEq hs
     obtain ⟨h2, h3⟩ := both_eq_max_of_octic_diff_lt2 w hMaxHighEq hs'
     refine ⟨fun i => by fin_cases i <;> assumption, ?_⟩
-    have hN2 : (0 : Γ) < maxCoordValuation w b ^ 2 := pow_pos hN 2
+    have hN2 : (0 : Γ) < supCoordValuation w b ^ 2 := pow_pos hN 2
     rw [normalizedBracketPairMax, normalizedBracketSup, div_lt_div_iff_of_pos_right hN2, max_lt_iff] at hnn
     exact hnn
 
@@ -116,7 +116,7 @@ theorem transfer (D : Derivation K F F) (w : Valuation F Γ) (a b : Fin 4 → F)
     (hσ : Function.Surjective σ) (c : Fin 4 → F) (hc : ∀ x, D (c x) = 0) (hw : ∀ x, w (c x) = 1)
     (hb : ∀ x, b x = c x * a (σ x)) :
     (∀ x, w (b x) = w (a (σ x))) ∧ (∀ x y, w (derivativeBracket D b x y) = w (derivativeBracket D a (σ x) (σ y))) ∧
-      maxCoordValuation w b = maxCoordValuation w a ∧ minorSup D w b = minorSup D w a := by
+      supCoordValuation w b = supCoordValuation w a ∧ minorSup D w b = minorSup D w a := by
   have h1 : ∀ x, w (b x) = w (a (σ x)) := fun x => by rw [hb, map_mul, hw, one_mul]
   have h2 : ∀ x y, w (derivativeBracket D b x y) = w (derivativeBracket D a (σ x) (σ y)) := fun x y => by
     have : derivativeBracket D b x y = c x * c y * derivativeBracket D a (σ x) (σ y) := by
@@ -143,9 +143,9 @@ theorem transfer_admissible_dichotomy (D : Derivation K F F) (w : Valuation F Γ
     (σ : Fin 4 → Fin 4) (hσ : Function.Surjective σ) (c : Fin 4 → F) (hc : ∀ x, D (c x) = 0)
     (hw : ∀ x, w (c x) = 1) (hb : ∀ x, b x = c x * a (σ x))
     (hNonzero : ∀ i, b i ≠ 0) (heq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) (h : IsAdmissibleBlock D w δ b) :
-    (w (a (σ 0)) < maxCoordValuation w a ∧ w (a (σ 1)) < maxCoordValuation w a ∧ w (a (σ 2)) = maxCoordValuation w a ∧
-      w (a (σ 3)) = maxCoordValuation w a) ∨
-    ((∀ i, w (a i) = maxCoordValuation w a) ∧ w (derivativeBracket D a (σ 0) (σ 1)) < minorSup D w a ∧
+    (w (a (σ 0)) < supCoordValuation w a ∧ w (a (σ 1)) < supCoordValuation w a ∧ w (a (σ 2)) = supCoordValuation w a ∧
+      w (a (σ 3)) = supCoordValuation w a) ∨
+    ((∀ i, w (a i) = supCoordValuation w a) ∧ w (derivativeBracket D a (σ 0) (σ 1)) < minorSup D w a ∧
       w (derivativeBracket D a (σ 1) (σ 0)) < minorSup D w a ∧ w (derivativeBracket D a (σ 2) (σ 3)) < minorSup D w a ∧
       w (derivativeBracket D a (σ 3) (σ 2)) < minorSup D w a) := by
   obtain ⟨h1, h2, h3, h4⟩ := transfer D w a b σ hσ c hc hw hb
@@ -224,7 +224,7 @@ theorem weighted_minor_sums_eq_zero [CharZero F] (D : Derivation K F F) (a : Fin
 variable [CharZero F] (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F)
 
 theorem incompatible_small_pairs_01_02 (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hNonzero : ∀ i, a i ≠ 0)
-    (hAllNorm : ∀ i, w (a i) = maxCoordValuation w a) (hThirdLt2 : w (derivativeBracket D a 0 1) < minorSup D w a)
+    (hAllNorm : ∀ i, w (a i) = supCoordValuation w a) (hThirdLt2 : w (derivativeBracket D a 0 1) < minorSup D w a)
     (h23 : w (derivativeBracket D a 2 3) < minorSup D w a) (hZeroTwoLt : w (derivativeBracket D a 0 2) < minorSup D w a)
     (h13 : w (derivativeBracket D a 1 3) < minorSup D w a) : False := by
   have hN := coordinate_sup_pos w a hNonzero
@@ -235,7 +235,7 @@ theorem incompatible_small_pairs_01_02 (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 
   fin_cases x <;> fin_cases y <;> first | exact absurd hxy (by decide) | assumption
 
 theorem incompatible_small_pairs_01_03 (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hNonzero : ∀ i, a i ≠ 0)
-    (hAllNorm : ∀ i, w (a i) = maxCoordValuation w a) (hThirdLt2 : w (derivativeBracket D a 0 1) < minorSup D w a)
+    (hAllNorm : ∀ i, w (a i) = supCoordValuation w a) (hThirdLt2 : w (derivativeBracket D a 0 1) < minorSup D w a)
     (h23 : w (derivativeBracket D a 2 3) < minorSup D w a) (hZeroThreeLt : w (derivativeBracket D a 0 3) < minorSup D w a)
     (h12 : w (derivativeBracket D a 1 2) < minorSup D w a) : False := by
   have hN := coordinate_sup_pos w a hNonzero
@@ -251,7 +251,7 @@ theorem incompatible_small_pairs_01_03 (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 
   fin_cases x <;> fin_cases y <;> first | exact absurd hxy (by decide) | assumption
 
 theorem incompatible_small_pairs_02_03 (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hNonzero : ∀ i, a i ≠ 0)
-    (hAllNorm : ∀ i, w (a i) = maxCoordValuation w a) (hZeroTwoLt : w (derivativeBracket D a 0 2) < minorSup D w a)
+    (hAllNorm : ∀ i, w (a i) = supCoordValuation w a) (hZeroTwoLt : w (derivativeBracket D a 0 2) < minorSup D w a)
     (h13 : w (derivativeBracket D a 1 3) < minorSup D w a) (hZeroThreeLt : w (derivativeBracket D a 0 3) < minorSup D w a)
     (h12 : w (derivativeBracket D a 1 2) < minorSup D w a) : False := by
   have hN := coordinate_sup_pos w a hNonzero
@@ -351,9 +351,9 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F] [CharZero F]
 
 theorem selected_pairing_dichotomy (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) {ζ : F}
     (hz : ζ ^ 8 = -1) (hs : NondegenerateSolution D a) (q : Fin 3 × Bool) (h : IsAdmissibleBlock D w δ (selectedColumn a ζ q)) :
-    (w (a (sig q 0)) < maxCoordValuation w a ∧ w (a (sig q 1)) < maxCoordValuation w a ∧ w (a (sig q 2)) = maxCoordValuation w a ∧
-      w (a (sig q 3)) = maxCoordValuation w a) ∨
-    (w (a 0) = maxCoordValuation w a ∧ w (a 1) = maxCoordValuation w a ∧ w (a 2) = maxCoordValuation w a ∧ w (a 3) = maxCoordValuation w a ∧
+    (w (a (sig q 0)) < supCoordValuation w a ∧ w (a (sig q 1)) < supCoordValuation w a ∧ w (a (sig q 2)) = supCoordValuation w a ∧
+      w (a (sig q 3)) = supCoordValuation w a) ∨
+    (w (a 0) = supCoordValuation w a ∧ w (a 1) = supCoordValuation w a ∧ w (a 2) = supCoordValuation w a ∧ w (a 3) = supCoordValuation w a ∧
       w (derivativeBracket D a (sig q 0) (sig q 1)) < minorSup D w a ∧
       w (derivativeBracket D a (sig q 1) (sig q 0)) < minorSup D w a ∧ w (derivativeBracket D a (sig q 2) (sig q 3)) < minorSup D w a ∧
       w (derivativeBracket D a (sig q 3) (sig q 2)) < minorSup D w a) := by
@@ -535,10 +535,10 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem symbol_term_swap_difference_le (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F)
     (hNonzero : ∀ i, b i ≠ 0) (heq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) (hbe : octicDifference b ≠ 0)
-    (h2 : (2 : F) ≠ 0) (hw : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hAllNorm : ∀ i, w (b i) = maxCoordValuation w b) :
+    (h2 : (2 : F) ≠ 0) (hw : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hAllNorm : ∀ i, w (b i) = supCoordValuation w b) :
     w (weightedSymbol D δ b - weightedSymbol D δ (swapPairs3 b)) ≤ max (normalizedOcticDifference w b * normalizedBracketSup D w b ^ 2) (normalizedBracketPairMax D w b * normalizedBracketSup D w b) := by
   have hN := coordinate_sup_pos w b hNonzero
-  have hNormNe : maxCoordValuation w b ≠ 0 := ne_of_gt hN
+  have hNormNe : supCoordValuation w b ≠ 0 := ne_of_gt hN
   have hg : octicDifference b / b 3 ^ 8 ≠ 0 := div_ne_zero hbe (pow_ne_zero _ (hNonzero 3))
   have hh : b 1 / b 3 ≠ 0 := div_ne_zero (hNonzero 1) (hNonzero 3)
   have hLogBound := log_eighth_quotient_error_le w δ hap hw (octicDifference b / b 3 ^ 8) (b 1 / b 3) hg hh
@@ -550,7 +550,7 @@ theorem symbol_term_swap_difference_le (D : Derivation K F F) (w : Valuation F �
   have hRatioVal : w (octicDifference b / b 3 ^ 8) = normalizedOcticDifference w b := by rw [Valuation.map_div, map_pow, hAllNorm 3]; rfl
   have hRatioOne : w (b 1 / b 3) = 1 := by rw [Valuation.map_div, hAllNorm, hAllNorm, div_self hNormNe]
   have wr : w (b 0 / b 3) = 1 := by rw [Valuation.map_div, hAllNorm, hAllNorm, div_self hNormNe]
-  have hN2 : (0 : Γ) < maxCoordValuation w b ^ 2 := pow_pos hN 2
+  have hN2 : (0 : Γ) < supCoordValuation w b ^ 2 := pow_pos hN 2
   have wl : w (lam D b) ≤ normalizedBracketSup D w b := by
     rw [lam, Valuation.map_div, map_mul, hAllNorm, hAllNorm, ← sq, normalizedBracketSup, div_le_div_iff_of_pos_right hN2]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (3, 1))
@@ -609,7 +609,7 @@ theorem normalized_minor_sup_swap_pairs (D : Derivation K F F) (w : Valuation F 
   have t := transfer D w b (swapPairs3 b) ![2, 3, 0, 1] (by decide) (fun _ => 1)
     (fun _ => Derivation.map_one_eq_zero D) (fun _ => map_one w)
     (fun x => by fin_cases x <;> simp [swapPairs3])
-  show minorSup D w (swapPairs3 b) / maxCoordValuation w (swapPairs3 b) ^ 2 = minorSup D w b / maxCoordValuation w b ^ 2
+  show minorSup D w (swapPairs3 b) / supCoordValuation w (swapPairs3 b) ^ 2 = minorSup D w b / supCoordValuation w b ^ 2
   rw [t.2.2.2, coordinate_sup_swap_pairs]
 
 theorem within_pair_minor_sup_swap_pairs (D : Derivation K F F) (w : Valuation F Γ) (b : Fin 4 → F) :
@@ -659,7 +659,7 @@ theorem bounds_eq_of_admissible_swap [CharZero F] (D : Derivation K F F) (w : Va
   unfold IsAdmissibleBlock at hr1
   rw [ite_eq_right_of_eq_false _ _ (eq_false (by rw [hem]; exact lt_irrefl 1))] at hr1
   obtain ⟨hRFirst, hnb, -, -⟩ := hr1
-  have hAllNorm : ∀ i, w (b i) = maxCoordValuation w b := by
+  have hAllNorm : ∀ i, w (b i) = supCoordValuation w b := by
     rcases admissible_valuation_dichotomy D w δ b hNonzero heq hr with ⟨hm, -⟩ | ⟨hAllNorm, -⟩
     · rw [firstPairMaxRatio, div_eq_one_iff_eq (ne_of_gt hN)] at hem
       exact absurd hm (by rw [hem]; exact lt_irrefl _)

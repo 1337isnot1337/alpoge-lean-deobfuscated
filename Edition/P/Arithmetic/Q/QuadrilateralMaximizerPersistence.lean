@@ -87,14 +87,14 @@ theorem dim_neg_of_valuationOrder_eq_zero_of_lt_one {a : Γ} (ha : a ≠ 0) (ho 
 
 theorem exists_common_maximizer {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (u : Fin 4 → F) (hu : ∀ i, u i ≠ 0) (hm : ¬ HasNonconstantReduction u S) :
-    ∃ i, S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u ∧ ∀ d, maxCoordValuation (S.w d) u = S.w d (u i) := by
+    ∃ i, S.projectedUnitValuation (u i) = supCoordValuation S.projectedUnitValuation u ∧ ∀ d, supCoordValuation (S.w d) u = S.w d (u i) := by
   obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun i => S.projectedUnitValuation (u i))
-  have hi' : S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u := hi.symm
+  have hi' : S.projectedUnitValuation (u i) = supCoordValuation S.projectedUnitValuation u := hi.symm
   refine ⟨i, hi', fun d => le_antisymm (Finset.sup_le fun j _ => ?_) (Finset.le_sup (f :=
     fun i => S.w d (u i)) (Finset.mem_univ i))⟩
   have hui : S.projectedUnitValuation (u i) ≠ 0 := (Valuation.ne_zero_iff _).2 (hu i)
-  by_cases hj : S.projectedUnitValuation (u j) = maxCoordValuation S.projectedUnitValuation u
+  by_cases hj : S.projectedUnitValuation (u j) = supCoordValuation S.projectedUnitValuation u
   · simp only [HasNonconstantReduction, not_exists, not_and, not_forall, not_not] at hm
     obtain ⟨c, hc⟩ := hm i j hi'
     set q := u j / u i with hq
@@ -157,23 +157,23 @@ theorem direction_eq_base_of_all_le {p : ℕ} {K F : Type} [Field K] [Field F] [
   exact eq_of_dim_eq_order_eq3 (hNonzero d) h0 (S.size d G) (by rw [order_eq_zero_of_all_nonneg2 S G hOrderGNonneg d, S.real2])
 
 theorem max_val_le_of_range_subset {F : Type} [Field F] (w : Valuation F Γ) (a b : Fin 4 → F)
-    (h : ∀ i, ∃ j, a i = b j) : maxCoordValuation w a ≤ maxCoordValuation w b := by
-  unfold maxCoordValuation
+    (h : ∀ i, ∃ j, a i = b j) : supCoordValuation w a ≤ supCoordValuation w b := by
+  unfold supCoordValuation
   refine Finset.sup_le fun i _ => ?_
   obtain ⟨j, hj⟩ := h i
   rw [hj]
   exact Finset.le_sup (f := fun j => w (b j)) (Finset.mem_univ j)
 
 theorem max_val_comp_two_perms {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (σ τ : Perm (Fin 4)) : maxCoordValuation w (u ∘ σ ∘ τ) = maxCoordValuation w u := by
+    (σ τ : Perm (Fin 4)) : supCoordValuation w (u ∘ σ ∘ τ) = supCoordValuation w u := by
   apply le_antisymm
   · exact max_val_le_of_range_subset w _ _ fun i => ⟨σ (τ i), rfl⟩
   · exact max_val_le_of_range_subset w _ _ fun i => ⟨τ.symm (σ.symm i), by simp⟩
 
 theorem max_val_sorted_candidate {F : Type} [Field F] (w : Valuation F Γ) (u b : Fin 4 → F)
     (hb : b ∈ [u, swapPairs3 u]) :
-    maxCoordValuation w (orderWithinPairs w b) = maxCoordValuation w u := by
-  have hs : maxCoordValuation w (orderWithinPairs w b) = maxCoordValuation w b := max_val_comp_two_perms w b _ _
+    supCoordValuation w (orderWithinPairs w b) = supCoordValuation w u := by
+  have hs : supCoordValuation w (orderWithinPairs w b) = supCoordValuation w b := max_val_comp_two_perms w b _ _
   rw [hs]
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
   rcases hb with rfl | rfl
@@ -190,7 +190,7 @@ theorem max_val_sorted_candidate {F : Type} [Field F] (w : Valuation F Γ) (u b 
 
 theorem direction_eq_of_base_maximizers {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (u : Fin 4 → F) (hu : ∀ i, u i ≠ 0) (hm : ¬ HasNonconstantReduction u S) {i j : Fin 4}
-    (hi : S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u) (hj : S.projectedUnitValuation (u j) = maxCoordValuation S.projectedUnitValuation u) (d : S.Dir) :
+    (hi : S.projectedUnitValuation (u i) = supCoordValuation S.projectedUnitValuation u) (hj : S.projectedUnitValuation (u j) = supCoordValuation S.projectedUnitValuation u) (d : S.Dir) :
     S.w d (u j) = S.w d (u i) := by
   have hui : S.projectedUnitValuation (u i) ≠ 0 := (Valuation.ne_zero_iff _).2 (hu i)
   simp only [HasNonconstantReduction, not_exists, not_and, not_forall, not_not] at hm
@@ -251,7 +251,7 @@ theorem sort_eq_or_swap_first_of_last_max {K F : Type} [Field K] [IsAlgClosed K]
     {D : Derivation K F F} {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) {L Θ : Γ}
     (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) (hY : DeltaMaximumBounds u S Θ) (hM : ¬ HasNonconstantReduction u S) {b : Fin 4 → F}
     (hb : b ∈ [u, swapPairs3 u]) (hmax : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = maxSwappedBound D S.projectedUnitValuation S.δ0 u) (d : S.Dir)
-        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u) :
+        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u) :
     orderWithinPairs (S.w d) b = orderWithinPairs S.projectedUnitValuation b ∨ (S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 0) = S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 1) ∧
       S.w d (orderWithinPairs S.projectedUnitValuation b 1) < S.w d (orderWithinPairs S.projectedUnitValuation b 0) ∧
       orderWithinPairs (S.w d) b = orderWithinPairs S.projectedUnitValuation b ∘ (Equiv.swap (0 : Fin 4) 1 : Perm (Fin 4))) := by
@@ -260,8 +260,8 @@ theorem sort_eq_or_swap_first_of_last_max {K F : Type} [Field K] [IsAlgClosed K]
     rcases List.mem_cons.1 hb with h | h
     · rw [h]; exact hu.ne k
     · rw [List.mem_singleton.1 h]; fin_cases k <;> simp [swapPairs3, hu.ne]
-  have hPairSumLt : S.projectedUnitValuation (u 0 + u 1) < maxCoordValuation S.projectedUnitValuation u := hN.2.2.2.2.2.1.2.1
-  have hLastMax : S.projectedUnitValuation (b 3) = maxCoordValuation S.projectedUnitValuation u ∨ S.projectedUnitValuation (b 2) = maxCoordValuation S.projectedUnitValuation u := by
+  have hPairSumLt : S.projectedUnitValuation (u 0 + u 1) < supCoordValuation S.projectedUnitValuation u := hN.2.2.2.2.2.1.2.1
+  have hLastMax : S.projectedUnitValuation (b 3) = supCoordValuation S.projectedUnitValuation u ∨ S.projectedUnitValuation (b 2) = supCoordValuation S.projectedUnitValuation u := by
     unfold orderWithinPairs at h3
     by_cases h1 : S.projectedUnitValuation (b 1) < S.projectedUnitValuation (b 0) <;> by_cases h2 : S.projectedUnitValuation (b 3) < S.projectedUnitValuation (b 2) <;>
       simp [h1, h2, Equiv.swap_apply_def] at h3 <;> tauto
@@ -276,7 +276,7 @@ theorem sort_eq_or_swap_first_of_last_max {K F : Type} [Field K] [IsAlgClosed K]
         (by rw [hsum, Valuation.map_neg]; exact hPairSumLt) hLastMax
       exact ⟨h2.trans h3.symm, (direction_eq_of_base_maximizers S u hu.ne hM h2 h3 d).symm⟩
     · rw [List.mem_singleton.1 h] at hLastMax ⊢
-      have hFirstPairAttainsMax : S.projectedUnitValuation (u 1) = maxCoordValuation S.projectedUnitValuation u ∨ S.projectedUnitValuation (u 0) = maxCoordValuation S.projectedUnitValuation u := hLastMax
+      have hFirstPairAttainsMax : S.projectedUnitValuation (u 1) = supCoordValuation S.projectedUnitValuation u ∨ S.projectedUnitValuation (u 0) = supCoordValuation S.projectedUnitValuation u := hLastMax
       obtain ⟨h0, h1⟩ := both_eq_of_sum_lt_of_either_eq S.projectedUnitValuation hPairSumLt hFirstPairAttainsMax
       exact ⟨h0.trans h1.symm, (direction_eq_of_base_maximizers S u hu.ne hM h0 h1 d).symm⟩
   have hNotLt11 : ¬ S.projectedUnitValuation (b 3) < S.projectedUnitValuation (b 2) := by rw [key.1]; exact lt_irrefl _
@@ -486,7 +486,7 @@ theorem point_y_error_dim_lt_of_last_max {K F : Type} [Field K] [IsAlgClosed K] 
     {D : Derivation K F F} {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) {L Θ : Γ}
     (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) (hY : DeltaMaximumBounds u S Θ) (hM : ¬ HasNonconstantReduction u S) {b : Fin 4 → F}
     (hb : b ∈ [u, swapPairs3 u]) (hmax : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = maxSwappedBound D S.projectedUnitValuation S.δ0 u) (d : S.Dir)
-        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u) (hz : orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b))
+        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u) (hz : orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b))
     (ht : S.projectedUnitValuation (normalizedLogDerivRatio D (orderWithinPairs S.projectedUnitValuation b)) ≤ 1) (c : F) (hc : c = 0 ∨ c = 1 / 7) (hNonzero : mixedQuadraticCorrection D (S.δ d)
         (orderWithinPairs S.projectedUnitValuation b) c ≠ mixedQuadraticCorrection D S.δ0 (orderWithinPairs S.projectedUnitValuation b) c) :
     size2 (S.projectedUnitValuation (mixedQuadraticCorrection D (S.δ d) (orderWithinPairs S.projectedUnitValuation b) c - mixedQuadraticCorrection D S.δ0 (orderWithinPairs S.projectedUnitValuation b) c)) <
@@ -505,7 +505,7 @@ theorem point_y_error_dim_lt_of_last_max {K F : Type} [Field K] [IsAlgClosed K] 
     · rw [List.mem_singleton.1 h]; simp [swapPairs3]
   have hSupBound7 := sort_pairs_preserves_last_sum S.projectedUnitValuation b
   have hPairSumLt := sorted_first_val_le_second S.projectedUnitValuation b
-  have hMaxEqReindexedThree : maxCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) = S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) := (max_val_sorted_candidate S.projectedUnitValuation u b hb).trans h3.symm
+  have hMaxEqReindexedThree : supCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) = S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) := (max_val_sorted_candidate S.projectedUnitValuation u b hb).trans h3.symm
   obtain ⟨-, hTwoLtOne2, hFilterBound, hFiltLast⟩ := hN.2.2.2.2.2.1
   have hFiltration4 : LocalRadiusBounds D S.projectedUnitValuation S.δ0 (orderWithinPairs S.projectedUnitValuation b) Θ := by
     rcases List.mem_cons.1 hb with h | h
@@ -677,7 +677,7 @@ theorem weighted_y_val_eq_of_small_error {K F : Type} [Field K] [IsAlgClosed K] 
     {D : Derivation K F F} {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) {L Θ : Γ}
     (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) (hY : DeltaMaximumBounds u S Θ) (hM : ¬ HasNonconstantReduction u S) {b : Fin 4 → F}
     (hb : b ∈ [u, swapPairs3 u]) (hmax : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = maxSwappedBound D S.projectedUnitValuation S.δ0 u) (d : S.Dir)
-        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u) (hz : orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b))
+        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u) (hz : orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b))
     (hs : orderWithinPairs (S.w d) b = orderWithinPairs S.projectedUnitValuation b)
         (hc : (S.w d (orderWithinPairs S.projectedUnitValuation b 0) < S.w d (orderWithinPairs S.projectedUnitValuation b 1) ↔ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 0) < S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b
         1)))
@@ -774,7 +774,7 @@ theorem weighted_y_val_eq_of_last_max {K F : Type} [Field K] [IsAlgClosed K] [Ch
     {D : Derivation K F F} {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) {L Θ : Γ}
     (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) (hY : DeltaMaximumBounds u S Θ) (hM : ¬ HasNonconstantReduction u S) {b : Fin 4 → F}
     (hb : b ∈ [u, swapPairs3 u]) (hmax : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = maxSwappedBound D S.projectedUnitValuation S.δ0 u) (d : S.Dir)
-        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u) (hz : orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b))
+        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u) (hz : orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b))
     (hs : orderWithinPairs (S.w d) b = orderWithinPairs S.projectedUnitValuation b)
         (hc : ¬ (S.w d (orderWithinPairs S.projectedUnitValuation b 0) < S.w d (orderWithinPairs S.projectedUnitValuation b 1) ↔ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 0) < S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation
         b 1))) :
@@ -798,8 +798,8 @@ theorem weighted_y_val_eq_of_last_max {K F : Type} [Field K] [IsAlgClosed K] [Ch
     by_contra h
     exact hc ⟨fun h' => absurd h' h, fun h' => absurd h' hNotFirstLt⟩
   rw [hs, ite_eq_left hScaledSymbolDiffLt, ite_eq_right hNotFirstLt]
-  have hnA : maxCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) = maxCoordValuation S.projectedUnitValuation u := max_val_sorted_candidate S.projectedUnitValuation u b hb
-  have hReindexedThreeEqMax : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) := by rw [hnA]; exact h3
+  have hnA : supCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) = supCoordValuation S.projectedUnitValuation u := max_val_sorted_candidate S.projectedUnitValuation u b hb
+  have hReindexedThreeEqMax : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) := by rw [hnA]; exact h3
   have hFiltration4 : LocalRadiusBounds D S.projectedUnitValuation S.δ0 (orderWithinPairs S.projectedUnitValuation b) Θ := by
     have hNPart := hN.2.2.2.2.2.1
     rcases List.mem_cons.1 hb with h | h
@@ -808,7 +808,7 @@ theorem weighted_y_val_eq_of_last_max {K F : Type} [Field K] [IsAlgClosed K] [Ch
   obtain ⟨hc1, -, hc3, hFiltrationFourth, -⟩ := hFiltration4 hReindexedThreeEqMax
   have hThetaProductLower : S.projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤
       S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 0 * orderWithinPairs S.projectedUnitValuation b 1 * mixedQuadraticCorrection D S.δ0 (orderWithinPairs S.projectedUnitValuation b) 0 ^ 4) /
-        maxCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) ^ 2 := by
+        supCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) ^ 2 := by
     have h := hY.1
     rw [← hmax] at h
     unfold orderedDeltaFourthPowerValue hTripleLeQuadruple at h
@@ -825,7 +825,7 @@ theorem weighted_y_val_eq_of_last_max {K F : Type} [Field K] [IsAlgClosed K] [Ch
   have hPointYNe : mixedQuadraticCorrection D S.δ0 (orderWithinPairs S.projectedUnitValuation b) 0 ≠ 0 := by
     intro h0
     have hFirstMax2 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 0 * orderWithinPairs S.projectedUnitValuation b 1 * mixedQuadraticCorrection D S.δ0 (orderWithinPairs S.projectedUnitValuation b) 0 ^ 4) /
-        maxCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) ^ 2 = 0 := by
+        supCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) ^ 2 = 0 := by
       rw [h0, zero_pow (by norm_num), mul_zero, map_zero, zero_div]
     rw [hFirstMax2] at hThetaProductLower
     exact mul_ne_zero (pow_ne_zero _ hTwoValNe4) (pow_ne_zero _ hΘ) (le_antisymm hThetaProductLower zero_le)
@@ -1169,7 +1169,7 @@ theorem weighted_y_val_eq_swap_first {K F : Type} [Field K] [IsAlgClosed K] [Cha
     {D : Derivation K F F} {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) {L Θ : Γ}
     (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) (hY : DeltaMaximumBounds u S Θ) (hM : ¬ HasNonconstantReduction u S) {b : Fin 4 → F}
     (hb : b ∈ [u, swapPairs3 u]) (hmax : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = maxSwappedBound D S.projectedUnitValuation S.δ0 u) (d : S.Dir)
-        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u) (hz : orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b))
+        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u) (hz : orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b))
     (hVal01_3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 0) = S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 1))
     (hlt : S.w d (orderWithinPairs S.projectedUnitValuation b 1) < S.w d (orderWithinPairs S.projectedUnitValuation b 0))
     (hs : orderWithinPairs (S.w d) b = orderWithinPairs S.projectedUnitValuation b ∘ (Equiv.swap (0 : Fin 4) 1 : Perm (Fin 4))) :
@@ -1189,7 +1189,7 @@ theorem weighted_y_val_eq_swap_first {K F : Type} [Field K] [IsAlgClosed K] [Cha
   have han : ∀ i, a i ≠ 0 := by
     intro i; rw [← ha]; simp only [orderWithinPairs, Function.comp_apply]; exact hBNeZero _
   have hwn : ∀ x : F, x ≠ 0 → S.projectedUnitValuation x ≠ 0 := fun x hx => (Valuation.ne_zero_iff _).2 hx
-  have hnA : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a 3) := by
+  have hnA : supCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a 3) := by
     have h' := max_val_sorted_candidate S.projectedUnitValuation u b hb
     rw [ha] at h'
     exact h'.trans h3.symm
@@ -1402,7 +1402,7 @@ theorem weighted_y_seventh_val_eq {K F : Type} [Field K] [IsAlgClosed K] [CharZe
     {D : Derivation K F F} {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) {L Θ : Γ}
     (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) (hY : DeltaMaximumBounds u S Θ) (hM : ¬ HasNonconstantReduction u S) {b : Fin 4 → F}
     (hb : b ∈ [u, swapPairs3 u]) (hmax : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = maxSwappedBound D S.projectedUnitValuation S.δ0 u) (d : S.Dir)
-        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u) (hz : orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b))
+        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u) (hz : orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b))
     (hs : orderWithinPairs (S.w d) b = orderWithinPairs S.projectedUnitValuation b)
         (hc : (S.w d (orderWithinPairs S.projectedUnitValuation b 0) < S.w d (orderWithinPairs S.projectedUnitValuation b 1) ↔ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 0) < S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b
         1)))
@@ -1422,7 +1422,7 @@ theorem weighted_y_seventh_val_eq {K F : Type} [Field K] [IsAlgClosed K] [CharZe
   have hCNeZero : ∀ i, c i ≠ 0 := fun i => by
     simp only [hcEq, orderWithinPairs, Function.comp]; exact hEntriesNe _
   have hw : ∀ i, S.projectedUnitValuation (c i) ≠ 0 := fun i => (Valuation.ne_zero_iff _).2 (hCNeZero i)
-  have hnA : maxCoordValuation S.projectedUnitValuation c = S.projectedUnitValuation (c 3) := by
+  have hnA : supCoordValuation S.projectedUnitValuation c = S.projectedUnitValuation (c 3) := by
     have hA := max_val_sorted_candidate S.projectedUnitValuation u b hb
     rw [← hcEq] at hA
     rw [hA, h3]
@@ -1681,7 +1681,7 @@ theorem weighted_y_val_eq_of_center_ne {K F : Type} [Field K] [IsAlgClosed K] [C
     {D : Derivation K F F} {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) {L Θ : Γ}
     (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) (hY : DeltaMaximumBounds u S Θ) (hM : ¬ HasNonconstantReduction u S) {b : Fin 4 → F}
     (hb : b ∈ [u, swapPairs3 u]) (hmax : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = maxSwappedBound D S.projectedUnitValuation S.δ0 u) (d : S.Dir)
-        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u)
+        (h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u)
     (hz : ¬ orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b)) :
     S.w d (orderWithinPairs (S.w d) b 0 * orderWithinPairs (S.w d) b 1 * mixedQuadraticCorrection D (S.δ d) (orderWithinPairs (S.w d) b)
       (if S.w d (orderWithinPairs (S.w d) b 0) < S.w d (orderWithinPairs (S.w d) b 1) then 1 / 7 else 0) ^ 4) =
@@ -1692,7 +1692,7 @@ theorem weighted_y_val_eq_of_center_ne {K F : Type} [Field K] [IsAlgClosed K] [C
   have hNonzero := hu.ne
   have hsum : u 0 + u 1 + u 2 + u 3 = 0 := by
     have h := hu.eq; simpa [Fin.sum_univ_four] using h
-  have hLastPairSumLtMax : S.projectedUnitValuation (b 2 + b 3) < maxCoordValuation S.projectedUnitValuation u := by
+  have hLastPairSumLtMax : S.projectedUnitValuation (b 2 + b 3) < supCoordValuation S.projectedUnitValuation u := by
     rcases List.mem_cons.1 hb with h | h
     · rw [h, show u 2 + u 3 = -(u 0 + u 1) by linear_combination hsum, Valuation.map_neg]
       exact hO.2.1
@@ -1760,37 +1760,37 @@ theorem sort_pairs_val_le {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 �
     first | exact le_of_lt h1 | exact not_lt.1 h1 | exact le_of_lt h2 | exact not_lt.1 h2
 
 theorem entry_val_le_max {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F) (i : Fin 4) :
-    w (a i) ≤ maxCoordValuation w a :=
+    w (a i) ≤ supCoordValuation w a :=
   Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ i)
 
 theorem first_pair_max_of_last_not_max {F : Type} [Field F] (w : Valuation F Γ) (u b : Fin 4 → F)
-    (hu : ∑ i, u i = 0) (hb : b ∈ [u, swapPairs3 u]) (h3 : ¬ w (orderWithinPairs w b 3) = maxCoordValuation w u) :
-    w (orderWithinPairs w b 0) = maxCoordValuation w u ∧ w (orderWithinPairs w b 1) = maxCoordValuation w u ∧ w (orderWithinPairs w b 2) < maxCoordValuation w u ∧
-      w (orderWithinPairs w b 3) < maxCoordValuation w u := by
+    (hu : ∑ i, u i = 0) (hb : b ∈ [u, swapPairs3 u]) (h3 : ¬ w (orderWithinPairs w b 3) = supCoordValuation w u) :
+    w (orderWithinPairs w b 0) = supCoordValuation w u ∧ w (orderWithinPairs w b 1) = supCoordValuation w u ∧ w (orderWithinPairs w b 2) < supCoordValuation w u ∧
+      w (orderWithinPairs w b 3) < supCoordValuation w u := by
   set s := orderWithinPairs w b with hs
-  have hA : maxCoordValuation w s = maxCoordValuation w u := max_val_sorted_candidate w u b hb
-  have hle : ∀ i, w (s i) ≤ maxCoordValuation w u := fun i => hA ▸ entry_val_le_max w s i
+  have hA : supCoordValuation w s = supCoordValuation w u := max_val_sorted_candidate w u b hb
+  have hle : ∀ i, w (s i) ≤ supCoordValuation w u := fun i => hA ▸ entry_val_le_max w s i
   obtain ⟨hPairSumLt, h23⟩ := sort_pairs_val_le w b
   rw [← hs] at hPairSumLt h23
-  have hSThreeLtMax : w (s 3) < maxCoordValuation w u := lt_of_le_of_ne (hle 3) h3
-  have hSTwoLtMax : w (s 2) < maxCoordValuation w u := lt_of_le_of_lt h23 hSThreeLtMax
+  have hSThreeLtMax : w (s 3) < supCoordValuation w u := lt_of_le_of_ne (hle 3) h3
+  have hSTwoLtMax : w (s 2) < supCoordValuation w u := lt_of_le_of_lt h23 hSThreeLtMax
   obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun i => w (s i))
-  have hi' : w (s i) = maxCoordValuation w u := by rw [← hA]; exact hi.symm
+  have hi' : w (s i) = supCoordValuation w u := by rw [← hA]; exact hi.symm
   have hsum : s 0 + s 1 + s 2 + s 3 = 0 := by
     have := sorted_candidate_sum_eq_zero w u b hu hb
     rwa [Fin.sum_univ_four] at this
-  have h1 : w (s 1) = maxCoordValuation w u := by
+  have h1 : w (s 1) = supCoordValuation w u := by
     fin_cases i
     · exact le_antisymm (hle 1) (hi' ▸ hPairSumLt)
     · exact hi'
     · exact absurd hi' (ne_of_lt hSTwoLtMax)
     · exact absurd hi' (ne_of_lt hSThreeLtMax)
-  have h0 : w (s 0) = maxCoordValuation w u := by
+  have h0 : w (s 0) = supCoordValuation w u := by
     by_contra h0
-    have hFirstMax2 : w (s 0) < maxCoordValuation w u := lt_of_le_of_ne (hle 0) h0
+    have hFirstMax2 : w (s 0) < supCoordValuation w u := lt_of_le_of_ne (hle 0) h0
     have he : s 1 = -(s 0 + s 2 + s 3) := by linear_combination hsum
-    have : w (s 1) < maxCoordValuation w u := by
+    have : w (s 1) < supCoordValuation w u := by
       rw [he, Valuation.map_neg]
       exact lt_of_le_of_lt (Valuation.map_add _ _ _)
         (max_lt (lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt hFirstMax2 hSTwoLtMax)) hSThreeLtMax)
@@ -1799,7 +1799,7 @@ theorem first_pair_max_of_last_not_max {F : Type} [Field F] (w : Valuation F Γ)
 
 theorem first_pair_dir_eq_of_last_not_max {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (u b : Fin 4 → F) (hu : ∑ i, u i = 0) (hb : b ∈ [u, swapPairs3 u])
-    (hNonzero : ∀ i, u i ≠ 0) (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u) (d : S.Dir) :
+    (hNonzero : ∀ i, u i ≠ 0) (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u) (d : S.Dir) :
     S.w d (orderWithinPairs S.projectedUnitValuation b 0) = S.w d (orderWithinPairs S.projectedUnitValuation b 1) := by
   set s := orderWithinPairs S.projectedUnitValuation b with hs
   obtain ⟨h0, h1, h2, hLastMax⟩ := first_pair_max_of_last_not_max S.projectedUnitValuation u b hu hb h3
@@ -1807,7 +1807,7 @@ theorem first_pair_dir_eq_of_last_not_max {K F : Type} [Field K] [Field F] [Alge
   have hsum : s 0 + s 1 + s 2 + s 3 = 0 := by
     have := sorted_candidate_sum_eq_zero S.projectedUnitValuation u b hu hb
     rwa [Fin.sum_univ_four] at this
-  have hnA : maxCoordValuation S.projectedUnitValuation u ≠ 0 := by
+  have hnA : supCoordValuation S.projectedUnitValuation u ≠ 0 := by
     intro h
     have := entry_val_le_max S.projectedUnitValuation u 0
     rw [h] at this
@@ -1827,7 +1827,7 @@ theorem first_pair_dir_eq_of_last_not_max {K F : Type} [Field K] [Field F] [Alge
 
 theorem first_pair_fixed_of_last_not_max {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (u b : Fin 4 → F) (hu : ∑ i, u i = 0) (hb : b ∈ [u, swapPairs3 u])
-    (hNonzero : ∀ i, u i ≠ 0) (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u) (d : S.Dir) :
+    (hNonzero : ∀ i, u i ≠ 0) (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u) (d : S.Dir) :
     orderWithinPairs (S.w d) b 0 = orderWithinPairs S.projectedUnitValuation b 0 ∧ orderWithinPairs (S.w d) b 1 = orderWithinPairs S.projectedUnitValuation b 1 ∧
       ¬ S.w d (orderWithinPairs (S.w d) b 0) < S.w d (orderWithinPairs (S.w d) b 1) ∧
       ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 0) < S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 1) := by
@@ -1939,7 +1939,7 @@ theorem weighted_tau_exchange_pairs {K F : Type} [Field K] [Field F] [Algebra K 
   ring
 
 theorem max_val_exchange_pairs {F : Type} [Field F] (w : Valuation F Γ) (s : Fin 4 → F) :
-    maxCoordValuation w (swapPairs3 s) = maxCoordValuation w s := by
+    supCoordValuation w (swapPairs3 s) = supCoordValuation w s := by
   apply le_antisymm
   · refine Finset.sup_le fun i _ => ?_
     fin_cases i <;> simp only [swapPairs3] <;> exact entry_val_le_max w s _
@@ -1954,7 +1954,7 @@ theorem max_val_exchange_pairs {F : Type} [Field F] (w : Valuation F Γ) (s : Fi
 theorem tau_pow_seven_le_of_exchanged_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (s : Fin 4 → F) (Θ : Γ) (hs : s 0 + s 1 + s 2 + s 3 = 0)
     (hNonzero : ∀ i, s i ≠ 0) (hl : s 3 * D (s 1) - s 1 * D (s 3) ≠ 0)
-    (h0 : w (s 0) = maxCoordValuation w s) (h1 : w (s 1) = maxCoordValuation w s) (h23 : w (s 2) ≤ w (s 3))
+    (h0 : w (s 0) = supCoordValuation w s) (h1 : w (s 1) = supCoordValuation w s) (h23 : w (s 2) ≤ w (s 3))
     (h3 : w (s 3) ≤ w (s 1)) (hH : LocalRadiusBounds D w δ (swapPairs3 s) Θ) :
     w (normalizedLogDerivRatio D s) ^ 7 ≤ max (w 2 ^ 7 * Θ ^ 4) (Θ ^ 7) := by
   have hw : ∀ i, w (s i) ≠ 0 := fun i => (Valuation.ne_zero_iff _).2 (hNonzero i)
@@ -2102,7 +2102,7 @@ theorem product_fourth_lt_of_seventh_bound {R X T Θ t : Γ} (hR1 : R ≤ 1) (hX
 theorem z_fourth_lt_of_exchanged_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (s : Fin 4 → F) (Θ : Γ) (hs : s 0 + s 1 + s 2 + s 3 = 0)
     (hNonzero : ∀ i, s i ≠ 0) (hl : s 3 * D (s 1) - s 1 * D (s 3) ≠ 0)
-    (h0 : w (s 0) = maxCoordValuation w s) (h1 : w (s 1) = maxCoordValuation w s) (h23 : w (s 2) ≤ w (s 3))
+    (h0 : w (s 0) = supCoordValuation w s) (h1 : w (s 1) = supCoordValuation w s) (h23 : w (s 2) ≤ w (s 3))
     (h3 : w (s 3) ≤ w (s 1)) (hH : LocalRadiusBounds D w δ (swapPairs3 s) Θ) (hΘ : Θ ≠ 0) (hThetaLt : Θ < 1)
     (h2 : w 2 < 1) (hz : derivativeFourthPowerValue D w (swapPairs3 s) ≤ w 2 ^ 4 * Θ ^ 2) :
     w (quadraticCorrection2 D s 1) ^ 4 < Θ ^ 2 := by
@@ -2215,7 +2215,7 @@ theorem max_fourth_lt {a b c : Γ} (ha : a ^ 4 < c) (hb : b ^ 4 < c) : (max a b)
 
 theorem z_fourth_lt_of_direct_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (s : Fin 4 → F) (Θ : Γ) (hNonzero : ∀ i, s i ≠ 0)
-    (h0 : w (s 0) = maxCoordValuation w s) (h1 : w (s 1) = maxCoordValuation w s) (h23 : w (s 2) ≤ w (s 3))
+    (h0 : w (s 0) = supCoordValuation w s) (h1 : w (s 1) = supCoordValuation w s) (h23 : w (s 2) ≤ w (s 3))
     (h3 : w (s 3) ≤ w (s 1)) (h2 : w 2 < 1) (hΘ : Θ ≠ 0) (hz : derivativeFourthPowerValue D w s ≤ w 2 ^ 4 * Θ ^ 2) :
     w (quadraticCorrection2 D s 1) ^ 4 < Θ ^ 2 := by
   have hs0 := hNonzero 0
@@ -2249,7 +2249,7 @@ theorem weighted_y_val_eq_of_sort_fixed {K F : Type} [Field K] [IsAlgClosed K] [
     [Algebra K F] {D : Derivation K F F} {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
     (S : DirectionalValuationSystem 2 K F D) {L Θ : Γ} (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) (hY : DeltaMaximumBounds u S Θ)
     {b : Fin 4 → F} (hb : b ∈ [u, swapPairs3 u]) (hmax : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = maxSwappedBound D S.projectedUnitValuation S.δ0 u)
-    (d : S.Dir) (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u) (hs : orderWithinPairs (S.w d) b = orderWithinPairs S.projectedUnitValuation b) :
+    (d : S.Dir) (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u) (hs : orderWithinPairs (S.w d) b = orderWithinPairs S.projectedUnitValuation b) :
     S.w d (orderWithinPairs (S.w d) b 0 * orderWithinPairs (S.w d) b 1 * mixedQuadraticCorrection D (S.δ d) (orderWithinPairs (S.w d) b)
       (if S.w d (orderWithinPairs (S.w d) b 0) < S.w d (orderWithinPairs (S.w d) b 1) then 1 / 7 else 0) ^ 4) =
     S.w d (orderWithinPairs S.projectedUnitValuation b 0 * orderWithinPairs S.projectedUnitValuation b 1 * mixedQuadraticCorrection D S.δ0 (orderWithinPairs S.projectedUnitValuation b)
@@ -2262,7 +2262,7 @@ theorem weighted_y_val_eq_of_sort_fixed {K F : Type} [Field K] [IsAlgClosed K] [
   have hSumZero20 : orderWithinPairs S.projectedUnitValuation b 0 + orderWithinPairs S.projectedUnitValuation b 1 + orderWithinPairs S.projectedUnitValuation b 2 + orderWithinPairs S.projectedUnitValuation b 3 = 0 := by
     have := sorted_candidate_sum_eq_zero S.projectedUnitValuation u b hsum hb; rwa [Fin.sum_univ_four] at this
   obtain ⟨t0, t1, -, hLastLt⟩ := first_pair_max_of_last_not_max S.projectedUnitValuation u b hsum hb h3
-  have hA : maxCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) = maxCoordValuation S.projectedUnitValuation u := max_val_sorted_candidate S.projectedUnitValuation u b hb
+  have hA : supCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) = supCoordValuation S.projectedUnitValuation u := max_val_sorted_candidate S.projectedUnitValuation u b hb
   obtain ⟨-, h23⟩ := sort_pairs_val_le S.projectedUnitValuation b
   have hMemList : u ∈ [u, swapPairs3 u] := by simp
   have hSwapData : LocalRadiusBounds D S.projectedUnitValuation S.δ0 (swapPairs3 (orderWithinPairs S.projectedUnitValuation b)) Θ ∧ lam D (orderWithinPairs S.projectedUnitValuation b) ≠ 0 ∧
@@ -2283,8 +2283,8 @@ theorem weighted_y_val_eq_of_sort_fixed {K F : Type} [Field K] [IsAlgClosed K] [
           (sorted_candidate_entry_ne_zero S.projectedUnitValuation u u hu.ne hMemList 3)]
       exact ⟨hFilterBound, neg_ne_zero.2 hNonzero72, hNormalizedCases.symm⟩
   set s := orderWithinPairs S.projectedUnitValuation b with hs2
-  have hFirstMax2 : S.projectedUnitValuation (s 0) = maxCoordValuation S.projectedUnitValuation s := by rw [hA]; exact t0
-  have hSecondMax3 : S.projectedUnitValuation (s 1) = maxCoordValuation S.projectedUnitValuation s := by rw [hA]; exact t1
+  have hFirstMax2 : S.projectedUnitValuation (s 0) = supCoordValuation S.projectedUnitValuation s := by rw [hA]; exact t0
+  have hSecondMax3 : S.projectedUnitValuation (s 1) = supCoordValuation S.projectedUnitValuation s := by rw [hA]; exact t1
   have h31 : S.projectedUnitValuation (s 3) ≤ S.projectedUnitValuation (s 1) := by rw [t1]; exact le_of_lt hLastLt
   obtain ⟨-, -, hThetaNe20, -, hThetaLtOne2, -, -⟩ := hN
   have hTwoNe2 : (2 : F) ≠ 0 := by
@@ -2315,14 +2315,14 @@ theorem weighted_y_val_eq_of_sort_fixed {K F : Type} [Field K] [IsAlgClosed K] [
     exact lt_of_le_of_lt (pow_le_pow_left' hle 4) (max_fourth_lt hFourLt3 htA)
   have hM : (max (S.projectedUnitValuation (normalizedLogDerivRatio D s)) (S.projectedUnitValuation (D (normalizedLogDerivRatio D s) / lam D s))) ^ 4 < Θ ^ 2 :=
     max_fourth_lt htA hDerivSmall2
-  have hnA : maxCoordValuation S.projectedUnitValuation s ≠ 0 := by
+  have hnA : supCoordValuation S.projectedUnitValuation s ≠ 0 := by
     rw [← hFirstMax2]; exact (Valuation.ne_zero_iff _).2 (hsne 0)
   have hyc : S.projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ S.projectedUnitValuation (mixedQuadraticCorrection D S.δ0 s 0) ^ 4 := by
     have h1 := hY.1
     rw [← hmax] at h1
     have e : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = S.projectedUnitValuation (mixedQuadraticCorrection D S.δ0 s 0) ^ 4 := by
       show S.projectedUnitValuation (s 0 * s 1 * mixedQuadraticCorrection D S.δ0 s (if S.projectedUnitValuation (s 0) < S.projectedUnitValuation (s 1) then 1 / 7 else 0) ^ 4) /
-        maxCoordValuation S.projectedUnitValuation s ^ 2 = _
+        supCoordValuation S.projectedUnitValuation s ^ 2 = _
       simp only [hc0, ite_false]
       rw [map_mul, map_mul, map_pow, hFirstMax2, hSecondMax3, ← pow_two,
         mul_div_cancel_left₀ _ (pow_ne_zero 2 hnA)]
@@ -2397,7 +2397,7 @@ theorem bounds_of_last_not_max {K F : Type} [Field K] [IsAlgClosed K] [CharZero 
     [Algebra K F] {D : Derivation K F F} {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
     (S : DirectionalValuationSystem 2 K F D) {L Θ : Γ} (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) (hY : DeltaMaximumBounds u S Θ)
     {b : Fin 4 → F} (hb : b ∈ [u, swapPairs3 u]) (hmax : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = maxSwappedBound D S.projectedUnitValuation S.δ0 u)
-    (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u) :
+    (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u) :
     LocalRadiusBounds D S.projectedUnitValuation S.δ0 (swapPairs3 (orderWithinPairs S.projectedUnitValuation b)) Θ ∧ lam D (orderWithinPairs S.projectedUnitValuation b) ≠ 0 ∧
       (orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) ∨ orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (swapPairs3 (orderWithinPairs S.projectedUnitValuation b))) ∧
       S.projectedUnitValuation (normalizedLogDerivRatio D (orderWithinPairs S.projectedUnitValuation b)) ^ 4 < Θ ^ 2 ∧
@@ -2409,7 +2409,7 @@ theorem bounds_of_last_not_max {K F : Type} [Field K] [IsAlgClosed K] [CharZero 
     have := sorted_candidate_sum_eq_zero S.projectedUnitValuation u b hsum hb; rwa [Fin.sum_univ_four] at this
   obtain ⟨t0, t1, -, hLastLt⟩ := first_pair_max_of_last_not_max S.projectedUnitValuation u b hsum hb h3
   have hc0 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 0) < S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 1) := by rw [t0, t1]; exact lt_irrefl _
-  have hA : maxCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) = maxCoordValuation S.projectedUnitValuation u := max_val_sorted_candidate S.projectedUnitValuation u b hb
+  have hA : supCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) = supCoordValuation S.projectedUnitValuation u := max_val_sorted_candidate S.projectedUnitValuation u b hb
   obtain ⟨-, h23⟩ := sort_pairs_val_le S.projectedUnitValuation b
   have hMemList : u ∈ [u, swapPairs3 u] := by simp
   have hSwapData : LocalRadiusBounds D S.projectedUnitValuation S.δ0 (swapPairs3 (orderWithinPairs S.projectedUnitValuation b)) Θ ∧ lam D (orderWithinPairs S.projectedUnitValuation b) ≠ 0 ∧
@@ -2431,8 +2431,8 @@ theorem bounds_of_last_not_max {K F : Type} [Field K] [IsAlgClosed K] [CharZero 
       exact ⟨hFilterBound, neg_ne_zero.2 hNonzero72, hNormalizedCases.symm⟩
   refine ⟨hSwapData.1, hSwapData.2.1, hSwapData.2.2, ?_⟩
   set s := orderWithinPairs S.projectedUnitValuation b with hs2
-  have hFirstMax2 : S.projectedUnitValuation (s 0) = maxCoordValuation S.projectedUnitValuation s := by rw [hA]; exact t0
-  have hSecondMax3 : S.projectedUnitValuation (s 1) = maxCoordValuation S.projectedUnitValuation s := by rw [hA]; exact t1
+  have hFirstMax2 : S.projectedUnitValuation (s 0) = supCoordValuation S.projectedUnitValuation s := by rw [hA]; exact t0
+  have hSecondMax3 : S.projectedUnitValuation (s 1) = supCoordValuation S.projectedUnitValuation s := by rw [hA]; exact t1
   have h31 : S.projectedUnitValuation (s 3) ≤ S.projectedUnitValuation (s 1) := by rw [t1]; exact le_of_lt hLastLt
   obtain ⟨-, -, hThetaNe20, -, hThetaLtOne2, -, -⟩ := hN
   have hTwoLt7 : S.projectedUnitValuation 2 < 1 := by
@@ -2458,14 +2458,14 @@ theorem bounds_of_last_not_max {K F : Type} [Field K] [IsAlgClosed K] [CharZero 
       le_trans (Valuation.map_sub _ _ _) (max_le (Valuation.map_sub _ _ _)
         (le_trans hsq (le_max_right _ _)))
     exact lt_of_le_of_lt (pow_le_pow_left' hle 4) (max_fourth_lt hFourLt3 htA)
-  have hnA : maxCoordValuation S.projectedUnitValuation s ≠ 0 := by
+  have hnA : supCoordValuation S.projectedUnitValuation s ≠ 0 := by
     rw [← hFirstMax2]; exact (Valuation.ne_zero_iff _).2 (hsne 0)
   have hyc : S.projectedUnitValuation 2 ^ 4 * Θ ^ 2 ≤ S.projectedUnitValuation (mixedQuadraticCorrection D S.δ0 s 0) ^ 4 := by
     have h1 := hY.1
     rw [← hmax] at h1
     have e : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = S.projectedUnitValuation (mixedQuadraticCorrection D S.δ0 s 0) ^ 4 := by
       show S.projectedUnitValuation (s 0 * s 1 * mixedQuadraticCorrection D S.δ0 s (if S.projectedUnitValuation (s 0) < S.projectedUnitValuation (s 1) then 1 / 7 else 0) ^ 4) /
-        maxCoordValuation S.projectedUnitValuation s ^ 2 = _
+        supCoordValuation S.projectedUnitValuation s ^ 2 = _
       simp only [hc0, ite_false]
       rw [map_mul, map_mul, map_pow, hFirstMax2, hSecondMax3, ← pow_two,
         mul_div_cancel_left₀ _ (pow_ne_zero 2 hnA)]
@@ -2476,7 +2476,7 @@ namespace PairSwapEstimates
 
 theorem ratio_and_exchanged_bounds_of_tie {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (s : Fin 4 → F) (Θ : Γ) (hNonzero : ∀ i, s i ≠ 0)
-    (h1 : w (s 1) = maxCoordValuation w s) (h23 : w (s 2) = w (s 3)) (hAddVal : w (s 2 + s 3) = w (s 3))
+    (h1 : w (s 1) = supCoordValuation w s) (h23 : w (s 2) = w (s 3)) (hAddVal : w (s 2 + s 3) = w (s 3))
     (hH : LocalRadiusBounds D w δ (swapPairs3 s) Θ) (hThetaLt : Θ < 1) (h2 : w 2 < 1) :
     w (s 3 / s 1) = Θ ∧ w (normalizedLogDerivRatio D (swapPairs3 s)) < 1 ∧ w (normalizedHalfSymbol D δ (swapPairs3 s)) ≤ 1 := by
   have hw : ∀ i, w (s i) ≠ 0 := fun i => (Valuation.ne_zero_iff _).2 (hNonzero i)
@@ -2610,16 +2610,16 @@ theorem exchanged_y_fourth_le_of_maximizer {K F : Type} [Field K] [Field F] [Alg
   set s := orderWithinPairs w b with hs
   have hc0 : ¬ w (s 0) < w (s 1) := by rw [hPairSumLt]; exact lt_irrefl _
   have hNotLt11 : ¬ w (s 2) < w (s 3) := by rw [h23]; exact lt_irrefl _
-  have e1 : orderedDeltaFourthPowerValue D w δ b = w (s 0 * s 1 * mixedQuadraticCorrection D δ s 0 ^ 4) / maxCoordValuation w s ^ 2 := by
-    show w (s 0 * s 1 * mixedQuadraticCorrection D δ s (if w (s 0) < w (s 1) then 1 / 7 else 0) ^ 4) / maxCoordValuation w s ^ 2 = _
+  have e1 : orderedDeltaFourthPowerValue D w δ b = w (s 0 * s 1 * mixedQuadraticCorrection D δ s 0 ^ 4) / supCoordValuation w s ^ 2 := by
+    show w (s 0 * s 1 * mixedQuadraticCorrection D δ s (if w (s 0) < w (s 1) then 1 / 7 else 0) ^ 4) / supCoordValuation w s ^ 2 = _
     simp only [hc0, ite_false]
-  have e2 : orderedDeltaFourthPowerValue D w δ (swapPairs3 b) = w (s 2 * s 3 * mixedQuadraticCorrection D δ (swapPairs3 s) 0 ^ 4) / maxCoordValuation w s ^ 2 := by
+  have e2 : orderedDeltaFourthPowerValue D w δ (swapPairs3 b) = w (s 2 * s 3 * mixedQuadraticCorrection D δ (swapPairs3 s) 0 ^ 4) / supCoordValuation w s ^ 2 := by
     show hTripleLeQuadruple D w δ (orderWithinPairs w (swapPairs3 b)) = _
     rw [sort_pairs_exchange_pairs, ← hs, ← max_val_exchange_pairs w s]
     show w (s 2 * s 3 * mixedQuadraticCorrection D δ (swapPairs3 s) (if w (s 2) < w (s 3) then 1 / 7 else 0) ^ 4) /
-      maxCoordValuation w (swapPairs3 s) ^ 2 = _
+      supCoordValuation w (swapPairs3 s) ^ 2 = _
     simp only [hNotLt11, ite_false]
-  have hnA : maxCoordValuation w s ^ 2 ≠ 0 := by
+  have hnA : supCoordValuation w s ^ 2 ≠ 0 := by
     apply pow_ne_zero
     intro h0
     have h := entry_val_le_max w s 0
@@ -2627,7 +2627,7 @@ theorem exchanged_y_fourth_le_of_maximizer {K F : Type} [Field K] [Field F] [Alg
     exact (Valuation.ne_zero_iff _).2 (hNonzero 0) (le_antisymm h zero_le)
   rw [e1, e2] at hab
   have hab' : w (s 2 * s 3 * mixedQuadraticCorrection D δ (swapPairs3 s) 0 ^ 4) ≤ w (s 0 * s 1 * mixedQuadraticCorrection D δ s 0 ^ 4) := by
-    have := mul_le_mul_left hab (maxCoordValuation w s ^ 2)
+    have := mul_le_mul_left hab (supCoordValuation w s ^ 2)
     rwa [div_mul_cancel₀ _ hnA, div_mul_cancel₀ _ hnA] at this
   have h3 : w (s 3) = Θ * w (s 1) := by
     rw [← hx, map_div₀, div_mul_cancel₀ _ ((Valuation.ne_zero_iff _).2 (hNonzero 1))]
@@ -2981,7 +2981,7 @@ theorem weighted_y_val_eq_swap_last {K F : Type} [Field K] [IsAlgClosed K] [Char
     (S : DirectionalValuationSystem 2 K F D) {L Θ : Γ} (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) (hY : DeltaMaximumBounds u S Θ)
     {b : Fin 4 → F} (hb : b ∈ [u, swapPairs3 u])
     (hmax : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = maxSwappedBound D S.projectedUnitValuation S.δ0 u) (d : S.Dir)
-    (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u)
+    (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u)
     (hVal01_3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 2) = S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3))
     (hlt : S.w d (orderWithinPairs S.projectedUnitValuation b 3) < S.w d (orderWithinPairs S.projectedUnitValuation b 2))
     (hs : orderWithinPairs (S.w d) b = orderWithinPairs S.projectedUnitValuation b ∘ (Equiv.swap (2 : Fin 4) 3 : Perm (Fin 4))) :
@@ -2999,14 +2999,14 @@ theorem weighted_y_val_eq_swap_last {K F : Type} [Field K] [IsAlgClosed K] [Char
     have := sorted_candidate_sum_eq_zero S.projectedUnitValuation u b hsum hb; rwa [Fin.sum_univ_four] at this
   obtain ⟨t0, t1, -, -⟩ := first_pair_max_of_last_not_max S.projectedUnitValuation u b hsum hb h3
   have hExchangedLe := PairSwapEstimates.exchanged_y_fourth_le_of_maximizer D S.projectedUnitValuation S.δ0 u b Θ hb hsne hmax (by rw [t0, t1]) hVal01_3
-  have hA : maxCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) = maxCoordValuation S.projectedUnitValuation u := max_val_sorted_candidate S.projectedUnitValuation u b hb
+  have hA : supCoordValuation S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b) = supCoordValuation S.projectedUnitValuation u := max_val_sorted_candidate S.projectedUnitValuation u b hb
   have e0 : (orderWithinPairs S.projectedUnitValuation b ∘ (Equiv.swap (2 : Fin 4) 3 : Perm (Fin 4))) 0 = orderWithinPairs S.projectedUnitValuation b 0 := by simp
       [Equiv.swap_apply_def]
   have e1 : (orderWithinPairs S.projectedUnitValuation b ∘ (Equiv.swap (2 : Fin 4) 3 : Perm (Fin 4))) 1 = orderWithinPairs S.projectedUnitValuation b 1 := by simp
       [Equiv.swap_apply_def]
   rw [e0, e1]
   set s := orderWithinPairs S.projectedUnitValuation b with hs2
-  have hSecondMax3 : S.projectedUnitValuation (s 1) = maxCoordValuation S.projectedUnitValuation s := by rw [hA]; exact t1
+  have hSecondMax3 : S.projectedUnitValuation (s 1) = supCoordValuation S.projectedUnitValuation s := by rw [hA]; exact t1
   have hAddVal : S.projectedUnitValuation (s 2 + s 3) = S.projectedUnitValuation (s 3) :=
     PairSwapEstimates.base_sum_eq_of_direction_lt S d (hsne 2) (hsne 3) hVal01_3 hlt
   obtain ⟨-, -, hThetaNe20, -, hThetaLtOne2, -, -⟩ := hN
@@ -3037,7 +3037,7 @@ theorem weighted_y_val_eq_of_last_not_max {K F : Type} [Field K] [IsAlgClosed K]
     {D : Derivation K F F} {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D) {L Θ : Γ}
     (hN : UniformValuationHypotheses u S L Θ) (hDataZ : UniformFourthPowerBound u S Θ) (hY : DeltaMaximumBounds u S Θ) (hM : ¬ HasNonconstantReduction u S) {b : Fin 4 → F}
     (hb : b ∈ [u, swapPairs3 u]) (hmax : orderedDeltaFourthPowerValue D S.projectedUnitValuation S.δ0 b = maxSwappedBound D S.projectedUnitValuation S.δ0 u) (d : S.Dir)
-    (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u) :
+    (h3 : ¬ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u) :
     S.w d (orderWithinPairs (S.w d) b 0 * orderWithinPairs (S.w d) b 1 * mixedQuadraticCorrection D (S.δ d) (orderWithinPairs (S.w d) b)
       (if S.w d (orderWithinPairs (S.w d) b 0) < S.w d (orderWithinPairs (S.w d) b 1) then 1 / 7 else 0) ^ 4) =
     S.w d (orderWithinPairs S.projectedUnitValuation b 0 * orderWithinPairs S.projectedUnitValuation b 1 * mixedQuadraticCorrection D S.δ0 (orderWithinPairs S.projectedUnitValuation b)
@@ -3062,7 +3062,7 @@ theorem maximizer_persists_without_symmetry : MaximizerPersistsWithoutSymmetry :
     S.w d (orderWithinPairs S.projectedUnitValuation b 0 * orderWithinPairs S.projectedUnitValuation b 1 * mixedQuadraticCorrection D S.δ0 (orderWithinPairs S.projectedUnitValuation b)
       (if S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 0) < S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 1) then 1 / 7 else 0) ^ 4) := by
     intro d
-    by_cases h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = maxCoordValuation S.projectedUnitValuation u
+    by_cases h3 : S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 3) = supCoordValuation S.projectedUnitValuation u
     · by_cases hz : orderedPairBound D S.projectedUnitValuation u = derivativeFourthPowerValue D S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b)
       · rcases maximizer_persists_without_symmetry.sort_eq_or_swap_first_of_last_max hu S hN hDataZ hY hM hb hmax d h3 with hs | ⟨hVal01_3, hlt, hs⟩
         · by_cases hc : (S.w d (orderWithinPairs S.projectedUnitValuation b 0) < S.w d (orderWithinPairs S.projectedUnitValuation b 1) ↔ S.projectedUnitValuation (orderWithinPairs S.projectedUnitValuation b 0) < S.projectedUnitValuation

@@ -357,7 +357,7 @@ theorem represents_transformed_minor (i j : Fin 4) : Represents2 D w w' δ a ζ 
   obtain ⟨i', j', hj⟩ := exists_minor_with_same_valuations (D := D) hζ hb i j
   exact ⟨derivativeBracket D a i' j', mem_bounded_products_one (minor_mem_generators i' j'), hj w, hj w'⟩
 
-theorem represents_coord_sup : Represents2 D w w' δ a ζ 1 fun v => maxCoordValuation v b :=
+theorem represents_coord_sup : Represents2 D w w' δ a ζ 1 fun v => supCoordValuation v b :=
   represents_univ_sup H (fun i v => v (b i)) (fun i => represents_transformed_coord H hζ hb i) (by norm_num)
 
 theorem represents_normalized_first_pair : Represents2 D w w' δ a ζ 2 fun v => firstPairMaxRatio v b :=
@@ -414,10 +414,10 @@ theorem represents_symbol_branch_max : Represents2 D w w' δ a ζ 56 fun v => pr
 
 theorem represents_selected_aux_value : Represents2 D w w' δ a ζ 2 fun v => chartBound5 D v δ b :=
   represents_mono2 (represents_mul2 (represents_coord_sup H hζ hb)
-    (represents_ite_of_iff (fun v => v (b 0) = maxCoordValuation v b)
+    (represents_ite_of_iff (fun v => v (b 0) = supCoordValuation v b)
       (represented_eq_iff H (represents_transformed_coord H hζ hb 0) (represents_coord_sup H hζ hb) (by norm_num))
       (represents_generator (transformed_aux_mem_generators hb _ (by simp)))
-      (represents_ite_of_iff (fun v => v (b 2) = maxCoordValuation v b)
+      (represents_ite_of_iff (fun v => v (b 2) = supCoordValuation v b)
         (represented_eq_iff H (represents_transformed_coord H hζ hb 2) (represents_coord_sup H hζ hb) (by norm_num))
         (represents_generator (transformed_aux_mem_generators hb _ (by simp))) (represents_generator (transformed_aux_mem_generators hb _ (by simp)))))
     le_rfl) (by norm_num)

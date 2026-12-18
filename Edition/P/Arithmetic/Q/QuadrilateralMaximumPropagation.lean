@@ -11,19 +11,19 @@ open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D E : Derivation K F F} {u θ η : Fin 4 → F}
   {B : Set F} {T : (F → F) → (F → F) → Set F} {C : SquareStepGraph D B T} {m : Fin 4} {w v : Valuation F Γ}
-def withinBounds (u : Fin 4 → F) (m : Fin 4) (w : Valuation F Γ) : Prop := ∀ i, i ≠ m → w (u i) = maxCoordValuation w u
-def BelowMaximum (u : Fin 4 → F) (m : Fin 4) (w : Valuation F Γ) : Prop := w (u m) < maxCoordValuation w u
-def AllCoordinatesMaximal (u : Fin 4 → F) (w : Valuation F Γ) : Prop := ∀ i, w (u i) = maxCoordValuation w u
-theorem valuation_le_coordinate_sup (w : Valuation F Γ) (u : Fin 4 → F) (i : Fin 4) : w (u i) ≤ maxCoordValuation w u :=
+def withinBounds (u : Fin 4 → F) (m : Fin 4) (w : Valuation F Γ) : Prop := ∀ i, i ≠ m → w (u i) = supCoordValuation w u
+def BelowMaximum (u : Fin 4 → F) (m : Fin 4) (w : Valuation F Γ) : Prop := w (u m) < supCoordValuation w u
+def AllCoordinatesMaximal (u : Fin 4 → F) (w : Valuation F Γ) : Prop := ∀ i, w (u i) = supCoordValuation w u
+theorem valuation_le_coordinate_sup (w : Valuation F Γ) (u : Fin 4 → F) (i : Fin 4) : w (u i) ≤ supCoordValuation w u :=
   Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
 theorem all_maximal_or_exists_below_max (w : Valuation F Γ) (u : Fin 4 → F) : AllCoordinatesMaximal u w ∨ ∃ m, BelowMaximum u m w :=
   (Classical.em _).symm.imp (fun h i => le_antisymm (valuation_le_coordinate_sup w u i) (le_of_not_gt fun z => h ⟨i, z⟩)) id
 theorem AllCoordinatesMaximal.within_bounds (h : AllCoordinatesMaximal u w) (m : Fin 4) : withinBounds u m w := fun i _ => h i
 theorem valuation_pos_of_ne_zero (w : Valuation F Γ) {x : F} (h : x ≠ 0) : 0 < w x := zero_lt_iff.2 (w.ne_zero_iff.2 h)
 theorem permuted_index_ne_of_ne_zero {i : Fin 4} (h : i ≠ 0) : permutePairs m id i ≠ m := fun z => permute_index_ne_of_ne m i 0 h (z.trans (permute_index_zero m).symm)
-theorem withinBounds.normalizedRatio (h : withinBounds u m w) (i : Fin 4) : w (normalizedRatio (permutePairs m u) i) = w (u (permutePairs m id i)) / maxCoordValuation w u := by
+theorem withinBounds.normalizedRatio (h : withinBounds u m w) (i : Fin 4) : w (normalizedRatio (permutePairs m u) i) = w (u (permutePairs m id i)) / supCoordValuation w u := by
   rw [QuadrilateralBound.normalizedRatio, map_div₀, Valuation.map_neg, permute_apply_eq_index u m i, permute_apply_eq_index u m 3, h _ (permuted_index_ne_of_ne_zero (i := 3) (by decide))]
-theorem coordinate_sup_pos (hu : ∀ i, u i ≠ 0) (w : Valuation F Γ) : 0 < maxCoordValuation w u := (valuation_pos_of_ne_zero w (hu 0)).trans_le (valuation_le_coordinate_sup w u 0)
+theorem coordinate_sup_pos (hu : ∀ i, u i ≠ 0) (w : Valuation F Γ) : 0 < supCoordValuation w u := (valuation_pos_of_ne_zero w (hu 0)).trans_le (valuation_le_coordinate_sup w u 0)
 theorem withinBounds.valuation_normalized_ratio_eq_one_of_ne_zero (h : withinBounds u m w) (hu : ∀ i, u i ≠ 0) {i : Fin 4} (hi : i ≠ 0) : w (QuadrilateralBound.normalizedRatio (permutePairs m u) i) = 1 := by
   rw [h.normalizedRatio, h _ (permuted_index_ne_of_ne_zero hi), div_self (coordinate_sup_pos hu w).ne']
 theorem withinBounds.normalized_ratio_properties (h : withinBounds u m w) (hu : ∀ i, u i ≠ 0) :
@@ -34,7 +34,7 @@ theorem AllCoordinatesMaximal.normalized_ratio_properties (h : AllCoordinatesMax
   le_antisymm ((h.within_bounds m).normalized_ratio_properties hu).1 (le_of_not_gt fun z => (((h.within_bounds m).normalized_ratio_properties hu).2.1 z).ne (h m))
 theorem log_deriv_error_permute (m i j : Fin 4) : logDerivError E (permutePairs m u) (permutePairs m θ) i j = logDerivError E u θ (permutePairs m id i) (permutePairs m id j) := by
   rw [logDerivError, logDerivError, logDerivDiff, logDerivDiff, permute_apply_eq_index u m i, permute_apply_eq_index u m j, permute_apply_eq_index θ m i, permute_apply_eq_index θ m j]
-theorem base_maximal_of_direction_maximal (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) {i : Fin 4} (h : S.w d (u i) = maxCoordValuation (S.w d) u) : S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u :=
+theorem base_maximal_of_direction_maximal (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) {i : Fin 4} (h : S.w d (u i) = supCoordValuation (S.w d) u) : S.projectedUnitValuation (u i) = supCoordValuation S.projectedUnitValuation u :=
   valuation_eq_max_iff.2 fun j => DirectionalValuationSystem.base_indicator_le_of_direction_le S d (valuation_eq_max_iff.1 h j)
 theorem withinBounds.up {S : DirectionalValuationSystem 2 K F D} {d : S.Dir} (h : withinBounds u m (S.w d)) : withinBounds u m S.projectedUnitValuation := fun i hi => base_maximal_of_direction_maximal S d (h i hi)
 theorem BelowMaximum.of_base2 {S : DirectionalValuationSystem 2 K F D} (h : BelowMaximum u m S.projectedUnitValuation) (d : S.Dir) : BelowMaximum u m (S.w d) :=
@@ -48,7 +48,7 @@ theorem base_lt_of_all_directions_lt (S : DirectionalValuationSystem 2 K F D) (d
     exact (this.resolve_left (lt_irrefl _)).2
 theorem target_matches {f : F} {Y : Γ} (h : Y < w f) : w (f - f) < w f := by rw [sub_self, map_zero]; exact zero_le'.trans_lt h
 theorem maximal_of_ratio_bounds_transfer (hu : ∀ i, u i ≠ 0) (h : ∀ i j, w (u i / u j) ≤ 1 → v (u i / u j) ≤ 1) {j : Fin 4}
-    (hj : w (u j) = maxCoordValuation w u) : v (u j) = maxCoordValuation v u := valuation_eq_max_iff.2 fun i => by
+    (hj : w (u j) = supCoordValuation w u) : v (u j) = supCoordValuation v u := valuation_eq_max_iff.2 fun i => by
   have := h i j (by rw [map_div₀, div_le_one₀ (valuation_pos_of_ne_zero w (hu j))]; exact valuation_eq_max_iff.1 hj i)
   rwa [map_div₀, div_le_one₀ (valuation_pos_of_ne_zero v (hu j))] at this
 
@@ -66,8 +66,8 @@ theorem nonempty_dir (x : C.V) : Nonempty (C.S x).Dir :=
   C.forall_of_edge_closed (fun x => Nonempty (C.S x).Dir) (fun _ e' _ _ => ⟨e'.2⟩) ⟨e.2⟩ x
 theorem all_coordinates_maximal_of_label_symmetry {x : C.V} (a : HasNonconstantReduction u (C.S x)) : AllCoordinatesMaximal u (C.S x).projectedUnitValuation := (all_maximal_or_exists_below_max _ _).resolve_right fun ⟨m, b⟩ =>
   not_label_symmetry_of_common_max h.ne _ (fun d => h.hBlockBounds ⟨x, d⟩ m (b.of_base2 d) _ (permuted_index_ne_of_ne_zero (i := 1) (by decide))) a
-theorem top {e e' : VertexDirection C} (he : C.Edge e e') {i : Fin 4} (a : W C e (u i) = maxCoordValuation (W C e) u) :
-    W C e' (u i) = maxCoordValuation (W C e') u := valuation_eq_max_iff.2 fun j => (valuation_le_iff_across_edge C he (h.ne i) (h.hRatioMem14 e j i)).1 (valuation_eq_max_iff.1 a j)
+theorem top {e e' : VertexDirection C} (he : C.Edge e e') {i : Fin 4} (a : W C e (u i) = supCoordValuation (W C e) u) :
+    W C e' (u i) = supCoordValuation (W C e') u := valuation_eq_max_iff.2 fun j => (valuation_le_iff_across_edge C he (h.ne i) (h.hRatioMem14 e j i)).1 (valuation_eq_max_iff.1 a j)
 theorem below_maximum_base_of_not_label_symmetry {x : C.V} (nb : ¬ HasNonconstantReduction u (C.S x)) {d : (C.S x).Dir} (a : BelowMaximum u m ((C.S x).w d)) : BelowMaximum u m (C.S x).projectedUnitValuation :=
   (valuation_le_coordinate_sup _ _ _).lt_of_ne fun z => a.ne (direction_max_of_base_max_no_symmetry h.ne _ nb z d)
 theorem below_max_propagation (m : Fin 4) : BoundaryPropagation C (fun x => HasNonconstantReduction u (C.S x)) fun e => BelowMaximum u m (W C e) :=

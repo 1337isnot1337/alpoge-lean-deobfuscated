@@ -27,7 +27,7 @@ def HasRationalResidueData (v : Valuation F Γ) : Prop := IsGeometricValuation K
   (∃ i j, r i ≠ r j) ∧ (∀ i j, i ≠ j → n i + n j ≠ 0) ∧ ∀ i, n i ≠ 0 ∧ padicValRat 2 (n i) = 0 ∧
     v (u i - n i) < 1 ∧ v (logDeriv2 D (u i) - algebraMap K F (κ * r i)) < 1
 variable {D} (S : DirectionalValuationSystem 2 K F D) (q0 : F → F) (q : S.Dir → F → F)
-def HasNonconstantReduction : Prop := ∃ i j, S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u ∧ ∀ c : K, ¬ S.projectedUnitValuation (u j / u i - algebraMap K F c) < 1
+def HasNonconstantReduction : Prop := ∃ i j, S.projectedUnitValuation (u i) = supCoordValuation S.projectedUnitValuation u ∧ ∀ c : K, ¬ S.projectedUnitValuation (u j / u i - algebraMap K F c) < 1
 def directionalRadiusOrder (d : S.Dir) : ℤ := secondaryOrder (pairingGrowth D (S.w d) (S.δ d) u)
 def Sub : Prop := ∃ f : S.Dir → ℤ, f.support.Finite ∧ (∀ d, directionalRadiusOrder u S d ≤ f d) ∧ ∑ᶠ d, f d ≤ 0
 def Flat : Prop := ∀ d, directionalRadiusOrder u S d = 0
@@ -65,7 +65,7 @@ def QuadraticSymbolBounds : Prop := Val fun D _ w δ q => ∀ g h g', g ≠ 0 �
   w (quadraticSymbol D δ q h h - logDeriv2 D h ^ 2) ≤ w 2 * w (logDeriv2 D h) ^ 2 ∧ (w h ≤ 1 → w (1 + h) = 1 →
     w ((1 + h) ^ 2 * quadraticSymbol D δ q g (1 + h) - h ^ 2 * quadraticSymbol D δ q g h - h * logDeriv2 D g * (logDeriv2 D h - logDeriv2 D g)) ≤
       w 2 * max (w (halfSymbol D δ g (1 + h))) (w (logDeriv2 D g)) * w (logDeriv2 D g))
-def WeightedSymbolSumBounds : Prop := Val fun D u w δ q => w (u 3) = maxCoordValuation w u →
+def WeightedSymbolSumBounds : Prop := Val fun D u w δ q => w (u 3) = supCoordValuation w u →
   w (u 1 * halfSymbol D δ (u 1 / u 3) (u 2 / u 3) + u 0 * halfSymbol D δ (u 0 / u 3) (u 2 / u 3)) ≤ w (u 3 * logDeriv2 D (u 2 / u 3)) ∧
   w (u 1 ^ 2 * auxiliaryExpression D δ q u + u 0 ^ 2 * auxiliaryExpression D δ q (u ∘ swap 0 1) - u 0 * u 1 * logDeriv2 D (u 2 / u 3) * sumLogDerivRatios D u) ≤
     w 2 * max (max (w (u 1) * size D w δ (u 1 / u 3) (u 2 / u 3)) (w (u 0) * size D w δ (u 0 / u 3) (u 2 / u 3)))
@@ -85,7 +85,7 @@ def StrictPairingGapEstimates : Prop := Val fun D u w δ q => AuxiliaryValuesBel
   pairValuationMax D w u < pairMaxRatio w u ^ 2 * pairValuationSup D w u ∧ (¬ LocalConfiguration D w u → pairMaxRatio w u < 1 ∧ pairingGrowth D w δ u = (pairMaxRatio w u * pairValuationSup D w u) ^ 14) ∧
   (LocalConfiguration D w u → pairingGrowth D w δ u = (pairMaxRatio w u * pairValuationSup D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8 ∧ symbolOrMinorSize D w δ u < pairMaxRatio w u * pairValuationSup D w u ∧
     (pairValuationSup D w u * pairValuationMax D w u) ^ 7 < pairingGrowth D w δ u ∧
-    ((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 < pairingGrowth D w δ u)
+    ((w (u 0 + u 1) / supCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 < pairingGrowth D w δ u)
 def SubOfUnboundedActiveKeys : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _ {D} u S q0 _ => ¬ AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u → Sub u S
 def SubFlatOfMaximalPairSum : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _ {D} u S q0 _ => AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u → ¬ HasSubmaximalPairing D S.projectedUnitValuation u → ¬ AllPairSumsBelowMax S.projectedUnitValuation u →
   Sub u S ∧ (Flat u S → (∀ d, ¬ HasSubmaximalPairing D (S.w d) u) ∧ (HasNonconstantReduction u S → ∀ d i j k l, i ≠ j → k ≠ l →
@@ -93,7 +93,7 @@ def SubFlatOfMaximalPairSum : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _
 def SubFlatOfSmallPairSums : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _ {D} u S q0 _ => AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u → ¬ HasSubmaximalPairing D S.projectedUnitValuation u → AllPairSumsBelowMax S.projectedUnitValuation u →
   Sub u S ∧ (Flat u S → ∀ d, ¬ HasSubmaximalPairing D (S.w d) u)
 def SubFlatOfStrictPairingGap : Prop := ForallCorrectedSquareSteps fun {K F} _ _ _ {D} u S q0 _ => AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u → pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u →
-  Sub u S ∧ (Flat u S → S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1) → S.projectedUnitValuation (u 0) < maxCoordValuation S.projectedUnitValuation u →
+  Sub u S ∧ (Flat u S → S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1) → S.projectedUnitValuation (u 0) < supCoordValuation S.projectedUnitValuation u →
     (∀ c : K, ¬ S.projectedUnitValuation (u 0 / u 1 - algebraMap K F c) < 1) →
     ∀ d, secondaryOrder (S.w d (logDeriv2 D (u 1 / u 3) ^ 7 * ((u 0 + u 1) / u 3) ^ 2)) = 0)
 def DirectionalOrderNonnegativity : Prop := ForallCorrectedSquareSteps fun {_ _} _ _ _ {D} u S _ q => ∀ d B, base_proof u ⊆ B → (S.HasStableIntegralSubalgebra B d → 0 ≤ directionalRadiusOrder u S d) ∧

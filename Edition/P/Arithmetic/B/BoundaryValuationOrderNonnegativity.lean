@@ -176,8 +176,8 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F] {R : Subalgebra K F}
 theorem div_mem_of_U {x y : F} (hx : x ∈ R) (hy : U R y) : x / y ∈ R := by
   rw [div_eq_mul_inv]; exact mul_mem hx hy.2
 
-theorem coordinate_sup_order_zero2 (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) : secondaryOrder (maxCoordValuation w v) = 0 := by
-  unfold ArithmeticCore.ValuationComplexes.maxCoordValuation
+theorem coordinate_sup_order_zero2 (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) : secondaryOrder (supCoordValuation w v) = 0 := by
+  unfold ArithmeticCore.ValuationComplexes.supCoordValuation
   have h1 := order_finset_sup_nonneg Finset.univ (fun i => w (v i)) fun i => (order_eq_zero_of_U hw (hWitness i i).1).ge
   have h2 := order_finset_sup_nonpos Finset.univ (fun i => w (v i)) fun i => (order_eq_zero_of_U hw (hWitness i i).1).le
   omega

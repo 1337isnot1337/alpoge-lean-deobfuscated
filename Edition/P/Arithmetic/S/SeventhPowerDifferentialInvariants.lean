@@ -32,16 +32,16 @@ def swapPairs3 (a : Fin 4 → F) : Fin 4 → F := ![a 2, a 3, a 0, a 1]
 
 variable (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F)
 
-def maxCoordValuation : Γ := Finset.univ.sup fun i => w (a i)
-def normalizedBracketSup : Γ := (Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2)) / maxCoordValuation w a ^ 2
-def normalizedBracketPairMax : Γ := max (w (derivativeBracket D a 0 1)) (w (derivativeBracket D a 2 3)) / maxCoordValuation w a ^ 2
-def pairMaxRatio : Γ := min (max (w (a 0)) (w (a 1))) (max (w (a 2)) (w (a 3))) / maxCoordValuation w a
-def normalizedDerivativeMinorSup : Γ := (Finset.univ.sup fun k => w (deletedRowDerivativeMinor D a (δ ∘ a) k)) / maxCoordValuation w a ^ 3
+def supCoordValuation : Γ := Finset.univ.sup fun i => w (a i)
+def normalizedBracketSup : Γ := (Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2)) / supCoordValuation w a ^ 2
+def normalizedBracketPairMax : Γ := max (w (derivativeBracket D a 0 1)) (w (derivativeBracket D a 2 3)) / supCoordValuation w a ^ 2
+def pairMaxRatio : Γ := min (max (w (a 0)) (w (a 1))) (max (w (a 2)) (w (a 3))) / supCoordValuation w a
+def normalizedDerivativeMinorSup : Γ := (Finset.univ.sup fun k => w (deletedRowDerivativeMinor D a (δ ∘ a) k)) / supCoordValuation w a ^ 3
 def symbolOrMinorSize : Γ :=
-  if w (a 0 + a 1) < w (a 1) ∧ w (a 2 + a 3) < w (a 3) then w (normalizedPairSymbol D δ a) * maxCoordValuation w a ^ 3
-  else w (deletedRowDerivativeMinor D a (δ ∘ a) (if max (w (a 0)) (w (a 1)) < maxCoordValuation w a then 2 else 0)) / maxCoordValuation w a ^ 3
+  if w (a 0 + a 1) < w (a 1) ∧ w (a 2 + a 3) < w (a 3) then w (normalizedPairSymbol D δ a) * supCoordValuation w a ^ 3
+  else w (deletedRowDerivativeMinor D a (δ ∘ a) (if max (w (a 0)) (w (a 1)) < supCoordValuation w a then 2 else 0)) / supCoordValuation w a ^ 3
 def localValuationBound : Γ := max (max ((normalizedBracketSup D w a * normalizedBracketPairMax D w a) ^ 12)
-    ((w (sumLastTwoSeventhPowers a) / maxCoordValuation w a ^ 7 * normalizedBracketSup D w a ^ 2) ^ 12 / pairMaxRatio w a ^ 59))
+    ((w (sumLastTwoSeventhPowers a) / supCoordValuation w a ^ 7 * normalizedBracketSup D w a ^ 2) ^ 12 / pairMaxRatio w a ^ 59))
   (max (pairMaxRatio w a ^ 11 * normalizedBracketSup D w a ^ 10 * symbolOrMinorSize D w δ a ^ 14) (pairMaxRatio w a * symbolOrMinorSize D w δ a ^ 24))
 def pairingGrowth : Γ :=
   if h : ∃ i, normalizedBracketPairMax D w (permutePairing i a) < normalizedBracketSup D w a then localValuationBound D w δ (permutePairing h.choose a)
@@ -74,7 +74,7 @@ def frameMatrix {R : Type} [CommRing R] (s : Fin 6 → R) : Matrix (Fin 3) (Fin 
   !![s 0 + 3*s 2 + s 4, 5*s 0 + 4*s 1 + 6*s 3, 3*s 0;
      4*s 1 + 6*s 2 + s 5, 3*s 1, 2*s 1 + 6*s 3;
      4*s 0 + 3*s 2, 2*s 0 + 6*s 1 + 4*s 2 + s 5, 6*s 0 + 2*s 2 + 6*s 4]
-def HasStrictAdjugateBound : Prop := ∀ k, w (a k) = maxCoordValuation w a → ∀ i j,
-  w ((frameMatrix (sig D δ a k)).adjugate i j) < (normalizedBracketSup D w a * maxCoordValuation w a) ^ 2
+def HasStrictAdjugateBound : Prop := ∀ k, w (a k) = supCoordValuation w a → ∀ i j,
+  w ((frameMatrix (sig D δ a k)).adjugate i j) < (normalizedBracketSup D w a * supCoordValuation w a) ^ 2
 
 end ArithmeticCore.ValuationComplexes

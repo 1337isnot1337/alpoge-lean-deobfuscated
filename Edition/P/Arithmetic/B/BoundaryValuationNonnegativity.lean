@@ -180,7 +180,7 @@ theorem valuation_order_zero_of_U {g : F} (hg : U R g) : secondaryOrder (w g) = 
   rw [map_inv₀, valuation_order_inv2] at h2
   omega
 
-theorem coordinate_sup_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondaryOrder (maxCoordValuation w b) = 0 :=
+theorem coordinate_sup_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondaryOrder (supCoordValuation w b) = 0 :=
   valuation_order_sup_eq_zero3 _ _ fun i => valuation_order_zero_of_U w hw (hb i)
 
 theorem first_pair_ratio_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondaryOrder (firstPairMaxRatio w b) = 0 :=

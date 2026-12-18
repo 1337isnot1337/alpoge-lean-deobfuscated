@@ -16,7 +16,7 @@ theorem valuation_order_div3 {w : Valuation F Γ} {a b : F} (ha : a ≠ 0) (hb :
   have := valuation_order_mul29 (a := w (a / b)) (b := w b) (by simp [ha, hb]) (by simpa)
   rw [← map_mul, div_mul_cancel₀ _ hb] at this; omega
 
-theorem max_valuation_comp_perm (w : Valuation F Γ) (u : Fin 4 → F) (σ : Equiv.Perm (Fin 4)) : maxCoordValuation w (u ∘ σ) = maxCoordValuation w u := by
+theorem max_valuation_comp_perm (w : Valuation F Γ) (u : Fin 4 → F) (σ : Equiv.Perm (Fin 4)) : supCoordValuation w (u ∘ σ) = supCoordValuation w u := by
   obtain ⟨n, hn⟩ := exists_coordinate_eq_sup2 w u
   rw [← hn, ← (valuation_eq_max_iff (u := u ∘ σ) (i := σ.symm n)).2 fun j => by simpa using valuation_eq_max_iff.1 hn (σ j)]; simp
 

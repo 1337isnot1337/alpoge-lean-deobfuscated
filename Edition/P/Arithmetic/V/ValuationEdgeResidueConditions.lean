@@ -51,7 +51,7 @@ def Statement2.CoordinateResiduesAgreeAcrossEdges : Prop := ∀ (K F : Type) [No
   (∀ δ i j, la D a i j / algebraMap K F basePoint46 ∈ T δ) → (∀ δ i j, a i / a j ∈ T δ) →
   (∀ i, ‖shifts2 i‖ ≤ 1) → (∀ i, ‖secondCoords i‖ ≤ 1) → shifts2 3 = 0 → secondCoords 3 = 0 → shifts2 0 = shifts2 1 + shifts2 2 → secondCoords 0 = secondCoords 1 + secondCoords 2 →
   (∀ q : Fin 4 × Fin 4, q.1 ≠ q.2 → max ((C.S e'.1).w e'.2 (a q.1)) ((C.S e'.1).w e'.2 (a q.2)) =
-    maxCoordValuation ((C.S e'.1).w e'.2) a) → C.Edge e e' →
+    supCoordValuation ((C.S e'.1).w e'.2) a) → C.Edge e e' →
   logDerivShiftApprox D a basePoint46 shifts2 ((C.S e.1).w e.2) → logDerivShiftApprox D a basePoint46 secondCoords ((C.S e'.1).w e'.2) → ∀ i, ‖shifts2 i - secondCoords i‖ < 1
 
 end ArithmeticCore.GaussNorm

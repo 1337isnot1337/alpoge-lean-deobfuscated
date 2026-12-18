@@ -144,9 +144,9 @@ theorem reindex_preserves_sum_and_fourth (s : DiophantineExamples.NondegenerateS
 theorem valuation_eq_of_add_lt {x y : F} {N : Γ} (hy : w y ≤ N) (h : w (x + y) < N) (e : w x = N) : w y = N :=
   hy.eq_of_not_lt fun z => h.ne (by rw [Valuation.map_add_eq_of_lt_left _ (e ▸ z), e])
 
-theorem paired_maxima_of_add_lt_sup (s : DiophantineExamples.NondegenerateSolution D b) (h : w (b 0 + b 1) < maxCoordValuation w b) : PairedMaxima w b (maxCoordValuation w b) := by
-  have le : ∀ i, w (b i) ≤ maxCoordValuation w b := fun i => Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ i)
-  have h' : w (b 2 + b 3) < maxCoordValuation w b := by
+theorem paired_maxima_of_add_lt_sup (s : DiophantineExamples.NondegenerateSolution D b) (h : w (b 0 + b 1) < supCoordValuation w b) : PairedMaxima w b (supCoordValuation w b) := by
+  have le : ∀ i, w (b i) ≤ supCoordValuation w b := fun i => Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ i)
+  have h' : w (b 2 + b 3) < supCoordValuation w b := by
     have e := s.eq
     rw [Fin.sum_univ_four] at e
     rwa [show b 2 + b 3 = -(b 0 + b 1) by linear_combination e, w.map_neg]
@@ -162,7 +162,7 @@ theorem PairedMaxima.selectedColumn (m : Fin 4) : PairedMaxima w (selectedColumn
   exacts [⟨fun _ => h.le _, h.t0, h.t2, h.ex⟩, ⟨fun _ => h.le _, h.t0.symm, h.t2, h.ex.imp_left h.t0.2⟩,
     ⟨fun _ => h.le _, h.t2, h.t0, h.ex.symm⟩, ⟨fun _ => h.le _, h.t2.symm, h.t0, h.ex.symm.imp_left h.t2.2⟩]
 
-theorem PairedMaxima.sup_eq2 : maxCoordValuation w b = N := le_antisymm (Finset.sup_le fun i _ => h.le i) (h.ex.elim
+theorem PairedMaxima.sup_eq2 : supCoordValuation w b = N := le_antisymm (Finset.sup_le fun i _ => h.le i) (h.ex.elim
   (fun e => e ▸ Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ 1))
   fun e => e ▸ Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ 3))
 

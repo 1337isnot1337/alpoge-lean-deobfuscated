@@ -22,7 +22,7 @@ def EighthPowerSumFiniteness : Prop :=
 section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D)
   (a : Fin 4 → F) (ζ : F) (X : Γ)
-def HasNonconstantReduction : Prop := ∃ i j, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a ∧ ∀ c : K, ¬ S.projectedUnitValuation (a j / a i - algebraMap K F c) < 1
+def HasNonconstantReduction : Prop := ∃ i j, S.projectedUnitValuation (a i) = supCoordValuation S.projectedUnitValuation a ∧ ∀ c : K, ¬ S.projectedUnitValuation (a j / a i - algebraMap K F c) < 1
 def IsGlobalPrimaryBound : Prop := X ≠ 0 ∧ secondaryOrder X = 0 ∧ selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a ζ ≤ X ^ 2 ∧ ∀ d, selectedPrimaryBoundSquared D (S.w d) (S.δ d) a ζ ≤ X ^ 2
 def Top : Prop := IsGlobalPrimaryBound S a ζ X ∧ selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a ζ = X ^ 2 ∧ selectedSecondaryBound D S.projectedUnitValuation S.δ0 a ζ ≤ S.projectedUnitValuation 2 * X ∧
   ∀ d, selectedSecondaryBound D (S.w d) (S.δ d) a ζ ≤ S.w d 2 * X
@@ -32,7 +32,7 @@ def HasCommonMinorBoundAndLamApprox (L : Γ) : Prop := pairNormalizedMinorBound 
     ∃ κ : K, S.projectedUnitValuation (lam D a - algebraMap K F κ) < S.projectedUnitValuation (algebraMap K F κ))
 def IsContractedDirection (d : S.Dir) : Prop := LocalConfiguration (S.w d) a ∧ secondaryOrder (firstPairMaxRatio (S.w d) a) < 0
 def HasBalancedPairMaxima (K : Type) [Field K] [Algebra K F] (a : Fin 4 → F) : Prop :=
-  ∀ u, IsGeometricValuation K u → ∀ i j, i ≠ j → max (u (a i)) (u (a j)) = maxCoordValuation u a
+  ∀ u, IsGeometricValuation K u → ∀ i j, i ≠ j → max (u (a i)) (u (a j)) = supCoordValuation u a
 end
 
 def ForAllDyadicData (P : ∀ {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F},
@@ -44,7 +44,7 @@ def DyadicOcticApproximationBounds : Prop := ∀ (K F : Type) [Field K] [IsAlgCl
   (w : Valuation F Γ) (δ : F → F), w 2 < 1 → IsApproximateDerivation2 2 w δ →
   (∀ a : Fin 4 → F, a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8 →
     w (4 * (a 0 ^ 7 * δ (a 0) + a 3 ^ 7 * δ (a 3) - a 1 ^ 7 * δ (a 1) - a 2 ^ 7 * δ (a 2)) +
-      (a 0 ^ 4 + a 3 ^ 4 - a 1 ^ 4 - a 2 ^ 4) ^ 2 / 2) ≤ w 2 * maxCoordValuation w a ^ 8) ∧
+      (a 0 ^ 4 + a 3 ^ 4 - a 1 ^ 4 - a 2 ^ 4) ^ 2 / 2) ≤ w 2 * supCoordValuation w a ^ 8) ∧
   ∀ B : F, w (B - 1) < 1 → w (δ (B ^ 8 - 1) / 2 - 4 * B ^ 7 * δ B - (B ^ 4 - 1)) ≤
     max (w (2 * (B ^ 2 - 1))) (max (w 4) (w (B ^ 8 - 1)))
 def SelectionNondegeneracy : Prop := ForAllDyadicData fun {_ _} _ _ _ {D} S a ζ _ => selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a ζ ≠ 0 ∧ ∀ d,

@@ -11,7 +11,7 @@ open ArithmeticCore.ValuationComplexes Classical
 
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 
-theorem normalized_pair_order_lower_bound {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) {v : Valuation F Γ} {i j n} (hn : secondaryOrder (v (u n)) = secondaryOrder (maxCoordValuation v u))
+theorem normalized_pair_order_lower_bound {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) {v : Valuation F Γ} {i j n} (hn : secondaryOrder (v (u n)) = secondaryOrder (supCoordValuation v u))
     (h1 : ∀ g, D g ≠ 0 → (0 ≤ secondaryOrder (v g) → 0 ≤ secondaryOrder (v (D g))) ∧ -1 ≤ secondaryOrder (v (D g)) - secondaryOrder (v g))
     (f : ∀ i, normalizedCoordOrder v u i = 0 ∨ 7 ≤ normalizedCoordOrder v u i) (n0 : weightedLogDerivSeventhPower D u i j n ≠ 0) :
     normalizedCoordOrder v u i + normalizedCoordOrder v u j - 7 ≤ secondaryOrder (v (weightedLogDerivSeventhPower D u i j n)) := by
@@ -37,7 +37,7 @@ theorem normalized_pair_order_lower_bound {u : Fin 4 → F} (hu : ∀ i, u i ≠
 theorem outgoing_edge_or_pair_order_bounds {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) (f : AtNormalizedPlaces K u fun _ e => e = 0 ∨ 7 ≤ e) {B : Set F}
     (hB : base_proof u ⊆ B) (C : SquareStepGraph D B fun δ q => extendedComparisonSet D δ q u) (sub : ∀ δ q, pairing_radical_bound D δ u ⊆ extendedComparisonSet D δ q u)
     (e : Σ x, (C.S x).Dir) : (∃ e', C.Edge e e') ∨ ((∀ i, normalizedCoordOrder ((C.S e.1).w e.2) u i = 0 ∨ 7 ≤ normalizedCoordOrder ((C.S e.1).w e.2) u i) ∧
-      ∀ i j n, (C.S e.1).w e.2 (u n) = maxCoordValuation ((C.S e.1).w e.2) u → weightedLogDerivSeventhPower D u i j n ≠ 0 →
+      ∀ i j n, (C.S e.1).w e.2 (u n) = supCoordValuation ((C.S e.1).w e.2) u → weightedLogDerivSeventhPower D u i j n ≠ 0 →
         0 ≤ secondaryOrder ((C.S e.1).w e.2 (weightedLogDerivSeventhPower D u i j n)) ∧
         normalizedCoordOrder ((C.S e.1).w e.2) u i + normalizedCoordOrder ((C.S e.1).w e.2) u j - 7 ≤ secondaryOrder ((C.S e.1).w e.2 (weightedLogDerivSeventhPower D u i j n))) := by
   refine (C.kinds e.1 e.2).imp_right ?_
@@ -62,7 +62,7 @@ theorem outgoing_edge_or_pair_order_bounds {u : Fin 4 → F} (hu : ∀ i, u i �
     exact ⟨pair_witness_order_nonneg hu (by omega) h1 (f v hvProp5 to_absolute_value_apply) n0, normalized_pair_order_lower_bound hu (by omega) h1 (f v hvProp5 to_absolute_value_apply) n0⟩
 
 theorem not_label_symmetry_of_common_max {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) (S : DirectionalValuationSystem 2 K F D) {i : Fin 4}
-    (h : ∀ d, S.w d (u i) = maxCoordValuation (S.w d) u) : ¬ HasNonconstantReduction u S := by
+    (h : ∀ d, S.w d (u i) = supCoordValuation (S.w d) u) : ¬ HasNonconstantReduction u S := by
   rintro ⟨n, j, hn, mv⟩
   have le : ∀ d, size2 (S.w d (u n)) = size2 (S.w d (u i)) ∧ secondaryOrder (S.w d (u i)) ≤ secondaryOrder (S.w d (u n)) := fun d => by
     have := (le_iff_dim_lt_or_eq_and_order_ge2 (by simp [hu]) (by simp [hu])).1 (valuation_eq_max_iff.1 (h d) n)

@@ -19,7 +19,7 @@ theorem strict_wronsk_bounds_off_max [CharZero F] {c : Fin 4 → F} (hNonzero : 
     (∀ l, v (c l) * v (derivativeBracket D c 0 1) < v (c i) * maxMinorValuation D v c) ∧
       v (c i) * v (derivativeBracket D c 2 3) < v (c j) * maxMinorValuation D v c := by
   set E := maxMinorValuation D v c with hEEq
-  set N := maxCoordValuation v c with hNSpec
+  set N := supCoordValuation v c with hNSpec
   have hcNe : ∀ k, v (c k) ≠ 0 := fun k => (Valuation.ne_zero_iff v).2 (hNonzero k)
   have hle := coord_valuation_le_max v c
   have hN : N ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 (hcNe 0)) (hle 0))

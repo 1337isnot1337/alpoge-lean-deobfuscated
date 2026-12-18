@@ -183,9 +183,9 @@ theorem lt_of_div_lt_div_right {a b c : Γ} (h : a / c < b / c) : a < b := by
 
 theorem tuple_norm_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} {u : Fin 4 → F} (hu : NondegenerateSolution D u) (w : Valuation F Γ) :
-    maxCoordValuation w u ≠ 0 := by
+    supCoordValuation w u ≠ 0 := by
   intro h0
-  have h1 : w (u 0) ≤ maxCoordValuation w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 0)
+  have h1 : w (u 0) ≤ supCoordValuation w u := Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 0)
   rw [h0] at h1
   exact (Valuation.ne_zero_iff w).mpr (hu.ne 0) (le_zero_iff.mp h1)
 
@@ -224,10 +224,10 @@ theorem small_pair_of_not_controlled (hL : Loc) {K F : Type} [Field K] [IsAlgClo
     (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hF0 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hF : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d))
     (hLogHeight7 : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u) (hnn : pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u) (hN : ¬ LocalConfiguration D S.projectedUnitValuation u) :
-    max (S.projectedUnitValuation (u 0)) (S.projectedUnitValuation (u 1)) < maxCoordValuation S.projectedUnitValuation u ∨ max (S.projectedUnitValuation (u 2)) (S.projectedUnitValuation (u 3)) < maxCoordValuation S.projectedUnitValuation u := by
+    max (S.projectedUnitValuation (u 0)) (S.projectedUnitValuation (u 1)) < supCoordValuation S.projectedUnitValuation u ∨ max (S.projectedUnitValuation (u 2)) (S.projectedUnitValuation (u 3)) < supCoordValuation S.projectedUnitValuation u := by
   have hT := hL.2.2.2.2.2 K F D u hu S.projectedUnitValuation S.δ0 q0 (base_valuation_two_lt_one_and_dim_neg S).1 S.generatorPencil2 hF0 hLogHeight7 hnn
   have hDegreeEq27 : pairMaxRatio S.projectedUnitValuation u < 1 := (hT.2.1 hN).1
-  have hA : 0 < maxCoordValuation S.projectedUnitValuation u := by
+  have hA : 0 < supCoordValuation S.projectedUnitValuation u := by
     have h0 : 0 < S.projectedUnitValuation (u 0) := zero_lt_iff.mpr ((Valuation.ne_zero_iff S.projectedUnitValuation).mpr (hu.ne 0))
     exact lt_of_lt_of_le h0 (Finset.le_sup (f := fun i => S.projectedUnitValuation (u i)) (Finset.mem_univ 0))
   unfold pairMaxRatio at hDegreeEq27
@@ -298,8 +298,8 @@ theorem dim_lt_of_order_eq_of_lt {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) (ho : 
 theorem controlled_pair_values_and_scale {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ)
     (hN : LocalConfiguration D w u) :
-    w (u 0) = w (u 1) ∧ w (u 2) = w (u 3) ∧ (maxCoordValuation w u = w (u 1) ∨ maxCoordValuation w u = w (u 3)) ∧
-      w (u 1) ≤ maxCoordValuation w u ∧ w (u 3) ≤ maxCoordValuation w u ∧ pairMaxRatio w u = w (u 1) * w (u 3) / maxCoordValuation w u ^ 2 := by
+    w (u 0) = w (u 1) ∧ w (u 2) = w (u 3) ∧ (supCoordValuation w u = w (u 1) ∨ supCoordValuation w u = w (u 3)) ∧
+      w (u 1) ≤ supCoordValuation w u ∧ w (u 3) ≤ supCoordValuation w u ∧ pairMaxRatio w u = w (u 1) * w (u 3) / supCoordValuation w u ^ 2 := by
   have h1 := hN.2.1
   have h3 := hN.2.2
   have hs : u 0 + u 1 + u 2 + u 3 = 0 := by
@@ -310,12 +310,12 @@ theorem controlled_pair_values_and_scale {K F : Type} [Field K] [Field F] [Algeb
   have e2 : w (u 2) = w (u 3) := by
     have : u 2 = -(u 0 + u 1) - u 3 := by linear_combination hs
     rw [this, Valuation.map_sub_eq_of_lt_right _ (by rwa [Valuation.map_neg])]
-  have hle : ∀ i, w (u i) ≤ maxCoordValuation w u := fun i =>
+  have hle : ∀ i, w (u i) ≤ supCoordValuation w u := fun i =>
     Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun i => w (u i))
-  have hA : maxCoordValuation w u = w (u 1) ∨ maxCoordValuation w u = w (u 3) := by
-    unfold maxCoordValuation; rw [hk]; fin_cases k
+  have hA : supCoordValuation w u = w (u 1) ∨ supCoordValuation w u = w (u 3) := by
+    unfold supCoordValuation; rw [hk]; fin_cases k
     · exact Or.inl e0
     · exact Or.inl rfl
     · exact Or.inr e2
@@ -331,22 +331,22 @@ theorem controlled_pair_values_and_scale {K F : Type} [Field K] [Field F] [Algeb
   · rw [min_eq_left l1, mul_div_mul_right _ _ hU3Ne2]
 
 theorem normalized_pair_product_le_scale {F : Type} [Field F] (u : Fin 4 → F) (w : Valuation F Γ) :
-    w (u 1) * w (u 3) / maxCoordValuation w u ^ 2 ≤ pairMaxRatio w u := by
-  have hle : ∀ i, w (u i) ≤ maxCoordValuation w u := fun i =>
+    w (u 1) * w (u 3) / supCoordValuation w u ^ 2 ≤ pairMaxRatio w u := by
+  have hle : ∀ i, w (u i) ≤ supCoordValuation w u := fun i =>
     Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
-  rcases eq_or_ne (maxCoordValuation w u) 0 with h0 | h0
+  rcases eq_or_ne (supCoordValuation w u) 0 with h0 | h0
   · rw [h0]; simp
-  have hp : 0 < maxCoordValuation w u := zero_lt_iff.mpr h0
+  have hp : 0 < supCoordValuation w u := zero_lt_iff.mpr h0
   unfold pairMaxRatio
   rw [pow_two, ← div_mul_div_comm]
-  have h1 : w (u 1) / maxCoordValuation w u ≤ 1 := (div_le_one₀ hp).mpr (hle 1)
-  have h3 : w (u 3) / maxCoordValuation w u ≤ 1 := (div_le_one₀ hp).mpr (hle 3)
+  have h1 : w (u 1) / supCoordValuation w u ≤ 1 := (div_le_one₀ hp).mpr (hle 1)
+  have h3 : w (u 3) / supCoordValuation w u ≤ 1 := (div_le_one₀ hp).mpr (hle 3)
   rcases le_total (max (w (u 0)) (w (u 1))) (max (w (u 2)) (w (u 3))) with h | h
   · rw [min_eq_left h]
-    calc w (u 1) / maxCoordValuation w u * (w (u 3) / maxCoordValuation w u) ≤ w (u 1) / maxCoordValuation w u := mul_le_of_le_one_right' h3
+    calc w (u 1) / supCoordValuation w u * (w (u 3) / supCoordValuation w u) ≤ w (u 1) / supCoordValuation w u := mul_le_of_le_one_right' h3
       _ ≤ _ := div_le_div_of_nonneg_right (le_max_right _ _) zero_le
   · rw [min_eq_right h]
-    calc w (u 1) / maxCoordValuation w u * (w (u 3) / maxCoordValuation w u) ≤ w (u 3) / maxCoordValuation w u := mul_le_of_le_one_left' h1
+    calc w (u 1) / supCoordValuation w u * (w (u 3) / supCoordValuation w u) ≤ w (u 3) / supCoordValuation w u := mul_le_of_le_one_left' h1
       _ ≤ _ := div_le_div_of_nonneg_right (le_max_right _ _) zero_le
 
 theorem cancel_norm_powers_six_eight {a b c n : Γ} (hn : n ≠ 0) :
@@ -390,7 +390,7 @@ theorem error_terms_lt_scaled_half_symbol {K F : Type} [Field K] [Field F] [Alge
     (hT : (pairMaxRatio w u * pairValuationSup D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8 ≠ 0)
     (hjs : symbolOrMinorSize D w δ u < pairMaxRatio w u * pairValuationSup D w u)
     (hR : (pairValuationSup D w u * pairValuationMax D w u) ^ 7 < (pairMaxRatio w u * pairValuationSup D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8)
-    (hDegLt23 : ((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 <
+    (hDegLt23 : ((w (u 0 + u 1) / supCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 <
       (pairMaxRatio w u * pairValuationSup D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8) :
     w ((u 0 + u 1) / (u 1 * u 3) * logDeriv2 D (u 1 / u 3)) < w (scaledPairSumHalfSymbol D δ u) ∧
       w ((u 0 + u 1) / (u 1 * u 3) * logDeriv2 D ((u 0 + u 1) / u 3)) < w (scaledPairSumHalfSymbol D δ u) := by
@@ -403,22 +403,22 @@ theorem error_terms_lt_scaled_half_symbol {K F : Type} [Field K] [Field F] [Alge
   have hx := nz _ (hu.ne 1)
   have hy := nz _ (hu.ne 3)
   have hb := nz _ (hu.off 0 1 (by decide))
-  have hNormNe15 : maxCoordValuation w u ≠ 0 := by rcases hA with h | h <;> rw [h] <;> assumption
+  have hNormNe15 : supCoordValuation w u ≠ 0 := by rcases hA with h | h <;> rw [h] <;> assumption
   have hLeftNe : pairMaxRatio w u * pairValuationSup D w u ≠ 0 := ne_zero_pow (by norm_num) (left_ne_zero_of_mul hT)
   have hDegreeNe2 : pairMaxRatio w u ≠ 0 := left_ne_zero_of_mul hLeftNe
   have hDerivNe28 : pairValuationSup D w u ≠ 0 := right_ne_zero_of_mul hLeftNe
   have hRightNe : symbolOrMinorSize D w δ u ≠ 0 := ne_zero_pow (by norm_num) (right_ne_zero_of_mul hT)
-  have hSymbolEq3 : symbolOrMinorSize D w δ u = w ((∏ i, u i) * scaledPairSumHalfSymbol D δ u ^ 7) * maxCoordValuation w u ^ 3 := by
+  have hSymbolEq3 : symbolOrMinorSize D w δ u = w ((∏ i, u i) * scaledPairSumHalfSymbol D δ u ^ 7) * supCoordValuation w u ^ 3 := by
     simp only [ArithmeticCore.DiophantineExamples.symbolOrMinorSize, hN, ↓reduceIte]
   have hIndexJ : w (scaledPairSumHalfSymbol D δ u) ≠ 0 := by
     intro h0; apply hRightNe; rw [hSymbolEq3, map_mul, map_pow, h0]; simp
   have hProdVal : w (∏ i, u i) = w (u 1) ^ 2 * w (u 3) ^ 2 := by
     rw [Fin.prod_univ_four, map_mul, map_mul, map_mul, e0, e2, pow_two, pow_two]; ac_rfl
-  have hDimScale : size2 (pairMaxRatio w u) = size2 (w (u 1)) + size2 (w (u 3)) - 2 * size2 (maxCoordValuation w u) := by
+  have hDimScale : size2 (pairMaxRatio w u) = size2 (w (u 1)) + size2 (w (u 3)) - 2 * size2 (supCoordValuation w u) := by
     rw [hDegreeEq27, dim_div (mul_ne_zero hx hy) (pow_ne_zero _ hNormNe15), dim_mul24 hx hy,
       dim_pow hNormNe15]; push_cast; ring
   have hDimSymbolEq : size2 (symbolOrMinorSize D w δ u) = 2 * size2 (w (u 1)) + 2 * size2 (w (u 3)) +
-      7 * size2 (w (scaledPairSumHalfSymbol D δ u)) + 3 * size2 (maxCoordValuation w u) := by
+      7 * size2 (w (scaledPairSumHalfSymbol D δ u)) + 3 * size2 (supCoordValuation w u) := by
     rw [hSymbolEq3, map_mul, hProdVal, map_pow,
       dim_mul24 (mul_ne_zero (mul_ne_zero (pow_ne_zero _ hx) (pow_ne_zero _ hy)) (pow_ne_zero _ hIndexJ))
         (pow_ne_zero _ hNormNe15),
@@ -435,10 +435,10 @@ theorem error_terms_lt_scaled_half_symbol {K F : Type} [Field K] [Field F] [Alge
     dim_lt_of_order_eq_of_lt hb hx (by rw [hOrderEq31, hOrderEq31]) hb1
   have hDimSumLt3 : size2 (w (u 0 + u 1)) < size2 (w (u 3)) :=
     dim_lt_of_order_eq_of_lt hb hy (by rw [hOrderEq31, hOrderEq31]) hNLast
-  have hMaxCases : size2 (maxCoordValuation w u) = size2 (w (u 1)) ∨ size2 (maxCoordValuation w u) = size2 (w (u 3)) := by
+  have hMaxCases : size2 (supCoordValuation w u) = size2 (w (u 1)) ∨ size2 (supCoordValuation w u) = size2 (w (u 3)) := by
     rcases hA with h | h <;> rw [h] <;> simp
-  have hDimU1Le : size2 (w (u 1)) ≤ size2 (maxCoordValuation w u) := dim_le_dim_of_le hx hNormNe15 hOneAdd
-  have hDimU3Le : size2 (w (u 3)) ≤ size2 (maxCoordValuation w u) := dim_le_dim_of_le hy hNormNe15 hDirEq
+  have hDimU1Le : size2 (w (u 1)) ≤ size2 (supCoordValuation w u) := dim_le_dim_of_le hx hNormNe15 hOneAdd
+  have hDimU3Le : size2 (w (u 3)) ≤ size2 (supCoordValuation w u) := dim_le_dim_of_le hy hNormNe15 hDirEq
   have hValLt : w ((u 0 + u 1) / (u 1 * u 3) * logDeriv2 D (u 1 / u 3)) < w (scaledPairSumHalfSymbol D δ u) := by
     by_contra hc; replace hc := not_lt.mp hc
     have ho : w (logDeriv2 D (u 1 / u 3)) ≠ 0 := by
@@ -449,7 +449,7 @@ theorem error_terms_lt_scaled_half_symbol {K F : Type} [Field K] [Field F] [Alge
       rw [map_mul, map_mul, map_pow]
       exact mul_ne_zero (mul_ne_zero hx hy) (pow_ne_zero _ ho)
     have hDimPair13 : size2 (pp D w u 1 3) = size2 (w (u 1)) + size2 (w (u 3)) +
-        7 * size2 (w (logDeriv2 D (u 1 / u 3))) - 2 * size2 (maxCoordValuation w u) := by
+        7 * size2 (w (logDeriv2 D (u 1 / u 3))) - 2 * size2 (supCoordValuation w u) := by
       unfold pp
       rw [dim_div hValNe (pow_ne_zero _ hNormNe15), map_mul, map_mul, map_pow,
         dim_mul24 (mul_ne_zero hx hy) (pow_ne_zero _ ho), dim_mul24 hx hy, dim_pow ho, dim_pow hNormNe15]
@@ -463,18 +463,18 @@ theorem error_terms_lt_scaled_half_symbol {K F : Type} [Field K] [Field F] [Alge
       rw [map_mul, Valuation.map_div, map_mul, dim_mul24 (div_ne_zero hb (mul_ne_zero hx hy)) ho,
         dim_div hb (mul_ne_zero hx hy), dim_mul24 hx hy]; ring
     have hApplied := dim_le_dim_of_le hIndexJ hM hc
-    have hRatioNe : (w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5 ≠ 0 :=
+    have hRatioNe : (w (u 0 + u 1) / supCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5 ≠ 0 :=
       div_ne_zero (mul_ne_zero (pow_ne_zero _ (div_ne_zero hb hNormNe15)) (pow_ne_zero _ hDerivNe28))
         (pow_ne_zero _ hDegreeNe2)
-    have hDimRatioPow : size2 (((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7) =
-        7 * (7 * (size2 (w (u 0 + u 1)) - size2 (maxCoordValuation w u)) + 2 * size2 (pairValuationSup D w u) - 5 * size2 (pairMaxRatio w u)) := by
+    have hDimRatioPow : size2 (((w (u 0 + u 1) / supCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7) =
+        7 * (7 * (size2 (w (u 0 + u 1)) - size2 (supCoordValuation w u)) + 2 * size2 (pairValuationSup D w u) - 5 * size2 (pairMaxRatio w u)) := by
       rw [dim_pow hRatioNe, dim_div (mul_ne_zero (pow_ne_zero _ (div_ne_zero hb hNormNe15))
         (pow_ne_zero _ hDerivNe28)) (pow_ne_zero _ hDegreeNe2),
         dim_mul24 (pow_ne_zero _ (div_ne_zero hb hNormNe15)) (pow_ne_zero _ hDerivNe28),
         dim_pow (div_ne_zero hb hNormNe15), dim_pow hDerivNe28, dim_pow hDegreeNe2, dim_div hb hNormNe15]
       push_cast; ring
     have hlt : (pairMaxRatio w u * pairValuationSup D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8 <
-        ((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 := by
+        ((w (u 0 + u 1) / supCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 := by
       apply lt_of_dim_lt2 (pow_ne_zero _ hRatioNe)
       rw [hDimPow, hDimRatioPow, hDimSymbolEq, hDimScale]
       rw [hDimScale] at hDimSymbolLe
@@ -522,9 +522,9 @@ theorem error_terms_lt_scaled_half_symbol {K F : Type} [Field K] [Field F] [Alge
     rw [map_mul, map_mul, map_pow, hBlockVal, e0, pow_two]
   have hVal23 : w (u 2 * u 3 * logDeriv2 D (u 2 / u 3) ^ 7) = w (u 3) ^ 2 * w (D (u 2 / u 3)) ^ 7 := by
     rw [map_mul, map_mul, map_pow, hBlock23Val, e2, pow_two]
-  have hPp01 : pp D w u 0 1 = w (u 1) ^ 2 * w (D (u 0 / u 1)) ^ 7 / maxCoordValuation w u ^ 2 := by
+  have hPp01 : pp D w u 0 1 = w (u 1) ^ 2 * w (D (u 0 / u 1)) ^ 7 / supCoordValuation w u ^ 2 := by
     unfold pp; rw [hVal01]
-  have hPp23 : pp D w u 2 3 = w (u 3) ^ 2 * w (D (u 2 / u 3)) ^ 7 / maxCoordValuation w u ^ 2 := by
+  have hPp23 : pp D w u 2 3 = w (u 3) ^ 2 * w (D (u 2 / u 3)) ^ 7 / supCoordValuation w u ^ 2 := by
     unfold pp; rw [hVal23]
   have hPair01Ne : pp D w u 0 1 ≠ 0 := by
     rw [hPp01]; exact div_ne_zero (mul_ne_zero (pow_ne_zero _ hx) (pow_ne_zero _ hZeroOneEq3))
@@ -533,12 +533,12 @@ theorem error_terms_lt_scaled_half_symbol {K F : Type} [Field K] [Field F] [Alge
     rw [hPp23]; exact div_ne_zero (mul_ne_zero (pow_ne_zero _ hy) (pow_ne_zero _ hDU23Ne))
       (pow_ne_zero _ hNormNe15)
   have hDimPair01 : size2 (pp D w u 0 1) =
-      2 * size2 (w (u 1)) + 7 * size2 (w (D (u 0 / u 1))) - 2 * size2 (maxCoordValuation w u) := by
+      2 * size2 (w (u 1)) + 7 * size2 (w (D (u 0 / u 1))) - 2 * size2 (supCoordValuation w u) := by
     rw [hPp01, dim_div (mul_ne_zero (pow_ne_zero _ hx) (pow_ne_zero _ hZeroOneEq3))
       (pow_ne_zero _ hNormNe15), dim_mul24 (pow_ne_zero _ hx) (pow_ne_zero _ hZeroOneEq3), dim_pow hx,
       dim_pow hZeroOneEq3, dim_pow hNormNe15]; push_cast; ring
   have hDimPair23 : size2 (pp D w u 2 3) =
-      2 * size2 (w (u 3)) + 7 * size2 (w (D (u 2 / u 3))) - 2 * size2 (maxCoordValuation w u) := by
+      2 * size2 (w (u 3)) + 7 * size2 (w (D (u 2 / u 3))) - 2 * size2 (supCoordValuation w u) := by
     rw [hPp23, dim_div (mul_ne_zero (pow_ne_zero _ hy) (pow_ne_zero _ hDU23Ne))
       (pow_ne_zero _ hNormNe15), dim_mul24 (pow_ne_zero _ hy) (pow_ne_zero _ hDU23Ne), dim_pow hy,
       dim_pow hDU23Ne, dim_pow hNormNe15]; push_cast; ring
@@ -554,7 +554,7 @@ theorem error_terms_lt_scaled_half_symbol {K F : Type} [Field K] [Field F] [Alge
   have hProdNe21 : pairValuationSup D w u * pairValuationMax D w u ≠ 0 := mul_ne_zero hDerivNe28 hONe
   have lR : size2 ((pairValuationSup D w u * pairValuationMax D w u) ^ 7) = 7 * (size2 (pairValuationSup D w u) + size2 (pairValuationMax D w u)) := by
     rw [dim_pow hProdNe21, dim_mul24 hDerivNe28 hONe]; push_cast; ring
-  have hNormOrderZero : secondaryOrder (maxCoordValuation w u) = 0 := order_finset_sup_eq_zero3 _ _ (fun i _ => hOrderEq31 _)
+  have hNormOrderZero : secondaryOrder (supCoordValuation w u) = 0 := order_finset_sup_eq_zero3 _ _ (fun i _ => hOrderEq31 _)
   have hPairOrderZero : ∀ i j, secondaryOrder (pp D w u i j) = 0 := fun i j =>
     order_div_eq_zero5 (hOrderEq31 _) (order_pow_eq_zero4 hNormOrderZero 2)
   have hMaxComboOrderZero : secondaryOrder (pairValuationSup D w u) = 0 := order_finset_sup_eq_zero3 _ _ (fun c _ => hPairOrderZero c.1 c.2)
@@ -569,7 +569,7 @@ theorem error_terms_lt_scaled_half_symbol {K F : Type} [Field K] [Field F] [Alge
         (order_pow_eq_zero4 hSymbolOrderZero 8)]) hR
   rw [lR, hDimPow] at hlt
   rw [hDimScale] at hDimSymbolLe
-  have hDimSumLe : size2 (w (u 1)) + size2 (w (u 3)) - 2 * size2 (maxCoordValuation w u) ≤ 0 := by linarith
+  have hDimSumLe : size2 (w (u 1)) + size2 (w (u 3)) - 2 * size2 (supCoordValuation w u) ≤ 0 := by linarith
   have hjn : size2 (symbolOrMinorSize D w δ u) ≤ size2 (pairValuationMax D w u) := by
     rw [hDimSymbolEq]; rcases hMaxCases with h | h <;> linarith
   rw [hDimScale] at hlt
@@ -590,7 +590,7 @@ theorem exists_radius_witness_of_controlled (hL : Loc) {K F : Type} [Field K] [I
   obtain ⟨c, -, hc⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin 4 × Fin 4))
     Finset.univ_nonempty (fun c => pp D S.projectedUnitValuation u c.1 c.2)
   have hep : pairValuationSup D S.projectedUnitValuation u = pp D S.projectedUnitValuation u c.1 c.2 := hc
-  have hNormNe15 : ∀ w : Valuation F Γ, maxCoordValuation w u ≠ 0 := fun w h0 =>
+  have hNormNe15 : ∀ w : Valuation F Γ, supCoordValuation w u ≠ 0 := fun w h0 =>
     (Valuation.ne_zero_iff w).mpr (hu.ne 0)
       (le_zero_iff.mp (h0 ▸ Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 0)))
   refine ⟨(u 1 * u 3 * (u c.1 * u c.2 * logDeriv2 D (u c.1 / u c.2) ^ 7)) ^ 6 *
@@ -598,7 +598,7 @@ theorem exists_radius_witness_of_controlled (hL : Loc) {K F : Type} [Field K] [I
   · rw [hDegBound56]
     obtain ⟨-, -, -, -, -, hDegreeEq27⟩ := controlled_pair_values_and_scale u hu S.projectedUnitValuation hN
     have hSymbolEq3 : symbolOrMinorSize D S.projectedUnitValuation S.δ0 u =
-        S.projectedUnitValuation ((∏ i, u i) * scaledPairSumHalfSymbol D S.δ0 u ^ 7) * maxCoordValuation S.projectedUnitValuation u ^ 3 := by
+        S.projectedUnitValuation ((∏ i, u i) * scaledPairSumHalfSymbol D S.δ0 u ^ 7) * supCoordValuation S.projectedUnitValuation u ^ 3 := by
       simp only [ArithmeticCore.DiophantineExamples.symbolOrMinorSize, hN, ↓reduceIte]
     rw [hDegreeEq27, hep, hSymbolEq3]
     unfold pp
@@ -627,20 +627,20 @@ theorem exists_radius_witness_of_controlled (hL : Loc) {K F : Type} [Field K] [I
       rw [this, Valuation.map_add_eq_of_lt_left _ hDiffLtD]
     obtain ⟨hRadiusNe3, -, hBoundD2⟩ := strict_gap_transfers_to_directions hL u hu S q0 q hB hF0 hF hnn d
     have hSymbolEq3 : symbolOrMinorSize D (S.w d) (S.δ d) u =
-        S.w d ((∏ i, u i) * scaledPairSumHalfSymbol D (S.δ d) u ^ 7) * maxCoordValuation (S.w d) u ^ 3 := by
+        S.w d ((∏ i, u i) * scaledPairSumHalfSymbol D (S.δ d) u ^ 7) * supCoordValuation (S.w d) u ^ 3 := by
       simp only [ArithmeticCore.DiophantineExamples.symbolOrMinorSize, hBoundD2 hN, ↓reduceIte]
     rw [hRadiusNe3]
     refine le_trans ?_ (le_max_of_le_right (le_max_left _ _))
     rw [hSymbolEq3]
     calc S.w d ((u 1 * u 3 * (u c.1 * u c.2 * logDeriv2 D (u c.1 / u c.2) ^ 7)) ^ 6 *
           ((∏ i, u i) * scaledPairSumHalfSymbol D S.δ0 u ^ 7) ^ 8)
-        = (S.w d (u 1) * S.w d (u 3) / maxCoordValuation (S.w d) u ^ 2 * pp D (S.w d) u c.1 c.2) ^ 6 *
-          (S.w d ((∏ i, u i) * scaledPairSumHalfSymbol D (S.δ d) u ^ 7) * maxCoordValuation (S.w d) u ^ 3) ^ 8 := by
+        = (S.w d (u 1) * S.w d (u 3) / supCoordValuation (S.w d) u ^ 2 * pp D (S.w d) u c.1 c.2) ^ 6 *
+          (S.w d ((∏ i, u i) * scaledPairSumHalfSymbol D (S.δ d) u ^ 7) * supCoordValuation (S.w d) u ^ 3) ^ 8 := by
           unfold pp
           rw [cancel_norm_powers_six_eight (hNormNe15 _)]
           simp only [map_mul, map_pow, hValEqD]
       _ ≤ (pairMaxRatio (S.w d) u * pairValuationSup D (S.w d) u) ^ 6 *
-          (S.w d ((∏ i, u i) * scaledPairSumHalfSymbol D (S.δ d) u ^ 7) * maxCoordValuation (S.w d) u ^ 3) ^ 8 :=
+          (S.w d ((∏ i, u i) * scaledPairSumHalfSymbol D (S.δ d) u ^ 7) * supCoordValuation (S.w d) u ^ 3) ^ 8 :=
           mul_le_mul' (pow_le_pow_left' (mul_le_mul' (normalized_pair_product_le_scale u (S.w d))
             (Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D (S.w d) u c.1 c.2)
               (Finset.mem_univ c))) 6) le_rfl
@@ -663,23 +663,23 @@ theorem dir_eq_base_on_constants {K F : Type} [Field K] [Field F] [Algebra K F]
   omega
 
 theorem last_pair_maximal_of_first_small {F : Type} [Field F] (v : Valuation F Γ) (u : Fin 4 → F)
-    (hs : ∑ i, u i = 0) (h0 : v (u 0) < maxCoordValuation v u) (h1 : v (u 1) < maxCoordValuation v u) :
-    v (u 3) = maxCoordValuation v u ∧ v (u 2) = maxCoordValuation v u ∧ v (u 0 + u 1) < maxCoordValuation v u := by
+    (hs : ∑ i, u i = 0) (h0 : v (u 0) < supCoordValuation v u) (h1 : v (u 1) < supCoordValuation v u) :
+    v (u 3) = supCoordValuation v u ∧ v (u 2) = supCoordValuation v u ∧ v (u 0 + u 1) < supCoordValuation v u := by
   have h23 : u 2 + u 3 = -(u 0 + u 1) := by
     rw [Fin.sum_univ_four] at hs; linear_combination hs
-  have hm : v (u 0 + u 1) < maxCoordValuation v u := lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt h0 h1)
-  have hm' : v (u 2 + u 3) < maxCoordValuation v u := by rw [h23, Valuation.map_neg]; exact hm
-  have hle : ∀ i, v (u i) ≤ maxCoordValuation v u := fun i =>
+  have hm : v (u 0 + u 1) < supCoordValuation v u := lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt h0 h1)
+  have hm' : v (u 2 + u 3) < supCoordValuation v u := by rw [h23, Valuation.map_neg]; exact hm
+  have hle : ∀ i, v (u i) ≤ supCoordValuation v u := fun i =>
     Finset.le_sup (f := fun i => v (u i)) (Finset.mem_univ i)
-  have h3 : v (u 3) = maxCoordValuation v u := by
+  have h3 : v (u 3) = supCoordValuation v u := by
     by_contra h3
-    have hU3Lt : v (u 3) < maxCoordValuation v u := lt_of_le_of_ne (hle 3) h3
-    have h2' : v (u 2) < maxCoordValuation v u := by
+    have hU3Lt : v (u 3) < supCoordValuation v u := lt_of_le_of_ne (hle 3) h3
+    have h2' : v (u 2) < supCoordValuation v u := by
       have e : u 2 = (u 2 + u 3) - u 3 := by ring
       rw [e]; exact lt_of_le_of_lt (Valuation.map_sub _ _ _) (max_lt hm' hU3Lt)
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => v (u i))
-    have hlt : v (u k) < maxCoordValuation v u := by
+    have hlt : v (u k) < supCoordValuation v u := by
       fin_cases k
       exacts [h0, h1, h2', hU3Lt]
     exact hlt.ne hk.symm
@@ -689,33 +689,33 @@ theorem last_pair_maximal_of_first_small {F : Type} [Field F] (v : Valuation F �
     Valuation.map_neg, h3]
 
 theorem scale_eq_of_first_pair_small {F : Type} [Field F] (v : Valuation F Γ) (u : Fin 4 → F)
-    (h3 : v (u 3) = maxCoordValuation v u) (hLowLt : max (v (u 0)) (v (u 1)) < maxCoordValuation v u) :
-    pairMaxRatio v u = max (v (u 0)) (v (u 1)) / maxCoordValuation v u := by
+    (h3 : v (u 3) = supCoordValuation v u) (hLowLt : max (v (u 0)) (v (u 1)) < supCoordValuation v u) :
+    pairMaxRatio v u = max (v (u 0)) (v (u 1)) / supCoordValuation v u := by
   unfold pairMaxRatio
   rw [min_eq_left (hLowLt.le.trans ((le_of_eq h3.symm).trans (le_max_right _ _)))]
 
 theorem pair_power_identities_of_sum_max {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (v : Valuation F Γ) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (i j : Fin 4)
-    (h3 : v (u 3) = maxCoordValuation v u) (hLowLt : max (v (u 0)) (v (u 1)) < maxCoordValuation v u)
+    (h3 : v (u 3) = supCoordValuation v u) (hLowLt : max (v (u 0)) (v (u 1)) < supCoordValuation v u)
     (hs : v (u 0 + u 1) = max (v (u 0)) (v (u 1))) :
     v (((u 0 + u 1) * (u i * u j * logDeriv2 D (u i / u j) ^ 7)) ^ 14 / u 3 ^ 42) =
       (pairMaxRatio v u * pp D v u i j) ^ 14 ∧
-    ((v (u 0 + u 1) / maxCoordValuation v u) ^ 7 * pairValuationSup D v u ^ 2 / pairMaxRatio v u ^ 5) ^ 7 =
+    ((v (u 0 + u 1) / supCoordValuation v u) ^ 7 * pairValuationSup D v u ^ 2 / pairMaxRatio v u ^ 5) ^ 7 =
       (pairMaxRatio v u * pairValuationSup D v u) ^ 14 := by
-  have hDegreeEq27 : pairMaxRatio v u = v (u 0 + u 1) / maxCoordValuation v u := by rw [scale_eq_of_first_pair_small v u h3 hLowLt, hs]
-  have hN : maxCoordValuation v u ≠ 0 := by rw [← h3]; exact (Valuation.ne_zero_iff _).mpr (hu.ne 3)
+  have hDegreeEq27 : pairMaxRatio v u = v (u 0 + u 1) / supCoordValuation v u := by rw [scale_eq_of_first_pair_small v u h3 hLowLt, hs]
+  have hN : supCoordValuation v u ≠ 0 := by rw [← h3]; exact (Valuation.ne_zero_iff _).mpr (hu.ne 3)
   have ha : v (u 0 + u 1) ≠ 0 := (Valuation.ne_zero_iff _).mpr (hu.off 0 1 (by decide))
-  have hx : v (u 0 + u 1) / maxCoordValuation v u ≠ 0 := div_ne_zero ha hN
+  have hx : v (u 0 + u 1) / supCoordValuation v u ≠ 0 := div_ne_zero ha hN
   constructor
   · rw [map_div₀, map_pow, map_pow, map_mul, h3, hDegreeEq27]
     unfold pp
     rw [div_mul_div_comm, div_pow]
-    have h42 : (maxCoordValuation v u * maxCoordValuation v u ^ 2) ^ 14 = maxCoordValuation v u ^ 42 := by
+    have h42 : (supCoordValuation v u * supCoordValuation v u ^ 2) ^ 14 = supCoordValuation v u ^ 42 := by
       rw [← pow_succ', ← pow_mul]
     rw [h42]
   · rw [hDegreeEq27]
-    have h7 : (v (u 0 + u 1) / maxCoordValuation v u) ^ 7 =
-        (v (u 0 + u 1) / maxCoordValuation v u) ^ 2 * (v (u 0 + u 1) / maxCoordValuation v u) ^ 5 := pow_add _ 2 5
+    have h7 : (v (u 0 + u 1) / supCoordValuation v u) ^ 7 =
+        (v (u 0 + u 1) / supCoordValuation v u) ^ 2 * (v (u 0 + u 1) / supCoordValuation v u) ^ 5 := pow_add _ 2 5
     rw [h7, mul_right_comm, mul_div_cancel_right₀ _ (pow_ne_zero _ hx), ← mul_pow, ← pow_mul]
 
 theorem dir_sum_eq_max_of_constant_residue {K F : Type} [Field K] [Field F] [Algebra K F]
@@ -762,12 +762,12 @@ theorem exists_witness_of_small_regular_pair (hL : Loc) {K F : Type} [Field K] [
     (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hF0 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hF : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d))
     (hLogHeight7 : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u) (hnn : pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u) (hN : ¬ LocalConfiguration D S.projectedUnitValuation u)
-    (h12 : max (S.projectedUnitValuation (u 0)) (S.projectedUnitValuation (u 1)) < maxCoordValuation S.projectedUnitValuation u)
-    (hnb : ¬ (S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1) ∧ S.projectedUnitValuation (u 0) < maxCoordValuation S.projectedUnitValuation u ∧
+    (h12 : max (S.projectedUnitValuation (u 0)) (S.projectedUnitValuation (u 1)) < supCoordValuation S.projectedUnitValuation u)
+    (hnb : ¬ (S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1) ∧ S.projectedUnitValuation (u 0) < supCoordValuation S.projectedUnitValuation u ∧
       ∀ c : K, ¬ S.projectedUnitValuation (u 0 / u 1 - algebraMap K F c) < 1)) :
     ∃ X : F, S.projectedUnitValuation X = pairingGrowth D S.projectedUnitValuation S.δ0 u ∧ ∀ d, S.w d X ≤ pairingGrowth D (S.w d) (S.δ d) u := by
-  have hU0Lt : S.projectedUnitValuation (u 0) < maxCoordValuation S.projectedUnitValuation u := lt_of_le_of_lt (le_max_left _ _) h12
-  have hOneAdd : S.projectedUnitValuation (u 1) < maxCoordValuation S.projectedUnitValuation u := lt_of_le_of_lt (le_max_right _ _) h12
+  have hU0Lt : S.projectedUnitValuation (u 0) < supCoordValuation S.projectedUnitValuation u := lt_of_le_of_lt (le_max_left _ _) h12
+  have hOneAdd : S.projectedUnitValuation (u 1) < supCoordValuation S.projectedUnitValuation u := lt_of_le_of_lt (le_max_right _ _) h12
   obtain ⟨h3, -, hm0⟩ := last_pair_maximal_of_first_small S.projectedUnitValuation u hu.eq hU0Lt hOneAdd
   have hZeroLtThree3 : S.projectedUnitValuation (u 0) < S.projectedUnitValuation (u 3) := hU0Lt.trans_eq h3.symm
   have h13 : S.projectedUnitValuation (u 1) < S.projectedUnitValuation (u 3) := hOneAdd.trans_eq h3.symm
@@ -786,13 +786,13 @@ theorem exists_witness_of_small_regular_pair (hL : Loc) {K F : Type} [Field K] [
   refine ⟨((u 0 + u 1) * (u c.1 * u c.2 * logDeriv2 D (u c.1 / u c.2) ^ 7)) ^ 14 / u 3 ^ 42,
     ?_, fun d => ?_⟩
   · rw [hRes, hT.2, hep]
-  have hU3LeMax : S.w d (u 3) ≤ maxCoordValuation (S.w d) u :=
+  have hU3LeMax : S.w d (u 3) ≤ supCoordValuation (S.w d) u :=
     Finset.le_sup (f := fun i => S.w d (u i)) (Finset.mem_univ 3)
   have hDirLt := dir_lt_of_base_lt S d _ _ hZeroLtThree3
   have hDirLt13 := dir_lt_of_base_lt S d _ _ h13
   obtain ⟨hValEq, -, -⟩ :=
     last_pair_maximal_of_first_small (S.w d) u hu.eq (hDirLt.trans_le hU3LeMax) (hDirLt13.trans_le hU3LeMax)
-  have hMaxLtNorm : max (S.w d (u 0)) (S.w d (u 1)) < maxCoordValuation (S.w d) u := (max_lt hDirLt hDirLt13).trans_eq hValEq
+  have hMaxLtNorm : max (S.w d (u 0)) (S.w d (u 1)) < supCoordValuation (S.w d) u := (max_lt hDirLt hDirLt13).trans_eq hValEq
   have hSumMax : S.w d (u 0 + u 1) = max (S.w d (u 0)) (S.w d (u 1)) := by
     rcases lt_trichotomy (S.projectedUnitValuation (u 0)) (S.projectedUnitValuation (u 1)) with h | h | h
     · have h' := dir_lt_of_base_lt S d _ _ h
@@ -822,7 +822,7 @@ theorem univ_sup_comp_perm {ι : Type} [Fintype ι] (f : ι → Γ) (σ : Perm �
     simpa using h
 
 theorem tuple_norm_comp_perm {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (σ : Perm (Fin 4)) : maxCoordValuation w (u ∘ σ) = maxCoordValuation w u :=
+    (σ : Perm (Fin 4)) : supCoordValuation w (u ∘ σ) = supCoordValuation w u :=
   univ_sup_comp_perm (fun i => w (u i)) σ
 
 theorem pp_comp_perm2 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
@@ -877,7 +877,7 @@ theorem swap_pairs_preserves_gap_data (hL : Loc) {K F : Type} [Field K] [IsAlgCl
     [Algebra K F] {D : Derivation K F F} (u : Fin 4 → F) (hu : NondegenerateSolution D u) (S : DirectionalValuationSystem 2 K F D)
     (q0 : F → F) (hF0 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0) :
     (AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u → AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 (u ∘ ⇑(Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 : Perm (Fin 4)))) ∧
-    ∀ w : Valuation F Γ, maxCoordValuation w (u ∘ ⇑(Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 : Perm (Fin 4))) = maxCoordValuation w u ∧
+    ∀ w : Valuation F Γ, supCoordValuation w (u ∘ ⇑(Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 : Perm (Fin 4))) = supCoordValuation w u ∧
       pairValuationMax D w (u ∘ ⇑(Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 : Perm (Fin 4))) = pairValuationMax D w u ∧ pairValuationSup D w (u ∘ ⇑(Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 : Perm (Fin 4))) = pairValuationSup D w u ∧
       (LocalConfiguration D w (u ∘ ⇑(Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 : Perm (Fin 4))) ↔ LocalConfiguration D w u) := by
   refine ⟨fun hLogHeight7 => ?_, fun w => ⟨tuple_norm_comp_perm w u _, paired_bound_swap_pairs D w u,
@@ -908,9 +908,9 @@ theorem base_witness_of_nonconstant_residue (hL : Loc) {K F : Type} [Field K] [I
     (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hF0 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hF : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d))
     (hLogHeight7 : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u) (hnn : pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u)
-    (hLowLt : S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1)) (hU0Lt : S.projectedUnitValuation (u 0) < maxCoordValuation S.projectedUnitValuation u)
+    (hLowLt : S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1)) (hU0Lt : S.projectedUnitValuation (u 0) < supCoordValuation S.projectedUnitValuation u)
     (hres : ∀ c : K, ¬ S.projectedUnitValuation (u 0 / u 1 - algebraMap K F c) < 1) :
-    ¬ LocalConfiguration D S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 3) = maxCoordValuation S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 2) = maxCoordValuation S.projectedUnitValuation u ∧
+    ¬ LocalConfiguration D S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 3) = supCoordValuation S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 2) = supCoordValuation S.projectedUnitValuation u ∧
       S.projectedUnitValuation (logDeriv2 D (u 0 / u 1)) < S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ∧ pairValuationSup D S.projectedUnitValuation u = pp D S.projectedUnitValuation u 1 3 ∧
       S.projectedUnitValuation ((logDeriv2 D (u 1 / u 3) ^ 7 * ((u 0 + u 1) / u 3) ^ 2) ^ 14) = pairingGrowth D S.projectedUnitValuation S.δ0 u := by
   have hNonzero := hu.ne
@@ -930,14 +930,14 @@ theorem base_witness_of_nonconstant_residue (hL : Loc) {K F : Type} [Field K] [I
   obtain ⟨hDimSumLe, hDegBound56⟩ := hSqLt8 hN
   obtain ⟨i0, -, hiZeroMax⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun i => S.projectedUnitValuation (u i))
-  have hOneAdd : S.projectedUnitValuation (u 1) < maxCoordValuation S.projectedUnitValuation u := hLowLt ▸ hU0Lt
-  have h23 : S.projectedUnitValuation (u 2 + u 3) < maxCoordValuation S.projectedUnitValuation u := by
+  have hOneAdd : S.projectedUnitValuation (u 1) < supCoordValuation S.projectedUnitValuation u := hLowLt ▸ hU0Lt
+  have h23 : S.projectedUnitValuation (u 2 + u 3) < supCoordValuation S.projectedUnitValuation u := by
     have e : u 2 + u 3 = -(u 0 + u 1) := by
       have := hu.eq; simp only [Fin.sum_univ_four] at this; linear_combination this
     rw [e, Valuation.map_neg, hSumEq]; exact hOneAdd
-  have hSupEq : (Finset.univ.sup fun i => S.projectedUnitValuation (u i)) = maxCoordValuation S.projectedUnitValuation u := rfl
+  have hSupEq : (Finset.univ.sup fun i => S.projectedUnitValuation (u i)) = supCoordValuation S.projectedUnitValuation u := rfl
   rw [hSupEq] at hiZeroMax
-  have hU2U3Max : S.projectedUnitValuation (u 2) = maxCoordValuation S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 3) = maxCoordValuation S.projectedUnitValuation u := by
+  have hU2U3Max : S.projectedUnitValuation (u 2) = supCoordValuation S.projectedUnitValuation u ∧ S.projectedUnitValuation (u 3) = supCoordValuation S.projectedUnitValuation u := by
     fin_cases i0 <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue] at hiZeroMax
     · exact absurd hiZeroMax (ne_of_gt hU0Lt)
     · exact absurd hiZeroMax (ne_of_gt hOneAdd)
@@ -950,13 +950,13 @@ theorem base_witness_of_nonconstant_residue (hL : Loc) {K F : Type} [Field K] [I
       rw [e, S.projectedUnitValuation.map_add_eq_of_lt_left (by rw [Valuation.map_neg, ← hiZeroMax]; exact h23),
         Valuation.map_neg, ← hiZeroMax]
   obtain ⟨hu2, hu3⟩ := hU2U3Max
-  have hMaxNe : maxCoordValuation S.projectedUnitValuation u ≠ 0 := by rw [← hu3]; exact (Valuation.ne_zero_iff _).mpr (hNonzero 3)
-  have hDegreeEq27 : pairMaxRatio S.projectedUnitValuation u = S.projectedUnitValuation (u 1) / maxCoordValuation S.projectedUnitValuation u := by
+  have hMaxNe : supCoordValuation S.projectedUnitValuation u ≠ 0 := by rw [← hu3]; exact (Valuation.ne_zero_iff _).mpr (hNonzero 3)
+  have hDegreeEq27 : pairMaxRatio S.projectedUnitValuation u = S.projectedUnitValuation (u 1) / supCoordValuation S.projectedUnitValuation u := by
     unfold pairMaxRatio; rw [hLowLt, max_self, hu2, hu3, max_self, min_eq_left hOneAdd.le]
   have hom : ∀ i j, logDeriv2 D (u i / u j) = logDeriv2 D (u i) - logDeriv2 D (u j) := fun i j =>
     log_deriv_div9 D (hNonzero i) (hNonzero j)
   have hpp : ∀ i j, pp D S.projectedUnitValuation u i j =
-      S.projectedUnitValuation (u i) * S.projectedUnitValuation (u j) * S.projectedUnitValuation (logDeriv2 D (u i) - logDeriv2 D (u j)) ^ 7 / maxCoordValuation S.projectedUnitValuation u ^ 2 := by
+      S.projectedUnitValuation (u i) * S.projectedUnitValuation (u j) * S.projectedUnitValuation (logDeriv2 D (u i) - logDeriv2 D (u j)) ^ 7 / supCoordValuation S.projectedUnitValuation u ^ 2 := by
     intro i j; unfold pp; rw [hom, map_mul, map_mul, map_pow]
   set x := S.projectedUnitValuation (logDeriv2 D (u 0) - logDeriv2 D (u 1)) with hx
   set y := S.projectedUnitValuation (logDeriv2 D (u 2) - logDeriv2 D (u 3)) with hy
@@ -978,7 +978,7 @@ theorem base_witness_of_nonconstant_residue (hL : Loc) {K F : Type} [Field K] [I
     have e : logDeriv2 D (u i) - logDeriv2 D (u j) =
         (logDeriv2 D (u i) - logDeriv2 D (u 3)) - (logDeriv2 D (u j) - logDeriv2 D (u 3)) := by ring
     rw [e]; exact S.projectedUnitValuation.map_sub_le (hDiffLeQ i) (hDiffLeQ j)
-  have hProdCond : ∀ i j, S.projectedUnitValuation (u i) * S.projectedUnitValuation (u j) = S.projectedUnitValuation (u 1) * maxCoordValuation S.projectedUnitValuation u →
+  have hProdCond : ∀ i j, S.projectedUnitValuation (u i) * S.projectedUnitValuation (u j) = S.projectedUnitValuation (u 1) * supCoordValuation S.projectedUnitValuation u →
       pp D S.projectedUnitValuation u i j = pairMaxRatio S.projectedUnitValuation u * S.projectedUnitValuation (logDeriv2 D (u i) - logDeriv2 D (u j)) ^ 7 := by
     intro i j h
     rw [hpp, h, hDegreeEq27, mul_div_right_comm, sq, mul_div_mul_right _ _ hMaxNe]
@@ -990,7 +990,7 @@ theorem base_witness_of_nonconstant_residue (hL : Loc) {K F : Type} [Field K] [I
     le_max_of_le_left (le_max_left _ _)
   have hPp23Le : pp D S.projectedUnitValuation u 2 3 ≤ max (pairValuationMax D S.projectedUnitValuation u) (pairMaxRatio S.projectedUnitValuation u * Q ^ 7) :=
     le_max_of_le_left (le_max_right _ _)
-  have hbc : ∀ i j, S.projectedUnitValuation (u i) * S.projectedUnitValuation (u j) = S.projectedUnitValuation (u 1) * maxCoordValuation S.projectedUnitValuation u →
+  have hbc : ∀ i j, S.projectedUnitValuation (u i) * S.projectedUnitValuation (u j) = S.projectedUnitValuation (u 1) * supCoordValuation S.projectedUnitValuation u →
       pp D S.projectedUnitValuation u i j ≤ max (pairValuationMax D S.projectedUnitValuation u) (pairMaxRatio S.projectedUnitValuation u * Q ^ 7) := by
     intro i j h
     rw [hProdCond i j h]
@@ -1090,7 +1090,7 @@ theorem witness_le_of_no_pair_cancellation (hL : Loc) {K F : Type} [Field K] [Is
     (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hF0 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hF : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d))
     (hLogHeight7 : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u) (hnn : pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u)
-    (hLowLt : S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1)) (hU0Lt : S.projectedUnitValuation (u 0) < maxCoordValuation S.projectedUnitValuation u)
+    (hLowLt : S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1)) (hU0Lt : S.projectedUnitValuation (u 0) < supCoordValuation S.projectedUnitValuation u)
     (hres : ∀ c : K, ¬ S.projectedUnitValuation (u 0 / u 1 - algebraMap K F c) < 1) (d : S.Dir) (hd : ¬ S.w d (u 0 + u 1) < S.w d (u 1)) :
     S.w d ((logDeriv2 D (u 1 / u 3) ^ 7 * ((u 0 + u 1) / u 3) ^ 2) ^ 14) ≤ pairingGrowth D (S.w d) (S.δ d) u := by
   obtain ⟨-, h3, h2, hom, -, -⟩ :=
@@ -1124,7 +1124,7 @@ theorem witness_le_of_no_pair_cancellation (hL : Loc) {K F : Type} [Field K] [Is
     · have h' := (S.w d).map_add_eq_of_lt_left h
       rw [he, Valuation.map_neg] at h'
       exact hSumLt12.ne h'
-  have hA : maxCoordValuation (S.w d) u = S.w d (u 3) := by
+  have hA : supCoordValuation (S.w d) u = S.w d (u 3) := by
     apply le_antisymm
     · apply Finset.sup_le
       intro i _
@@ -1478,7 +1478,7 @@ theorem half_symbol_lower_of_cancellation (hL : Loc) {K F : Type} [Field K] [IsA
     (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hF0 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hF : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d))
     (hLogHeight7 : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u) (hnn : pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u)
-    (hLowLt : S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1)) (hU0Lt : S.projectedUnitValuation (u 0) < maxCoordValuation S.projectedUnitValuation u)
+    (hLowLt : S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1)) (hU0Lt : S.projectedUnitValuation (u 0) < supCoordValuation S.projectedUnitValuation u)
     (hres : ∀ c : K, ¬ S.projectedUnitValuation (u 0 / u 1 - algebraMap K F c) < 1) (d : S.Dir) (hd : S.w d (u 0 + u 1) < S.w d (u 1)) :
     S.w d (u 1) * S.w d (logDeriv2 D (u 1 / u 3)) ^ 2 ≤
       S.w d (u 0 + u 1) * S.w d (halfSymbol D (S.δ d) (u 1 / u 3) ((u 0 + u 1) / u 3)) ^ 2 := by
@@ -1505,8 +1505,8 @@ theorem half_symbol_lower_of_cancellation (hL : Loc) {K F : Type} [Field K] [IsA
     have := hu.eq; rw [Fin.sum_univ_four] at this; linear_combination this
   have hBlockNe2 : S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le hSpecAux2)
   have hla : logDeriv2 D (u 1 / u 3) ≠ 0 := fun e => hBlockNe2 (by rw [e, map_zero])
-  have hMaxSwap : maxCoordValuation S.projectedUnitValuation (u ∘ ⇑(Equiv.swap (0 : Fin 4) 2)) = maxCoordValuation S.projectedUnitValuation u := by
-    unfold maxCoordValuation
+  have hMaxSwap : supCoordValuation S.projectedUnitValuation (u ∘ ⇑(Equiv.swap (0 : Fin 4) 2)) = supCoordValuation S.projectedUnitValuation u := by
+    unfold supCoordValuation
     apply le_antisymm
     · exact Finset.sup_le fun i _ => Finset.le_sup (f := fun i => S.projectedUnitValuation (u i)) (Finset.mem_univ _)
     · refine Finset.sup_le fun i _ => ?_
@@ -1540,7 +1540,7 @@ theorem half_symbol_lower_of_cancellation (hL : Loc) {K F : Type} [Field K] [IsA
   have hFormLt : S.projectedUnitValuation (quadraticSymbol D S.δ0 q0 (-u 1 / u 3) (-u 0 / u 3)) < S.projectedUnitValuation (logDeriv2 D (u 1 / u 3)) ^ 2 := by
     by_contra hc
     push Not at hc
-    have hnA : maxCoordValuation S.projectedUnitValuation u ≠ 0 := by rw [← hBlockLt]; exact hw0 2
+    have hnA : supCoordValuation S.projectedUnitValuation u ≠ 0 := by rw [← hBlockLt]; exact hw0 2
     have hFormNe : S.projectedUnitValuation (quadraticSymbol D S.δ0 q0 (-u 1 / u 3) (-u 0 / u 3)) ≠ 0 :=
       ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr (pow_ne_zero 2 hBlockNe2)) hc)
     obtain ⟨xa, valIdx, hxaEq⟩ := exists_eq_mk _ (hw0 1)
@@ -1736,7 +1736,7 @@ theorem witness_le_of_half_symbol_lower (hL : Loc) {K F : Type} [Field K] [IsAlg
     (q : S.Dir → F → F) (hB : ∃ t, IsDerivativeControlParameter2 S t) (hF0 : QuadraticCorrectionBounds S.projectedUnitValuation S.δ0 q0)
     (hF : ∀ d, QuadraticCorrectionBounds (S.w d) (S.δ d) (q d))
     (hLogHeight7 : AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 u) (hnn : pairValuationMax D S.projectedUnitValuation u < pairValuationSup D S.projectedUnitValuation u)
-    (hLowLt : S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1)) (hU0Lt : S.projectedUnitValuation (u 0) < maxCoordValuation S.projectedUnitValuation u)
+    (hLowLt : S.projectedUnitValuation (u 0) = S.projectedUnitValuation (u 1)) (hU0Lt : S.projectedUnitValuation (u 0) < supCoordValuation S.projectedUnitValuation u)
     (hres : ∀ c : K, ¬ S.projectedUnitValuation (u 0 / u 1 - algebraMap K F c) < 1) (d : S.Dir) (hd : S.w d (u 0 + u 1) < S.w d (u 1))
     (hWeightLe21 : S.w d (u 1) * S.w d (logDeriv2 D (u 1 / u 3)) ^ 2 ≤
       S.w d (u 0 + u 1) * S.w d (halfSymbol D (S.δ d) (u 1 / u 3) ((u 0 + u 1) / u 3)) ^ 2) :
@@ -1759,11 +1759,11 @@ theorem witness_le_of_half_symbol_lower (hL : Loc) {K F : Type} [Field K] [IsAlg
     · rw [Valuation.map_add_eq_of_lt_right _ h] at hlt; exact absurd hlt (lt_irrefl _)
     · exact h
     · rw [Valuation.map_add_eq_of_lt_left _ h] at hlt; exact absurd (hlt.trans h) (lt_irrefl _)
-  have hnA : maxCoordValuation (S.w d) u = S.w d (u 3) := by
+  have hnA : supCoordValuation (S.w d) u = S.w d (u 3) := by
     apply le_antisymm
-    · unfold maxCoordValuation; apply Finset.sup_le; intro i _
+    · unfold supCoordValuation; apply Finset.sup_le; intro i _
       fin_cases i <;> simp [hU0EqU1, hU2EqU3, hU1LtU3.le]
-    · unfold maxCoordValuation; exact Finset.le_sup (f := fun i => S.w d (u i)) (Finset.mem_univ 3)
+    · unfold supCoordValuation; exact Finset.le_sup (f := fun i => S.w d (u i)) (Finset.mem_univ 3)
   have hDegreeEq27 : pairMaxRatio (S.w d) u = S.w d (u 1) / S.w d (u 3) := by
     unfold pairMaxRatio; rw [hnA, hU0EqU1, hU2EqU3, max_self, max_self, min_eq_left hU1LtU3.le]
   have hep : pp D (S.w d) u 1 3 ≤ pairValuationSup D (S.w d) u :=
@@ -1802,7 +1802,7 @@ theorem local_to_strict_pairing_gap_case : LocalToStrictPairingGapCase := by
     rintro ⟨X, hXEq14, hXNe10⟩
     exact (local_to_strict_pairing_gap_case.sub_of_dominated_dim_eq u S X hS0.1 hXEq14 hcont hXNe10).1
   have hAll2 : ∀ v : Fin 4 → F, NondegenerateSolution D v → AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 v → pairValuationMax D S.projectedUnitValuation v < pairValuationSup D S.projectedUnitValuation v →
-      S.projectedUnitValuation (v 0) = S.projectedUnitValuation (v 1) → S.projectedUnitValuation (v 0) < maxCoordValuation S.projectedUnitValuation v →
+      S.projectedUnitValuation (v 0) = S.projectedUnitValuation (v 1) → S.projectedUnitValuation (v 0) < supCoordValuation S.projectedUnitValuation v →
       (∀ c : K, ¬ S.projectedUnitValuation (v 0 / v 1 - algebraMap K F c) < 1) →
       S.projectedUnitValuation ((logDeriv2 D (v 1 / v 3) ^ 7 * ((v 0 + v 1) / v 3) ^ 2) ^ 14) = pairingGrowth D S.projectedUnitValuation S.δ0 v ∧
       ∀ d, S.w d ((logDeriv2 D (v 1 / v 3) ^ 7 * ((v 0 + v 1) / v 3) ^ 2) ^ 14) ≤
@@ -1815,10 +1815,10 @@ theorem local_to_strict_pairing_gap_case : LocalToStrictPairingGapCase := by
         (local_to_strict_pairing_gap_case.half_symbol_lower_of_cancellation hL v hWitness S q0 q hB hF0 hF hlv hDegreeOne3 hLowLt hU0Lt hres d hd)
     · exact local_to_strict_pairing_gap_case.witness_le_of_no_pair_cancellation hL v hWitness S q0 q hB hF0 hF hlv hDegreeOne3 hLowLt hU0Lt hres d hd
   have hAll : ∀ v : Fin 4 → F, NondegenerateSolution D v → AuxiliaryValuesBelowRadius D S.projectedUnitValuation S.δ0 q0 v → pairValuationMax D S.projectedUnitValuation v < pairValuationSup D S.projectedUnitValuation v →
-      ¬ LocalConfiguration D S.projectedUnitValuation v → max (S.projectedUnitValuation (v 0)) (S.projectedUnitValuation (v 1)) < maxCoordValuation S.projectedUnitValuation v →
+      ¬ LocalConfiguration D S.projectedUnitValuation v → max (S.projectedUnitValuation (v 0)) (S.projectedUnitValuation (v 1)) < supCoordValuation S.projectedUnitValuation v →
       ∃ X : F, S.projectedUnitValuation X = pairingGrowth D S.projectedUnitValuation S.δ0 v ∧ ∀ d, S.w d X ≤ pairingGrowth D (S.w d) (S.δ d) v := by
     intro v hWitness hlv hDegreeOne3 hN h12
-    by_cases hb : S.projectedUnitValuation (v 0) = S.projectedUnitValuation (v 1) ∧ S.projectedUnitValuation (v 0) < maxCoordValuation S.projectedUnitValuation v ∧
+    by_cases hb : S.projectedUnitValuation (v 0) = S.projectedUnitValuation (v 1) ∧ S.projectedUnitValuation (v 0) < supCoordValuation S.projectedUnitValuation v ∧
         ∀ c : K, ¬ S.projectedUnitValuation (v 0 / v 1 - algebraMap K F c) < 1
     · exact ⟨_, hAll2 v hWitness hlv hDegreeOne3 hb.1 hb.2.1 hb.2.2⟩
     · exact local_to_strict_pairing_gap_case.exists_witness_of_small_regular_pair hL v hWitness S q0 q hB hF0 hF hlv hDegreeOne3 hN h12 hb

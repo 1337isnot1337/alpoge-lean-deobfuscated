@@ -25,9 +25,9 @@ theorem wronskPair_twisted_perm (a u : Fin 4 → F) (σ : Fin 4 → Fin 4) (hu :
 
 theorem maxVal_and_ratio_twist_invariant (w : Valuation F Γ) (a u : Fin 4 → F) (σ τ : Fin 4 → Fin 4) (hστ : ∀ i, σ (τ i) = i)
     (hu : ∀ i, D (u i) = 0) (hw : ∀ i, w (u i) = 1) :
-    maxCoordValuation w (fun k => u k * a (σ k)) = maxCoordValuation w a ∧ normalizedBracketSup D w (fun k => u k * a (σ k)) = normalizedBracketSup D w a := by
+    supCoordValuation w (fun k => u k * a (σ k)) = supCoordValuation w a ∧ normalizedBracketSup D w (fun k => u k * a (σ k)) = normalizedBracketSup D w a := by
   have hUnitMulValEq : ∀ k, w (u k * a (σ k)) = w (a (σ k)) := fun k => by rw [map_mul, hw, one_mul]
-  have hn : maxCoordValuation w (fun k => u k * a (σ k)) = maxCoordValuation w a := by
+  have hn : supCoordValuation w (fun k => u k * a (σ k)) = supCoordValuation w a := by
     apply le_antisymm
     · show (Finset.univ.sup fun i => w (u i * a (σ i))) ≤ _
       apply Finset.sup_le; intro i _; simp only [hUnitMulValEq]; exact coord_valuation_le_max w a _
@@ -95,7 +95,7 @@ theorem exists_twist_perm_of_select (a : Fin 4 → F) (ζ : F) (q : Fin 3 × Boo
   · exact ⟨![1, ζ, 1, ζ], ![2, 1, 0, 3], ![2, 1, 0, 3], by decide, fun i => by fin_cases i <;> simp,
       by funext k; fin_cases k <;> simp [OcticBounds.selectedColumn, OcticBounds.swapPairsIf, OcticBounds.reorderCoordinates, swapPairs3]⟩
 
-theorem maxValuation_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (hc : ∀ i, c i ≠ 0) : maxCoordValuation w c ≠ 0 :=
+theorem maxValuation_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (hc : ∀ i, c i ≠ 0) : supCoordValuation w c ≠ 0 :=
   ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (hc 0))) (coord_valuation_le_max w c 0))
 
 theorem ratio_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (s : OcticBounds.NondegenerateSolution D c) : normalizedBracketSup D w c ≠ 0 := by

@@ -559,15 +559,15 @@ theorem swap_pairs_involutive (f : Fin 4 → F) : swapPairs3 (swapPairs3 f) = f 
 theorem swap_pairs_comp_perm (u : Fin 4 → F) (τ : Perm (Fin 4)) : swapPairs3 (u ∘ τ) = u ∘ ⇑(τ * swapPairs2) := by
   rw [swap_pairs_eq_comp_perm, Perm.coe_mul]; rfl
 
-theorem valuation_coord_le_sup (w : Valuation F Γ) (f : Fin 4 → F) (i : Fin 4) : w (f i) ≤ maxCoordValuation w f :=
+theorem valuation_coord_le_sup (w : Valuation F Γ) (f : Fin 4 → F) (i : Fin 4) : w (f i) ≤ supCoordValuation w f :=
   Finset.le_sup (f := fun j => w (f j)) (Finset.mem_univ i)
 
-theorem exists_coordinate_eq_sup (w : Valuation F Γ) (f : Fin 4 → F) : ∃ i, maxCoordValuation w f = w (f i) := by
+theorem exists_coordinate_eq_sup (w : Valuation F Γ) (f : Fin 4 → F) : ∃ i, supCoordValuation w f = w (f i) := by
   obtain ⟨i, -, h⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun j => w (f j))
   exact ⟨i, h⟩
 
 theorem coordinate_sup_comp_perm (w : Valuation F Γ) (f : Fin 4 → F) (τ : Perm (Fin 4)) :
-    maxCoordValuation w (f ∘ τ) = maxCoordValuation w f := by
+    supCoordValuation w (f ∘ τ) = supCoordValuation w f := by
   apply le_antisymm
   · exact Finset.sup_le fun i _ => valuation_coord_le_sup w f (τ i)
   · refine Finset.sup_le fun i _ => ?_
@@ -575,7 +575,7 @@ theorem coordinate_sup_comp_perm (w : Valuation F Γ) (f : Fin 4 → F) (τ : Pe
     simpa using this
 
 theorem coordinate_sup_eq_second_or_fourth {w : Valuation F Γ} {b : Fin 4 → F} (hFirstLe12 : w (b 0) ≤ w (b 1))
-    (h23 : w (b 2) ≤ w (b 3)) : maxCoordValuation w b = w (b 1) ∨ maxCoordValuation w b = w (b 3) := by
+    (h23 : w (b 2) ≤ w (b 3)) : supCoordValuation w b = w (b 1) ∨ supCoordValuation w b = w (b 3) := by
   obtain ⟨i, hi⟩ := exists_coordinate_eq_sup w b
   match i, hi with
   | 0, hi => exact Or.inl (le_antisymm (hi.trans_le hFirstLe12) (valuation_coord_le_sup w b 1))
@@ -598,7 +598,7 @@ structure LocalValuationTransfer (D : Derivation K F F) (w v : Valuation F Γ) (
   hSevenOne : w 7 = 1
   ne : ∀ i, u i ≠ 0
   off : ∀ i j, i ≠ j → u i + u j ≠ 0
-  assign : ∀ i, secondaryOrder (v (u i)) - secondaryOrder (maxCoordValuation v u) = 0 ∨ 7 ≤ secondaryOrder (v (u i)) - secondaryOrder (maxCoordValuation v u)
+  assign : ∀ i, secondaryOrder (v (u i)) - secondaryOrder (supCoordValuation v u) = 0 ∨ 7 ≤ secondaryOrder (v (u i)) - secondaryOrder (supCoordValuation v u)
 
 section
 variable [CharZero F] {w v : Valuation F Γ} {δ : F → F} {t : F} {u : Fin 4 → F}
@@ -674,10 +674,10 @@ theorem LocalValuationTransfer.valuation_add_eq_right_of_lt2 (E : LocalValuation
     apply hOrderNeAC
     rw [← ha', ← h1, hOrderAddEq, hValAddEqRight]
 
-theorem LocalValuationTransfer.order_sup_le_order_coord (E : LocalValuationTransfer D w v δ t u) (i : Fin 4) : secondaryOrder (maxCoordValuation v u) ≤ secondaryOrder (v (u i)) := by
+theorem LocalValuationTransfer.order_sup_le_order_coord (E : LocalValuationTransfer D w v δ t u) (i : Fin 4) : secondaryOrder (supCoordValuation v u) ≤ secondaryOrder (v (u i)) := by
   rcases E.assign i with h | h <;> omega
 
-theorem LocalValuationTransfer.exists_coordinate_order_eq_sup_order (E : LocalValuationTransfer D w v δ t u) : ∃ j, secondaryOrder (maxCoordValuation v u) = secondaryOrder (v (u j)) := by
+theorem LocalValuationTransfer.exists_coordinate_order_eq_sup_order (E : LocalValuationTransfer D w v δ t u) : ∃ j, secondaryOrder (supCoordValuation v u) = secondaryOrder (v (u j)) := by
   obtain ⟨j, hj⟩ := exists_coordinate_eq_sup v u; exact ⟨j, by rw [hj]⟩
 
 theorem permuted_coordinate_mem_generators {δ : F → F} {b : Fin 4 → F} {τ : Perm (Fin 4)} (hb : b = u ∘ τ) (i : Fin 4) :
@@ -685,12 +685,12 @@ theorem permuted_coordinate_mem_generators {δ : F → F} {b : Fin 4 → F} {τ 
   rw [hb]; exact coordinate_mem_generators (τ i)
 
 theorem LocalValuationTransfer.permuted_coord_order_bounds (E : LocalValuationTransfer D w v δ t u) {b : Fin 4 → F} {τ : Perm (Fin 4)} (hb : b = u ∘ τ)
-    (i : Fin 4) : b i ≠ 0 ∧ secondaryOrder (maxCoordValuation v u) ≤ secondaryOrder (v (b i)) ∧
-      (secondaryOrder (v (b i)) - secondaryOrder (maxCoordValuation v u) = 0 ∨ 7 ≤ secondaryOrder (v (b i)) - secondaryOrder (maxCoordValuation v u)) := by
+    (i : Fin 4) : b i ≠ 0 ∧ secondaryOrder (supCoordValuation v u) ≤ secondaryOrder (v (b i)) ∧
+      (secondaryOrder (v (b i)) - secondaryOrder (supCoordValuation v u) = 0 ∨ 7 ≤ secondaryOrder (v (b i)) - secondaryOrder (supCoordValuation v u)) := by
   subst hb; exact ⟨E.ne _, E.order_sup_le_order_coord (τ i), E.assign (τ i)⟩
 
 theorem LocalValuationTransfer.order_eq_sup_order_of_maximal (E : LocalValuationTransfer D w v δ t u) {b : Fin 4 → F} {τ : Perm (Fin 4)} (hb : b = u ∘ τ)
-    {j : Fin 4} (hj : ∀ i, w (b i) ≤ w (b j)) : secondaryOrder (v (b j)) = secondaryOrder (maxCoordValuation v u) := by
+    {j : Fin 4} (hj : ∀ i, w (b i) ≤ w (b j)) : secondaryOrder (v (b j)) = secondaryOrder (supCoordValuation v u) := by
   obtain ⟨k, hk⟩ := E.exists_coordinate_order_eq_sup_order
   have h1 : secondaryOrder (v (b j)) ≤ secondaryOrder (v (b (τ.symm k))) :=
     E.order_ge_of_valuation_le2 (permuted_coordinate_mem_generators hb _) (permuted_coordinate_mem_generators hb _) (E.permuted_coord_order_bounds hb _).1 (E.permuted_coord_order_bounds hb _).1 (hj _)
@@ -718,13 +718,13 @@ theorem hDegreeLe5 {v : Valuation F Γ} {δ : F → F} {t : F} (H : Loc D v δ t
     _ = (v t)⁻¹ := by rw [mul_comm (v g * v h), mul_div_assoc, div_self hgh, mul_one]
 
 theorem LocalValuationTransfer.second_fourth_order_eq_of_maximal (E : LocalValuationTransfer D w v δ t u) (τ : Perm (Fin 4)) {b : Fin 4 → F} (hb : b = u ∘ τ)
-    {L Θ : Γ} (hFirstLe12 : w (b 0) ≤ w (b 1)) (h3 : w (b 3) = maxCoordValuation w b) (hH : LocalRadiusBounds D w δ b Θ)
+    {L Θ : Γ} (hFirstLe12 : w (b 0) ≤ w (b 1)) (h3 : w (b 3) = supCoordValuation w b) (hH : LocalRadiusBounds D w δ b Θ)
     (hΘ : Θ ≠ 0) (hThetaOrder2 : secondaryOrder Θ = 0) (hL : w (lam D b) = L) (hLOrder2 : secondaryOrder L = 0) (hLNe9 : L ≠ 0) :
     secondaryOrder (v (b 1)) = secondaryOrder (v (b 3)) := by
   have hMem222 : ∀ i, b i ∈ permutedTestList D δ u := permuted_coordinate_mem_generators hb
   have bne : ∀ i, b i ≠ 0 := fun i => (E.permuted_coord_order_bounds hb i).1
   have hShiftInv7 : ∀ i, SameValuationOrder w v (b i) := fun i => E.same_order_of_mem_generators (hMem222 i)
-  have hThirdOrder : secondaryOrder (v (b 3)) = secondaryOrder (maxCoordValuation v u) := E.order_eq_sup_order_of_maximal hb (j := 3) (fun i => h3 ▸ valuation_coord_le_sup w b i)
+  have hThirdOrder : secondaryOrder (v (b 3)) = secondaryOrder (supCoordValuation v u) := E.order_eq_sup_order_of_maximal hb (j := 3) (fun i => h3 ▸ valuation_coord_le_sup w b i)
   have h13 : secondaryOrder (v (b 3)) ≤ secondaryOrder (v (b 1)) :=
     E.order_ge_of_valuation_le2 (hMem222 1) (hMem222 3) (bne 1) (bne 3) (h3 ▸ valuation_coord_le_sup w b 1)
   have hValEq61 : secondaryOrder (v (b 1)) ≤ secondaryOrder (v (b 0)) := E.order_ge_of_valuation_le2 (hMem222 0) (hMem222 1) (bne 0) (bne 1) hFirstLe12
@@ -772,7 +772,7 @@ theorem LocalValuationTransfer.second_fourth_order_eq_of_maximal (E : LocalValua
 
 theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalValuationTransfer D w v δ t u) (τ : Perm (Fin 4)) {b : Fin 4 → F} (hb : b = u ∘ τ)
     {L Θ : Γ} (hFirstLe12 : w (b 0) ≤ w (b 1)) (h23 : w (b 2) ≤ w (b 3))
-    (hS : w (b 0 + b 1) < maxCoordValuation w b) (hsum : w (b 2 + b 3) = w (b 0 + b 1))
+    (hS : w (b 0 + b 1) < supCoordValuation w b) (hsum : w (b 2 + b 3) = w (b 0 + b 1))
     (hH : LocalRadiusBounds D w δ b Θ) (hFiltrationShift : LocalRadiusBounds D w δ (swapPairs3 b) Θ) (hΘ : Θ ≠ 0) (hThetaOrder2 : secondaryOrder Θ = 0)
     (hL : w (lam D b) = L) (hL' : w (lam D (swapPairs3 b)) = L) (hLNe9 : L ≠ 0) (hLOrder2 : secondaryOrder L = 0) :
     secondaryOrder (w (b 1 / b 3)) = 0 ∧ 0 ≤ secondaryOrder (hTripleLeQuadruple D w δ b) ∧
@@ -792,19 +792,19 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
   have hA : secondaryOrder (v (b 1)) = secondaryOrder (v (b 3)) := by
     rcases coordinate_sup_eq_second_or_fourth hFirstLe12 h23 with h | h
     · have hb' : swapPairs3 b = u ∘ ⇑(τ * swapPairs2) := by rw [hb, swap_pairs_comp_perm]
-      have hn : maxCoordValuation w (swapPairs3 b) = maxCoordValuation w b := by rw [swap_pairs_eq_comp_perm, coordinate_sup_comp_perm]
+      have hn : supCoordValuation w (swapPairs3 b) = supCoordValuation w b := by rw [swap_pairs_eq_comp_perm, coordinate_sup_comp_perm]
       have h' := E.second_fourth_order_eq_of_maximal (τ * swapPairs2) hb' (L := L)  (Θ := Θ) h23 (by rw [hn]; exact h.symm) hFiltrationShift hΘ
         hThetaOrder2 hL' hLOrder2 hLNe9
       exact h'.symm
     · exact E.second_fourth_order_eq_of_maximal τ hb hFirstLe12 h.symm hH hΘ hThetaOrder2 hL hLOrder2 hLNe9
-  have hOrderEqUnit : secondaryOrder (v (b 1)) = secondaryOrder (maxCoordValuation v u) := by
+  have hOrderEqUnit : secondaryOrder (v (b 1)) = secondaryOrder (supCoordValuation v u) := by
     rcases coordinate_sup_eq_second_or_fourth hFirstLe12 h23 with h | h
     · exact E.order_eq_sup_order_of_maximal hb (j := 1) (fun i => h ▸ valuation_coord_le_sup w b i)
     · rw [hA]; exact E.order_eq_sup_order_of_maximal hb (j := 3) (fun i => h ▸ valuation_coord_le_sup w b i)
-  have hThirdOrder : secondaryOrder (v (b 3)) = secondaryOrder (maxCoordValuation v u) := by rw [← hA]; exact hOrderEqUnit
+  have hThirdOrder : secondaryOrder (v (b 3)) = secondaryOrder (supCoordValuation v u) := by rw [← hA]; exact hOrderEqUnit
   have hValEq61 : secondaryOrder (v (b 1)) ≤ secondaryOrder (v (b 0)) := E.order_ge_of_valuation_le2 (hMem222 0) (hMem222 1) (bne 0) (bne 1) hFirstLe12
-  obtain ⟨m, hm⟩ : ∃ m : ℕ, (m : ℤ) = secondaryOrder (v (b 0)) - secondaryOrder (maxCoordValuation v u) :=
-    ⟨(secondaryOrder (v (b 0)) - secondaryOrder (maxCoordValuation v u)).toNat, Int.toNat_of_nonneg (by omega)⟩
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, (m : ℤ) = secondaryOrder (v (b 0)) - secondaryOrder (supCoordValuation v u) :=
+    ⟨(secondaryOrder (v (b 0)) - secondaryOrder (supCoordValuation v u)).toNat, Int.toNat_of_nonneg (by omega)⟩
   have hZeroOrSevenLe : m = 0 ∨ 7 ≤ m := by have := (E.permuted_coord_order_bounds hb 0).2.2; omega
   have hom : secondaryOrder (v (b 0 / b 1)) = m := by rw [norm_order_div v (bne 0) (bne 1), hOrderEqUnit, hm]
   have hOrderRatioEqM : secondaryOrder (w (b 0 / b 1)) = m := by
@@ -858,10 +858,10 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
   have Ha : secondaryOrder (w (b 1 / b 3)) = 0 := by
     rw [show secondaryOrder (w (b 1 / b 3)) = secondaryOrder (v (b 1 / b 3)) from (hShiftInv7 1).div6 (hShiftInv7 3),
       norm_order_div v (bne 1) (bne 3), hA, sub_self]
-  have hMaxOfFirstLt : w (b 0) < w (b 1) → maxCoordValuation w b = w (b 3) ∧ w (b 2) = w (b 3) := by
+  have hMaxOfFirstLt : w (b 0) < w (b 1) → supCoordValuation w b = w (b 3) ∧ w (b 2) = w (b 3) := by
     intro h
     have e1 : w (b 0 + b 1) = w (b 1) := Valuation.map_add_eq_of_lt_right w h
-    have hn : maxCoordValuation w b = w (b 3) := by
+    have hn : supCoordValuation w b = w (b 3) := by
       rcases coordinate_sup_eq_second_or_fourth hFirstLe12 h23 with h' | h'
       · rw [e1, h'] at hS; exact absurd hS (lt_irrefl _)
       · exact h'
@@ -873,12 +873,12 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
     rw [e1, hn, hsum] at hS
     exact lt_irrefl _ hS
   have hOrderNonneg7 : 0 ≤ secondaryOrder (hTripleLeQuadruple D w δ b) := by
-    obtain ⟨j, hj, hOrderBound21⟩ : ∃ j, maxCoordValuation w b = w (b j) ∧ secondaryOrder (v (b j)) = secondaryOrder (maxCoordValuation v u) := by
+    obtain ⟨j, hj, hOrderBound21⟩ : ∃ j, supCoordValuation w b = w (b j) ∧ secondaryOrder (v (b j)) = secondaryOrder (supCoordValuation v u) := by
       rcases coordinate_sup_eq_second_or_fourth hFirstLe12 h23 with h | h
       · exact ⟨1, h, hOrderEqUnit⟩
       · exact ⟨3, h, hThirdOrder⟩
     have key : ∀ c : F, (c = 0 ∨ c = 1 / 7) → (0 < m → c = 1 / 7) →
-        0 ≤ secondaryOrder (w (b 0 * b 1 * mixedQuadraticCorrection D δ b c ^ 4) / maxCoordValuation w b ^ 2) := by
+        0 ≤ secondaryOrder (w (b 0 * b 1 * mixedQuadraticCorrection D δ b c ^ 4) / supCoordValuation w b ^ 2) := by
       intro c hc hIndexEq24
       rw [hj, ← map_pow, ← map_div₀]
       have hvc : v c ≤ 1 := by rcases hc with rfl | rfl; exact hValZeroLeOne; exact hValSeventhEqOne.le
@@ -927,7 +927,7 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
       · have := E.neg_one_le_order_of_le_inv hDerivRatioBound h0; push_cast; omega
   have hNonnegOfEqual : w (b 2) = w (b 3) → 0 ≤ secondaryOrder (derivativeFourthPowerValue D w b) := by
     intro hPairSum2
-    have h2n : secondaryOrder (v (b 2)) = secondaryOrder (maxCoordValuation v u) := by
+    have h2n : secondaryOrder (v (b 2)) = secondaryOrder (supCoordValuation v u) := by
       have := congrArg secondaryOrder hPairSum2
       rw [show secondaryOrder (w (b 2)) = secondaryOrder (v (b 2)) from hShiftInv7 2,
         show secondaryOrder (w (b 3)) = secondaryOrder (v (b 3)) from hShiftInv7 3] at this
@@ -969,7 +969,7 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
     have mpos : 0 < m := by omega
     have hFirstLt := hlt mpos
     obtain ⟨hn3, hPairSum2⟩ := hMaxOfFirstLt hFirstLt
-    have h2n : secondaryOrder (v (b 2)) = secondaryOrder (maxCoordValuation v u) := by
+    have h2n : secondaryOrder (v (b 2)) = secondaryOrder (supCoordValuation v u) := by
       have := congrArg secondaryOrder hPairSum2
       rw [show secondaryOrder (w (b 2)) = secondaryOrder (v (b 2)) from hShiftInv7 2,
         show secondaryOrder (w (b 3)) = secondaryOrder (v (b 3)) from hShiftInv7 3] at this
@@ -1162,13 +1162,13 @@ theorem quadrilateral_approximation_bound : DirectionalOrderEstimates := by
       assign := fun i => by have := hThetaData v hNegPoly ⟨t, ht⟩ i; exact this }
   obtain ⟨τ, hB, hFirstLe12, h23, hPermBound, hPermWeight, -⟩ := sort_pairs_spec (S.w d) u
   have hCoordSumZero : u 0 + u 1 + u 2 + u 3 = 0 := by rw [← Fin.sum_univ_four]; exact hu.eq
-  have hnB : maxCoordValuation (S.w d) (orderWithinPairs (S.w d) u) = maxCoordValuation (S.w d) u := by rw [hB, coordinate_sup_comp_perm]
-  have hnA : maxCoordValuation (S.w d) (swapPairs3 (orderWithinPairs (S.w d) u)) = maxCoordValuation (S.w d) u := by
+  have hnB : supCoordValuation (S.w d) (orderWithinPairs (S.w d) u) = supCoordValuation (S.w d) u := by rw [hB, coordinate_sup_comp_perm]
+  have hnA : supCoordValuation (S.w d) (swapPairs3 (orderWithinPairs (S.w d) u)) = supCoordValuation (S.w d) u := by
     rw [swap_pairs_eq_comp_perm, coordinate_sup_comp_perm, hnB]
   have hsB : S.w d (orderWithinPairs (S.w d) u 2 + orderWithinPairs (S.w d) u 3) =
       S.w d (orderWithinPairs (S.w d) u 0 + orderWithinPairs (S.w d) u 1) := by
     rw [hPermBound, hPermWeight, show u 2 + u 3 = -(u 0 + u 1) by linear_combination hCoordSumZero, Valuation.map_neg]
-  have hSB : S.w d (orderWithinPairs (S.w d) u 0 + orderWithinPairs (S.w d) u 1) < maxCoordValuation (S.w d) (orderWithinPairs (S.w d) u) := by
+  have hSB : S.w d (orderWithinPairs (S.w d) u 0 + orderWithinPairs (S.w d) u 1) < supCoordValuation (S.w d) (orderWithinPairs (S.w d) u) := by
     rw [hPermBound, hnB]; exact hS
   have hLamWeightEq : S.w d (lam D (swapPairs3 (orderWithinPairs (S.w d) u))) = L := by
     have hNonzero : orderWithinPairs (S.w d) u 1 / orderWithinPairs (S.w d) u 3 ≠ 0 := by

@@ -30,7 +30,7 @@ theorem maxWronsk_eq_kernel_mul_max [CharZero F] {b : Fin 4 → F} (s : OcticBou
   have hm1 : max (v (b 0)) (v (b 1)) ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 (hWitness 0)) (le_max_left _ _))
   have hMaxNe13 : max (v (b 2)) (v (b 3)) ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 (hWitness 2)) (le_max_left _ _))
   have hN := maxValuation_eq_max_four v b
-  have hMaxNeZero : maxCoordValuation v b ≠ 0 := by rw [hN]; exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 hm1) (le_max_left _ _))
+  have hMaxNeZero : supCoordValuation v b ≠ 0 := by rw [hN]; exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 hm1) (le_max_left _ _))
   have hMinNeZero : min (max (v (b 0)) (v (b 1))) (max (v (b 2)) (v (b 3))) ≠ 0 := by
     rcases min_choice (max (v (b 0)) (v (b 1))) (max (v (b 2)) (v (b 3))) with h | h <;> rw [h] <;> assumption
   rw [OcticBounds.pairNormalizedMinorBound, normalized_max_eq_max_div_coord_sq, pairMaxRatio, div_sq_div_div_eq _ _ _ hMinNeZero hMaxNeZero, hN, min_mul_max, div_mul_cancel₀ _ (mul_ne_zero hm1 hMaxNe13)]

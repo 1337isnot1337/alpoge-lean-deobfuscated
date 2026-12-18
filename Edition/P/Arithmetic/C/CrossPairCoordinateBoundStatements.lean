@@ -13,17 +13,17 @@ def IsActiveIndex {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation
     (u : Fin 4 → F) (k : Fin 4) : Prop :=
   ∃ (σ : Equiv.Perm (Fin 4)) (E : F), σ 0 = k ∧ IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E ∧ nu2 w (u ∘ σ) E = pairingGrowth D w δ u
 
-def LowPairAttainment : Prop := Loc → Val fun D u w δ q => w (u 0) < maxCoordValuation w u → w (u 1) < maxCoordValuation w u → IsActiveIndex D w δ q u 0 →
+def LowPairAttainment : Prop := Loc → Val fun D u w δ q => w (u 0) < supCoordValuation w u → w (u 1) < supCoordValuation w u → IsActiveIndex D w δ q u 0 →
   (pp D w u 0 1 * pp D w u 1 3) ^ 7 = pairingGrowth D w δ u
-def AttainmentTransfer : Prop := Loc → Val fun D u w δ q => pairValuationMax D w u < pairValuationSup D w u → w (u 0) = maxCoordValuation w u →
+def AttainmentTransfer : Prop := Loc → Val fun D u w δ q => pairValuationMax D w u < pairValuationSup D w u → w (u 0) = supCoordValuation w u →
     IsActiveIndex D w δ q u 0 →
   IsActiveIndex D w δ q u 1
 def AdmissiblePairExclusion : Prop := Loc → Val fun D u w δ q => ¬ HasSubmaximalPairing D w u →
     IsActiveIndex D w δ q u 0 → IsActiveIndex D w δ q u 1 →
-  ¬ IsActiveIndex D w δ q u 2 → ¬ IsActiveIndex D w δ q u 3 → w (u 0) = maxCoordValuation w u ∧ w (u 1) = maxCoordValuation w u ∧
-    (w (u 2) = maxCoordValuation w u → w (u 3) = maxCoordValuation w u → w (logDeriv2 D (u 0 / u 1)) < w (logDeriv2 D (u 0 / u 3)))
-def CrossPairBounds : Prop := ForallNondegenerateSolutions fun D u => ∀ w, pairValuationMax D w u < pairValuationSup D w u → w (u 0 + u 1) < maxCoordValuation w u ∧
-  ((∀ i, w (u i) = maxCoordValuation w u) → w (logDeriv2 D (u 0 / u 1)) < w (logDeriv2 D (u 0 / u 3)))
+  ¬ IsActiveIndex D w δ q u 2 → ¬ IsActiveIndex D w δ q u 3 → w (u 0) = supCoordValuation w u ∧ w (u 1) = supCoordValuation w u ∧
+    (w (u 2) = supCoordValuation w u → w (u 3) = supCoordValuation w u → w (logDeriv2 D (u 0 / u 1)) < w (logDeriv2 D (u 0 / u 3)))
+def CrossPairBounds : Prop := ForallNondegenerateSolutions fun D u => ∀ w, pairValuationMax D w u < pairValuationSup D w u → w (u 0 + u 1) < supCoordValuation w u ∧
+  ((∀ i, w (u i) = supCoordValuation w u) → w (logDeriv2 D (u 0 / u 1)) < w (logDeriv2 D (u 0 / u 3)))
 def AuxiliaryBoundsReduction : Prop := LowPairAttainment → AttainmentTransfer → AdmissiblePairExclusion →
     CrossPairBounds → PairIndexGapExclusionReduction
 

@@ -21,16 +21,16 @@ def secondDerivativeTerm : F := deletedRowDerivativeMinor D u (fun i => D (D (u 
 def orderWithinPairs : Fin 4 → F := u ∘ (if w (u 1) < w (u 0) then swap 0 1 else 1 : Perm (Fin 4)) ∘
   (if w (u 3) < w (u 2) then swap 2 3 else 1 : Perm (Fin 4))
 def derivativeFourthPowerValue : Γ := w (u 0 * u 1 * u 3 * quadraticCorrection2 D u (if w (u 0) < w (u 1) then 1 / 7 else 1) ^ 4 / u 2 ^ 3)
-def hTripleLeQuadruple : Γ := w (u 0 * u 1 * mixedQuadraticCorrection D δ u (if w (u 0) < w (u 1) then 1 / 7 else 0) ^ 4) / maxCoordValuation w u ^ 2
+def hTripleLeQuadruple : Γ := w (u 0 * u 1 * mixedQuadraticCorrection D δ u (if w (u 0) < w (u 1) then 1 / 7 else 0) ^ 4) / supCoordValuation w u ^ 2
 def orderedPairBound : Γ := if w (u 2) = w (u 3) then derivativeFourthPowerValue D w (orderWithinPairs w u) else derivativeFourthPowerValue D w (swapPairs3 (orderWithinPairs w u))
 def orderedDeltaFourthPowerValue : Γ := hTripleLeQuadruple D w δ (orderWithinPairs w u)
 def maxSwappedBound : Γ := max (orderedDeltaFourthPowerValue D w δ u) (orderedDeltaFourthPowerValue D w δ (swapPairs3 u))
-def LocalRadiusBounds (Θ : Γ) : Prop := w (u 3) = maxCoordValuation w u → Θ ≤ w (u 1 / u 3) ∧
+def LocalRadiusBounds (Θ : Γ) : Prop := w (u 3) = supCoordValuation w u → Θ ≤ w (u 1 / u 3) ∧
   w ((u 0 + u 1) / u 3) ^ 7 ≤ max (w 2 ^ 7 * Θ ^ 4) (Θ ^ 7) ∧
   w (u 0 / u 1 * normalizedLogDerivRatio D u ^ 7) ≤ max (w 2 ^ 7 * Θ ^ 4 / w (u 1 / u 3) ^ 3) (Θ ^ 7) ∧
   w ((u 0 / u 1) ^ 2 * normalizedHalfSymbol D δ u ^ 14) ≤ max (w 2 ^ 7) (w (u 0 / u 1) ^ 2) ∧
   if w (u 0 + u 1) < w (u 1) then w (u 1 * scaledPairSumHalfSymbol D δ u / lam D u) ^ 2 = Θ * w (u 1 / u 3) else w (u 1 / u 3) = Θ
-def One (L Θ : Γ) : Prop := w (lam D (orderWithinPairs w u)) = L ∧ w (u 0 + u 1) < maxCoordValuation w u ∧
+def One (L Θ : Γ) : Prop := w (lam D (orderWithinPairs w u)) = L ∧ w (u 0 + u 1) < supCoordValuation w u ∧
   LocalRadiusBounds D w δ (orderWithinPairs w u) Θ ∧ LocalRadiusBounds D w δ (swapPairs3 (orderWithinPairs w u)) Θ
 def fourthPowerBaseSet : Set F := base_proof u ∪ {g | (∃ i j, g = logDeriv2 D (u i / u j)) ∨ g = secondDerivativeTerm D u ^ 4 ∨ g = (∏ i, u i) ^ 3}
 def fourthPowerComparisonSet : Set F := boundedLaurentProducts 100 (comparisonList D δ u ++ (Finset.univ : Finset (Perm (Fin 4))).toList.flatMap fun σ =>

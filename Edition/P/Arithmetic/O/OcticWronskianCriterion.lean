@@ -517,7 +517,7 @@ theorem wronskian_criterion2 : OcticMinorNonvanishingAndPlaceRegularity := by
   refine ⟨hDigitCombo, ?_, ?_⟩
   · intro u hu i j hij
     obtain ⟨m, hm⟩ := hmax u
-    have hnA : maxCoordValuation u a = u (a m) :=
+    have hnA : supCoordValuation u a = u (a m) :=
       le_antisymm (Finset.sup_le fun i _ => hm i) (Finset.le_sup (f := fun i => u (a i))
         (Finset.mem_univ m))
     rw [hnA]

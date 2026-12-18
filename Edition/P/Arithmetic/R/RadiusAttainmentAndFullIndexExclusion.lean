@@ -69,8 +69,8 @@ theorem full_index_exclusion_of_cancellation (hD : CrossPairBounds) : FullIndexG
   have back : ∀ x d {a b : F}, (C.S x).w d a = (C.S x).w d b → (C.S x).projectedUnitValuation a = (C.S x).projectedUnitValuation b := fun x d _ _ h =>
     le_antisymm (DirectionalValuationSystem.base_indicator_le_of_direction_le _ d h.le) (DirectionalValuationSystem.base_indicator_le_of_direction_le _ d h.ge)
   have units : ∀ x d, FirstTwoBelowLast ((C.S x).w d) v → ¬ FirstTwoBelowLast (C.S x).projectedUnitValuation v → (C.S x).projectedUnitValuation (v 0) = (C.S x).projectedUnitValuation (v 1) →
-      ∀ i, (C.S x).projectedUnitValuation (v i) = maxCoordValuation (C.S x).projectedUnitValuation v := fun x d o n e i => by
-    have hMaxThree : (C.S x).projectedUnitValuation (v 3) = maxCoordValuation (C.S x).projectedUnitValuation v := valuation_eq_max_iff.2 fun j => DirectionalValuationSystem.base_indicator_le_of_direction_le _ d (valuation_eq_max_iff.1 (o.last_two_eq_max hSigmaProp).2 j)
+      ∀ i, (C.S x).projectedUnitValuation (v i) = supCoordValuation (C.S x).projectedUnitValuation v := fun x d o n e i => by
+    have hMaxThree : (C.S x).projectedUnitValuation (v 3) = supCoordValuation (C.S x).projectedUnitValuation v := valuation_eq_max_iff.2 fun j => DirectionalValuationSystem.base_indicator_le_of_direction_le _ d (valuation_eq_max_iff.1 (o.last_two_eq_max hSigmaProp).2 j)
     have hValEq : (C.S x).projectedUnitValuation (v 1) = (C.S x).projectedUnitValuation (v 3) := le_antisymm (valuation_eq_max_iff.1 hMaxThree 1) (not_lt.1 fun c => n ⟨e ▸ c, c⟩)
     fin_cases i
     exacts [e.trans (hValEq.trans hMaxThree), hValEq.trans hMaxThree, (back x d (o.last_two_eq_max hSigmaProp).1).trans hMaxThree, hMaxThree]
@@ -102,7 +102,7 @@ theorem full_index_exclusion_of_cancellation (hD : CrossPairBounds) : FullIndexG
   have hgNe : g ≠ 0 := by rw [hg]; simp [hOff, v1, v3, ne]
   have start : (C.S x0).w d0 (g ^ 7) = X * (C.S x0).w d0 ((v 3 / v 1) ^ 7) := by
     obtain ⟨τ, t0, t1, t2, hTauThree⟩ : ∃ τ : Equiv.Perm (Fin 4), τ 0 = 2 ∧ τ 1 = 3 ∧ τ 2 = 0 ∧ τ 3 = 1 := by decide
-    have hSumLt : (C.S x0).projectedUnitValuation (v 2 + v 3) < maxCoordValuation (C.S x0).projectedUnitValuation v := by
+    have hSumLt : (C.S x0).projectedUnitValuation (v 2 + v 3) < supCoordValuation (C.S x0).projectedUnitValuation v := by
       rwa [show v 2 + v 3 = -(v 0 + v 1) by linear_combination hSigmaProp.sum_four_eq_zero, Valuation.map_neg]
     have N : LocalConfiguration D (C.S x0).projectedUnitValuation (v ∘ τ) := ⟨by rwa [derivative_bound_comp_perm _ v τ, pairValuationMax, pp_perm _ v τ 0 1, pp_perm _ v τ 2 3, t0, t1, t2, hTauThree, max_comm],
       by simpa [t0, t1, un] using hSumLt, by simpa [t0, t1, hTauThree, un] using hSumLt⟩
@@ -226,7 +226,7 @@ theorem full_index_exclusion_of_cancellation (hD : CrossPairBounds) : FullIndexG
       exact mul_le_one' (pow_le_one₀ zero_le' ((div_le_one₀ (pos _ v1)).2 hAddLe))
         (pow_le_one₀ zero_le' ((div_le_one₀ (pos _ hBlockFirstNe)).2 (not_lt.1 fun c => k ⟨o, c⟩)))
     have un := units x d p.1 o a2
-    have hNormNeZero : maxCoordValuation (C.S x).projectedUnitValuation v ≠ 0 := un 1 ▸ (pos _ v1).ne'
+    have hNormNeZero : supCoordValuation (C.S x).projectedUnitValuation v ≠ 0 := un 1 ▸ (pos _ v1).ne'
     have hBaseEq := pp_le_pair_max (D := D) (C.S x).projectedUnitValuation v 1 3
     rw [← hRadiusPerm x, hg, map_mul, map_mul, map_pow, map_pow, map_pow, map_div₀, map_div₀, un 3, un 1, div_self hNormNeZero, one_pow, mul_one,
       ← pp_eq_valuation_of_maximal_coord (un 3)]

@@ -16,7 +16,7 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F]
 def la (D : Derivation K F F) (a : Fin 4 → F) (i j : Fin 4) : F := derivativeBracket D a i j / (a i * a j)
 
 def logDerivShiftApprox (D : Derivation K F F) (a : Fin 4 → F) (basePoint46 : K) (shifts2 : Fin 4 → K) (w : Valuation F Γ) : Prop :=
-  ∀ i j, w (a i) = maxCoordValuation w a → w (a j) = maxCoordValuation w a →
+  ∀ i j, w (a i) = supCoordValuation w a → w (a j) = supCoordValuation w a →
     w (la D a i j / algebraMap K F basePoint46 - algebraMap K F (shifts2 j - shifts2 i)) < 1
 end
 
@@ -31,7 +31,7 @@ def Statement2.NoSmallSelectedBlock : Prop := ∀ (K F : Type) [Field K] [Field 
 
 def Statement2.BalancedCaseBound : Prop := ∀ (K F : Type) [Field K] [Field F] [CharZero F] [Algebra K F] (D : Derivation K F F)
   (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ζ : F) (X : Γ), w 2 < 1 → ζ ^ 8 = -1 → OcticBounds.NondegenerateSolution D a →
-  OcticBounds.IsSelectionBound D w δ a ζ X → (∀ i, w (a i) = maxCoordValuation w a) →
+  OcticBounds.IsSelectionBound D w δ a ζ X → (∀ i, w (a i) = supCoordValuation w a) →
   OcticBounds.normalizedCubicMinorSup D w δ a ≤ normalizedBracketSup D w a ∧ normalizedBracketSup D w a ^ 2 = X ∧ w ((la D a 0 1 + la D a 2 3) ^ 2) ≤ w 2 * X
 
 def Statement2.Good : Prop := ∀ (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F]
@@ -52,7 +52,7 @@ def Statement2.shiftEighthRootLocated : Prop := ∀ (K F : Type) [NormedField K]
   S.projectedUnitValuation (algebraMap K F basePoint46) ^ 2 = X → shifts2 3 = 0 → shifts2 0 = shifts2 1 + shifts2 2 → (∀ i, ‖shifts2 i‖ ≤ 1) →
   logDerivShiftApprox D a basePoint46 shifts2 S.projectedUnitValuation → (∀ d, logDerivShiftApprox D a basePoint46 shifts2 (S.w d)) →
   (∃ w ∈ gaussValuations K (a 1 / a 3), S.projectedUnitValuation.IsEquiv w) →
-  ‖shifts2 1‖ = 1 ∧ (∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a) ∧
+  ‖shifts2 1‖ = 1 ∧ (∀ i, S.projectedUnitValuation (a i) = supCoordValuation S.projectedUnitValuation a) ∧
   (∀ i j, S.projectedUnitValuation (derivativeBracket D a i j / a 3 ^ 2) ≤ S.projectedUnitValuation (algebraMap K F (basePoint46 * shifts2 1))) ∧
   S.projectedUnitValuation (derivativeBracket D a 2 0 / (a 3 ^ 2 * algebraMap K F (basePoint46 * shifts2 1)) - a 0 / a 3 * (a 2 / a 3)) < 1 ∧
   ∀ v : K, v ^ 8 = shifts2 2 / shifts2 1 → ‖v‖ = 1 ∧ ‖v - 1‖ = 1 ∧

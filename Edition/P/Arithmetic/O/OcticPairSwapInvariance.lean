@@ -74,8 +74,8 @@ omit [Field F] in
 theorem orient_swap_pairs (s : Bool) (a : Fin 4 → F) : swapPairsIf s (swapPairs3 a) = swapPairsIf (!s) a := by
   cases s <;> simp [swapPairsIf, swap_pairs_swap_pairs5]
 
-theorem coordinate_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : maxCoordValuation w (swapPairs3 a) = maxCoordValuation w a := by
-  unfold maxCoordValuation
+theorem coordinate_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : supCoordValuation w (swapPairs3 a) = supCoordValuation w a := by
+  unfold supCoordValuation
   apply le_antisymm
   · refine Finset.sup_le fun i _ => ?_
     fin_cases i
@@ -112,11 +112,11 @@ theorem normalized_minor_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) :
       (Finset.mem_univ (swapIndex q.1, swapIndex q.2))
 
 theorem minimum_pair_ratio_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : pairMaxRatio w (swapPairs3 a) = pairMaxRatio w a := by
-  show min (max (w (a 2)) (w (a 3))) (max (w (a 0)) (w (a 1))) / maxCoordValuation w (swapPairs3 a) = _
+  show min (max (w (a 2)) (w (a 3))) (max (w (a 0)) (w (a 1))) / supCoordValuation w (swapPairs3 a) = _
   rw [coordinate_sup_swap_pairs, min_comm]; rfl
 
 theorem normalized_pair_minor_max_swap_pairs2 (w : Valuation F Γ) (a : Fin 4 → F) : normalizedBracketPairMax D w (swapPairs3 a) = normalizedBracketPairMax D w a := by
-  show max (w (derivativeBracket D a 2 3)) (w (derivativeBracket D a 0 1)) / maxCoordValuation w (swapPairs3 a) ^ 2 = _
+  show max (w (derivativeBracket D a 2 3)) (w (derivativeBracket D a 0 1)) / supCoordValuation w (swapPairs3 a) ^ 2 = _
   rw [coordinate_sup_swap_pairs, max_comm]; rfl
 
 theorem unit_b_swap_pairs {a : Fin 4 → F} (h : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) :
@@ -284,8 +284,8 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
     (hb : normalizedOcticDifference w a ≠ pairMaxRatio w a ^ 8) : w (weightedSymbol D δ (swapPairs3 a) - weightedSymbol D δ a) < X := by
   have hwa : ∀ i, w (a i) ≠ 0 := fun i => (Valuation.ne_zero_iff _).mpr (hNonzero i)
   have hTwoNe : w 2 ≠ 0 := (Valuation.ne_zero_iff _).mpr two_ne_zero
-  have hN : maxCoordValuation w a = w (a 2) := by
-    unfold maxCoordValuation
+  have hN : supCoordValuation w a = w (a 2) := by
+    unfold supCoordValuation
     apply le_antisymm
     · refine Finset.sup_le fun i _ => ?_
       fin_cases i
@@ -298,7 +298,7 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
     unfold pairMaxRatio; rw [← hFirstPairEq, ← h23, max_self, max_self, min_eq_left hle, hN, map_div₀]
   have hem : firstPairMaxRatio w a = w (a 0 / a 2) := by unfold firstPairMaxRatio; rw [← hFirstPairEq, max_self, hN, map_div₀]
   have hNormOne : firstPairMaxRatio w (swapPairs3 a) = 1 := by
-    show max (w (a 2)) (w (a 3)) / maxCoordValuation w (swapPairs3 a) = 1
+    show max (w (a 2)) (w (a 3)) / supCoordValuation w (swapPairs3 a) = 1
     rw [coordinate_sup_swap_pairs, hN, ← h23, max_self, div_self (hwa 2)]
   have hnb : normalizedOcticDifference w a = w (octicDifference a / a 2 ^ 8) := by unfold normalizedOcticDifference; rw [hN, map_div₀, map_pow]
   have hc0 : w (a 0 / a 2) ≠ 0 := by rw [map_div₀]; exact div_ne_zero (hwa 0) (hwa 2)

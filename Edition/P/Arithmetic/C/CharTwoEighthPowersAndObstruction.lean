@@ -72,7 +72,7 @@ theorem obstruction_of_decay_poly_growth (p1 : Statement2.NoSmallSelectedBlock) 
     · rwa [map_div₀, div_eq_one_iff_eq (hValPos _).ne'] at t1
     · exact le_antisymm (base_indicator_le_of_direction_le2 S d hValEq.le) (base_indicator_le_of_direction_le2 S d hValEq.ge)
     · rfl
-  have top : ∀ v : Valuation F Γ, (∀ i, v (a i) = v (a 3)) → ∀ i, v (a i) = maxCoordValuation v a := fun v h i => by
+  have top : ∀ v : Valuation F Γ, (∀ i, v (a i) = v (a 3)) → ∀ i, v (a i) = supCoordValuation v a := fun v h i => by
     obtain ⟨j, hj⟩ := exists_coord_valuation_eq_max v a
     rw [← hj, h, h j]
   have all := top _ hValEqAll

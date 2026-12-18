@@ -63,14 +63,14 @@ end
 section
 variable {F : Type} [Field F] (v : Valuation F Γ) (a : Fin 4 → F)
 
-theorem coord_valuation_le_max (i : Fin 4) : v (a i) ≤ maxCoordValuation v a :=
+theorem coord_valuation_le_max (i : Fin 4) : v (a i) ≤ supCoordValuation v a :=
   Finset.le_sup (f := fun i => v (a i)) (Finset.mem_univ i)
 
-theorem exists_coord_valuation_eq_max : ∃ i, v (a i) = maxCoordValuation v a := by
+theorem exists_coord_valuation_eq_max : ∃ i, v (a i) = supCoordValuation v a := by
   obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun i => v (a i))
   exact ⟨i, hi.symm⟩
 
-theorem coord_max_swap_pairs : maxCoordValuation v (swapPairs3 a) = maxCoordValuation v a := by
+theorem coord_max_swap_pairs : supCoordValuation v (swapPairs3 a) = supCoordValuation v a := by
   apply le_antisymm
   · obtain ⟨i, hi⟩ := exists_coord_valuation_eq_max v (swapPairs3 a)
     rw [← hi]
@@ -124,38 +124,38 @@ theorem valuation_lt_of_pow_eight_lt {x : F} {M : Γ} (h : v (x ^ 8) < M ^ 8) : 
 theorem all_coords_max_and_octic_diff_lt {K : Type} [Field K] [Algebra K F] (D : Derivation K F F) (δ : F → F) {a : Fin 4 → F}
     (hNonzero : ∀ i, a i ≠ 0) (e : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (h13 : v (a 1) = v (a 3)) (s : Bool)
     (hR : OcticBounds.IsAdmissibleBlock D v δ (OcticBounds.swapPairsIf s a)) :
-    (∀ i, v (a i) = maxCoordValuation v a) ∧ v (a 0 ^ 8 - a 1 ^ 8) < maxCoordValuation v a ^ 8 := by
+    (∀ i, v (a i) = supCoordValuation v a) ∧ v (a 0 ^ 8 - a 1 ^ 8) < supCoordValuation v a ^ 8 := by
   have hle := coord_valuation_le_max v a
-  have hM : maxCoordValuation v a ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff v).2 (hNonzero 0))) (hle 0))
+  have hM : supCoordValuation v a ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff v).2 (hNonzero 0))) (hle 0))
   have e2 : a 2 ^ 8 - a 3 ^ 8 = a 0 ^ 8 - a 1 ^ 8 := by linear_combination -e
   obtain ⟨i0, hi0Max⟩ := exists_coord_valuation_eq_max v a
-  have hNotMax01Lt : ¬ max (v (a 0)) (v (a 1)) < maxCoordValuation v a := by
+  have hNotMax01Lt : ¬ max (v (a 0)) (v (a 1)) < supCoordValuation v a := by
     intro h
-    have h0 : v (a 0) < maxCoordValuation v a := lt_of_le_of_lt (le_max_left _ _) h
-    have h1 : v (a 1) < maxCoordValuation v a := lt_of_le_of_lt (le_max_right _ _) h
-    have h3 : v (a 3) < maxCoordValuation v a := h13 ▸ h1
-    have h2 : v (a 2) < maxCoordValuation v a := valuation_lt_of_pow_eight_lt v (by
+    have h0 : v (a 0) < supCoordValuation v a := lt_of_le_of_lt (le_max_left _ _) h
+    have h1 : v (a 1) < supCoordValuation v a := lt_of_le_of_lt (le_max_right _ _) h
+    have h3 : v (a 3) < supCoordValuation v a := h13 ▸ h1
+    have h2 : v (a 2) < supCoordValuation v a := valuation_lt_of_pow_eight_lt v (by
       have : a 2 ^ 8 = a 0 ^ 8 + a 3 ^ 8 - a 1 ^ 8 := by linear_combination -e
       rw [this]; exact octic_sum_sub_lt_of_all_lt v h0 h3 h1)
     fin_cases i0 <;> simp at hi0Max <;> simp_all
-  have hNotMax23Lt : ¬ max (v (a 2)) (v (a 3)) < maxCoordValuation v a := by
+  have hNotMax23Lt : ¬ max (v (a 2)) (v (a 3)) < supCoordValuation v a := by
     intro h
-    have h2 : v (a 2) < maxCoordValuation v a := lt_of_le_of_lt (le_max_left _ _) h
-    have h3 : v (a 3) < maxCoordValuation v a := lt_of_le_of_lt (le_max_right _ _) h
-    have h1 : v (a 1) < maxCoordValuation v a := h13 ▸ h3
-    have h0 : v (a 0) < maxCoordValuation v a := valuation_lt_of_pow_eight_lt v (by
+    have h2 : v (a 2) < supCoordValuation v a := lt_of_le_of_lt (le_max_left _ _) h
+    have h3 : v (a 3) < supCoordValuation v a := lt_of_le_of_lt (le_max_right _ _) h
+    have h1 : v (a 1) < supCoordValuation v a := h13 ▸ h3
+    have h0 : v (a 0) < supCoordValuation v a := valuation_lt_of_pow_eight_lt v (by
       have : a 0 ^ 8 = a 1 ^ 8 + a 2 ^ 8 - a 3 ^ 8 := by linear_combination e
       rw [this]; exact octic_sum_sub_lt_of_all_lt v h1 h2 h3)
     fin_cases i0 <;> simp at hi0Max <;> simp_all
-  have hMax01 : max (v (a 0)) (v (a 1)) = maxCoordValuation v a := le_antisymm (max_le (hle 0) (hle 1)) (not_lt.1 hNotMax01Lt)
-  have hMax23 : max (v (a 2)) (v (a 3)) = maxCoordValuation v a := le_antisymm (max_le (hle 2) (hle 3)) (not_lt.1 hNotMax23Lt)
-  have fin : v (a 0 ^ 8 - a 1 ^ 8) < maxCoordValuation v a ^ 8 → (∀ i, v (a i) = maxCoordValuation v a) ∧ v (a 0 ^ 8 - a 1 ^ 8) < maxCoordValuation v a ^ 8 := by
+  have hMax01 : max (v (a 0)) (v (a 1)) = supCoordValuation v a := le_antisymm (max_le (hle 0) (hle 1)) (not_lt.1 hNotMax01Lt)
+  have hMax23 : max (v (a 2)) (v (a 3)) = supCoordValuation v a := le_antisymm (max_le (hle 2) (hle 3)) (not_lt.1 hNotMax23Lt)
+  have fin : v (a 0 ^ 8 - a 1 ^ 8) < supCoordValuation v a ^ 8 → (∀ i, v (a i) = supCoordValuation v a) ∧ v (a 0 ^ 8 - a 1 ^ 8) < supCoordValuation v a ^ 8 := by
     intro h3
     obtain ⟨p0, p1⟩ := both_eq_max_of_octic_diff_lt v hM hMax01 h3
     obtain ⟨p2, hP2⟩ := both_eq_max_of_octic_diff_lt v hM hMax23 (by rw [e2]; exact h3)
     exact ⟨fun i => by fin_cases i <;> assumption, h3⟩
-  have hpos : 0 < maxCoordValuation v a := zero_lt_iff.2 hM
-  have hPow8Pos : 0 < maxCoordValuation v a ^ 8 := pow_pos hpos 8
+  have hpos : 0 < supCoordValuation v a := zero_lt_iff.2 hM
+  have hPow8Pos : 0 < supCoordValuation v a ^ 8 := pow_pos hpos 8
   cases s
   · have hs : OcticBounds.swapPairsIf false a = a := by simp [OcticBounds.swapPairsIf]
     rw [hs] at hR

@@ -90,13 +90,13 @@ theorem coord_mem_comparison_list (D : Derivation K F F) (δ : F → F) (u : Fin
 theorem normalized_coord_order_eq_of_agree {D : Derivation K F F} {δ : F → F} {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) {w v : Valuation F Γ}
     (h : ∀ g ∈ pairing_radical_bound D δ u, secondaryOrder (w g) = secondaryOrder (v g) ∧ (w g ≤ 1 → v g ≤ 1)) (i : Fin 4) : normalizedCoordOrder w u i = normalizedCoordOrder v u i := by
   obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => w (u i)
-  have hMaxEq : maxCoordValuation v u = v (u j) := by
+  have hMaxEq : supCoordValuation v u = v (u j) := by
     refine le_antisymm (Finset.sup_le fun k _ => ?_) (Finset.le_sup (f := fun i => v (u i)) (Finset.mem_univ j))
     have h1 := (h _ (div_mem_bounded_products (by norm_num) (coord_mem_comparison_list D δ u k) (coord_mem_comparison_list D δ u j) (hu j))).2
     rw [map_div₀, map_div₀, div_le_one₀ (zero_lt_iff.2 (by simp [hu j])), div_le_one₀ (zero_lt_iff.2 (by simp [hu j]))] at h1
     exact h1 (hj ▸ Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ k))
   have e := fun k => (h _ (mem_bounded_products_of_mem4 (by norm_num) (coord_mem_comparison_list D δ u k))).1
   unfold normalizedCoordOrder
-  rw [hMaxEq, show maxCoordValuation w u = w (u j) from hj, e, e]
+  rw [hMaxEq, show supCoordValuation w u = w (u j) from hj, e, e]
 
 end ArithmeticCore.DiophantineExamples

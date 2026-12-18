@@ -38,7 +38,7 @@ theorem log_deriv_ratio_mem_cone_generators2 (δ : F → F) (u : Fin 4 → F) (i
 
 noncomputable def weightedLogDerivSeventhPower (D : Derivation K F F) (u : Fin 4 → F) (i j n : Fin 4) : F :=
   (u n)⁻¹ ^ 2 * (u i * (u j * logDeriv2 D (u i / u j) ^ 7))
-theorem pp_eq_valuation_of_maximal_coord {w : Valuation F Γ} {u : Fin 4 → F} {n : Fin 4} (h : w (u n) = maxCoordValuation w u) (i j : Fin 4) :
+theorem pp_eq_valuation_of_maximal_coord {w : Valuation F Γ} {u : Fin 4 → F} {n : Fin 4} (h : w (u n) = supCoordValuation w u) (i j : Fin 4) :
     pp D w u i j = w (weightedLogDerivSeventhPower D u i j n) := by
   unfold pp weightedLogDerivSeventhPower
   rw [← h, ← map_pow, ← map_div₀]; congr 1; ring
@@ -49,7 +49,7 @@ theorem weighted_log_deriv_mem_bounded_products (δ : F → F) {u : Fin 4 → F}
     (bounded_products_mul (hu i) (m i) (bounded_products_mul (hu j) (m j) (bounded_products_pow 7 (mem_bounded_products_of_mem4 one_pos (log_deriv_ratio_mem_cone_generators2 δ u i j)))))
 theorem pp_le_pair_max (w : Valuation F Γ) (u : Fin 4 → F) (i j : Fin 4) : pp D w u i j ≤ pairValuationSup D w u :=
   Finset.le_sup (f := fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2) (Finset.mem_univ (i, j))
-theorem exists_nonzero_pair_max_witness {u : Fin 4 → F} (s : NondegenerateSolution D u) (w : Valuation F Γ) : ∃ i j n, w (u n) = maxCoordValuation w u ∧
+theorem exists_nonzero_pair_max_witness {u : Fin 4 → F} (s : NondegenerateSolution D u) (w : Valuation F Γ) : ∃ i j n, w (u n) = supCoordValuation w u ∧
     pairValuationSup D w u = w (weightedLogDerivSeventhPower D u i j n) ∧ weightedLogDerivSeventhPower D u i j n ≠ 0 := by
   obtain ⟨n, hn⟩ := exists_coordinate_eq_sup2 w u
   obtain ⟨c, -, hc⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
@@ -60,11 +60,11 @@ theorem exists_nonzero_pair_max_witness {u : Fin 4 → F} (s : NondegenerateSolu
   have := pp_le_pair_max (D := D) w u i j
   rw [e, z, pp_eq_valuation_of_maximal_coord hn] at this
   simp [weightedLogDerivSeventhPower, logDeriv2, s.ne, h] at this
-theorem pair_max_eq_of_witness_dominates {u : Fin 4 → F} {w : Valuation F Γ} {i j n} (hn : w (u n) = maxCoordValuation w u)
+theorem pair_max_eq_of_witness_dominates {u : Fin 4 → F} {w : Valuation F Γ} {i j n} (hn : w (u n) = supCoordValuation w u)
     (h : ∀ k l, w (weightedLogDerivSeventhPower D u k l n) ≤ w (weightedLogDerivSeventhPower D u i j n)) : pairValuationSup D w u = w (weightedLogDerivSeventhPower D u i j n) :=
   le_antisymm (Finset.sup_le fun c _ => (pp_eq_valuation_of_maximal_coord hn c.1 c.2).trans_le (h _ _)) ((pp_eq_valuation_of_maximal_coord hn i j).symm.trans_le (pp_le_pair_max w u i j))
 
-theorem pair_witness_order_nonneg {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) {v : Valuation F Γ} {i j n} (hn : secondaryOrder (v (u n)) = secondaryOrder (maxCoordValuation v u))
+theorem pair_witness_order_nonneg {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) {v : Valuation F Γ} {i j n} (hn : secondaryOrder (v (u n)) = secondaryOrder (supCoordValuation v u))
     (h1 : ∀ g, D g ≠ 0 → (0 ≤ secondaryOrder (v g) → 0 ≤ secondaryOrder (v (D g))) ∧ -1 ≤ secondaryOrder (v (D g)) - secondaryOrder (v g))
     (f : ∀ i, normalizedCoordOrder v u i = 0 ∨ 7 ≤ normalizedCoordOrder v u i) (n0 : weightedLogDerivSeventhPower D u i j n ≠ 0) : 0 ≤ secondaryOrder (v (weightedLogDerivSeventhPower D u i j n)) := by
   have hVectorNeZero : logDeriv2 D (u i / u j) ≠ 0 := fun z => n0 (by simp [weightedLogDerivSeventhPower, z])

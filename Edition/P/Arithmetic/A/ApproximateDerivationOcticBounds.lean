@@ -236,18 +236,18 @@ theorem dyadic_octic_approximation_bounds : DyadicOcticApproximationBounds := by
   have hc0 : (0 : Γ) < w 2 := pos_iff_ne_zero.2 ((Valuation.ne_zero_iff w).2 hTwoNe)
   have h4 : w (4 : F) = w 2 * w 2 := by rw [← Valuation.map_mul]; norm_num
   refine ⟨fun a ha => ?_, fun B hB => ?_⟩
-  · have hN : ∀ i, w (a i) ≤ maxCoordValuation w a := fun i =>
+  · have hN : ∀ i, w (a i) ≤ supCoordValuation w a := fun i =>
       Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ i)
-    have hx : ∀ i, w (a i ^ 4) ≤ maxCoordValuation w a ^ 4 := fun i => by
+    have hx : ∀ i, w (a i ^ 4) ≤ supCoordValuation w a ^ 4 := fun i => by
       rw [Valuation.map_pow]; exact pow_le_pow_left' (hN i) 4
-    have hQuarticRelation := dyadic_octic_approximation_bounds.quadratic_relation_error_le h hc (a 0 ^ 4) (a 1 ^ 4) (a 2 ^ 4) (a 3 ^ 4) (maxCoordValuation w a ^ 4)
+    have hQuarticRelation := dyadic_octic_approximation_bounds.quadratic_relation_error_le h hc (a 0 ^ 4) (a 1 ^ 4) (a 2 ^ 4) (a 3 ^ 4) (supCoordValuation w a ^ 4)
       (hx 0) (hx 1) (hx 2) (hx 3) (by linear_combination ha)
     have hq : ∀ i, w (2 * (a i ^ 4 * δ (a i ^ 4) - 4 * a i ^ 7 * δ (a i))) ≤
-        w 2 * w 2 * (maxCoordValuation w a ^ 4 * maxCoordValuation w a ^ 4) := fun i => by
+        w 2 * w 2 * (supCoordValuation w a ^ 4 * supCoordValuation w a ^ 4) := fun i => by
       rw [Valuation.map_mul]
-      calc _ ≤ w 2 * (w 2 * maxCoordValuation w a ^ 8) := mul_le_mul' le_rfl ((dyadic_octic_approximation_bounds.fourth_pow_mul_delta_fourth_pow_error_le h hc (a i)).trans
+      calc _ ≤ w 2 * (w 2 * supCoordValuation w a ^ 8) := mul_le_mul' le_rfl ((dyadic_octic_approximation_bounds.fourth_pow_mul_delta_fourth_pow_error_le h hc (a i)).trans
             (mul_le_mul' le_rfl (pow_le_pow_left' (hN i) 8)))
-        _ = w 2 * w 2 * (maxCoordValuation w a ^ 4 * maxCoordValuation w a ^ 4) := by rw [← pow_add, mul_assoc]
+        _ = w 2 * w 2 * (supCoordValuation w a ^ 4 * supCoordValuation w a ^ 4) := by rw [← pow_add, mul_assoc]
     rw [← mul_le_mul_iff_right₀ hc0, ← Valuation.map_mul]
     have e : 2 * (4 * (a 0 ^ 7 * δ (a 0) + a 3 ^ 7 * δ (a 3) - a 1 ^ 7 * δ (a 1) -
         a 2 ^ 7 * δ (a 2)) + (a 0 ^ 4 + a 3 ^ 4 - a 1 ^ 4 - a 2 ^ 4) ^ 2 / 2) =
@@ -259,9 +259,9 @@ theorem dyadic_octic_approximation_bounds : DyadicOcticApproximationBounds := by
         + 2 * (a 2 ^ 4 * δ (a 2 ^ 4) - 4 * a 2 ^ 7 * δ (a 2)) := by
       field_simp; ring
     rw [e]
-    calc _ ≤ w 2 * w 2 * (maxCoordValuation w a ^ 4 * maxCoordValuation w a ^ 4) := w.map_add_le (w.map_add_le (w.map_sub_le
+    calc _ ≤ w 2 * w 2 * (supCoordValuation w a ^ 4 * supCoordValuation w a ^ 4) := w.map_add_le (w.map_add_le (w.map_sub_le
             (w.map_sub_le hQuarticRelation (hq 0)) (hq 3)) (hq 1)) (hq 2)
-      _ = w 2 * (w 2 * maxCoordValuation w a ^ 8) := by rw [mul_assoc, ← pow_add]
+      _ = w 2 * (w 2 * supCoordValuation w a ^ 8) := by rw [mul_assoc, ← pow_add]
   · have hB1 : w B ≤ 1 := by
       rw [show B = (B - 1) + 1 by ring]
       exact w.map_add_le hB.le (by rw [Valuation.map_one])

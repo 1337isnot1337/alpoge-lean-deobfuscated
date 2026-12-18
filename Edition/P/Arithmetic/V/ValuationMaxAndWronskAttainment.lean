@@ -22,7 +22,7 @@ theorem mul_le_mul_left_val {a b c : Γ} (h : b ≤ c) : a * b ≤ a * c := mul_
 section
 variable {F : Type} [Field F] (v : Valuation F Γ)
 
-theorem maxValuation_eq_max_four (c : Fin 4 → F) : maxCoordValuation v c = max (max (v (c 0)) (v (c 1))) (max (v (c 2)) (v (c 3))) := by
+theorem maxValuation_eq_max_four (c : Fin 4 → F) : supCoordValuation v c = max (max (v (c 0)) (v (c 1))) (max (v (c 2)) (v (c 3))) := by
   apply le_antisymm
   · obtain ⟨i, hi⟩ := exists_coord_valuation_eq_max v c
     rw [← hi]
@@ -51,7 +51,7 @@ theorem wronsk_val_eq_max_of_maximal [CharZero F] {c : Fin 4 → F} (hNonzero : 
     (hj : j = 2 ∨ j = 3) (hmi : v (c i) = max (v (c 0)) (v (c 1))) (hSecondMax : v (c j) = max (v (c 2)) (v (c 3))) :
     v (derivativeBracket D c i j) = maxMinorValuation D v c := by
   set E := maxMinorValuation D v c with hEEq
-  set N := maxCoordValuation v c with hNSpec
+  set N := supCoordValuation v c with hNSpec
   have hcNe : ∀ k, v (c k) ≠ 0 := fun k => (Valuation.ne_zero_iff v).2 (hNonzero k)
   have hle := coord_valuation_le_max v c
   have hN : N ≠ 0 := ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 (hcNe 0)) (hle 0))

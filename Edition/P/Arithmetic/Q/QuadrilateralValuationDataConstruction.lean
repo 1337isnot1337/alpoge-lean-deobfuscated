@@ -52,7 +52,7 @@ theorem exists_quadrilateral_data [IsAlgClosed K] [CharZero K] (s : DiophantineE
     (hL : ∀ x, AllCoordinatesMaximal u (C.S x).projectedUnitValuation → (∀ i j, i ≠ j → (C.S x).projectedUnitValuation (logDeriv2 D (u i / u j)) = L) ∧
       (C.S x).projectedUnitValuation (sumLogDerivRatios D u) ≤ (C.S x).projectedUnitValuation 2 * L ∧ ∀ d i j k, i ≠ j → i ≠ k → j ≠ k →
         (C.S x).projectedUnitValuation (quadraticSymbol D ((C.S x).δ d) (C.q x d) (-u i / u k) (-u j / u k)) < L ^ 2)
-    {e0 : VertexDirection C} {v : Valuation F Γ} (hWitness : agreesWithPlaceOn (C.S e0.1) (C.q e0.1 e0.2) (directionTestSet C e0) e0.2 v) (v0 : v (u 0) < maxCoordValuation v u)
+    {e0 : VertexDirection C} {v : Valuation F Γ} (hWitness : agreesWithPlaceOn (C.S e0.1) (C.q e0.1 e0.2) (directionTestSet C e0) e0.2 v) (v0 : v (u 0) < supCoordValuation v u)
     (va : v (u 1) = v (u 3) → v (logDeriv2 D (u 1 / u 3) - ι a) < 1) (vb : v (u 2) = v (u 3) → v (logDeriv2 D (u 2 / u 3) - ι b) < 1) :
     ∃ E θ η t, QuadrilateralValuationData E u θ η C t := by
   haveI : CharZero F := (RingHom.charZero_iff (algebraMap K F).injective).1 inferInstance
@@ -100,7 +100,7 @@ theorem exists_quadrilateral_data [IsAlgClosed K] [CharZero K] (s : DiophantineE
   have hRelSecond := pa ![2, 3, 3, 2] ![1, 0, 0, 1] (by decide) ((congrArg v (show p 2 1 = p 2 3 - p 1 3 by
     linear_combination -co 2 1 3)).trans_lt
     (v.map_sub_lt v2 v1)) (fin_four_elim (Or.inl rfl) (Or.inr hDiffEq) (Or.inr hDiffEq) (Or.inl rfl))
-  have pp : ∀ x i j, (C.S x).projectedUnitValuation (u i) = maxCoordValuation (C.S x).projectedUnitValuation u → (C.S x).projectedUnitValuation (u j) = maxCoordValuation (C.S x).projectedUnitValuation u →
+  have pp : ∀ x i j, (C.S x).projectedUnitValuation (u i) = supCoordValuation (C.S x).projectedUnitValuation u → (C.S x).projectedUnitValuation (u j) = supCoordValuation (C.S x).projectedUnitValuation u →
       (C.S x).projectedUnitValuation (p i j) ≤ (C.S C.root).projectedUnitValuation 2 * L := fun x i j hi hj => by
     obtain ⟨m, o, m1, hMBounds⟩ : ∃ m, withinBounds u m (C.S x).projectedUnitValuation ∧ i ≠ m ∧ j ≠ m := by
       rcases all_maximal_or_exists_below_max (C.S x).projectedUnitValuation u with c | ⟨m, c⟩

@@ -43,7 +43,7 @@ theorem exists_minor_valuation_eq_max (c : Fin 4 → F) : ∃ k l, v (derivative
     (fun q : Fin 4 × Fin 4 => v (derivativeBracket D c q.1 q.2))
   exact ⟨q.1, q.2, hq.symm⟩
 
-theorem normalized_max_eq_max_div_coord_sq (c : Fin 4 → F) : normalizedBracketSup D v c = maxMinorValuation D v c / maxCoordValuation v c ^ 2 := rfl
+theorem normalized_max_eq_max_div_coord_sq (c : Fin 4 → F) : normalizedBracketSup D v c = maxMinorValuation D v c / supCoordValuation v c ^ 2 := rfl
 
 end
 end ArithmeticCore.GaussNorm

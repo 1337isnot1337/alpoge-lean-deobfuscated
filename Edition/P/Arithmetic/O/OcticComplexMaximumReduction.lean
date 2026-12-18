@@ -190,7 +190,7 @@ theorem deriv_coord_ratio_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem direction_ratio_le_one_of_base_max {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hNonzero : ∀ k, a k ≠ 0)
-    (hS : ¬ HasNonconstantReduction S a) {i : Fin 4} (hi : S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a) (d : S.Dir) (k : Fin 4) :
+    (hS : ¬ HasNonconstantReduction S a) {i : Fin 4} (hi : S.projectedUnitValuation (a i) = supCoordValuation S.projectedUnitValuation a) (d : S.Dir) (k : Fin 4) :
     S.w d (a k / a i) ≤ 1 := by
   simp only [HasNonconstantReduction, not_exists, not_and, not_forall, not_not] at hS
   obtain ⟨c, hc⟩ := hS i k hi
@@ -202,8 +202,8 @@ theorem base_coord_max_across_edge {K F : Type} [Field K] [Field F] [Algebra K F
     {D : Derivation K F F} (a : Fin 4 → F) (ζ : F) {B : Set F}
     (C : Complex 2 K F D B fun δ => OcticBounds.pairing_radical_bound D δ a ζ) (hNonzero : ∀ k, a k ≠ 0) (x y : C.V)
     (d : (C.S x).Dir) (d' : (C.S y).Dir) (he : C.Edge ⟨x, d⟩ ⟨y, d'⟩) (hx : ¬ HasNonconstantReduction (C.S x) a)
-    {i : Fin 4} (hi : (C.S x).projectedUnitValuation (a i) = maxCoordValuation (C.S x).projectedUnitValuation a) :
-    (C.S y).projectedUnitValuation (a i) = maxCoordValuation (C.S y).projectedUnitValuation a := by
+    {i : Fin 4} (hi : (C.S x).projectedUnitValuation (a i) = supCoordValuation (C.S x).projectedUnitValuation a) :
+    (C.S y).projectedUnitValuation (a i) = supCoordValuation (C.S y).projectedUnitValuation a := by
   obtain ⟨-, len, -, hg⟩ := C.edge _ _ he
   have hk : ∀ k, (C.S y).projectedUnitValuation (a k) ≤ (C.S y).projectedUnitValuation (a i) := by
     intro k
@@ -223,7 +223,7 @@ theorem exists_vertex_with_label_symmetry {K F : Type} [Field K] [Field F] [Alge
   simp only [not_exists] at hno
   obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (Fin 4))
     Finset.univ_nonempty fun k => (C.S C.root).projectedUnitValuation (a k)
-  have hP : ∀ x, (C.S x).projectedUnitValuation (a i) = maxCoordValuation (C.S x).projectedUnitValuation a := by
+  have hP : ∀ x, (C.S x).projectedUnitValuation (a i) = supCoordValuation (C.S x).projectedUnitValuation a := by
     intro x
     have hcx := C.conn x
     induction hcx with
@@ -271,7 +271,7 @@ theorem aux_orders_zero_of_trivial_order {K F : Type} [Field K] [Field F] [Algeb
     secondaryOrder (primaryBoundSquared D w δ a) = 0 ∧ secondaryOrder (secondaryBound D w δ a) = 0 ∧ secondaryOrder (chartBoundSup D w δ a) = 0 ∧
       secondaryOrder (normalizedFirstMinor D w a) = 0 ∧ secondaryOrder (normalizedBracketSup D w a) = 0 ∧ secondaryOrder (normalizedCubicMinor D w δ a 2) = 0 ∧
       secondaryOrder (normalizedCubicMinorSup D w δ a) = 0 := by
-  have hA : ∀ b : Fin 4 → F, secondaryOrder (maxCoordValuation w b) = 0 := fun b =>
+  have hA : ∀ b : Fin 4 → F, secondaryOrder (supCoordValuation w b) = 0 := fun b =>
     order_finset_sup_eq_zero _ _ fun i => hw _
   have hep : ∀ b : Fin 4 → F, secondaryOrder (normalizedBracketSup D w b) = 0 := fun b =>
     order_div_eq_zero (order_finset_sup_eq_zero _ _ fun q => hw _) (order_pow_eq_zero (hA b) _)

@@ -38,16 +38,16 @@ structure NondegenerateSolution : Prop where
   off : ∀ i j, i ≠ j → u i + u j ≠ 0
   exists_nondegenerate_index : ∃ i j, D (u i / u j) ≠ 0
 
-def pp (i j : Fin 4) : Γ := w (u i * u j * logDeriv2 D (u i / u j) ^ 7) / maxCoordValuation w u ^ 2
+def pp (i j : Fin 4) : Γ := w (u i * u j * logDeriv2 D (u i / u j) ^ 7) / supCoordValuation w u ^ 2
 def pairValuationSup : Γ := Finset.univ.sup fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2
 def pairValuationMax : Γ := max (pp D w u 0 1) (pp D w u 2 3)
-def normalizedRankWeight : Γ := w ((∏ i, u i) * halfSymbol D δ (u 1 / u 3) (u 2 / u 3) ^ 7) / maxCoordValuation w u ^ 4
+def normalizedRankWeight : Γ := w ((∏ i, u i) * halfSymbol D δ (u 1 / u 3) (u 2 / u 3) ^ 7) / supCoordValuation w u ^ 4
 def scaledPairSumHalfSymbol : F := (u 0 + u 1) * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3) / (u 1 * u 3)
 def LocalConfiguration : Prop := pairValuationMax D w u < pairValuationSup D w u ∧ w (u 0 + u 1) < w (u 1) ∧ w (u 0 + u 1) < w (u 3)
-def symbolOrMinorSize : Γ := if LocalConfiguration D w u then w ((∏ i, u i) * scaledPairSumHalfSymbol D δ u ^ 7) * maxCoordValuation w u ^ 3
-  else if w (u 0) = maxCoordValuation w u then normalizedRankWeight D w δ u else normalizedRankWeight D w δ (swapPairs3 u)
+def symbolOrMinorSize : Γ := if LocalConfiguration D w u then w ((∏ i, u i) * scaledPairSumHalfSymbol D δ u ^ 7) * supCoordValuation w u ^ 3
+  else if w (u 0) = supCoordValuation w u then normalizedRankWeight D w δ u else normalizedRankWeight D w δ (swapPairs3 u)
 def localValuationBound : Γ := max (max ((pairValuationSup D w u * pairValuationMax D w u) ^ 7)
-    (((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7))
+    (((w (u 0 + u 1) / supCoordValuation w u) ^ 7 * pairValuationSup D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7))
   (max ((pairMaxRatio w u * pairValuationSup D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8) (symbolOrMinorSize D w δ u ^ 14))
 def HasSubmaximalPairing : Prop := ∃ i, pairValuationMax D w (permutePairing i u) < pairValuationSup D w u
 def pairingGrowth : Γ := if h : HasSubmaximalPairing D w u then localValuationBound D w δ (permutePairing h.choose u)
@@ -55,13 +55,13 @@ def pairingGrowth : Γ := if h : HasSubmaximalPairing D w u then localValuationB
 
 def IsAdmissibleAuxiliaryValue (E : F) : Prop := (LocalConfiguration D w u ∧ E = hAConditions D δ q u / u 0) ∨
     ((∀ i, ¬ LocalConfiguration D w (permutePairing i u)) ∧
-  ((w (u 0) = maxCoordValuation w u ∧ E = auxiliaryExpression D δ q u / u 0) ∨ (w (u 0) < maxCoordValuation w u ∧ w (u 2) = maxCoordValuation w u ∧
-      w (u 3) = maxCoordValuation w u ∧
+  ((w (u 0) = supCoordValuation w u ∧ E = auxiliaryExpression D δ q u / u 0) ∨ (w (u 0) < supCoordValuation w u ∧ w (u 2) = supCoordValuation w u ∧
+      w (u 3) = supCoordValuation w u ∧
     E = u 0 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) / u 2 ^ 2 + logDeriv2 D (u 1 / u 3) * sumLogDerivRatios D u / u 2)))
 def nu2 (E : F) : Γ := w ((∏ i, u i) ^ 2 * E ^ 7 / u 0) ^ 7
 def AuxiliaryValuesBelowRadius : Prop := ∀ (σ : Equiv.Perm (Fin 4)) E, IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E →
     nu2 w (u ∘ σ) E < pairingGrowth D w δ u
-def AllPairSumsBelowMax : Prop := ∀ i j, w (u i + u j) < maxCoordValuation w u
+def AllPairSumsBelowMax : Prop := ∀ i j, w (u i + u j) < supCoordValuation w u
 
 def base_proof : Set F := {g | (∃ i, g = u i) ∨ ∃ i j, g = u i + u j}
 def comparisonList : List F := 2 :: List.ofFn u ++
@@ -78,6 +78,6 @@ def auxiliaryComparisonValues : List F := [hAConditions D δ q u, auxiliaryExpre
   u 0 * logDeriv2 D (u 0 / u 3) ^ 7 - u 1 * logDeriv2 D (u 1 / u 3) ^ 7]
 def extendedComparisonSet : Set F := boundedLaurentProducts 400 (comparisonList D δ u ++
   (Finset.univ : Finset (Equiv.Perm (Fin 4))).toList.flatMap fun σ => auxiliaryComparisonValues D δ q (u ∘ σ))
-def normalizedCoordOrder (i : Fin 4) : ℤ := secondaryOrder (w (u i)) - secondaryOrder (maxCoordValuation w u)
+def normalizedCoordOrder (i : Fin 4) : ℤ := secondaryOrder (w (u i)) - secondaryOrder (supCoordValuation w u)
 
 end ArithmeticCore.DiophantineExamples
