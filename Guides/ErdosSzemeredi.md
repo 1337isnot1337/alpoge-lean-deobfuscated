@@ -42,7 +42,7 @@ $P_2=\{0,1,2,4\}$. The value $4$ uses the same input twice in each operation.
 The [entry point](../EntryPoints/project-03/ErdosSzemeredi.lean#L43-L50)
 pairs two imported proofs. Compare `Statements.ErdosSzemeredi 60–61` with
 `Statements.ErdosSzemerediProved 4–21`. Both come from one theorem in
-`P.M05309 18–26`, assembled in `P.M64160 99–119`.
+[`P.M05309 18–26`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L23-L35), assembled in [`P.M64160 99–119`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L105-L125).
 
 ## From three sets to many terms
 
@@ -65,7 +65,7 @@ $$
 \qquad |P_{k+1}|\le a^{1-\varepsilon/h}|P_k|.
 $$
 
-This is the induction and contrapositive in `P.M41827 68–93`.
+This is the induction and contrapositive in [`P.M41827 68–93`](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L73-L98).
 Apply the first theorem with $B=S_j$, $C=P_k$, $N=a^h$ and parameter $n'$.
 Tuple counts bound all three sizes by $N$, and a product of nonzero elements
 is nonzero. The loss is exactly
@@ -75,29 +75,29 @@ N^{-1/(n'+1)}=(a^h)^{-\varepsilon/h^2}=a^{-\varepsilon/h}.
 $$
 
 Since $A+S_j\subseteq S_{j+1}$ and $A P_k\subseteq P_{k+1}$, both strict
-alternatives are impossible (`P.M41827 95–136`).
+alternatives are impossible ([`P.M41827 95–136`](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L100-L141)).
 
 For general $A$, remove zero. If fewer than $M$ elements remain, $|A|\le M$
 and the maximum of the two image sizes is at least one. Otherwise the remaining
 set has at least half the original size and its two images lie inside the
 corresponding original images. A single constant $(2M)^h$ covers both cases
-(`P.M41827 138–209`). The fourth power of $h$ comes from squaring
-$n'+1=h^2(n+1)$. `P.M38159 122–141` absorbs the outer power and factor
+([`P.M41827 138–209`](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L143-L214)). The fourth power of $h$ comes from squaring
+$n'+1=h^2(n+1)$. [`P.M38159 122–141`](../Edition/P/Consequences/E/ExponentialTowerGrowthEstimates.lean#L127-L146) absorbs the outer power and factor
 of two by adding one inside the ninth tower.
 
 ## Why small sum and product sets conflict
 
-The harder implication runs through number-field heights. In `P.M64160 99–115`,
+The harder implication runs through number-field heights. In [`P.M64160 99–115`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L105-L121),
 negating the disjunction gives two simultaneous upper bounds. The bridge
 `P.M64160 54–61` turns them into the existence claim
 [`LocalConcentration`](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L116-L125)
 (`v581810`).
-The proof in `P.M37201 142–158` builds a finite set of primes containing the
+The proof in [`P.M37201 142–158`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L147-L163) builds a finite set of primes containing the
 supports of $A$ and $C$ and applies the preceding selection estimates.
 [From small growth to concentration](#from-small-growth-to-concentration)
 traces that proof.
 
-Here is what that existence claim means (`P.M77800 110–119`). There are
+Here is what that existence claim means ([`P.M77800 110–119`](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L116-L125)). There are
 nonempty finite sets $\Gamma\subset F^\times$ with nonnegative weights summing
 to one, a finite prime set $S$, and positive integers $\Delta_q$ for $q\in S$.
 
@@ -110,7 +110,7 @@ to one, a finite prime set $S$, and positive integers $\Delta_q$ for $q\in S$.
   $3\,\mathrm{ord}_q(c/c_0-1)\ge\Delta_q$ is at least $1/u$. The fraction
   uses $|\Gamma|^2$ within each set and the original weights across sets.
 
-`P.M64160 63–87` lists the arithmetic inputs used to rule this out. They
+[`P.M64160 63–87`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L69-L93) lists the arithmetic inputs used to rule this out. They
 bound the number of elements of small height, the proportion of tuples with
 a small polynomial relation, and how often units can be close to one at
 the primes of $S$. “Small” in `P.M51105 19–26` means a nonzero integral
@@ -128,12 +128,12 @@ and $\kappa=2^{-50s}$. It has four steps.
 prime ideal $p$. Let $P$ consist of $p$ together with every prime at which some
 element of $A\cup C$ has nonzero order. A nonzero order of $x$ at $q$ puts $q$ in the
 support of $x$ or of $x^{-1}$, so each element contributes finitely many
-primes (`P.M37201 23–35`). Thus $P$ is finite and nonempty, and every element
+primes ([`P.M37201 23–35`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L28-L40)). Thus $P$ is finite and nonempty, and every element
 of $A\cup C$ has order zero outside $P$. The set $B$ plays no role here.
 
 **A stuck state.** The [selection step](../Edition/P/Consequences/S/SumProductProofArchitecture.lean#L127-L135)
 (`P.M46938 121–129`) receives both small-growth bounds and two lower bounds on
-$\log N$ from `P.M37201 135–141`. It also receives the entropy bound of
+$\log N$ from [`P.M37201 135–141`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L140-L146). It also receives the entropy bound of
 `P.M37201 134`. Given the size and field hypotheses, that estimate uses the
 sum bound $|A+B|$ without the product bound $|AC|$. The base partition is
 the [dyadic one](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L62)
@@ -148,7 +148,7 @@ $\sigma$ is good.
 (`P.M46938 163–168`) asks for two facts at each prime of $P$ where a partition
 of $\sigma$ fails to keep the orders constant. This can happen on a class of
 $\lambda$ in $A'$ or a class of $\mu$ in $C$. For each such prime,
-`P.M37201 152–156` first feeds the copy-separation input at $(\eta/70,1/t,t)$
+[`P.M37201 152–156`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L157-L161) first feeds the copy-separation input at $(\eta/70,1/t,t)$
 through the valuation-scale input. This gives a depth $\Delta\ge1$ and integer
 centers constant on the $\mu$-classes in $C$. The mean absolute deviation
 of the orders from these centers is at most
@@ -158,7 +158,7 @@ bound at $(\eta/70,\kappa)$, then gives near-pair mass at least
 $\kappa_3=2^{-2^{200t^3}}$. The step returns the existence claim with
 parameters $(\kappa_3,t,R_0)$.
 
-**Matching the parameters.** A monotonicity lemma (`P.M37201 37–42`) lowers
+**Matching the parameters.** A monotonicity lemma ([`P.M37201 37–42`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L42-L47)) lowers
 the pair fraction to $1/u$ and raises the deviation factor to $u$. It uses
 $2^{2^{200t^3}}\le u$ and $t\le u$ from `P.M37201 63–71`. This gives the claim
 with parameters $(1/u,u,R_0)$ required by the bridge. The [line-by-line
@@ -168,7 +168,7 @@ below gives the inequalities used at each step.
 ### How the proof bounds the heights of ratios
 
 The height used here is `logHeight₁` divided by $[F:\mathbb Q]$
-(`P.M77800 45–49`). Set
+([`P.M77800 45–49`](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L51-L55)). Set
 $\rho=\sum_{q\in S}\Delta_q\log\mathrm Nq/[F:\mathbb Q]$.
 For each large set, average the height of $c/c_0$ over its ordered pairs.
 Sum these averages with the original weights of the large sets. The
@@ -235,7 +235,7 @@ the height bound on the image. Separately, `w305649` gives $2M\le R_0$,
 and the filter defining the large classes gives $R_0\le N$.
 
 The [configuration](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L119-L121)
-(`P.M77800 113–115`, unpacked at `P.M23267 159`) assigns nonnegative
+(`P.M77800 113–115`, unpacked at [`P.M23267 159`](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L164)) assigns nonnegative
 weights, with total weight at least $1/4$ on the large classes.
 Multiply each mean by its original weight and sum **without renormalizing**
 (273–283). This gives a lower bound of
@@ -250,8 +250,8 @@ contradiction (284–286).
 
 The parameters connecting the two arguments are $u=T_3(3\cdot10^8(n+1)^2+d)$,
 $g=2000u^5$, $E=T_5(10^8(g+1)^3)$ and $R_0=2^{(E+2)^g}$.
-`P.M23267 288–296` and `P.M23267 338–366` specialize the exclusion argument.
-`P.M64160 92–97` records the tower comparisons that make $N_0$ sufficient.
+[`P.M23267 288–296`](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L293-L301) and [`P.M23267 338–366`](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L343-L371) specialize the exclusion argument.
+[`P.M64160 92–97`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L98-L103) records the tower comparisons that make $N_0$ sufficient.
 
 ## Three proof chains, line by line
 
