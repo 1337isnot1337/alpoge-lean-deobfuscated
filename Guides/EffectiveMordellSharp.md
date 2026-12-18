@@ -36,15 +36,15 @@ $$
 
 Both special cases arrange $\deg H_0=0$, so the strict inequality reduces to $2<a(N-1)$. This explains both numerical cutoffs.
 
-**Smooth case.** Pick $u,v\in\{0,\ldots,N\}$ with $G(u,1,v)\ne0$ (`P.M35957 29–30`). The substitution in `P.M00464 9–14` is
+**Smooth case.** Pick $u,v\in\{0,\ldots,N\}$ with $G(u,1,v)\ne0$ ([`P.M35957 29–30`](../Edition/P/Arithmetic/N/NonvanishingIntegerChartPoint.lean#L34-L35)). The substitution in [`P.M00464 9–14`](../Edition/P/Arithmetic/P/PlaneCurveShearChart.lean#L15-L20) is
 
 $$
 F(U,V,Z)=G(U+uZ,Z,V+vZ)/G(u,1,v).
 $$
 
-It makes the polynomial monic with $a=1$. The argument at `P.M63173 17–38` selects $0\le r\le2N^3$ with $(\alpha,\beta,\lambda)=(1,r,r^2)$. It uses smoothness to rule out a common divisor of positive degree. With $c=100(N+1)^6$, the reduction in `P.M95515 45–64` and `P.M95515 86–97` supplies the alternatives stated in `P.M60174 14–20`. Either the ratio height is at most $c(1+A)$, or there is a solution $F(1,t,s)=0$ giving the bound $c(1+A+h(t))$. Thus the argument does not need every original point to lie in a single affine chart.
+It makes the polynomial monic with $a=1$. The argument at [`P.M63173 17–38`](../Edition/P/Arithmetic/P/PlaneCurveChartCommonDivisorDegree.lean#L22-L43) selects $0\le r\le2N^3$ with $(\alpha,\beta,\lambda)=(1,r,r^2)$. It uses smoothness to rule out a common divisor of positive degree. With $c=100(N+1)^6$, the reduction in [`P.M95515 45–64`](../Edition/P/Arithmetic/S/SmoothPlaneCurveReduction.lean#L50-L69) and [`P.M95515 86–97`](../Edition/P/Arithmetic/S/SmoothPlaneCurveReduction.lean#L91-L102) supplies the alternatives stated in [`P.M60174 14–20`](../Edition/P/Arithmetic/S/SuperellipticHeightReductionStatements.lean#L21-L29). Either the ratio height is at most $c(1+A)$, or there is a solution $F(1,t,s)=0$ giving the bound $c(1+A+h(t))$. Thus the argument does not need every original point to lie in a single affine chart.
 
-**Superelliptic case.** Homogenize $f$ to degree $aN$ and order the variables so that $f^{\mathrm{hom}}(1,t)=f(t)$. Set $F=Z^N-f^{\mathrm{hom}}(U,V)$ (`P.M75171 10–13`). Choose $0\le r\le m$ with $f(r)\ne0$ and take $(\alpha,\beta,\lambda)=(1,r,0)$ (`P.M02763 9–10` and `P.M02763 27–36`). The degree-zero common-divisor lemma `P.M84093 137–140` uses squarefreeness and the restriction to the two possible degrees. Substitution gives the transformed solution with the original $s,t$. The coefficient cost is bounded by $(m+2)(1+A)$ (`P.M60174 7–12` and `P.M02763 37–51`).
+**Superelliptic case.** Homogenize $f$ to degree $aN$ and order the variables so that $f^{\mathrm{hom}}(1,t)=f(t)$. Set $F=Z^N-f^{\mathrm{hom}}(U,V)$ ([`P.M75171 10–13`](../Edition/P/Arithmetic/P/PureRootCoverPolynomial.lean#L16-L19)). Choose $0\le r\le m$ with $f(r)\ne0$ and take $(\alpha,\beta,\lambda)=(1,r,0)$ ([`P.M02763 9–10`](../Edition/P/Arithmetic/S/SuperellipticPackaging.lean#L14-L15) and [`P.M02763 27–36`](../Edition/P/Arithmetic/S/SuperellipticPackaging.lean#L32-L41)). The degree-zero common-divisor lemma [`P.M84093 137–140`](../Edition/P/Arithmetic/S/SuperellipticCommonDivisorDegree.lean#L143-L146) uses squarefreeness and the restriction to the two possible degrees. Substitution gives the transformed solution with the original $s,t$. The coefficient cost is bounded by $(m+2)(1+A)$ (`P.M60174 7–12` and [`P.M02763 37–51`](../Edition/P/Arithmetic/S/SuperellipticPackaging.lean#L42-L56)).
 
 **Arithmetic input.** With $Y=15aNd$ and $\Sigma$ the sum of heights of the transformed coefficients and auxiliary data, `P.M92723 8–9` and `P.M97649 7–11` give
 
@@ -114,7 +114,7 @@ The distinction from project 03 is especially visible in the exponent of $\delta
 
 ### One vanishing rule for both proofs
 
-The two assembly steps `P.M48073 6` and `P.M83497 8` both supply `w302021`. This is the uniform estimate `w091420` in `P.M65108 7–8`, proved at `P.M89969 56–59`. For $k\ge5$ there is a natural number $B\le k^{2^{406}}$ that works over every number field once the real parameter $J$ satisfies $J\ge B T_K$.
+The two assembly steps [`P.M48073 6`](../Edition/P/Arithmetic/M/MordellSourceFromHeightBound.lean#L12) and [`P.M83497 8`](../Edition/P/Arithmetic/S/SiegelBoundFromThreeHeightInputs.lean#L13) both supply `w302021`. This is the uniform estimate `w091420` in [`P.M65108 7–8`](../Edition/P/Arithmetic/U/UniformWittVanishingStatement.lean#L12-L13), proved at [`P.M89969 56–59`](../Edition/P/Arithmetic/W/WittVanishingTowerEstimate.lean#L61-L64). For $k\ge5$ there is a natural number $B\le k^{2^{406}}$ that works over every number field once the real parameter $J$ satisfies $J\ge B T_K$.
 
 <!-- passage-translation:start -->
 #### Where the exponent 406 comes from
@@ -156,23 +156,23 @@ the required height. Thus $J\ge B T_K$ suffices for the
 with index sets of sizes five and two.
 <!-- passage-translation:end -->
 
-The rule applies to five integral coordinates and two polynomial relations, subject to degree, size and norm bounds. Given also a controlled nonzero $M\in\mathcal O_K$, it produces a prime $p>k$ and **one** map $\sigma:\mathcal O_K\to W_p$ into the Witt vector ring used by the proof. The image of $M$ is a unit, and a specified space of polynomials vanishes at the mapped coordinates (`P.M47063 10–15` and `P.M47063 23–38`). Both proofs use a local construction at that same map to obtain a polynomial in the space with nonzero value. Compare `P.M76642 67–77` with `P.M24416 79–96`.
+The rule applies to five integral coordinates and two polynomial relations, subject to degree, size and norm bounds. Given also a controlled nonzero $M\in\mathcal O_K$, it produces a prime $p>k$ and **one** map $\sigma:\mathcal O_K\to W_p$ into the Witt vector ring used by the proof. The image of $M$ is a unit, and a specified space of polynomials vanishes at the mapped coordinates (`P.M47063 10–15` and `P.M47063 23–38`). Both proofs use a local construction at that same map to obtain a polynomial in the space with nonzero value. Compare [`P.M76642 67–77`](../Edition/P/Arithmetic/R/RootLiftingHeightContradiction.lean#L72-L82) with [`P.M24416 79–96`](../Edition/P/Arithmetic/I/IntegralParameterHeightSupplement.lean#L84-L101).
 
 ### Mordell and the exponent of the degree
 
-The change of model in `P.M40062 93–99` uses $a=28\delta^9$ and $2\le N\le\delta$. With $T_0=1+\log d+(\log D_K)/d\le T_K$ (`P.M57941 7`, `P.M88203 8` and `P.M65108 10–13`), its transformed height cost is at most $(\delta+2)^{210}(H+T_0)$. An original coordinate either satisfies this estimate already or has height at most $(\delta+2)^6(H+1+h(t))$ for a transformed solution.
+The change of model in `P.M40062 93–99` uses $a=28\delta^9$ and $2\le N\le\delta$. With $T_0=1+\log d+(\log D_K)/d\le T_K$ (`P.M57941 7`, `P.M88203 8` and [`P.M65108 10–13`](../Edition/P/Arithmetic/U/UniformWittVanishingStatement.lean#L15-L18)), its transformed height cost is at most $(\delta+2)^{210}(H+T_0)$. An original coordinate either satisfies this estimate already or has height at most $(\delta+2)^6(H+1+h(t))$ for a transformed solution.
 
-The height lemma `P.M76642 79–84` multiplies the transformed cost plus $T_K$ by the explicit product in `P.M40062 104–105`. To see how $2^{406}$ from the selection rule enters, put $u=a+N+2$. The degree parameter satisfies $k\le u^8$, and $u\le\delta^{14}$ (`P.M55606 10–28` and `P.M55606 46–54`). For $B\le k^q$ the whole product is bounded by $\delta^{14(59+8q)}$. At $q=2^{406}$ the final transfer uses
+The height lemma [`P.M76642 79–84`](../Edition/P/Arithmetic/R/RootLiftingHeightContradiction.lean#L84-L89) multiplies the transformed cost plus $T_K$ by the explicit product in `P.M40062 104–105`. To see how $2^{406}$ from the selection rule enters, put $u=a+N+2$. The degree parameter satisfies $k\le u^8$, and $u\le\delta^{14}$ ([`P.M55606 10–28`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L15-L33) and [`P.M55606 46–54`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L51-L59)). For $B\le k^q$ the whole product is bounded by $\delta^{14(59+8q)}$. At $q=2^{406}$ the final transfer uses
 
 $$
 14(59+8\cdot 2^{406})+434\le2^{420}.
 $$
 
-The two cases and the use of the height lemma are at `P.M55606 99–123`.
+The two cases and the use of the height lemma are at [`P.M55606 99–123`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L104-L128).
 
 ### Why Siegel needs only $2g+n>2$
 
-The model in `P.M41258 60–66` chooses $t=x-\kappa y$ with $0\le\kappa\le\delta$ and scales $y$ by a nonzero constant. If $x,y$ are regular at a place, so is $t$. Conversely the monic equation forces the scaled $y$ to be regular wherever $t$ is, and $x=t+\kappa y$ is then regular too. Thus $t$ has exactly $n$ distinct poles (`P.M49836 108–121`). The corresponding arithmetic coordinate $t_0=P_0-\kappa P_1$ is integral outside $S$ (`P.M49836 150–153`).
+The model in [`P.M41258 60–66`](../Edition/P/Arithmetic/I/IntegralPointReductionStatements.lean#L73-L79) chooses $t=x-\kappa y$ with $0\le\kappa\le\delta$ and scales $y$ by a nonzero constant. If $x,y$ are regular at a place, so is $t$. Conversely the monic equation forces the scaled $y$ to be regular wherever $t$ is, and $x=t+\kappa y$ is then regular too. Thus $t$ has exactly $n$ distinct poles ([`P.M49836 108–121`](../Edition/P/Arithmetic/E/ExplicitExponentReductionForSiegel.lean#L114-L127)). The corresponding arithmetic coordinate $t_0=P_0-\kappa P_1$ is integral outside $S$ ([`P.M49836 150–153`](../Edition/P/Arithmetic/E/ExplicitExponentReductionForSiegel.lean#L156-L159)).
 
 Let $N$ be the degree of $t$, let $D_\infty$ count its poles with multiplicity, and let $I$ count them once each. The divisor used here is
 
@@ -181,17 +181,17 @@ R=\operatorname{div}(dt)+D_\infty+I,\qquad
 \deg R=2g-2+N+n>N.
 $$
 
-At a pole of order $e$, the coefficient $-e-1$ of $\operatorname{div}(dt)$ cancels against $e+1$. Over a finite value the coefficient of $R$ is the ramification index minus one. See `P.M60444 47–71` and `P.M60444 87–111`. This calculation accommodates multiple poles. The [plane curve argument](MordellPlaneCurves.md) with simple poles instead obtains a degree greater than $2N$ using $g\ge2$.
+At a pole of order $e$, the coefficient $-e-1$ of $\operatorname{div}(dt)$ cancels against $e+1$. Over a finite value the coefficient of $R$ is the ramification index minus one. See [`P.M60444 47–71`](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L52-L76) and [`P.M60444 87–111`](../Edition/P/Arithmetic/S/ShiftedNormDenominatorDegree.lean#L92-L116). This calculation accommodates multiple poles. The [plane curve argument](MordellPlaneCurves.md) with simple poles instead obtains a degree greater than $2N$ using $g\ge2$.
 
-For a suitable generator $s$, choose an integer $\ell$ avoiding the negative residues of $ds/dt$ above a finite set containing the finite branch values. This prevents cancellation when taking the norm of $\ell+ds/dt$ (`P.M60444 150–166`). Its denominator must have degree at least $\deg R$, hence greater than $N$ (`P.M60444 270–277` and `P.M04125 23–27`). The corresponding polynomial condition in `P.M79584 26–32` requires $\deg H_0+N<\deg D_0$ for every common divisor of the norms of $F_Z$ and $\ell F_Z-F_T$, where $D_0$ is the first norm. Here $F_T$ differentiates the coefficients of $F$ in $K[T]$ (`P.M67629 10`). The conversion is applied in `P.M49836 136–146`.
+For a suitable generator $s$, choose an integer $\ell$ avoiding the negative residues of $ds/dt$ above a finite set containing the finite branch values. This prevents cancellation when taking the norm of $\ell+ds/dt$ (`P.M60444 150–166`). Its denominator must have degree at least $\deg R$, hence greater than $N$ (`P.M60444 270–277` and [`P.M04125 23–27`](../Edition/P/Arithmetic/P/PlaneCurveModelsAndGenusZeroReductions.lean#L29-L33)). The corresponding polynomial condition in [`P.M79584 26–32`](../Edition/P/Arithmetic/W/WittAuxiliaryPolynomialHeightReduction.lean#L32-L38) requires $\deg H_0+N<\deg D_0$ for every common divisor of the norms of $F_Z$ and $\ell F_Z-F_T$, where $D_0$ is the first norm. Here $F_T$ differentiates the coefficients of $F$ in $K[T]$ (`P.M67629 10`). The conversion is applied in [`P.M49836 136–146`](../Edition/P/Arithmetic/E/ExplicitExponentReductionForSiegel.lean#L142-L152).
 
-To see where $S$ enters the arithmetic argument, read `P.M41258 17–29`. After a shift $0\le j\le d$ ensuring $|\phi(t_0+j)|\ge1/2$ at every complex embedding, the proof writes
+To see where $S$ enters the arithmetic argument, read [`P.M41258 17–29`](../Edition/P/Arithmetic/I/IntegralPointReductionStatements.lean#L22-L37). After a shift $0\le j\le d$ ensuring $|\phi(t_0+j)|\ge1/2$ at every complex embedding, the proof writes
 
 $$
 t_0+j=x_0/w^{2N},\qquad m_0=u_1x_0+u_2w
 $$
 
-with integral entries and $x_0,w,m_0$ nonzero. The size bounds include $L_S$. A fifth coordinate supplies the transformed curve equation. These two relations are the inputs to the vanishing rule (`P.M79584 21–23`, `P.M24416 117–122` and `P.M24416 155–163`). The resulting height estimate is stated in `P.M41258 53–58`. The final transfer in `P.M49836 154–183` uses $2+1000+1000+379+41\cdot2^{406}\le2^{420}$, leaving the $L_S$ term visible in the conclusion.
+with integral entries and $x_0,w,m_0$ nonzero. The size bounds include $L_S$. A fifth coordinate supplies the transformed curve equation. These two relations are the inputs to the vanishing rule ([`P.M79584 21–23`](../Edition/P/Arithmetic/W/WittAuxiliaryPolynomialHeightReduction.lean#L27-L29), [`P.M24416 117–122`](../Edition/P/Arithmetic/I/IntegralParameterHeightSupplement.lean#L122-L127) and [`P.M24416 155–163`](../Edition/P/Arithmetic/I/IntegralParameterHeightSupplement.lean#L160-L168)). The resulting height estimate is stated in [`P.M41258 53–58`](../Edition/P/Arithmetic/I/IntegralPointReductionStatements.lean#L65-L71). The final transfer in [`P.M49836 154–183`](../Edition/P/Arithmetic/E/ExplicitExponentReductionForSiegel.lean#L160-L189) uses $2+1000+1000+379+41\cdot2^{406}\le2^{420}$, leaving the $L_S$ term visible in the conclusion.
 
 ## Three proof chains, unpacked
 
