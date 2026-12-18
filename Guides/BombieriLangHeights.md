@@ -42,9 +42,9 @@ The second clause applies to any twist $k$. In `Statements.BombieriLangHeights 9
 
 The divisorial test asks for a **single** tuple $u$ with $J(u)\ne0$ and $f/(x_b^kJ(u)^m)\in O$ at the given valuation ring $O$ and chart with all $x_i/x_b\in O$. When a boundary equation is a unit there, all entries of $u$ must be units.
 
-1. `P.M98187 13–43` puts the arguments of a finite family of local expressions into one list, adding $x_i/x_b$ and $1+x_i/x_b$. `P.M06974 11–41` uses these extra choices to ensure at least one admissible tuple.
+1. [`P.M98187 13–43`](../Edition/P/Arithmetic/B/BoundedGaussianRankForms.lean#L18-L48) puts the arguments of a finite family of local expressions into one list, adding $x_i/x_b$ and $1+x_i/x_b$. [`P.M06974 11–41`](../Edition/P/Arithmetic/P/PeriodRepresentationFromCover.lean#L16-L46) uses these extra choices to ensure at least one admissible tuple.
 2. Among admissible tuples choose one maximizing the multiplicative valuation of its determinant $J$. Every determinant occurring in the local expression, divided by $J$, belongs to $O$. A zero determinant gives zero. For a nonzero one the unit condition ensures it participated in the comparison.
-3. Divide each of the $m$ factors by $J$. The local coefficients and the resulting products lie in $O$ (`P.M06974 43–79`). `P.M67226 10–11` and `P.M25194 26–34` apply the construction to a family of one form.
+3. Divide each of the $m$ factors by $J$. The local coefficients and the resulting products lie in $O$ (`P.M06974 43–79`). [`P.M67226 10–11`](../Edition/P/Arithmetic/B/BoundedPresentationsOfLogForms.lean#L15-L16) and `P.M25194 26–34` apply the construction to a family of one form.
 
 ### Why the maximum determinant works
 
@@ -54,31 +54,31 @@ when $v(x)=1$. Thus a nonzero determinant $J$ with the largest valuation
 is a useful denominator. Whenever $v(D)\le v(J)$ we get $D/J\in O$.
 
 **Where does the first candidate come from?** Before choosing a chart,
-`P.M98187 19–27` puts every argument $\mathcal C.u\,p\,a\,l\,i$ of every
+[`P.M98187 19–27`](../Edition/P/Arithmetic/B/BoundedGaussianRankForms.lean#L24-L32) puts every argument $\mathcal C.u\,p\,a\,l\,i$ of every
 local expression into a finite list $u$ of length $t$. It also includes
 $x_i/x_b$ and $1+x_i/x_b$ for every pair $i,b$. The two parts of this
 list supply the two coverage hypotheses of `w674203`.
 
 Fix $O,b$ satisfying the divisorial test's hypotheses. The proof chooses
 one local expression $p$ over $b$ whose scalar $s$, evaluated on this
-chart, has $v(s)=1$ (`P.M06974 16–19`). A candidate selects $n$ entries
+chart, has $v(s)=1$ ([`P.M06974 16–19`](../Edition/P/Arithmetic/P/PeriodRepresentationFromCover.lean#L21-L24)). A candidate selects $n$ entries
 of $u$ using $I:\mathrm{Fin}\,n\to\mathrm{Fin}\,t$, where $n$ is `P.n`.
 Its determinant must be nonzero. If some boundary equation $g_j$
 evaluates to a unit, every selected entry must also be a unit.
 The initial tuple $I_0$ meets the stronger condition that every entry
 is a unit regardless of $g_j$. For each position $l$, a switch $e_l$
 chooses between $x_{S_l}/x_b$ and $1+x_{S_l}/x_b$. Both are available
-in the list (`P.M06974 20–38`).
+in the list ([`P.M06974 20–38`](../Edition/P/Arithmetic/P/PeriodRepresentationFromCover.lean#L25-L43)).
 
 **Why does one denominator work for the whole family?** The admissible
 tuples form a finite nonempty set. Choose a tuple $I$ whose determinant
-$J$ maximizes $v(J)$ (`P.M06974 39–43`). Consider any determinant
+$J$ maximizes $v(J)$ ([`P.M06974 39–43`](../Edition/P/Arithmetic/P/PeriodRepresentationFromCover.lean#L44-L48)). Consider any determinant
 $D_{a,l}$ in the chosen expression $p$. If it vanishes, it cannot compete
 in the maximum, but its quotient by $J$ is zero. Otherwise the first
 part of the list supplies a tuple $I'$ with this determinant. When a
 boundary equation is a unit, `w584784` uses $v(s)=1$ to show that its
 entries are units. Now $I'$ is admissible, so $v(D_{a,l})\le v(J)$
-and $D_{a,l}/J\in O$ (`P.M06974 49–63`).
+and $D_{a,l}/J\in O$ ([`P.M06974 49–63`](../Edition/P/Arithmetic/P/PeriodRepresentationFromCover.lean#L54-L68)).
 
 The identity `𝒞.expand` has a factor $s$ on the left. Since $v(s)=1$,
 we can cancel it (`P.M06974 44–47, 64–68`). Each product has $m$
@@ -90,9 +90,9 @@ $$
 $$
 
 The evaluated coefficients $c_{i,a}$ belong to $O$ by `w492101`, and
-$s^{-1}$ is a unit (`P.M06974 69–79`). Only the coefficients depend
+$s^{-1}$ is a unit ([`P.M06974 69–79`](../Edition/P/Arithmetic/P/PeriodRepresentationFromCover.lean#L74-L84)). Only the coefficients depend
 on $i$ on the right, so the same tuple works for every form.
-`P.M67226 10–11` packages the result and `P.M25194 26–34` recovers
+[`P.M67226 10–11`](../Edition/P/Arithmetic/B/BoundedPresentationsOfLogForms.lean#L15-L16) packages the result and `P.M25194 26–34` recovers
 a single form by setting $N=1$ and taking component $0$.
 
 ### Why the point height can be isolated
@@ -128,9 +128,9 @@ $h_F(y)\le G(g)N_B(y)+G(g+d)L_F$, with the first term omitted in the indicated r
 
 `Level` takes a positive $m\le g$ and $n+1$ sections of twist zero with independent ratios. `General` replaces explicit sections with a general-type hypothesis. The logarithmic version uses boundary equations of one degree and the logarithmic forms of lines 257–267. In each case the conclusion is for specializations $y$ and the exceptional size for $y_T$ is $G(g)$.
 
-`P.M03969 28–46` and `P.M97239 19–27` assemble the two families. For positive dimension the supplied level estimates use $n\operatorname{ack}(9,n+1)$ in the projective argument and $n\,2^{2^{n+12}}$ in the logarithmic one (`P.M28944 6–12`, `P.M71396 6–13`, `P.M72515 53–82` and `P.M59138 8–32`). The level conditions are spelled out in `P.M92743 16–20` and `P.M06414 31–34`. These are imported geometric inputs.
+[`P.M03969 28–46`](../Edition/P/Arithmetic/H/HeightTransferFromBirationalBounds.lean#L34-L52) and [`P.M97239 19–27`](../Edition/P/Arithmetic/I/InputBoundConsequences.lean#L25-L33) assemble the two families. For positive dimension the supplied level estimates use $n\operatorname{ack}(9,n+1)$ in the projective argument and $n\,2^{2^{n+12}}$ in the logarithmic one ([`P.M28944 6–12`](../Edition/P/Arithmetic/L/LogarithmicBoundsFromUniformPoints.lean#L11-L17), [`P.M71396 6–13`](../Edition/P/Arithmetic/D/DoubleExponentialInputInstances.lean#L12-L19), [`P.M72515 53–82`](../Edition/P/Arithmetic/A/AckermannProjectiveHeightBounds.lean#L59-L88) and [`P.M59138 8–32`](../Edition/P/Arithmetic/A/AckermannHeightBoundAssembly.lean#L14-L38)). The level conditions are spelled out in [`P.M92743 16–20`](../Edition/P/Arithmetic/P/ProjectiveHeightReductionCriteria.lean#L22-L26) and [`P.M06414 31–34`](../Edition/P/Arithmetic/V/ValuationControlledHeightReductions.lean#L37-L40). These are imported geometric inputs.
 
-`P.M35194 59–81` supplies the constant boundary equation 1 of degree zero, whose count is zero, to derive the projective estimate. `P.M28670 26–46` keeps the boundary in the logarithmic case. In dimension zero both arguments use level one and an empty family of ratios.
+[`P.M35194 59–81`](../Edition/P/Arithmetic/S/SectionToSpecializationHeightTransfer.lean#L64-L86) supplies the constant boundary equation 1 of degree zero, whose count is zero, to derive the projective estimate. [`P.M28670 26–46`](../Edition/P/Arithmetic/P/ProjectiveHeightBoundsForSpecializations.lean#L31-L51) keeps the boundary in the logarithmic case. In dimension zero both arguments use level one and an empty family of ratios.
 
 `Special` starts with a point $y_0=1$, without a given site. In the log case require some $B_j(y)\ne0$. `P.M35194 83–99` and `P.M28670 48–66` obtain an auxiliary site specializing to $y$ such that a sufficiently small nonzero relation on the selected coordinates of $y$ is impossible. If the general estimate applies, this removes its exceptional branch. Otherwise the proof returns a site of positive dimension and size at most $G(g)$ failing the corresponding general-type condition. In addition to specialization, **every size-$g$ relation at $y$ holds at the generic tuple**. The last lines prove this reverse implication by turning any failure into a forbidden small relation.
 
@@ -140,12 +140,12 @@ $h_F(y)\le G(g)N_B(y)+G(g+d)L_F$, with the first term omitted in the indicated r
 
 Both versions use integer polynomials with a parameter $\theta$ of weight zero and projective coordinates of weight one. The parameter satisfies a nonzero size-$g$ integer relation. See lines 281–294, 306–308, 325–329 and 365–370.
 
-* **Projective.** Use the nonzero solutions of the size-$g$ equations. Assume $M\le g$. Require either `NoEntireCurve` or hyperbolicity modulo an additional form $h$ with $h(y)\ne0$, after embedding the coefficient field in $\mathbb C$. `P.M89375 81–107` normalizes a nonzero coordinate and adds $\theta$ at size $g+1$. This explains the shift $+6$. In `P.M06151 9–33` the putative exceptional model lies in the original cone. Its homogeneous relations specialize to the point, so $h$ cannot vanish identically on it. The corresponding geometric input contradicts failure of general type.
-* **Logarithmic.** Here $\theta$ is an algebraic integer, $M+r\le g$, and both the defining equations and the boundary equations have size at most $g$. The cone requires the given equations to vanish and some boundary equation to be nonzero. Require hyperbolicity modulo $h=0$ and $h(y)\ne0$. `P.M08862 339–366, 384–397` lifts the point and replaces $r$ boundary equations of degree $e$ by $r(M+1)$ of degree $e+1$. Hyperbolicity excludes the exceptional site. `P.M28292 235–260` states the crucial comparison that the lifted count is at most the original boundary count. The original height is at most the lifted height.
+* **Projective.** Use the nonzero solutions of the size-$g$ equations. Assume $M\le g$. Require either `NoEntireCurve` or hyperbolicity modulo an additional form $h$ with $h(y)\ne0$, after embedding the coefficient field in $\mathbb C$. [`P.M89375 81–107`](../Edition/P/Arithmetic/N/NormalizedLiftHeightDichotomy.lean#L86-L112) normalizes a nonzero coordinate and adds $\theta$ at size $g+1$. This explains the shift $+6$. In [`P.M06151 9–33`](../Edition/P/Arithmetic/H/HyperbolicHeightBoundAssembly.lean#L14-L38) the putative exceptional model lies in the original cone. Its homogeneous relations specialize to the point, so $h$ cannot vanish identically on it. The corresponding geometric input contradicts failure of general type.
+* **Logarithmic.** Here $\theta$ is an algebraic integer, $M+r\le g$, and both the defining equations and the boundary equations have size at most $g$. The cone requires the given equations to vanish and some boundary equation to be nonzero. Require hyperbolicity modulo $h=0$ and $h(y)\ne0$. `P.M08862 339–366, 384–397` lifts the point and replaces $r$ boundary equations of degree $e$ by $r(M+1)$ of degree $e+1$. Hyperbolicity excludes the exceptional site. [`P.M28292 235–260`](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L241-L266) states the crucial comparison that the lifted count is at most the original boundary count. The original height is at most the lifted height.
 
 ### How the logarithmic lift replaces the boundary
 
-Fix a coordinate $b$ with $y_b\ne0$ (`P.M08862 342–343`). The [lifted tuple](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L145-L152)
+Fix a coordinate $b$ with $y_b\ne0$ ([`P.M08862 342–343`](../Edition/P/Arithmetic/H/HyperbolicReductionByCoordinateLifts.lean#L348-L349)). The [lifted tuple](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L145-L152)
 is indexed by pairs $(i,l)$, with $i$ ranging over the $M+1$
 coordinates of $y$ and $0\le l\le g+1$, so there are
 $(M+1)(g+2)$ coordinates in all (`P.M28292 50–58`). The $(i,l)$ coordinate is $\theta^l(y_b^{-1}y_i)$ (`P.M28292 139–146`). At $l=0$ this recovers the rescaled point $y_b^{-1}y$.
@@ -158,33 +158,33 @@ single [marker coordinate](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.l
 (`P.M28292 63–69`). Hence every copy is homogeneous of degree
 $e_j+1$ (`P.M28292 95–104`), its total degree rises by at most one
 (`P.M28292 86–93`), and the sum of absolute values of its coefficients does not increase
-(`P.M28292 71–73`). Evaluating a copy at the lifted point gives
+([`P.M28292 71–73`](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L77-L79)). Evaluating a copy at the lifted point gives
 $(y_b^{-1}y_c)\big((y_b^{-1})^{e_j}B_j(\theta,y)\big)$, where
 $B_j(\theta,y)$ is the original weighted evaluation
 (`P.M28292 217–220`). For $c=b$ the prefactor is $1$, so some copy
 is nonzero exactly when some $B_j(\theta,y)$ is
-(`P.M08862 356–362`).
+([`P.M08862 356–362`](../Edition/P/Arithmetic/H/HyperbolicReductionByCoordinateLifts.lean#L362-L368)).
 
 The [lifted boundary count](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L241-L296), over all $r(M+1)$ copies at degrees
 $e_j+1$, is at most the original count (`P.M28292 235–242`). The
 proof first shows that only finitely many places contribute to the
 original count (`P.M28292 247–260`). It then shows that every place
 counted after lifting was counted before. At such a place, choose $c$ maximizing the multiplicative valuation
-$\nu(y_c)$ and use the copy indexed by $(j,c)$ (`P.M28292 261–266`).
+$\nu(y_c)$ and use the copy indexed by $(j,c)$ ([`P.M28292 261–266`](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L267-L272)).
 Every lifted coordinate has valuation at most
 $\nu(y_b^{-1}y_c)$, since $\nu(\theta)\le1$ and
 $\nu(y_i)\le\nu(y_c)$ (`P.M28292 268–275`). The strict inequality forces
 $\nu(y_b^{-1}y_c)$ to be nonzero. Cancel this common factor and
 multiply by $\nu(y_b)^{e_j}$ to obtain the original inequality
 $\nu(B_j(\theta,y)) < \nu(y_c)^{e_j}$
-(`P.M28292 277–290`).
+([`P.M28292 277–290`](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L283-L296)).
 
 The [assembly](../Edition/P/Arithmetic/H/HyperbolicReductionByCoordinateLifts.lean#L345-L403) chooses the size $(g+2)^{g+3}$ for the
 $r(M+1)$ copied equations (`P.M08862 345–353`). The lifted point
 has zeroth coordinate $1$ because the [indexing](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L63-L67) sends $(b,0)$ to $0$ (`P.M08862 354–355`), so the assumed
 bound applies to it, and its exceptional alternative is excluded by hyperbolicity (`P.M08862 363–366`). Finally
 $h_F(y)\le h_F(\mathrm{lift})$ by rescaling (`P.M28292 148–155`),
-the lifted bound is transferred by `P.M08862 393–397`, and the count comparison at `P.M08862 384`
+the lifted bound is transferred by [`P.M08862 393–397`](../Edition/P/Arithmetic/H/HyperbolicReductionByCoordinateLifts.lean#L399-L403), and the count comparison at [`P.M08862 384`](../Edition/P/Arithmetic/H/HyperbolicReductionByCoordinateLifts.lean#L390)
 replaces the lifted count by the original one, using nonnegativity of the lifted count and of the logarithm of the absolute discriminant
 (`P.M08862 385–392`).
 
@@ -203,8 +203,8 @@ $$
 The procedure takes neither $\theta$ nor a proof of hyperbolicity as input. The theorem guarantees termination under the hypotheses. It gives no general decision procedure for hyperbolicity.
 
 1. `P.M70967 11–25, 120–133` encodes each chart by $w(x_0)=0$, the equations in $G$, nonvanishing of some member of $H$ and $x_{b+1}=1$. Irreducibility lets the proof transfer the field condition between conjugate roots.
-2. `P.M55803 10–25` specifies a recursively enumerable predicate on chart data and a witness $s$, with a computable bound $c(s,d)$. A witness gives a height estimate. A witness exists if each field generated by the chart coordinates satisfies `w206673`. This condition asks, for each positive-size basis of derivations, for functions with independent ratios lying in the valuation-ring spans of products of Jacobian determinants. `P.M80750 15–27` supplies this search result and the geometric comparison.
-3. `P.M13578 27–65` searches for a list of witnesses, one for each $b<N$, and a common upper bound on all $c(s_b,d)$. Their sum proves existence. The partial function projects out the bound from a successful search.
+2. [`P.M55803 10–25`](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L16-L31) specifies a recursively enumerable predicate on chart data and a witness $s$, with a computable bound $c(s,d)$. A witness gives a height estimate. A witness exists if each field generated by the chart coordinates satisfies `w206673`. This condition asks, for each positive-size basis of derivations, for functions with independent ratios lying in the valuation-ring spans of products of Jacobian determinants. [`P.M80750 15–27`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L20-L32) supplies this search result and the geometric comparison.
+3. [`P.M13578 27–65`](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L33-L71) searches for a list of witnesses, one for each $b<N$, and a common upper bound on all $c(s_b,d)$. Their sum proves existence. The partial function projects out the bound from a successful search.
 4. Lines 66–121 handle $y=0$ directly. Otherwise choose $y_b\ne0$, embed the number field so $t$ maps to $\theta$, and apply the chart bound to $(t,y/y_b)$. Scalar closure preserves membership in the first cone and exclusion from the second. The height of $(1,t,y/y_b)$ dominates that of $y$.
 
 `Statements.BombieriLangHeightsProvedD 13–38` transfers the chain condition and retains the same function and partial recursiveness proof. For the next step from a height alternative to one polynomial, see [the hypersurface guide](BombieriLangHypersurface.md).
