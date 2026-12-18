@@ -348,38 +348,61 @@ The mixed point has the real parts of $\tau$ at real places and $\tau$ itself at
 Membership in the unit fractional ideal makes the approximant an algebraic integer.
 At a real place the place norm is the absolute real difference, and the target is real, so it equals the complex distance.
 At a complex place the place norm is the complex distance directly.
-The fractional ideal approximation theorem is used at its statement here.
+The fractional ideal approximation theorem is traced in the next paragraph.
 Since $16\mu\le g$, the error bound gives the house bound $2g$ and the lower bound $g/2$ for each $s_j$ ([lines 478–487](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L478-L487)).
+
+**The fractional ideal approximation theorem.**
+The [statement](../Edition/P/NumberFields/L/LatticeReductionAndIdealApproximation.lean#L76-L82) takes a nonzero fractional ideal $I$, positive weights $N_w$ at the infinite places with $\mathrm N(I)\le\prod_w N_w^{\mathrm{mult}(w)}$, and a mixed point $x$.
+It returns $u\in I$ whose place norm of $x-u$ at each $w$ is at most $\mu N_w$, where $\mu=2d^2e^{\ell}$ with $d=[F:\mathbb Q]$ and $\ell$ the log root discriminant ([line 67](../Edition/P/NumberFields/L/LatticeReductionAndIdealApproximation.lean#L67)).
+The proof is [`unit_ideal_weighted_approximation`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L360-L422).
+Let $b$ be the [weighted mixed embedding](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L15-L18) of a basis of $I$, which divides the coordinate at $w$ by $N_w$ ([line 367](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L367)).
+It is linearly independent, and the image of $I$ lies in its integer span ([lines 371–381](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L371-L381)).
+Set $\rho=e^{\ell}/\sqrt d$ ([line 387](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L387)).
+Every nonzero $y$ with integer pairings against that span then has $\rho\|y\|\ge1$ ([lines 388–399](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L388-L399)).
+The dual bound below gives $\|y\|\ge\sqrt d\,\bigl(\prod_w N_w^{\mathrm{mult}(w)}/(\mathrm N(I)|D_F|)\bigr)^{1/d}$, and the norm hypothesis makes that root at least $e^{-\ell}$ ([lines 348–358](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L348-L358)).
+The [lattice approximation step](#integer-kernel-approximation) then gives an integer combination of $b$ within $d\sqrt d\rho/2=de^{\ell}/2\le\mu$ of the weighted image of $x$ ([line 403](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L403) and [lines 409–418](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L409-L418)).
+That combination is the image of some $u\in I$ ([lines 404–407](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L404-L407)).
+Removing the weight at one place multiplies the error by at most $N_w$ ([lines 419–422](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L419-L422), using [lines 323–339](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L323-L339)).
+
+The dual bound is [`dual_ideal_lattice_norm_lower_bound`](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L85-L286), which reads $y$ as a trace functional.
+The pairings of $y$ with the basis of $I$ are integers $m_i$, and $\beta=\sum_i m_ib_i^\vee$ in the trace dual basis has $\mathrm{Tr}(\beta b_j)=m_j$ ([lines 100–108](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L100-L108)).
+A linear form $T$ built from the embeddings of $\beta$ has $T(s\alpha)=\mathrm{Tr}(\beta\alpha)$ for the weighted embedding $s$, so pairing with $y$ agrees with $T$ on a basis and hence everywhere ([lines 109–152](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L109-L152)).
+So $\beta$ lies in the trace dual of $I$, and it is nonzero because $y$ is ([lines 153–164](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L153-L164)).
+Let $z$ have coordinates $N_w$ times the embeddings of $\beta$, conjugated at complex places, and let $Q=\sum_w\mathrm{mult}(w)(N_ww(\beta))^2$.
+Then pairing $y$ with $z$ gives $Q$, and $\|z\|^2\le Q$, so Cauchy–Schwarz gives $Q\le\|y\|^2$ ([lines 165–208](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L165-L208)).
+The weighted AM–GM inequality gives $d\,P^{2/d}\le Q$ for $P=\prod_w(N_ww(\beta))^{\mathrm{mult}(w)}$ ([lines 209–230](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L209-L230)).
+The ideal $\beta I$ times the different is integral, so $|\mathrm N\beta|\,\mathrm N(I)\,|D_F|\ge1$ ([lines 231–257](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L231-L257)).
+Since $P=\prod_wN_w^{\mathrm{mult}(w)}\,|\mathrm N\beta|$, the ratio in the bound is at most $P$, and the bound follows ([lines 258–286](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L258-L286)).
 
 The coefficients are [selector coefficients](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L300-L303).
 For a subset $J$, the coefficient is a product of slopes over $J$ times a product of constants over the complement.
 The error bound is [`selector_value_error_bound`](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L322-L414).
-Its scale is the same $G=(2g)^{\mathrm{dual}}g$.
-Normalizing each affine factor gives the value as $G$ times a product of $\mathrm{dual}+1$ factors.
-The bit coordinates are scaled by $2g$ and the last coordinate by $g$.
-The matching ideal factors multiply to the place coordinate vector.
-At the selected place each bit selector $(1+\mathrm{sign}\cdot\mathrm{sign})/2$ equals $1$, and the last factor is $1$ or $i$.
-At any other place some binary digit separates the two places, since there are fewer than $2^{\mathrm{dual}}$ places, and that selector factor is $0$ ([lines 83–104](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L83-L104)).
-Each ideal factor has absolute value at most $1$.
-Each normalized factor differs from its ideal factor by at most $\mu/g$.
-For a bit coordinate the difference is a sign times the approximation error divided by $2g$.
-For the last coordinate it is either zero or the approximation error divided by $g$.
-A product perturbation bound, proved by induction on the factors, then gives relative error at most $(1+\mu/g)^{\mathrm{dual}+1}-1$ ([lines 115–139](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L115-L139)).
+Its scale is the same $G=(2g)^{\mathrm{dual}}g$ ([lines 325–327](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L325-L327)).
+Normalizing each affine factor gives the value as $G$ times a product of $\mathrm{dual}+1$ factors ([lines 337–349](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L337-L349)).
+The bit coordinates are scaled by $2g$ and the last coordinate by $g$ ([lines 331–336](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L331-L336)).
+The matching ideal factors multiply to the place coordinate vector ([lines 339–341](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L339-L341) and [line 350](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L350)).
+At the selected place each bit selector $(1+\mathrm{sign}\cdot\mathrm{sign})/2$ equals $1$, and the last factor is $1$ or $i$ ([lines 351–367](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L351-L367)).
+At any other place some binary digit separates the two places, since there are fewer than $2^{\mathrm{dual}}$ places, and that selector factor is $0$ ([lines 83–104](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L83-L104) and [lines 368–376](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L368-L376)).
+Each ideal factor has absolute value at most $1$ ([lines 377–386](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L377-L386)).
+Each normalized factor differs from its ideal factor by at most $\mu/g$ ([lines 387–388](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L387-L388)).
+For a bit coordinate the difference is a sign times the approximation error divided by $2g$ ([lines 399–410](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L399-L410)).
+For the last coordinate it is either zero or the approximation error divided by $g$ ([lines 389–398](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L389-L398)).
+A product perturbation bound, proved by induction on the factors, then gives relative error at most $(1+\mu/g)^{\mathrm{dual}+1}-1$ ([lines 115–139](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L115-L139), applied at [lines 411–413](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L411-L413)).
 It bounds the distance from each value $\mathrm{value2}\ s\ (c_i)$ to $G$ times a place coordinate vector.
 Summing over the $[F:\mathbb Q]$ place coordinates gives total error at most $3G/4$ at each infinite place ([lines 488–508](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L488-L508)).
 The conversion is [`bounded_trace_duals_of_approximation`](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L233-L284).
-It takes values with house at most $2G$ whose total distance to $G$ times the place coordinate vectors is at most $3G/4$ at each place.
+It takes values with house at most $2G$ whose total distance to $G$ times the place coordinate vectors is at most $3G/4$ at each place ([lines 233–238](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L233-L238)).
 A weighted place estimate then bounds every $x$ by its trace pairings ([lines 154–226](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L154-L226)).
 It says $G/4$ times $\sum_w \mathrm{mult}(w)\,w(x)$ is at most $\sum_k |\mathrm{Tr}(x b_k)|$.
-The trace splits into a main term $G M_k$ from the scaled coordinate vector and an error term $R_k$.
-Writing $S$ for the weighted place sum, the real and imaginary parts at each place give $\sum_k |M_k|\ge S$. The absolute main terms therefore sum to at least $GS$.
-The error terms total at most $3GS/4$ by the approximation hypothesis. Subtracting leaves at least $GS/4$.
-So the trace pairing map $x\mapsto(\mathrm{Tr}(x b_k))_k$ is injective.
-After reindexing by the given equivalence, equal dimensions make it an equivalence, and the dual family is the preimage of the standard basis.
-Its pairings are therefore $1$ on the diagonal and $0$ off it.
+The trace splits into a main term $G M_k$ from the scaled coordinate vector and an error term $R_k$ ([lines 159–177](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L159-L177)).
+Writing $S$ for the weighted place sum, the real and imaginary parts at each place give $\sum_k |M_k|\ge S$ ([lines 178–199](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L178-L199)). The absolute main terms therefore sum to at least $GS$.
+The error terms total at most $3GS/4$ by the approximation hypothesis ([lines 200–213](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L200-L213)). Subtracting leaves at least $GS/4$ ([lines 214–225](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L214-L225)).
+So the trace pairing map $x\mapsto(\mathrm{Tr}(x b_k))_k$ is injective ([lines 240–265](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L240-L265)).
+After reindexing by the given equivalence, equal dimensions make it an equivalence, and the dual family is the preimage of the standard basis ([lines 245–247](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L245-L247) and [lines 266–269](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L266-L269)).
+Its pairings are therefore $1$ on the diagonal and $0$ off it ([lines 270–273](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L270-L273)).
 The house of a dual element is at most its weighted place sum ([lines 227–232](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L227-L232)).
-The estimate with total pairing $1$ then gives house times $G$ at most $4$.
-Together with the house input, that is the bounded trace dual frame.
+The estimate with total pairing $1$ then gives house times $G$ at most $4$ ([lines 274–283](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L274-L283)).
+Together with the house input, that is the bounded trace dual frame ([line 239](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L239)).
 For the coefficient bound, each slope has absolute value at most $1$ and each constant has absolute value at most $g$ ([lines 509–531](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L509-L531)).
 The weight $e^{\log(2g)|J|}=(2g)^{|J|}$ contributes one factor of $2g$ to each slope in $J$. Each weighted slope and each constant on the complement has absolute value at most $2g$.
 There are $\mathrm{dual}+1$ factors in all, so the product is at most $(2g)^{\mathrm{dual}+1}=2G$.
@@ -389,7 +412,7 @@ There are $\mathrm{dual}+1$ factors in all, so the product is at most $(2g)^{\ma
 The `codeBound2` field is filled at [lines 396–397](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L396-L397).
 The fill applies [`assemble_approximation_count_bound`](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L192-L280) to five inputs.
 The inputs are a house ball count, a trace dual cover, an ideal box count, an approximation count bound, and a common approximation statement.
-Those five inputs are used at their statements here.
+The fill supplies them at [lines 396–397](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L396-L397), and the end of this section traces each proof.
 The output type is [`traceDualMultiplierStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L50-L55).
 Write $d=[F:\mathbb Q]$ and let $L$ denote `logApproximationScale F`. Fix a bounded trace dual frame $b$ with bound $G\ge1$. Assume $2\log(2dG)+2L+5\le D$ and $0<\varepsilon\le e^{-9D}$.
 The statement gives an algebraic integer $s\in\mathcal O_F$ with house at most $e^{7D}$.
@@ -401,9 +424,11 @@ Call a representative bad when it has no bounded denominator approximation.
 The proof chooses $s$ by counting ([lines 207–254](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L207-L254)).
 Suppose that for every $s\in\mathcal O_F$ with house at most $e^{7D}/2$, there were a bad $t$ for which $st$ is within $\varepsilon$ of a trace dual for $b$.
 Then the house ball would be covered by the sets of such $s$, one set per bad $t$.
-The count bound `approximation_count_le_of_cover` caps each such set at $|T|(1+8e^{6D})^{[F:\mathbb Q]}$.
-That lemma is used at its statement here.
-The cover size bound and the scale hypothesis on $D$ make the total smaller than the house ball count.
+The count bound [`approximation_count_le_of_cover`](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L122-L190) caps each such set at $|T|(1+8e^{6D})^{[F:\mathbb Q]}$, as traced below.
+There are at most $|T|$ bad representatives, and the cover input gives $|T|\le(2[F:\mathbb Q]G)^{[F:\mathbb Q]}$.
+So the covered ball has at most $((2[F:\mathbb Q]G)^2(1+8e^{6D}))^{[F:\mathbb Q]}$ elements ([lines 229–252](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L229-L252)).
+The scale hypothesis makes $(2[F:\mathbb Q]G)^2(1+8e^{6D})<e^{7D}/(8\mu)$, where $\mu$ is the ideal approximation constant ([lines 73–98](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L73-L98)).
+The house ball count gives at least $(e^{7D}/(8\mu))^{[F:\mathbb Q]}$ integers of house at most $e^{7D}/2$, so the cover is impossible ([lines 227–228](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L227-L228) and [lines 253–254](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L253-L254)).
 So some $s$ avoids every bad representative.
 
 Now fix $g$ as in the statement.
@@ -413,6 +438,75 @@ So $t$ is not bad, by the choice of $s$.
 It has a bounded denominator approximation with some $y$ and ideal $I$.
 Replacing $y$ by $y+(g-t)$ keeps the same ideal and the same error sum ([lines 266–280](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L266-L280)).
 That gives the bounded denominator approximation for $g$.
+
+**Counting multipliers for one bad representative.**
+[`approximation_count_le_of_cover`](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L122-L190) fixes a representative $t$ with no bounded denominator approximation at $e^{7D}$, $\varepsilon$ and $D$.
+The count bound input trades nearness to a trace dual for nearness to an element with integral trace pairings.
+The multipliers $s$ of house at most $e^{7D}/2$ with $st$ within $\varepsilon$ of a trace dual number at most $|T|$ times the $s$ of house at most $e^{7D}$ with $st$ within $2\varepsilon$ of such an element ([lines 132–134](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L132-L134)).
+The common approximation input at $e^{7D}$ and $2\varepsilon$ gives $y$ and a nonzero ideal $I$ ([lines 135–136](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L135-L136)).
+Every such $s$ lies in $I$ and has $\mathrm{house}(s(t-y))\le2\varepsilon$.
+That input needs $4e^{7D}\cdot2\varepsilon<e^{-\delta}$ for the log root discriminant $\delta$, which follows from $\varepsilon\le e^{-9D}$ ([lines 62–71](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L62-L71) and [lines 204–205](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L204-L205)).
+
+Set $\rho_w=2e^{7D}\exp(-\mathrm{posLog}(e^{7D}w(t-y)/\varepsilon))$ at each infinite place ([lines 137–142](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L137-L142)).
+Each such $s$ has $w(s)\le e^{7D}$ and $w(s)\,w(t-y)\le2\varepsilon$, and these give $w(s)\le\rho_w$ ([lines 50–60](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L50-L60) and [lines 143–151](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L143-L151)).
+Since $t$ has no bounded denominator approximation, $y$ and $I$ miss its bound.
+So $[F:\mathbb Q]D<\log N(I)+\sum_wm_w\,\mathrm{posLog}(e^{7D}w(t-y)/\varepsilon)$ ([lines 157–160](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L157-L160)).
+Then $\prod_w\rho_w^{m_w}/N(I)\le(2e^{6D})^{[F:\mathbb Q]}$, and its $[F:\mathbb Q]$th root is at most $2e^{6D}$ ([lines 161–187](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L161-L187)).
+The ideal box count bounds the elements of $I$ with $w(s)\le\rho_w$ at every place by $(1+4\cdot2e^{6D})^{[F:\mathbb Q]}$ ([lines 188–190](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L188-L190)).
+That set is finite: its elements have house at most $2e^{7D}$, and an infinite house ball would have count $0$, against the house ball count ([lines 41–48](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L41-L48) and [lines 152–154](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L152-L154)).
+
+**The five inputs.**
+The fill passes `house_count_lower_bound`, `exists_bounded_trace_integral_cover`, `ideal_box_count_upper_bound` and `trace_approx_count_le_cover_mul`.
+The fifth input is `trace_multiplier_ideal_of_house_bound` applied to `trace_integral_house_lower_bound` ([lines 396–397](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L396-L397)).
+
+**House ball count.**
+[`house_count_lower_bound`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L183) is [`house_count_lower_bound_by_volume`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L159-L182).
+It shows that at least $(R/(4\mu))^{[F:\mathbb Q]}$ algebraic integers have house at most $R$.
+For $R\ge2\mu$, the fractional ideal approximation theorem for the unit ideal puts every point of the mixed space within $\mu$ of an algebraic integer at every place.
+So translates of the body of radius $2\mu$, centred at the integers of house at most $R$, cover the body of radius $R-\mu$ ([lines 115–145](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L115-L145)).
+Comparing volumes gives $(R-\mu)^{[F:\mathbb Q]}$ at most the count times $(2\mu)^{[F:\mathbb Q]}$ ([lines 146–157](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L146-L157)), and $R/(4\mu)\le(R-\mu)/(2\mu)$ finishes ([lines 162–172](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L162-L172)).
+For $R<2\mu$ the bound is below $1$, and $0$ is counted ([lines 173–181](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L173-L181)).
+
+**Trace dual cover.**
+[`exists_bounded_trace_integral_cover`](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L367-L488) takes a bounded trace dual frame $b$ with bound $G$ and dual basis $b'$.
+The elements with integral trace pairings against $b$ form the integer span $L_2$ of $b'$ ([lines 325–333](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L325-L333) and [lines 406–412](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L406-L412)).
+The integer span $L_1$ of the trace dual of an integral basis consists of elements with integral trace pairings against all of $\mathcal O_F$ ([lines 391–414](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L391-L414)).
+Since each $b_i$ is an algebraic integer, $L_1\subseteq L_2$ ([lines 415–417](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L415-L417)).
+The index of $L_1$ in $L_2$ is the absolute determinant of the change of basis ([line 418](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L418)).
+The discriminant of $b$ is that determinant squared times the field discriminant, and it is nonzero ([lines 419–437](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L419-L437)).
+Each trace pairing of two frame elements is at most $[F:\mathbb Q](2G)^2$, so the discriminant of $b$ is at most $[F:\mathbb Q]!\,([F:\mathbb Q](2G)^2)^{[F:\mathbb Q]}$ ([lines 335–365](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L335-L365)).
+With $|\mathrm{disc}\,F|\ge1$ and $n!\le n^n$, the index is at most $(2[F:\mathbb Q]G)^{[F:\mathbb Q]}$ ([lines 438–458](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L438-L458)).
+One representative of each coset of $L_1$ in $L_2$ gives the set $T$ ([lines 459–488](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L459-L488)).
+
+**Ideal box count.**
+[`ideal_box_count_upper_bound`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L346) is [`ideal_box_count_by_coordinates`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L247-L345).
+It counts the elements $s$ of a nonzero ideal $I$ with $w(s)\le\rho_w$ at every place.
+If some $\rho_w$ is $0$, only $s=0$ qualifies ([lines 254–269](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L254-L269)).
+Otherwise set $\nu=(N(I)/\prod_w\rho_w^{m_w})^{1/[F:\mathbb Q]}$ and $t=\nu/2$ ([lines 275–279](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L275-L279)).
+Each element gets a grid index.
+Every real coordinate of its embedding at $w$, shifted by $\rho_w$, is cut into steps of $t\rho_w$, which gives $K+1$ values with $K=\lfloor2/t\rfloor$ ([lines 280–296](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L280-L296)).
+Two elements with the same index differ by an element of $I$ with every place value below $\nu\rho_w$ ([lines 297–314](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L297-L314)).
+A nonzero element $x$ of $I$ has $\prod_ww(x)^{m_w}\ge N(I)$ ([lines 224–235](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L224-L235)), but this difference has product below $N(I)$, so it is zero ([lines 315–325](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L315-L325)).
+So the count is at most $(K+1)^{[F:\mathbb Q]}\le(1+4(\prod_w\rho_w^{m_w}/N(I))^{1/[F:\mathbb Q]})^{[F:\mathbb Q]}$ ([lines 326–344](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L326-L344)).
+
+**Approximation count bound.**
+[`trace_approx_count_le_cover_mul`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L374-L421) bounds the multipliers $s$ of house at most $R$ for which $sg$ is within $\varepsilon$ of some $l$ with integral trace pairings against $b$.
+Each such $s$ comes with such an $l$ and a representative $t\in T$ for which $l-t$ pairs integrally with $\mathcal O_F$ ([lines 380–388](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L380-L388)).
+For each representative, the proof fixes one such multiplier $s_t$ with its $l_t$ ([lines 389–391](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L389-L391)).
+The difference $s-s_t$ has house at most $2R$, and $(s-s_t)g$ is within $2\varepsilon$ of $l-l_t$, which pairs integrally with $\mathcal O_F$ ([lines 392–410](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L392-L410)).
+The map $s\mapsto(t,s-s_t)$ is injective ([lines 411–416](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L411-L416)), so the count is at most $|T|$ times the count of such differences ([lines 417–421](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L417-L421)).
+
+**Common approximation.**
+[`trace_integral_house_lower_bound`](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L179-L198) shows that a nonzero $x$ with integral trace pairings against $\mathcal O_F$ has house at least $e^{-\delta}$, for the log root discriminant $\delta$.
+Its proof puts $x$ times the different inside $\mathcal O_F$, so $|N(x)|\,|\mathrm{disc}\,F|\ge1$ ([lines 140–163](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L140-L163)).
+It also uses $|N(x)|\le\mathrm{house}(x)^{[F:\mathbb Q]}$ ([lines 165–177](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L165-L177)).
+[`trace_multiplier_ideal_of_house_bound`](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L71-L121) turns that bound into the common approximation statement, under $4R\varepsilon<e^{-\delta}$.
+Suppose some nonzero $s_0$ of house at most $R$ has $s_0g$ within $\varepsilon$ of an integrally pairing $\eta_0$.
+Set $y=\eta_0/s_0$, and let $I$ be the multipliers $s$ with $sy$ integrally pairing, which contains $s_0$ ([lines 51–69](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L51-L69) and [lines 75–83](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L75-L83)).
+Take any $s$ of house at most $R$ with $sg$ within $\varepsilon$ of an integrally pairing $\eta$.
+The element $s\eta_0-s_0\eta$ pairs integrally and has house at most $2R\varepsilon<e^{-\delta}$, so it is zero ([lines 84–103](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L84-L103)).
+Then $sy=\eta$, so $s\in I$ and $\mathrm{house}(s(g-y))\le\varepsilon$ ([lines 104–111](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L104-L111)).
+If no such $s_0$ exists, $y=0$ and $I=\mathcal O_F$ work, because only $s=0$ qualifies ([lines 112–121](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L112-L121)).
 
 #### Denominator clearing
 
@@ -438,7 +532,7 @@ No estimate changes in this step.
 The sum step [`approx_sum_of_approx_parts`](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L252-L279) extends the approximants to sums over finite subsets ([line 304](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L304)).
 The proof runs by induction on the finite set.
 For the empty set, the assumed approximation for the empty sum gives a good approximant $z$ for $0$.
-Uniqueness for sums of good approximants, [`bounded_approximations_add`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L163-L168), is used at its statement here.
+Uniqueness for sums of good approximants is [`bounded_approximations_add`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L163-L168), traced at the end of this section.
 Applied with both parts and the total equal to that empty-sum approximant, uniqueness gives $z=z+z$, so $z=0$.
 For an inserted element $a$, the induction hypothesis makes the sum of the chosen approximants over the old set a good approximant for its sum.
 The assumed approximation for the inserted sum gives some good approximant $z$ for the new sum.
@@ -451,7 +545,7 @@ For each infinite place $w$, let $Z_w$ be the supremum of $w(g-y_g)$ over $g$ in
 One chosen element of $S$ nearly attains each $Z_w$, up to a factor of two.
 A small subset $t_0$ of $S$ controls the denominator ideals of all elements of $S$ ([lines 329–359](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L329-L359)).
 Its size is at most $\lceil3[F:\mathbb Q]D\rceil$.
-The inputs `exists_small_inf_of_absNorm_bound` and `log_norm_inf_add_posLog_le` are used at their statements here.
+The inputs `exists_small_inf_of_absNorm_bound` and `log_norm_inf_add_posLog_le` are traced at the end of this section.
 Adding the place choices to $t_0$ gives a set $t$ of size at most $5[F:\mathbb Q]D+1$ ([lines 360–376](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L360-L376)).
 The log norm bound for $t$ then feeds the choice of $a$ ([lines 377–388](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L377-L388)).
 The algebraic integer $a$ lies in the infimum of the denominator ideals over $t$.
@@ -460,18 +554,65 @@ So $ay_g$ has integral trace pairings.
 The choice of $a$ also gives $w(a)Z_w\le\varepsilon$ at every infinite place.
 Hence $w(ag-ay_g)\le\varepsilon$ at every infinite place, which is the required nearness ([lines 389–395](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L389-L395)).
 The choice of $a$ is [`exists_small_ideal_element2`](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L35-L134).
-Its input is a nonzero ideal $J$, nonnegative place targets $Z_w$, and a budget.
+Its input is a nonzero ideal $J$, nonnegative place targets $Z_w$, and a budget ([lines 35–40](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L35-L40)).
 The budget bounds the log norm of $J$ plus the weighted terms $\mathrm{posLog}(e^{7D}Z_w/(4\varepsilon))$ by $2[F:\mathbb Q]D$.
-Set $p_w=\mathrm{posLog}(e^{4D}Z_w/\varepsilon)$ and $N_w=e^{4D-p_w-\log(3\mu)}$, where $\mu$ is the ideal approximation constant.
-The scale hypothesis gives $D\ge5$, hence $4e^{4D}\le e^{7D}$ and $p_w\le\mathrm{posLog}(e^{7D}Z_w/(4\varepsilon))$.
-The budget then bounds the norm of $J$ by the product of the $N_w$ raised to the place multiplicities.
-The $\log(3\mu)$ term is absorbed by the scale hypothesis, through the discriminant constant bounds used at their statement.
-The lattice step `small_ideal_element_of_approximation` is also used at its statement.
-Applied to $J$ as a fractional ideal with radii $N_w$, it returns an element $a$ of $J$ with $\mu N_w\le w(a)\le3\mu N_w$ at every infinite place.
-The upper bound equals $e^{4D-p_w}$ by the choice of $N_w$.
-The lower bound at any one place makes $a$ nonzero.
-Since $p_w\ge0$, the upper bound gives $w(a)\le e^{4D}$.
-It also gives $w(a)Z_w\le e^{4D-p_w}Z_w=(e^{4D}Z_w/\varepsilon)\varepsilon e^{-p_w}\le\varepsilon$, because $e^{p_w}$ is at least $e^{4D}Z_w/\varepsilon$.
+Set $p_w=\mathrm{posLog}(e^{4D}Z_w/\varepsilon)$ and $N_w=e^{4D-p_w-\log(3\mu)}$, where $\mu$ is the ideal approximation constant ([lines 46–49](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L46-L49)).
+The scale hypothesis gives $D\ge5$, hence $4e^{4D}\le e^{7D}$ and $p_w\le\mathrm{posLog}(e^{7D}Z_w/(4\varepsilon))$ ([lines 62–79](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L62-L79)).
+The budget then bounds the norm of $J$ by the product of the $N_w$ raised to the place multiplicities ([lines 80–106](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L80-L106)).
+The $\log(3\mu)$ term is absorbed by the scale hypothesis, through the discriminant constant bounds used at their statement ([line 41](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L41) and [lines 103–104](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L103-L104)).
+The lattice step `small_ideal_element_of_approximation` is also traced at the end of this section.
+Applied to $J$ as a fractional ideal with radii $N_w$, it returns an element $a$ of $J$ with $\mu N_w\le w(a)\le3\mu N_w$ at every infinite place ([lines 107–109](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L107-L109)).
+The upper bound equals $e^{4D-p_w}$ by the choice of $N_w$ ([lines 51–56](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L51-L56) and [lines 110–111](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L110-L111)).
+The lower bound at any one place makes $a$ nonzero ([lines 113–119](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L113-L119)).
+Since $p_w\ge0$, the upper bound gives $w(a)\le e^{4D}$ ([line 57](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L57) and [line 120](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L120)).
+It also gives $w(a)Z_w\le e^{4D-p_w}Z_w=(e^{4D}Z_w/\varepsilon)\varepsilon e^{-p_w}\le\varepsilon$, because $e^{p_w}$ is at least $e^{4D}Z_w/\varepsilon$ ([lines 121–134](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L121-L134)).
+
+**Uniqueness of good approximants.**
+[`bounded_approximations_add`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L163-L282) takes good approximants $y_1$, $y_2$ and $y_3$ for $g_1$, $g_2$ and $g_1+g_2$ at $R=e^{7D}$, and shows $y_3=y_1+y_2$.
+Suppose $z=y_3-y_1-y_2$ is nonzero ([lines 171–175](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L171-L175)).
+The product of the three denominator ideals is nonzero and lies in the denominator ideal of $z$, since integral trace pairings survive differences ([lines 176–189](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L176-L189) and [lines 136–141](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L136-L141)).
+For nonzero $z$ and a nonzero ideal $J$ inside its denominator ideal, [`one_le_norm_mul_absNorm_mul_discr`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L63-L109) gives $1\le|N(z)|\,N(J)\,|\mathrm{disc}\,F|$.
+Its proof puts $zJ$ inside the trace dual of $\mathcal O_F$, so $zJ$ times the different is an integral ideal, of norm at least $1$ ([lines 66–109](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L66-L109)).
+
+At each infinite place, $w(z)$ is at most the sum of the three errors.
+Each error $w(g-y)$ is at most $(\varepsilon/R)e^{p}$, where $p=\mathrm{posLog}(R\,w(g-y)/\varepsilon)$ ([lines 130–134](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L130-L134)).
+So $\log w(z)\le\log3+\log\varepsilon-7D+p_1+p_2+p_3$ ([lines 194–230](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L194-L230)).
+Summing with multiplicities bounds $\log|N(z)|$ by $[F:\mathbb Q](\log3+\log\varepsilon-7D)$ plus the three weighted error sums ([lines 231–250](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L231-L250)).
+The log norm of the product is the sum of the three log norms, and $\log|\mathrm{disc}\,F|$ is $[F:\mathbb Q]\delta$ for the log root discriminant $\delta$ ([lines 253–263](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L253-L263)).
+Each good approximant bounds its log norm plus its error sum by $[F:\mathbb Q]D$.
+The lower bound then gives $0\le[F:\mathbb Q](\log3+\log\varepsilon-4D+\delta)$ ([lines 267–272](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L267-L272)).
+But $\log3\le2$, $\log\varepsilon\le0$ and $2\delta+5\le D$, so the right side is negative ([lines 273–282](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L273-L282)).
+The last inequality is [`discriminant_constants_bounds`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L143-L161), which splits the approximation scale into $\log(3\mu)$ and $\delta$, both nonnegative.
+
+**The small controlling subset.**
+[`exists_small_inf_of_absNorm_bound`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L438-L478) takes nonzero ideals $I_g$ for $g\in S$, an integer $k$, and a bound $B<2^k$.
+It assumes every $t\subseteq S$ with $|t|\le k$ has $N(\bigcap_{g\in t}I_g)\le B$.
+It returns such a $t$ whose intersection lies in every $I_g$.
+The proof builds $t$ one element at a time ([lines 443–470](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L443-L470)).
+After $j$ steps, either the intersection already lies in every $I_g$, or its norm is at least $2^j$.
+If some $I_g$ does not contain the current intersection, the proof adds that $g$.
+The new intersection is a nonzero proper subideal of the old one ([lines 409–421](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L409-L421)).
+A proper nonzero subideal is the old ideal times a factor of norm at least $2$, so the norm at least doubles ([lines 423–436](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L423-L436)).
+After $k$ steps, a norm of $2^k$ would exceed $B$, so the intersection lies in every $I_g$ ([lines 471–478](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L471-L478)).
+The denominator clearing takes $B=e^{2[F:\mathbb Q]D}$ and $k=\lceil3[F:\mathbb Q]D\rceil$, and $B<2^k$ because $\log2>2/3$ ([lines 340–348](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L340-L348)).
+The norm bound on small subsets is the next lemma with every place target $0$ ([lines 332–339](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L332-L339) and [lines 349–359](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L349-L359)).
+
+**Norms of intersections.**
+[`log_norm_inf_add_posLog_le`](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L169-L250) takes a finite set $t$ such that each subset sum $\sum_{g\in u}g$ has the good approximant $\sum_{g\in u}y_g$.
+It also takes place targets $V_w$, each either $0$ or at most $w(g-y_g)$ for some $g\in t$.
+It bounds the log norm of the intersection of the denominator ideals of the $y_g$, plus $\sum_wm_w\,\mathrm{posLog}(R\,V_w/(2\varepsilon))$, by $2[F:\mathbb Q]D$.
+For the norm, [`powerset_trace_ideal_prod_le`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L335-L362) puts the product over subsets $u$ of the squared denominator ideals of $\sum_{g\in u}y_g$ inside the $2^{|t|}$th power of the intersection.
+So $2^{|t|}$ times the log norm of the intersection is at most twice the sum of the subset log norms ([lines 175–198](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L175-L198)).
+For each place, [`posLog_le_powerset_sum`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L365-L406) pairs each subset without $g$ with the same subset plus $g$.
+The two subset errors differ by $g-y_g$, so one of them is at least half of $w(g-y_g)$.
+That bounds $2^{|t|}\,\mathrm{posLog}(R\,V_w/(2\varepsilon))$ by twice the sum of the subset terms $\mathrm{posLog}(R\,w(\text{error})/\varepsilon)$ ([lines 199–222](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L199-L222)).
+Adding the two bounds, the good approximant bound for each of the $2^{|t|}$ subsets gives $2^{|t|}$ times the left side at most $2^{|t|}\cdot2[F:\mathbb Q]D$ ([lines 223–250](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L223-L250)).
+The second use takes $V_w=Z_w/2$, which the chosen elements in $t$ meet ([lines 377–380](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L377-L380)).
+
+**The lattice step.**
+[`small_ideal_element_of_approximation`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L440-L457) applies the fractional ideal approximation theorem ([lines 424–426](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L424-L426)) to the point with coordinate $2\mu N_w$ at each infinite place.
+It returns $u$ in the ideal within $\mu N_w$ of that point at every place ([lines 444–446](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L444-L446)).
+The triangle inequality at each place then gives $\mu N_w\le w(u)\le3\mu N_w$ ([lines 447–457](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L447-L457)).
 
 #### Local generators from a surjective evaluation map
 
@@ -664,7 +805,15 @@ Its error is $\bigl(w+(a-m)(b_i-b^*_i)-x\bigr)+(a-m)b^*_i$, and the first part l
 Pythagoras and $(a-m)^2\le\frac14$ add at most $\frac14\|b^*_i\|^2$ to the earlier bound ([lines 245–253](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L245-L253)).
 Once $k$ reaches the number of basis vectors, the set of vectors stops growing and nothing changes ([lines 254–260](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L254-L260)).
 
-The reduced basis, the Gram–Schmidt bound from the dual minimum, and the basis facts for submodules over a principal ideal domain stay cited by statement here.
+The Gram–Schmidt bound is [`gram_schmidt_le_of_dual_minimum`](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L340-L377).
+Fix $i$, let $m=n-i$ count the Gram–Schmidt vectors from $b'^*_i$ on, and let $P=\prod_{k\ge i}\|b'^*_k\|$ ([lines 341–356](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L341-L356)).
+Because $b'$ is reduced, [`gram_schmidt_pow_le_interval_prod`](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L101-L105) on the indices from $i$ to the last one gives $\|b'^*_i\|^m\le\sqrt m^{\,m}P$ ([lines 351–352](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L351-L352)).
+[`exists_short_dual_vector_tail`](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L230-L233) gives a nonzero $y$ in the real span, with integer pairings against the integer span, and $\|y\|^mP\le\sqrt m^{\,m}$ ([line 353](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L353)).
+Multiplying the two bounds gives $(\|y\|\,\|b'^*_i\|)^m\le m^m$, so $\|y\|\,\|b'^*_i\|\le m$ ([lines 360–367](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L360-L367)).
+In Lean the hypothesis gives $1\le\rho\,\|y\|$. Here $\rho=1/\varepsilon$, so $\|y\|\ge\varepsilon$ ([lines 368–372](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L368-L372)).
+So $\|b'^*_i\|\le m/\varepsilon\le n/\varepsilon$ ([lines 373–377](../Edition/P/NumberFields/S/ShortDualVectorsAndReducedBases.lean#L373-L377)).
+
+The reduced basis, the two Gram–Schmidt facts just used, and the basis facts for submodules over a principal ideal domain stay cited by statement here.
 
 The row span fact says this.
 If a real vector $z$ pairs to zero with every real vector in the kernel of $M$, then $z$ is a real combination of the rows of $M$.
@@ -690,9 +839,14 @@ The Taylor expansion of $P$ at $s$ has, for every cutoff $m$, the [jet bound](..
 The proof assembles one lemma for each estimate ([lines 330–333](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L330-L333)).
 
 For the Taylor estimate ([lines 192–216](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L192-L216)), each jet coefficient is bounded by a weighted norm sum over the support of $P$.
-That sum bound is used at its statement here.
-Each support term contributes at most $B2^{kr}$, since the coefficient bound gives $B$ and a support exponent has degree at most $kr$.
-The support has at most $(k+1)^r$ exponents, and both $(k+1)^r$ and $2^{kr}$ are at most $e^{kr}$.
+The weighted norm of a polynomial over $\mathcal O_F$ is $\sum_\mu\mathrm{house}(c_\mu)e^{\ell\deg\mu}$ ([lines 21–22](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L21-L22)).
+It bounds each weighted coefficient ([lines 35–43](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L35-L43)).
+It is subadditive, and it is submultiplicative because $e^{\ell\deg\mu}$ is multiplicative in $\mu$ ([lines 48–64](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L48-L64) and [lines 72–115](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L72-L115)).
+The Taylor expansion at $s$ is $\sum_\mu c_\mu\prod_i(s_i+X_i)^{\mu_i}$ ([line 171](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L171)).
+Each factor $s_i+X_i$ has weighted norm at most $\mathrm{house}(s_i)+e^\ell\le2e^\ell$ ([lines 117–126](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L117-L126) and [lines 166–170](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L166-L170)).
+So the term for $\mu$ has weighted norm at most $|c_\mu|(2e^\ell)^{\deg\mu}=|c_\mu|e^{\ell\deg\mu}2^{\deg\mu}$, and the sum of these terms over the support bounds the whole expansion ([lines 162–190](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L162-L190)).
+Each support term contributes at most $B2^{kr}$, since the coefficient bound gives $B$ and a support exponent has degree at most $kr$ ([lines 132–136](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L132-L136)).
+The support has at most $(k+1)^r$ exponents ([lines 138–152](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L138-L152)), and both $(k+1)^r$ and $2^{kr}$ are at most $e^{kr}$ ([lines 154–160](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L154-L160)).
 Multiplying the two losses gives $e^{2kr}B$.
 
 For the product estimate ([lines 219–268](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L219-L268)), the degree in each variable is bounded by the sum of the two degree bounds.
@@ -937,7 +1091,7 @@ For each $i$, also assume there are $a_i^0$ and an integral polynomial $P_i^0$ w
 Assume the ideal approximation constant times the house of $\gamma$ is at most $e^\beta$.
 The output is a [`BoundedTaylorRelations`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L182-L190) record: shear coefficients $a$, corrections $h$, and their bounds and relations.
 
-Two cited choice lemmas adjust the linear coefficients.
+Two choice lemmas adjust the linear coefficients.
 One shifts any element by a multiple of $\gamma$ to house at most $e^\beta$.
 The other picks the shift at $i_2$ so every infinite place value lies between $e^A$ and $3e^A$ ([lines 160–161](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L160-L161)).
 Set $a_{i_1}=0$ and $a_i=a_i^0+\gamma t_i$ for $i\ne i_1$, where $t_i$ is the chosen shift ([lines 162–166](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L162-L166)).
@@ -955,7 +1109,19 @@ Place bounds at $i_2$ come from the coset choice.
 Vanishing below degree $2$ and total degree below $m$ come from $g_i$ and the truncation.
 For the relation at $i\ne i_1$, the lift hypothesis supplies $P'$ for the remaining $\gamma$ multiple.
 Then $P_i^0+P'$ has Taylor expansion agreeing with the sheared coordinate below degree $m$.
-The choice and shear preservation lemmas are used at their statements.
+The choice and shear lemmas are private lemmas of the same file. Below, $C_F$ is the ideal approximation constant, and $w$ runs over the infinite places of $F$.
+
+**The coset approximation.** Both choice lemmas rest on [`exists_coset_mixed_approximation`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L100-L121). Given $c$ and a target $x$ in the mixed space, it finds $t$ with $c+\gamma t$ within $C_F\,w(\gamma)$ of $x$ at every $w$. The fractional ideal approximation theorem applies to the principal ideal $(\gamma)$, whose norm is the product of the $w(\gamma)$ with multiplicity, and to the point $x-c$ ([lines 108–112](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L108-L112)). Its approximant has the form $t\gamma$, which gives $c+\gamma t$ ([lines 113–121](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L113-L121)).
+
+**The two choice lemmas.** Since $w(\gamma)$ is at most the house of $\gamma$, the hypothesis gives $C_F\,w(\gamma)\le e^\beta$ at every $w$ ([lines 87–89](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L87-L89) and [lines 123–125](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L123-L125)).
+
+1. [`exists_add_mul_house_le_exp`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L127-L134) takes the target $0$. Then $w(c+\gamma t)\le e^\beta$ at every $w$, and the house, the largest of these values, is at most $e^\beta$ ([lines 91–98](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L91-L98)).
+2. [`exists_coset_place_bounds`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L136-L153) takes the target with every coordinate $2e^A$ ([line 140](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L140)). Then $c+\gamma t$ is within $e^\beta\le e^A$ of $2e^A$ at every $w$ ([lines 147–148](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L147-L148)), so its value lies between $e^A$ and $3e^A$ by the triangle inequality ([lines 149–153](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L149-L153)).
+
+**The shear lemmas.** The two shears send $X_j$ to $X_j-a_jX_{i_1}$ and to $X_j+a_jX_{i_1}$. Each is homogeneous linear ([lines 44–50](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L44-L50)).
+
+1. [`aeval_linear_preserves_congr_zero`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L24-L42) says that substituting homogeneous linear forms keeps a polynomial vanishing below degree $m$. A monomial of degree $d\ge m$ goes to a homogeneous polynomial of degree $d$, which has no terms below degree $m$.
+2. [`aeval_sub_shear_add_shear`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L52-L58) says that when $a_{i_1}=0$, applying the plus shear and then the minus shear returns the polynomial. The composite sends $X_j$ to $X_j+a_jX_{i_1}-a_jX_{i_1}=X_j$, using that $X_{i_1}$ itself is fixed.
 
 #### Small coordinate solutions by iteration
 
@@ -976,14 +1142,26 @@ Write $\rho=2e^{\ell-A}$. The exponent budget gives $\rho\le1$ ([lines 407–419
 The contraction step is the heart of the proof.
 If every $z_i$ has weighted house sum at most $\rho$, then $h_i$ evaluated at $z$ has weighted house sum at most $\rho/2$ ([lines 420–447](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L420-L447)).
 Coefficients of $h_i$ have house at most $e^\beta$, and its support has at most $m^r$ exponents.
-A cited quadratic estimate bounds the evaluation by $m^re^\beta\rho^2$.
+The quadratic estimate below bounds the evaluation by $m^re^\beta\rho^2$.
 The budget gives $m^re^\beta\rho\le1/2$, which leaves $\rho/2$.
 
 The jets of $N$ are then written as the linear shear term plus $h_i$ evaluated at that term ([lines 448–460](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L448-L460)).
-The answer is the cited implicit iterate at step $m+1$ ([lines 461–468](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L461-L468)).
+The answer is the implicit iterate at step $m+1$ ([lines 461–468](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L461-L468)).
 Its size bound uses the contraction step and the inverse house bound.
-Zero constant coefficient, the span membership, the linear identity at $i_2$, and the residual degree come from cited iterate lemmas.
-Those lemmas and the quadratic estimate are used at their statements.
+Zero constant coefficient, the span membership, the linear identity at $i_2$, and the residual degree come from the iterate lemmas.
+These lemmas are private theorems of the same file. Put $\alpha=a_{i_2}$ and let $\mathfrak m$ be the ideal of the variables. The step $T$ sends $z$ to $T(z)_{i_1}=\alpha^{-1}(X_{i_2}+h_{i_2}(z))$ and $T(z)_i=-h_i(z)$ for $i\ne i_1$. The iterate starts at $x^{(0)}=0$ and sets $x^{(k+1)}=T(x^{(k)})$ ([lines 222–229](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L222-L229)).
+
+**The quadratic estimate.** [`weightedHouse_aeval_le_quadratic`](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L116-L134) takes $p$ with coefficient houses at most $B$ and every term of degree at least $2$, and $z$ with each weighted house sum at most $\rho\le1$. The weighted house sum is subadditive and submultiplicative ([lines 36–46](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L36-L46), [lines 64–87](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L64-L87) and [lines 100–115](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L100-L115)). So each term $c\prod_iz_i^{\mu_i}$ is at most $B\rho^{\deg\mu}\le B\rho^2$, and $p(z)$ is at most the number of terms times $B\rho^2$.
+
+**The size bound.** [`weightedHouse_implicitIterate_le`](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L350-L379) shows by induction that every coordinate of every iterate has weighted house sum at most $\rho$ ([lines 355–358](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L355-L358)). The contraction step bounds $h(x^{(k)})$ by $\rho/2$. A coordinate $i\ne i_1$ is $-h_i(x^{(k)})$, so it is at most $\rho/2$ ([lines 378–379](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L378-L379)). The coordinate $i_1$ is at most $e^{-A}(e^\ell+\rho/2)=\rho/2+e^{-A}\rho/2\le\rho$, using the inverse house bound and $A\ge0$ ([lines 362–377](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L362-L377)).
+
+**The iterate lemmas.** Each $h_i$ vanishes below degree $2$, so it lies in $\mathfrak m^2$ ([lines 191–205](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L191-L205)).
+
+1. Every iterate lies in $\mathfrak m$, because $T$ maps $\mathfrak m$ into $\mathfrak m$. So it has zero constant coefficient ([lines 153–157](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L153-L157), [lines 233–242](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L233-L242) and [lines 256–260](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L256-L260)).
+2. For $u$ and $v$ in $\mathfrak m$ and $p\in\mathfrak m^2$, $p(u)-p(v)$ lies in $\mathfrak m$ times the ideal of the $u_j-v_j$. For a product $ab$ of two elements of $\mathfrak m$, write $ab(u)-ab(v)=b(u)(a(u)-a(v))+a(v)(b(u)-b(v))$ ([lines 173–189](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L173-L189)). So $T(u)-T(v)$ lies in that product ideal too ([lines 244–254](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L244-L254)), and induction gives $x^{(k)}-x^{(k+1)}\in\mathfrak m^{k+1}$ ([lines 262–279](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L262-L279)).
+3. For the linear identity, $\alpha T(z)_{i_1}+T(z)_{i_2}=X_{i_2}+h_{i_2}(z)-h_{i_2}(z)=X_{i_2}$ ([lines 281–286](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L281-L286)).
+4. For the residual at $i\ne i_1$, $x^{(m+2)}_i=-h_i(x^{(m+1)})$. So $x^{(m+1)}_i+h_i(x^{(m+1)})=x^{(m+1)}_i-x^{(m+2)}_i$, which lies in $\mathfrak m^{m+2}\subseteq\mathfrak m^m$ ([lines 288–297](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L288-L297)).
+5. For the span membership ([`shift_sub_iterate_mem_sup_pow`](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L299-L343)), put $y_j=X_j-a_jX_{i_1}$ and $x=x^{(m+1)}$. Let $K$ be the ideal of the jets $G_i=y_i+h_i(y)$ for $i\ne i_1$, plus $\mathfrak m^m$. Then $y_j-T(y)_j$ is $G_j$ for $j\ne i_1$ and $-\alpha^{-1}G_{i_2}$ for $j=i_1$, using $a_{i_1}=0$ ([lines 311–328](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L311-L328)). Also $x-T(x)$ lies in $\mathfrak m^{m+1}\subseteq K$ ([lines 329–330](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L329-L330)). Since $y-x=(y-T(y))-(x-T(x))+(T(y)-T(x))$, the ideal $E$ of the $y_j-x_j$ satisfies $E\subseteq K+\mathfrak mE$ ([lines 331–341](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L331-L341)). Repeating this gives $E\subseteq K+\mathfrak m^mE\subseteq K$ ([lines 207–220](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L207-L220) and [lines 342–343](../Edition/P/NumberFields/I/ImplicitPolynomialApproximationBounds.lean#L342-L343)).
 
 #### Residue classes from base digits
 
@@ -1006,10 +1184,42 @@ For the coefficients, each coefficient of these polynomials is reduced modulo $M
 Reduction modulo $M$ does not change the class modulo $a$, since $a$ divides $M$.
 The reduced coefficient is written in base $H$.
 Its digits are placed by an inclusion-exclusion sum over subsets ([lines 209–212](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L209-L212)).
-A cited three-block identity turns those digits back into the coefficient polynomials in $\theta$ ([lines 243–262](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L243-L262)).
+A three-block identity turns those digits back into the coefficient polynomials in $\theta$ ([lines 243–262](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L243-L262)).
 Each digit is below $H$, so each digit is at most $e^A$.
 At most $2^{\mathrm{dual}}$ signed digits are added, which gives the coefficient bound ([lines 263–289](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L263-L289)).
-The selector representation, the multiple $M$, the entry reduction, and the three-block identity are used at their statements.
+
+**The selector representation.**
+It is [`exists_selector_power_representation`](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L396-L452).
+The ideal $(a)$ contains a finite intersection of prime powers $P^{n_P}$ ([lines 328–342](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L328-L342)).
+Each prime $P$ gets a label $\ell(P)$, a subset of the $\mathrm{dual}$ indices, and two primes with the same label have different residue characteristics ([lines 283–309](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L283-L309)).
+By the Chinese remainder theorem, $u_i$ is $1$ modulo $P^{n_P}$ when $i\in\ell(P)$ and $0$ otherwise ([lines 404–411](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L404-L411)).
+Each $P^{n_P}$ has a local generator: every element is an integer polynomial in it modulo $P^{n_P}$ ([lines 160–228](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L160-L228)).
+The Chinese remainder theorem glues these into one $\theta$ ([lines 412–419](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L412-L419)).
+For each label $g$, $\theta$ then generates modulo the intersection of the $P^{n_P}$ with $\ell(P)=g$, because those primes have distinct residue characteristics ([lines 420–425](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L420-L425), [lines 91–128](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L91-L128)).
+The characteristic polynomial of $\theta$ cuts each polynomial down to degree below $[F:\mathbb Q]$ ([lines 28–52](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L28-L52)).
+Modulo $P^{n_P}$, the factor `leadingCoefficientSpace u g` is $1$ for $g=\ell(P)$ and $0$ for every other $g$ ([lines 435–445](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L435-L445), [lines 372–394](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L372-L394)).
+So modulo each $P^{n_P}$ the sum keeps only the polynomial for $g=\ell(P)$, which agrees with $x$ there ([lines 446–452](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L446-L452)).
+
+**The multiple $M$.**
+It is [`exists_pos_nat_multiple_le_house_pow`](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L354-L366), and $M$ is the absolute norm of the ideal $(a)$.
+It is positive because $a\neq0$, and $a$ divides it because an ideal contains its norm.
+As a product over infinite places, $M=|N(a)|=\prod_w|a|_w^{m_w}$ with $\sum_w m_w=[F:\mathbb Q]$, and each $|a|_w$ is at most $\mathrm{house}(a)$.
+So $M\le\mathrm{house}(a)^{[F:\mathbb Q]}<H^{[F:\mathbb Q]}\le H^{2^{\mathrm{dual}}}$, using $\mathrm{house}(a)\le e^A<H$ and $[F:\mathbb Q]\le2^{\mathrm{dual}}$ ([lines 180–189](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L180-L189)).
+
+**The entry reduction.**
+It is [`exists_curve_representation`](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L344-L352).
+[`principal_ideal_approximation`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L464-L480) gives $c$ with $|y-ca|_w\le\mathrm{idealConstant}\cdot|a|_w$ at every infinite place $w$.
+The entry is $z=y-ca$, so $a$ divides $y-z$, and each $|a|_w$ is at most $\mathrm{house}(a)$.
+
+**The three-block identity.**
+It is [`three_block_digits_eq_polynomial_sum`](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L148-L165).
+A subset $B$ of the $\mathrm{dual}$ indices is numbered by $e(B)=\sum_{j\in B}2^j$, which runs once through $0,\dots,2^{\mathrm{dual}}-1$ ([lines 20–41](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L20-L41)).
+So $\prod_{j\in B}\theta^{2^j}=\theta^{e(B)}$, and the same holds for $H$.
+The selector factor expands as $\prod_{i\in g}u_i\prod_{i\notin g}(1-u_i)=\sum_{L\supseteq g}(-1)^{|L\setminus g|}\prod_{i\in L}u_i$ ([lines 82–106](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L82-L106)).
+Regrouping the sum over triples $(L,B,C)$ by the subsets $g\subseteq L$ gives $\sum_g$ `leadingCoefficientSpace u g` $\cdot\sum_{k,l}N_g(k,l)\,\theta^kH^l$ ([lines 108–140](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L108-L140)).
+Here $N_g(k,l)$ is the $l$-th base-$H$ digit of the reduced coefficient $P'_g(k)$.
+That coefficient is below $H^{2^{\mathrm{dual}}}$, so its digits times the powers $H^l$ add back up to it ([lines 142–146](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L142-L146)).
+Finally the sum over triples of subsets is the squarefree-monomial value of the flattened tuple with $3\cdot\mathrm{dual}$ entries ([lines 43–74](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L43-L74)).
 
 #### Linear Taylor relations from trace duals
 
@@ -1038,7 +1248,34 @@ Each matrix entry $t_{jk}$ is at most $E^3$ in absolute value ([lines 141–162]
 So each product term has level $3$ bound $E^{14}$ ([lines 163–190](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L163-L190)).
 Summing over the basis costs one more factor of $E$.
 The total is below $E^{40}=e^{40\Lambda}$ at level $4$ ([lines 191–194](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L191-L194)).
-The trace dual basis, the linear jet identity, and the weight bound laws are used at their statements.
+
+**The trace dual basis.**
+It is [`exists_bounded_trace_dual_basis`](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L522-L532).
+The $\omega'_k$ are the dual basis of $\omega$ for the trace form, so $\mathrm{Tr}(\omega'_k\omega_j)$ is $1$ when $j=k$ and $0$ otherwise ([lines 304–316](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L304-L316)).
+Then $\mathrm{Tr}(\omega'_kx)$ is the $k$-th coordinate of $x$ in the basis $\omega$ ([lines 318–330](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L318-L330)).
+Expanding $1$ and $x\omega'_k$ in the dual basis gives $\sum_j\omega_j\omega'_j=1$ and $x\omega'_k=\sum_j(\text{coordinate }k\text{ of }x\omega_j)\,\omega'_j$ ([lines 332–361](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L332-L361)).
+Each $\omega'_k$ has integer trace against every algebraic integer, so it lies in the codifferent, the inverse of the different ([lines 363–371](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L363-L371)).
+So $\delta\omega'_k$ is an algebraic integer for $\delta$ in the different ([lines 373–381](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L373-L381)).
+For the house, every algebraic integer $x$ has $|\mathrm{Tr}(\omega'_kx)|\le\mathrm{integralBasisConstant}\cdot\mathrm{house}(x)$, by the coordinate bound of the basis.
+Any $y$ with $|\mathrm{Tr}(ya)|\le S\cdot\mathrm{house}(a)$ for all algebraic integers $a$ has $\mathrm{house}(y)\le2S$, which gives the factor $2$ ([lines 413–518](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L413-L518)).
+Let $g$ be the largest $|y|_w$, attained at $w_0$, and let $R=3d\mu$ with $d=[F:\mathbb Q]$ and $\mu$ the ideal constant.
+The [fractional ideal approximation](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L424-L426) gives an algebraic integer $a$ within $\mu$ of $(R/g)\,\overline{y}$ at $w_0$ and within $\mu$ of $0$ elsewhere ([lines 433–475](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L433-L475)).
+Then $\mathrm{house}(a)\le R+\mu$, and the real part of $\mathrm{Tr}(ya)$ is at least $Rg-dg\mu=2d\mu g$ ([lines 476–510](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L476-L510)).
+The hypothesis bounds the trace by $S(R+\mu)\le4d\mu S$, so $g\le2S$ ([lines 511–518](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L511-L518)).
+
+**The linear jet identity.**
+It is [`linear_taylor_relation_of_matrix`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L227-L283).
+Each factor $X_i\omega_j-\sum_kt_{jk}\omega_k$ vanishes at $s$ by the first matrix identity, so its Taylor expansion has constant term $0$ ([lines 229–236](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L229-L236)).
+So every product with $L_j$ has constant term $0$, which settles degree $0$ ([lines 237–242](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L237-L242)).
+In degree $1$, a product whose first factor has constant term $0$ has coefficient equal to that factor's coefficient times $L_j(s)$ ([lines 202–218](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L202-L218)).
+The coefficient at $\mu$ of the first factor is $\omega_j(s)$ when $\mu$ is the unit at $i$, plus $s_i$ times the coefficient of $\omega_j$, minus the sum of $t_{jk}$ times the coefficients of $\omega_k$ ([lines 245–255](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L245-L255)).
+The second and third parts cancel after summing against $L_j(s)$, by the transposed identity for $L$ ([lines 262–275](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L262-L275)).
+The first part gives $\sum_j\omega_j(s)L_j(s)=\delta$ at the unit $\mu=e_i$ and $0$ elsewhere, which is the coefficient of $\delta X_i$ ([lines 256–261](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L256-L261), [lines 276–283](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L276-L283)).
+
+**The weight bound laws.**
+They are [`assemble_polynomial_weight_laws`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L333-L335).
+The zero polynomial has bound $0$ at any level, and $X_i$ has bound $e^\ell$ at level $1$ ([lines 295–309](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L295-L309)).
+Bounds add under sums, an integer multiple $n$ scales the bound by $|n|$, and a bound still holds at a larger level or a larger constant ([lines 311–331](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L311-L331)).
 
 #### Approximate jets from trace interpolation
 
@@ -1060,12 +1297,42 @@ Then $Q$ takes the trace of each coefficient of $\Psi$, and $P$ rounds each trac
 
 Every exponent in $\Psi$ has each coordinate at most $3m$ ([lines 420–425](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L420-L425)).
 So $P$ has the stated level $3m$ degree bound.
-A cited trace identity says the low-degree coefficients of the Taylor expansion of $Q$ match $\eta$ ([lines 462–470](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L462-L470)).
+A trace identity says the low-degree coefficients of the Taylor expansion of $Q$ match $\eta$ ([lines 462–470](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L462-L470)).
 The difference $R$ between $Q$ and $P$ has coefficient house at most $1/2$, by rounding.
-A cited shifted bound turns that into the residual bound $e^{10m\Lambda}$ ([lines 438–461](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L438-L461)).
+A shifted bound turns that into the residual bound $e^{10m\Lambda}$ ([lines 438–461](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L438-L461)).
 For the size of $P$, each rounded trace is at most rank times the coefficient house, plus $1/2$.
-The weighted house bound for $\Psi$ and a cited size estimate give the stated constant ([lines 430–437](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L430-L437), [lines 478–515](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L478-L515)).
-The frame data, the cutoff and trace identities, and the size estimates are used at their statements.
+The weighted house bound for $\Psi$ and a size estimate give the stated constant ([lines 430–437](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L430-L437), [lines 478–515](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L478-L515)).
+
+**The frame data.**
+The presentation's `frame` field gives integer coefficient tuples $c_i$, one for each basis index, and a scale $G>0$ ([lines 39–41](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L39-L41)).
+The values of the $c_i$ at $s$ have trace duals $b'_i$ with $\mathrm{house}(b'_i)\,G\le4$, and each $c_i$ has weighted bound $2G$.
+
+**The cutoff.**
+The cutoff is $\mathrm{cut}_m(x)=\sum_{k=m}^{2m-1}\binom{2m-1}{k}x^k(1-x)^{2m-1-k}$ ([lines 192–193](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L192-L193)).
+Ring maps commute with it ([lines 201–203](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L201-L203)).
+A polynomial with constant term $0$ has its $m$-th power vanishing below degree $m$ ([lines 205–239](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L205-L239)).
+So if $x$ has constant term $0$, every term carries $x^m$, and $\mathrm{cut}_m(x)\,g$ vanishes below degree $m$ ([lines 241–255](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L241-L255)).
+If $x$ has constant term $1$, the binomial theorem gives $1=\sum_{k<m}(\cdots)+\mathrm{cut}_m(x)$.
+Each term with $k<m$ carries $(1-x)^m$, and $1-x$ has constant term $0$, so $\mathrm{cut}_m(x)\,g$ agrees with $g$ below degree $m$ ([lines 257–293](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L257-L293)).
+
+**The trace identity.**
+It is [`coeff_trace_poly_eq_low_degree`](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L94-L145).
+Fix an embedding $\sigma$ of $F$ into $\mathbb C$; it is injective, so it suffices to compare after applying $\sigma$ ([lines 109–112](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L109-L112)).
+The coefficients of $Q$ are traces of those of $\Psi$, so $\sigma$ applied to $Q$ is the sum of $\tau(\Psi)$ over all embeddings $\tau$ ([lines 43–51](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L43-L51), [lines 113–116](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L113-L116)).
+After the shift by $\sigma(s)$, the $\tau$-term is the cutoff of the shifted $\tau(\sum_ib'_i\Pi_i)$ times the shifted $\tau$-image of the Taylor sum ([lines 117–123](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L117-L123)).
+The constant term of that shifted cutoff argument is $\sum_i\tau(b'_i)\,\sigma(\text{value of }c_i)$ ([lines 65–81](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L65-L81)).
+The trace-dual relation makes the matrices $(\tau(b'_i))$ and $(\sigma(\text{value of }c_j))$ inverse to each other, so that sum is $1$ for $\tau=\sigma$ and $0$ otherwise ([lines 364–387](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L364-L387)).
+By the cutoff, only $\tau=\sigma$ survives below degree $m$, where the product agrees with the shifted Taylor sum ([lines 124–145](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L124-L145)).
+That shifted sum is $\sum_{\deg\mu<m}\sigma(\eta_\mu)X^\mu$, so its coefficient at $\mu$ is $\sigma(\eta_\mu)$ ([lines 83–92](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L83-L92)).
+
+**The degree and size estimates.**
+The cutoff argument has degree at most $1$ in each variable, and the Taylor sum at most $m-1$, so every exponent of $\Psi$ is at most $3m$ in each coordinate ([lines 151–187](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L151-L187)).
+The cutoff argument has weighted house at most $8\,[F:\mathbb Q]\,2^r$, from $\mathrm{house}(b'_i)\le4/G$ and the bound $2G$ on the $\Pi_i$ ([lines 189–203](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L189-L203)).
+The cutoff raises this to at most $(1+2W)^{2m-1}$ for an argument of weighted house $W$ ([lines 205–235](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L205-L235)).
+The Taylor sum has weighted house at most $m^r2^mB$ ([lines 237–284](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L237-L284)).
+For the residual, each shift $X_i\mapsto s_i+X_i$ costs at most $2e^\ell$, the support has at most $(3m+1)^r$ exponents, and each coefficient is at most $1/2$ ([lines 290–340](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L290-L340)).
+That gives $e^{6mr+3m\Lambda}\le e^{10m\Lambda}$, using $r\le\Lambda$.
+For the size, $[F:\mathbb Q](1+16[F:\mathbb Q]2^r)^{2m-1}m^r2^m$ is at most $e^{30m^3(r+\mathrm{dual})}$, using $[F:\mathbb Q]\le e^{\mathrm{dual}}$ ([lines 342–382](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L342-L382)).
 
 #### Shifting and extending a bounded presentation
 
@@ -1088,7 +1355,16 @@ At each embedding, the rounding errors are at most $1/2$, each squarefree monomi
 The helper lifts the rounded value to coefficients $c'$.
 The answer $n-c'$ represents zero.
 Its distance from $x$ is at most $1/2+e^{4\Lambda}(1+e^{2\Lambda})$, which the scale bounds absorb into $e^{10\Lambda+5}$ ([lines 219–239](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L219-L239)).
-The shifted coefficient estimate inside the helper is used at its statement.
+The shifted coefficient estimate inside the helper is traced next.
+
+Write $s_i=s'_{e(i)}-v_i$.
+Expanding $\prod_{i\in J}s_i$ gives $\sum_{K\subseteq J}\prod_{i\in K}s'_{e(i)}\prod_{i\in J\setminus K}(-v_i)$ ([lines 80–87](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L80-L87)).
+So the shifted coefficient at a set $L$ of new indices is $\sum_J\sum_{K\subseteq J,\,e(K)=L}c_J\prod_{i\in J\setminus K}(-v_i)$ ([lines 72–74](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L72-L74)).
+These coefficients represent the same value as $c$ ([lines 76–96](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L76-L96)).
+If every $|c_J|$ is at most $M$, each term is at most $Me^{\ell r}$, since $|v_i|\le e^\ell$ and $|J\setminus K|\le r$ ([lines 103–118](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L103-L118)).
+There are at most $2^r$ sets $K$ for each $J$, and $2^r$ sets $J$, so each shifted coefficient is at most $4^rMe^{\ell r}$ ([lines 119–139](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L119-L139)).
+The lift clause for $s$ gives $M=e^\Lambda(1+\mathrm{house}(x))$.
+With $2^r\le e^r$ and $r\le\ell r\le\ell r'\le\Lambda$, the bound is at most $e^{4\Lambda}(1+\mathrm{house}(x))$ ([lines 145–163](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L145-L163)).
 
 #### Weighted value lifts from the frame
 
@@ -1108,7 +1384,18 @@ For the bound, $2G|q_i|\le 8d\,\mathrm{house}(x)$ ([lines 323–333](../Edition/
 The trace bound gives a factor $d$, and the frame gives $\mathrm{house}(b'_i)G\le4$.
 Summing over the $d$ frame families, with each weighted frame coefficient at most $2G$, gives $|X_J|e^{\ell|J|}\le 8d^2\mathrm{house}(x)$ ([lines 334–351](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L334-L351)).
 The answer differs from $X_J$ by at most $e^\Lambda$, and $e^\Lambda e^{\ell|J|}\le e^{2\Lambda}$ since $\ell r\le\Lambda$ ([lines 352–372](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L352-L372)).
-The trace dual expansion and trace bound lemmas are used at their statements.
+
+**The trace dual expansion.**
+It is [`eq_sum_trace_dual_mul_basis`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L261-L283).
+Suppose $\mathrm{Tr}(b'_ib_j)$ is $1$ for $i=j$ and $0$ otherwise.
+Applying $\mathrm{Tr}(b'_i\,\cdot)$ to a rational combination of the $b_j$ that vanishes shows each coefficient is $0$, so the $b_j$ are independent over $\mathbb Q$ ([lines 265–271](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L265-L271)).
+There are $d$ of them, so they form a basis ([lines 272–275](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L272-L275)).
+Applying $\mathrm{Tr}(b'_k\,\cdot)$ to the basis expansion of $x$ picks out the $k$-th coordinate, so $x=\sum_i\mathrm{Tr}(b'_ix)\,b_i$ ([lines 276–283](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L276-L283)).
+An embedding applied to the value of coefficients $c$ is $\sum_Jc_J$ times the embedded squarefree monomials, which turns this expansion into the relation for $X-c_0$ ([lines 285–293](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L285-L293)).
+
+**The trace bound.**
+It is [`abs_trace_le_degree_mul_house2`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L251-L259).
+The trace of $\beta$ is the sum of $\sigma(\beta)$ over the $d$ embeddings, and each $|\sigma(\beta)|$ is at most $\mathrm{house}(\beta)$, so $|\mathrm{Tr}(\beta)|\le d\,\mathrm{house}(\beta)$ ([lines 253–259](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L253-L259)).
 
 #### Assembling the bounded presentation
 
@@ -1129,10 +1416,46 @@ The presentation tuple appends the four blocks: $s^c$, then $s'$, then the resid
 That is $5\ell+3$ generators, at most $7\ell$ since $\ell\ge2$.
 Every generator has house at most $e^{200\ell X}$ ([lines 425–447](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L425-L447)).
 A cited assembly lemma then reduces the presentation clauses to one approximation obligation, with the integer kernel input passed to it ([lines 452–453](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L452-L453)).
-Given approximation data, a cited lemma produces $h$ matching the trace data.
+Given approximation data, a lemma traced below produces $h$ matching the trace data.
 The omitted generator $s'$ puts $h$ in the set that $a$ controls.
 For each $x\in\mathcal O_F$, the residue and decomposition blocks give an integer within $1/4$ of $\mathrm{Tr}(hx)$ by the total error estimate. Since this holds for every $x$, the traces are integral ([lines 454–490](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L454-L490)).
-The scale bounds and the approximation lemmas in this last step are used at their statements.
+The scale bounds and the assembly lemma are used at their statements.
+The four approximation lemmas of this last step are traced next.
+Throughout, $b'_i$ is the trace dual of the frame values $v_i$, the value of the frame coefficients $c_i$, with $\mathrm{house}(b'_i)G\le4$ and $|c_{iJ}|\le2G$.
+Since $\mathrm{Tr}(b'_iv_j)$ is $1$ for $i=j$ and $0$ otherwise, every $z$ is $\sum_i\mathrm{Tr}(b'_iz)\,v_i$ and also $\sum_i\mathrm{Tr}(zv_i)\,b'_i$ ([lines 31–52](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L31-L52)).
+Also $|\mathrm{Tr}(z)|\le d\,\mathrm{house}(z)$ ([lines 19–29](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L19-L29)).
+
+**Matching the trace data.**
+It is [`exists_trace_approx_of_linear`](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L67-L134).
+The data are a rational linear map $Y$ and integers $\xi_J$ within $\eta$ of $Y$ at each squarefree monomial.
+Set $n_i=\sum_Jc_{iJ}\xi_J$ over the frame monomials, and $h=\sum_in_ib'_i$, which pairs integrally with the frame ([lines 77–79](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L77-L79)).
+Then $|Y(v_i)-n_i|\le2^a\cdot2G\eta$, by expanding $v_i$ in monomials ([lines 80–96](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L80-L96)).
+Expanding $x$ in the frame turns $Y(x)-\mathrm{Tr}(hx)$ into $\sum_i\mathrm{Tr}(b'_ix)\,(Y(v_i)-n_i)$ ([lines 97–114](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L97-L114)).
+Each term is at most $d\cdot(4/G)\,\mathrm{house}(x)\cdot2^a2G\eta$, so the error is at most $8d^22^a\eta\,\mathrm{house}(x)$ ([lines 115–134](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L115-L134)).
+
+**The omitted generator.**
+It is [`approx_mul_omitted_generator`](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L231-L310).
+Here $s'$ is a generator outside the frame block, and $h$ satisfies $|Y(x)-\mathrm{Tr}(hx)|\le\eta C\,\mathrm{house}(x)$.
+Set $m_i=\sum_Jc_{iJ}\xi_{J\cup\{s'\}}$ and $g=\sum_im_ib'_i$, which pairs integrally with the frame ([lines 243–245](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L243-L245), [lines 217–220](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L217-L220)).
+A frame monomial times $s'$ is again a squarefree monomial of the presentation, so $|Y(s'v_i)-m_i|\le2^a\cdot2G\eta$ ([lines 246–269](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L246-L269)).
+With the hypothesis on $h$ at $x=s'v_i$, the trace $\mathrm{Tr}(s'hv_i)$ is within $2G\eta(2^a+C\,\mathrm{house}(s'))$ of $m_i$ ([lines 270–286](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L270-L286)).
+Expanding $s'h-g$ in the dual basis and using $\mathrm{house}(b'_i)\le4/G$ puts $s'h$ within $8d\eta(2^a+C\,\mathrm{house}(s'))$ of $g$ ([lines 287–310](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L287-L310)).
+
+**Near-integral traces.**
+It is [`near_integral_trace_of_bounds`](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L332-L501).
+Fix $x\in\mathcal O_F$, set $q_i=\mathrm{Tr}(b'_ix)$, and let $x'=x-\sum_i\lfloor q_i\rfloor v_i$, so $x'=\sum_i\{q_i\}v_i$ has house at most $d\cdot2G$ ([lines 361–387](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L361-L387)).
+Since $h$ pairs integrally with the frame, $\mathrm{Tr}(hx)$ is an integer plus $\mathrm{Tr}(hx')$ ([lines 388–399](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L388-L399)).
+The residue block writes $x'=v+az$ with $v$ a bounded value of residue generators, and the decomposition block writes $az=\sum_iw_iv_i+az_1$ with $z_1$ small ([lines 400–443](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L400-L443)).
+The value $v$ and the products $w_iv_i$ are integer combinations of squarefree monomials, because the decomposition block is disjoint from the frame block.
+So their traces against $h$ are within the coefficient sum times $\eta$ of integers ([lines 197–215](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L197-L215), [lines 446–451](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L446-L451)).
+For the last piece, $ah$ is within $\varepsilon$ of some $\delta$ with integral traces, so $\mathrm{Tr}(ahz_1)$ is within $d\varepsilon\,\mathrm{house}(z_1)$ of the integer $\mathrm{Tr}(\delta z_1)$ ([lines 444–457](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L444-L457)).
+Adding the three errors gives the bound ([lines 458–501](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L458-L501)).
+
+**Integral traces.**
+It is [`dual_of_near_integral_trace`](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L140-L195).
+Write $t(y)=\mathrm{Tr}(hy)$, within $1/4$ of an integer for every $y\in\mathcal O_F$ ([lines 143–146](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L143-L146)).
+Since $t(2y)=2t(y)$, the nearest integer to $2t(y)$ is twice the nearest integer to $t(y)$ ([lines 147–153](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L147-L153)).
+Induction then puts $t(y)$ within $1/(4\cdot2^n)$ of its nearest integer for every $n$, so $t(y)$ is an integer ([lines 154–195](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L154-L195)).
 
 #### Squarefree remainder at infinite places
 
@@ -1198,7 +1521,41 @@ The coefficient at $\mu$ and the vanishing off the order read off the same ident
 For the bound, substitute the inverse $G'$ to obtain $T=W+E(G')$ below degree $m$ ([lines 414–426](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L414-L426)).
 The unscaled $\Gamma$ product has weighted house sum at most $8^{\deg\mu}e^{\ell\deg\mu-(\mu_{i_1}-\mu_{i_2})A}$ ([lines 189–224](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L189-L224)). The proof multiplies by the bound on $Mb$ and uses $8^{\deg\mu}\le8^m$ ([lines 486–501](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L486-L501)).
 Substituting the Taylor relations into $E$ costs at most $e^{6m^2A}$ ([lines 137–187](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L137-L187), [lines 226–278](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L226-L278)).
-The cited inverse, congruence, and house lemmas are used at their statements.
+The inverse, congruence, and house lemmas are traced next.
+All of them live in [`PolynomialCongruencesAndWeightedEvaluation`](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean), which this file imports.
+Write $f\equiv g$ below degree $m$ when $f$ and $g$ have the same coefficients at every exponent of degree less than $m$ ([`congrBelowDegree`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L29-L30)).
+
+[`aeval_congr_of_constant_coeff_eq_zero`](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L120-L123) says that substituting polynomials $\Phi_i$ with zero constant terms preserves $f\equiv g$ below degree $m$.
+It is used at [line 341](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L341), [line 383](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L383) and [line 428](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L428).
+By linearity it is enough to show that $f\equiv0$ implies $f(\Phi)\equiv0$ ([lines 74–78](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L74-L78), [lines 120–123](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L120-L123)).
+The coefficients of a product at degree below $a+b$ only use coefficients of the factors at degree below $a$ or below $b$ ([lines 63–72](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L63-L72)).
+Each $\Phi_i$ is $\equiv0$ below degree $1$, so $\Phi_i^k\equiv0$ below degree $k$, and $\prod_i\Phi_i^{\kappa_i}\equiv0$ below degree $|\kappa|$ ([lines 84–98](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L84-L98)).
+Write $f$ as a sum of monomials. A sum of terms that are $\equiv0$ is $\equiv0$, so it is enough to treat one monomial of the support ([lines 100–111](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L100-L111)).
+Since $f\equiv0$ below degree $m$, its exponent $\kappa$ has degree at least $m$ ([lines 112–114](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L112-L114)), so its image under $\Phi$ is $\equiv0$ below degree $m$ ([lines 115–118](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L115-L118)).
+
+[`inverse_mod_degree_map`](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L134-L154) says that truncated inverses stay truncated inverses after a coefficient map $\varphi$, here the inclusion of $\mathcal O_F$ in $F$ at [line 295](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L295).
+Truncated inverses $\Phi,G$ have zero constant terms, and $\Phi(G(\eta))\equiv\eta$ and $G(\Phi(\eta))\equiv\eta$ below degree $m$ for every $\eta$ ([`areTruncatedInverses`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L175-L178)).
+The constant terms stay zero under $\varphi$ ([lines 137–138](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L137-L138)).
+Coefficient maps preserve $\equiv$ and commute with substitution ([lines 125–132](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L125-L132)), so the mapped $\Phi$ applied to the mapped $G_i$ is still $\equiv X_i$ below degree $m$.
+The identity for a general mapped $\eta$ follows by induction on $\eta$, because $\equiv$ is preserved by sums and products ([lines 34–46](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L34-L46), [lines 139–154](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L139-L154)).
+The other composite is handled the same way.
+
+[`exists_integral_multiple_house_bound`](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L189-L208) gives, for nonzero $\gamma$ and any $x$ in $F$, an integer $c$ with $\mathrm{house}(x-\gamma c)\le\mu\,\mathrm{house}(\gamma)$.
+It applies the fractional ideal approximation theorem ([lines 424–426](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L424-L426)) to the ideal $(\gamma)$ with weights $w(\gamma)$, which is allowed because the norm of $(\gamma)$ is $\prod_w w(\gamma)^{m_w}$ ([lines 192–198](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L192-L198)).
+The approximant lies in $(\gamma)$, so it is $\gamma c$, and $w(x-\gamma c)\le\mu\,w(\gamma)\le\mu\,\mathrm{house}(\gamma)$ at every place ([lines 199–208](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L199-L208), using [lines 168–177](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L168-L177)).
+The proof picks each $c_\nu$ this way at [lines 354–355](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L354-L355).
+The covering hypothesis turns $\mu\,\mathrm{house}(\gamma)$ into $e^\beta$ ([lines 392–395](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L392-L395)).
+
+The remaining house lemmas bound the weighted house sum $\sum_\kappa\mathrm{house}(f_\kappa)\,e^{\ell|\kappa|}$ ([`weightedHouseSum`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L166-L167)).
+A single term is at most the sum ([lines 239–245](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L239-L245)), and a constant $c$ has weighted sum at most $\mathrm{house}(c)$ ([lines 277–286](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L277-L286)).
+For a product, expand $fg$ as the sum of the monomials at $p+q$ with coefficient $f_pg_q$.
+Each one is bounded by the $p$ term of $f$ times the $q$ term of $g$, because the house is submultiplicative and $e^{\ell|p+q|}=e^{\ell|p|}e^{\ell|q|}$, and the double sum factors ([lines 288–312](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L288-L312)).
+Powers and finite products follow by induction ([lines 317–332](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L317-L332)).
+[`weighted_norm_aeval_le_of_degree_lt`](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L334-L361) bounds a substitution $p(y)$.
+Suppose $p$ has support below degree $m$ and coefficients of house at most $c$, and each $y_i$ has weighted sum at most $K\ge1$.
+Each monomial then contributes at most $cK^{|\kappa|}\le cK^m$ ([lines 340–350](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L340-L350)).
+The support lies in the box $[0,m)^{r'}$, so it has at most $m^{r'}$ elements ([lines 218–227](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L218-L227), [lines 351–361](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L351-L361)).
+The proof uses these bounds for the Taylor relations at [lines 250–265](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L250-L265), for $E(G')$ at [lines 474–477](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L474-L477), and for $W$ and the final sum at [lines 495–520](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L495-L520).
 
 #### Shifted presentation assembly
 
@@ -1230,7 +1587,10 @@ Both hold by the choice of $g$ and the length bound.
 The result is a bounded presentation for $s'$ at $10\Lambda_1+5$, then weakened to the stated scale ([lines 307–335](../Edition/P/NumberFields/B/BoundedIntegralPresentationAssembly.lean#L307-L335)).
 The frame coefficients extend by zero from the $t$ block to all of $s'$.
 Extension preserves the value and the weighted coefficient bound ([lines 31–53](../Edition/P/NumberFields/B/BoundedIntegralPresentationAssembly.lean#L31-L53)).
-The three inputs are used at their statements.
+The three inputs are proved in their own sections, and the reduction `weighted_presentation_of_inputs` passes them in at [lines 48–49](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L48-L49).
+The bounded presentation statement is the `jacobianMatrix` reduction of [Assembling the bounded presentation](#assembling-the-bounded-presentation), applied to the `code`, `codeBound2`, `denominator`, `finite`, `infinite` and `kernel` fields.
+The bounded trace frame statement is the `code` field, proved in [Bounded squarefree trace duals](#bounded-squarefree-trace-duals).
+The translated presentation extension is the `extend` field, proved in [Shifting and extending a bounded presentation](#shifting-and-extending-a-bounded-presentation).
 
 #### Leading jet lift by elimination
 
@@ -1246,7 +1606,7 @@ Take a bounded element $\delta$ of the different ideal ([line 291](../Edition/P/
 The `conclusion7` field gives chart lifts whose jets agree with $\delta X_i$ below degree $2$ ([line 293](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L293)).
 The `power` field then puts $P$ in the $a$-th power of the evaluation ideal ([line 295](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L295)).
 The `generators` field gives $4^r$ bounded generators $\kappa_j$ of that ideal ([line 296](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L296)).
-A cited expansion writes the jet of $P$ below degree $a+1$ as a sum over products of $a$ generators, with coefficients $q_f$ ([line 301](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L301)).
+An expansion lemma traced below writes the jet of $P$ below degree $a+1$ as a sum over products of $a$ generators, with coefficients $q_f$ ([line 301](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L301)).
 
 Each coefficient is split as $q_f$ equals a remainder plus $c_f\delta^a$ ([lines 303–311](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L303-L311)).
 The remainder has house at most $e^{(a+1)\Lambda}$ ([lines 312–330](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L312-L330)).
@@ -1264,8 +1624,37 @@ Lifts of single values come from the `value` field and the third part of `shrink
 The [second part](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L384-L387) of `shrink2` bounds products. The [first part](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L461) bounds Taylor coefficients.
 The coefficient $\eta_\mu$ is bounded by dividing the degree $a$ coefficient equation by $\delta^a$ ([lines 433–499](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L433-L499)).
 The house of $\delta^{-1}$ is at most $1$, so the division costs nothing.
-A cited cost estimate absorbs both sums into $e^{70(a+1)^2\Lambda}B$ ([lines 500–519](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L500-L519)).
-The different element, the generator expansion, the coefficient split, and the cost estimate are used at their statements.
+A cost estimate traced below absorbs both sums into $e^{70(a+1)^2\Lambda}B$ ([lines 500–519](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L500-L519)).
+The different element, the generator expansion, the coefficient split, and the cost estimate are traced next.
+
+The different element comes from the private lemma [`exists_bounded_different_element`](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L73-L114).
+Write $\lambda$ for the log root discriminant, so that the different ideal has norm $|\mathrm{disc}\,F|=\prod_w(e^\lambda)^{m_w}$, where $m_w$ is the multiplicity of the place $w$ ([lines 84–93](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L84-L93)).
+The lattice step `small_ideal_element_of_approximation` with all weights $e^\lambda$ then gives $\delta$ in the different with $\mu e^\lambda\le w(\delta)\le3\mu e^\lambda$ at every place ([lines 94–96](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L94-L96)).
+Since $\mu\ge2$ and $\lambda\ge0$ ([lines 16–28](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L16-L28)), every $w(\delta)$ is at least $1$, so $\delta\ne0$ and $\mathrm{house}(\delta^{-1})\le1$ ([lines 99–108](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L99-L108), [lines 112–114](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L112-L114)).
+The upper bound $3\mu e^\lambda$ is $e$ to the log approximation scale, which is at most $\Lambda$ ([lines 109–111](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L109-L111), [line 283](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L283)).
+
+The generator expansion is [`subst_taylor_ideal_pow_congr_sum`](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L165-L237).
+Its hypothesis is that $P$ lies in the $a$-th power of the ideal spanned by generators $\kappa_j$ that vanish at $s$.
+Its conclusion is that below degree $a+1$, the Taylor expansion of $P$ at $s$ equals $\sum_f q_f$ times the Taylor expansion of $\prod_k\kappa_{f(k)}$, over maps $f$ from $a$ points to the generators.
+The constant coefficient of a Taylor expansion at $s$ is the value at $s$ ([lines 128–141](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L128-L141)), so each $\kappa_j$ expands with no constant term ([lines 171–173](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L171-L173)).
+A product of $i$ generators therefore expands with no terms below degree $i$, and so does any sum of such products ([lines 176–191](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L176-L191)).
+The proof is an induction over the power of the ideal ([line 192](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L192)).
+A polynomial in the zeroth power takes $q$ to be its value at $s$, and sums add their $q$ ([lines 195–202](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L195-L202)).
+For a product $yx$ with $y=\sum_jc_j\kappa_j$, the expansion of $y$ agrees below degree $2$ with $\sum_jc_j(s)$ times the expansion of $\kappa_j$, and both vanish below degree $1$ ([lines 203–223](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L203-L223)).
+If $\alpha\equiv\beta$ below degree $m+1$ with $\alpha$ vanishing below degree $m$, and $\alpha'\equiv\beta'$ below degree $k+1$ with $\alpha'$ vanishing below degree $k$, then $\alpha\alpha'\equiv\beta\beta'$ below degree $m+k+1$ ([lines 61–72](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L61-L72)).
+Taking $\alpha$ from $y$ with $m=1$ and $\alpha'$ from $x$ with $k=i$ gives the step, and the product of the two sums regroups over maps on $i+1$ points with $q'(g)=c_{g(0)}(s)\,q(g\circ\mathrm{succ})$ ([lines 224–237](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L224-L237)).
+
+The coefficient split applies [`principal_ideal_approximation`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L464-L480) to each $q_f$ and $u=\delta^a$ ([line 303](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L303)).
+That lemma applies the fractional ideal approximation theorem to the ideal $(u)$ with weights $w(u)$, whose norm is $\prod_w w(u)^{m_w}$.
+The approximant lies in $(u)$, so it is $cu$ with $w(q_f-cu)\le\mu\,w(u)$ at every place.
+
+The cost estimate is the private lemma [`elimination_cost_le_exp`](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L142-L274), applied at [line 519](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L519).
+It uses $1\le\Lambda$ and $r\le\Lambda$ to replace every factor depending on $r$ by a power of $e^\Lambda$.
+Thus $4^{ra}\le e^{2a\Lambda}$, $(a+1)^r\le e^{ra}\le e^{a\Lambda}$, and $e^r\le e^\Lambda$ ([lines 161–181](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L161-L181)).
+The number of exponents of degree $a$ in $r$ variables is at most $(a+1)^r$, since each coordinate is at most $a$ ([lines 120–140](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L120-L140)).
+If two terms are each at most $Be^E$, their sum is at most $Be^{E+\Lambda}$, because $2\le e^\Lambda$ ([lines 182–187](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L182-L187)).
+The remainder sum and the lifted $\eta$ sum are each at most $Be^{(6a^2+56a+5)\Lambda}$ ([lines 192–267](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L192-L267)).
+Together they are at most $Be^{(6a^2+56a+6)\Lambda}$, and $6a^2+56a+6\le70(a+1)^2$ ([lines 268–272](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L268-L272)).
 
 #### Bounded representatives from the small solution
 
@@ -1297,8 +1686,39 @@ The answer sets $\Gamma_{i_1}=x_{i_1}$ and $\Gamma_{i_2}=T_{i_2}$ ([lines 115–
 For $i\ne i_1,i_2$, the proof sets $\Gamma_i=k_i+\sum_j(e_{ij}-q_i e_{i_2j})k_j$.
 This equals $T_i-q_i T_{i_2}$ modulo $L$ since the omitted $w$ term has coefficient $-S_i(-\varepsilon)^m$ ([lines 270–282](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L270-L282)).
 The three house bounds follow from the size of $x$, the size of the defects, and the bound on $q_i$ ([lines 223–260](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L223-L260)).
-The exponent budget enters through a cited parameter estimate ([line 124](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L124)).
-The Taylor remainder bound, the derivative bound, and the parameter estimate are used at their statements.
+The exponent budget enters through a parameter estimate, traced below ([line 124](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L124)).
+The Taylor remainder bound, the derivative bound, and the parameter estimate are traced next.
+All three live in [`WeightedHouseEstimatesCopy`](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean), which this file imports.
+Write $t=2e^{\ell-A}$ and $\rho=m^{r+1}e^\beta t$, as the proof does ([lines 122–123](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L122-L123)).
+
+The Taylor remainder statement is [`aeval_add_sub_linear_mem_sq`](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L195-L230), used at [lines 58–60](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L58-L60).
+For a polynomial $p$, it says that $p(x+\delta)-p(x)-\sum_j\partial_jp(x)\,\delta_j$ lies in the square of the ideal generated by the $\delta_j$.
+The proof is an induction on $p$. Constants give $0$, and the statement adds over sums ([lines 201–207](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L201-L207)).
+For $pX_n$, the Leibniz rule writes the linear term as $p(x)\delta_n+x_n\sum_j\partial_jp(x)\,\delta_j$ ([lines 214–221](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L214-L221)).
+So the remainder for $pX_n$ is $x_n$ times the remainder for $p$, plus $(p(x+\delta)-p(x))\,\delta_n$ ([lines 222–226](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L222-L226)).
+The first part is in the square by induction. In the second, $p(x+\delta)-p(x)$ lies in the ideal of the $\delta_j$, so the product lies in the square ([lines 209–213](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L209-L213), [lines 227–230](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L227-L230)).
+Each $\delta_j$ lies in $I+L$, and $(I+L)^2\subseteq I^2+L$ because $L$ is an ideal ([lines 61–63](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L61-L63), [lines 232–238](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L232-L238)).
+
+The derivative bound is [`weightedHouse_aeval_pderiv_le`](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L139-L189), used at [lines 146–148](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L146-L148) to give $e_{ij}$ weighted house sum at most $\rho$.
+Its hypotheses are that the coefficients of $H$ have house at most $e^\beta$ and vanish below degree $2$ and from degree $m$ on.
+It also needs each $x_k$ to have weighted house sum at most $t$, with $0\le t\le1$.
+So every monomial $\mu$ of $H$ has degree between $2$ and $m-1$ ([lines 146–149](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L146-L149)).
+Its derivative in direction $j$ is $\mu_j$ times a monomial of degree $|\mu|-1\ge1$ ([lines 150–168](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L150-L168)).
+Substituting $x$ into a monomial $c\,X^\nu$ costs at most $\mathrm{house}(c)\,t^{|\nu|}$ ([lines 127–137](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L127-L137)).
+Since $t\le1$, $t^{|\mu|-1}\le t$. Since $\mu_j\le m$, each term is at most $me^\beta t$.
+The support of $H$ lies in the box $[0,m)^r$, so it has at most $m^r$ elements, and the sum is at most $m^{r+1}e^\beta t$ ([lines 169–189](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L169-L189)).
+
+The parameter estimate is [`exp_parameter_bounds`](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L300-L347), used at [line 124](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L124).
+It turns the budget $\ell+3\beta+3m(r+3)\le A$ into seven numerical facts.
+They are $t\le1$, $t\le e^\ell$, $e^\beta t\le e^\ell$, $r\rho\le1/20$, $e^{\beta-A}\le1/4$, $4\le e^A$, and $e^\beta\le e^A$.
+Since $m,r\ge1$, the budget gives $3m(r+3)\ge12$, so $e^{\ell-A}\le e^{-12}\le1/13$ ([lines 309–318](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L309-L318)).
+That gives the first three facts and, from $\beta-A\le-12$, the fifth ([lines 319–325](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L319-L325), [lines 345–346](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L345-L346)).
+For $r\rho$, use $m\le e^m$ and $r\le e^r$, so $r\rho\le2e^{r+(r+1)m+\beta+\ell-A}$.
+The budget makes that exponent at most $-8$, and $2e^{-8}\le1/20$ ([lines 326–344](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L326-L344)).
+Finally $4\le e^A$ follows from $1+A\le e^A$ ([line 347](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L347)).
+
+One more statement from the same file bounds $\mathrm{house}(a_{i_2}^{-1})$ by $e^{-A}$ at [lines 143–145](../Edition/P/NumberFields/F/FrequencyProfilesAndTaylorSubstitution.lean#L143-L145).
+Every $w(a_{i_2})$ is at least $e^A$, so every $w(a_{i_2}^{-1})$ is at most $e^{-A}$ ([lines 276–288](../Edition/P/NumberFields/W/WeightedHouseEstimatesCopy.lean#L276-L288)).
 
 #### Assembling the Taylor shift flag
 
@@ -1336,7 +1756,14 @@ For the total weight, the order term sums to zero over all exponents ([lines 377
 That cancellation is part of the `order` field.
 The remaining terms are counted by the two bounds from the same field.
 There are at most $(r+1)^m$ exponents, and at most $m$ pure $i_1$ powers ([lines 383–415](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L383-L415)).
-The six field inputs are used at their statements.
+
+The six inputs are proved in their own sections, and `weighted_presentation_of_inputs` passes them in at [lines 51–54](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L51-L54).
+Four are fields used as they stand.
+The `conductor` field is [The cubic conductor scaling](#the-cubic-conductor-scaling), the `normal` field is [Bounded shear data](#bounded-shear-data), the `inverse` field is [The shear inverse](#the-shear-inverse), and the `order` field is [The monomial ranking and counts](#the-monomial-ranking-and-counts).
+The other two inputs are themselves outputs of reductions.
+The exact jet lift is the `jets` reduction of [The exact jet lift from approximate lifts](#the-exact-jet-lift-from-approximate-lifts), applied to `shrink2`, to the [leading jet lift](#leading-jet-lift-by-elimination) and to the [approximate jets](#approximate-jets-from-trace-interpolation) ([lines 52–53](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L52-L53)).
+The bounded Taylor shift is the `shift` reduction of the [Dyadic jet shift](#dyadic-jet-shift) section ([line 54](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L54)).
+It is applied to the [bounded representatives](#bounded-representatives-from-the-small-solution), built from the [small coordinate solution](#small-coordinate-solutions-by-iteration), and to the [monomial coefficient identity](#the-monomial-coefficient-identity).
 
 <!-- passage-translation:end -->
 
@@ -1439,8 +1866,31 @@ the estimate to
 two explicit terms `14·m·(35·m^3)·(1/(1200·m^6))/s.N` and `2·(35·m^3)·(1/(1200·m^6))`, and only then
 is absorbed (`P.M03919:58–61`). A second weighted-ratio step, using the scaling bound `hs` obtained
 from `w700763` at `P.M71893:17` and applied at `P.M71893:47`, passes from `1/m_T` to `1/T.k`
-(`P.M71893:67–79`). The scaling bound `w680903` and the weighted-ratio lemmas `w733290`, `w915868`,
-`w739605` are used at their types here; their proofs are not opened in this subsection.
+(`P.M71893:67–79`). The scaling bound `w680903` is used at its type here.
+
+The three weighted-ratio lemmas are short. Write $S = \sum_f c_f$ for the weight total of a rule,
+with every $c_f \ge 0$.
+[`rule_inequality_perturbation`](../Edition/P/Arithmetic/R/RuleInequalityPerturbationBoundsPart2.lean#L37-L53)
+(`w915868`, `P.M81095:32–48`) moves a rule inequality $(S-\gamma)R \le \sum_f c_f(a_f+b_f) + e$ to
+values $R', a'_f, b'_f$ that are each within $\delta$ of $R, a_f, b_f$. A list induction,
+[`weighted_pair_sum_perturbation_le`](../Edition/P/Arithmetic/R/RuleInequalityPerturbationBoundsPart2.lean#L20-L35)
+(`P.M81095:15–30`), gives $\sum_f c_f(a_f+b_f) \le \sum_f c_f(a'_f+b'_f) + 2\delta S$, and
+$(S-\gamma)(R'-R) \le |S-\gamma|\,\delta$, so the error becomes $e + (|S-\gamma| + 2S)\,\delta$. In
+`w132419` the first explicit term above is $e$ and the second is $\delta$.
+[`combined_rule_error_le_inv_m`](../Edition/P/Arithmetic/R/RuleInequalityPerturbationBoundsPart2.lean#L55-L85)
+(`w739605`, `P.M81095:50–80`) then absorbs them. It assumes $1 \le k \le m$, $1 \le m\cdot s.N$,
+$0 \le C \le k^2$ and $0 \le \gamma \le k$. The term $e$ equals $490/(1200\,m^2\,s.N)$, which is at
+most $490/(1200\,m)$ because $m\cdot s.N \ge 1$. Since $|C-\gamma| + 2C \le 3m^2$, the second
+contribution is at most $3m^2\cdot 70/(1200\,m^3) = 210/(1200\,m)$, and the two add to
+$700/(1200\,m) \le 1/m$.
+[`weighted_ratio_error_bound`](../Edition/P/Arithmetic/W/WeightedSumScalingErrorPart2.lean#L31-L46)
+(`w733290`, `P.M54510:26–41`) is the rescaled form used at `P.M71893:67–79`. It assumes a scale
+$l_0 > 0$ with $|R - l_0 D| \le \eta\, l_0$ and each $a_f, b_f$ within $\eta\, l_0$ of
+$l_0 a'_f, l_0 b'_f$. The same induction,
+[`weighted_sum_le_scaled_add_error`](../Edition/P/Arithmetic/W/WeightedSumScalingErrorPart2.lean#L10-L29)
+(`P.M54510:5–24`), followed by division by $l_0$, gives
+$(S-\gamma)D \le \sum_f c_f(a'_f+b'_f) + (|S-\gamma| + 2S)\,\eta + e/l_0$. In `w316807` the scale
+$l_0$ is the scaled relative mass, $\eta = 1/(20\,T.k^4)$ and $e = 1/m_T$.
 
 **Step 2: approximate rules give denominator vanishing.**
 [`uniform_bound_of_length_bound`](../Edition/P/Arithmetic/N/NumberFieldVanishingBoundTransfers.lean#L56-L110)
@@ -1492,7 +1942,7 @@ result as `hB` to `w024765` (see
 `P.M84219` then specialises `hB` at `P.M84219:172–176` and consumes it at `P.M84219:236–237`.
 Downstream, `w205976` (`P.M11723:288–293`) only enlarges constants in the resulting bound. The
 principal remaining named inputs used at their types in this exposition are `w282740`'s inputs,
-`w733290`, `w915868`, `w739605`, `w680903`, `w715643`, `w496967`, `w837817` (`P.M91207:297–299`),
+`w680903`, `w715643`, `w496967`, `w837817` (`P.M91207:297–299`),
 and the hypotheses of `w747823`. With those inputs and the stated changes of parameters, the cited modules give the following sequence of reductions
 `w561528 → w196341 → w072665 → w265919 → w509073`. The first step uses the uniform slope hypothesis `w175935`, not a single instance of `w561528`.
 

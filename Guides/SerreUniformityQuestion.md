@@ -174,31 +174,31 @@ Here are three proofs used in that assembly.
 
 **The normalizer witness.** `NonCMGaloisImageReduction` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L190-L193)) has two parts. The first part says SL plus $p\nmid\operatorname{disc}F$ gives the full image. The second part produces the traceless witness over a field of degree at most $60[F:\mathbb Q]$ when SL fails or a normalizer matrix exists.
 
-[`nonCM_galois_image_reduction`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L145-L197) in `P.M64245` proves both parts. For the first part, [`full_of_unramified`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L54-L67) picks a primitive $p$-th root of unity.
+[`nonCM_galois_image_reduction`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L145-L197) in `P.M64245` proves both parts. For the first part, [`full_of_unramified`](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L54-L67) picks a primitive $p$-th root of unity ([line 58](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L58)).
 
-It moves that root by a Galois automorphism to the power given by the determinant of the target matrix. That move needs $p\nmid\operatorname{disc}F$. It makes the cyclotomic field and $F$ linearly disjoint. Then an SL element corrects the rest.
+It moves that root by a Galois automorphism to the power given by the determinant of the target matrix ([lines 59–61](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L59-L61)). That move needs $p\nmid\operatorname{disc}F$. It makes the cyclotomic field and $F$ linearly disjoint. Then an SL element corrects the rest ([lines 62–66](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L62-L66)).
 
-For the second part, a complex torsion model gives the period pair, the torsion basis and the Galois representation. Three cases follow. A normalizer matrix is conjugated into the model basis over $F$ itself. If the central elements have index at most $60$ in the image, restrict to the fixed field of their preimage. This extension has that index as its degree, and the swap matrix works over it.
+For the second part, a complex torsion model gives the period pair, the torsion basis and the Galois representation ([line 146](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L146)). Three cases follow. A normalizer matrix is conjugated into the model basis over $F$ itself ([lines 154–168](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L154-L168)). Otherwise no normalizer matrix exists, so by the hypothesis the image does not contain SL, which rules out one of the alternatives for subgroups of $\mathrm{GL}_2(\mathbb F_p)$ ([lines 169–172](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L169-L172)). If the central elements have index at most $60$ in the image, restrict to the fixed field of their preimage. This extension has that index as its degree ([lines 173–181](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L173-L181)), and the swap matrix works over it ([lines 182–186](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L182-L186)).
 
-In the remaining case, a nonzero traceless matrix normalized up to scalar by the image works over $F$ itself. If its determinant is zero, its image is a stable line. A nonzero vector in that line has order $p$. Its cyclic subgroup is the stable subgroup in the conclusion.
+In the remaining case, a nonzero traceless matrix normalized up to scalar by the image works over $F$ itself ([line 187](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L187)). If its determinant is zero, its image is a stable line. A nonzero vector in that line has order $p$ ([lines 188–190](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L188-L190)). Its cyclic subgroup is the stable subgroup in the conclusion ([lines 191–195](../Edition/P/AdditionalResults/G/GaloisImagesAndModularInterpretations.lean#L191-L195)).
 
 **The compatible period pair.** `CompatibleNonCMWitnessExists` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L152-L153)) asks for a second witness with the same determinant. The new period pair must also satisfy the isogeny degree condition.
 
-[`compatibleNonCM_of_ext`](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L197-L210) in `P.M58036` proves it from `Ext`, `GaloisConjugateTorsion` and `GaloisTransportOfMatrices`. First, the $j$-value lies in the embedded field. Every automorphism fixing the field fixes $j$, by the witness condition. So `Ext` puts $j$ in the range of the embedding.
+[`compatibleNonCM_of_ext`](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L197-L210) in `P.M58036` proves it from `Ext`, `GaloisConjugateTorsion` and `GaloisTransportOfMatrices`. First, the $j$-value lies in the embedded field. Every automorphism fixing the field fixes $j$, by the witness condition. So `Ext` puts $j$ in the range of the embedding ([lines 198–200](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L198-L200)).
 
-Next, the set of primitive isogeny determinants from the period pair is finite. For each fixed embedding, the positive determinants divide each other, so they are equal. That bounds the set over each embedding, and there are finitely many embeddings. The proof then feeds the product of all those determinants into a reduction step. That step returns the new witness. Its determinant is unchanged.
+Next, the set of primitive isogeny determinants from the period pair is finite. For each fixed embedding, the positive determinants divide each other, so they are equal. That bounds the set over each embedding, and there are finitely many embeddings ([lines 201–206](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L201-L206)). The proof then feeds the product of all those determinants into a reduction step. That step returns the new witness. Its determinant is unchanged ([lines 207–210](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L207-L210)).
 
-The [reduction](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L140-L194) uses strong induction on a positive common multiple $N$ of the determinants. If the prime-to-$p$ part of one determinant is divisible by $\ell^2$ for a prime $\ell\ne p$, move along an isogeny of degree $\ell$. Conjugation preserves the witness determinant, and the induction continues with $N/\ell$. When no such square remains, the isogeny degree condition holds.
+The [reduction](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L140-L194) uses strong induction on a positive common multiple $N$ of the determinants ([line 142](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L142)). If the prime-to-$p$ part of one determinant is divisible by $\ell^2$ for a prime $\ell\ne p$, move along an isogeny of degree $\ell$ ([lines 145–155](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L145-L155)). Conjugation preserves the witness determinant, and the induction continues with $N/\ell$ ([lines 156–163](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L156-L163)). When no such square remains, the isogeny degree condition holds ([lines 143–144](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L143-L144)).
 
 **Distinct torsion coordinates.** `TorsionIntegralDistinct` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L95-L96)) concerns a valuation subring $O$ of $\mathbb C$. It assumes $1<N$, $(6N)^{-1}\in O$ and $c_4\in O$. It concludes that $x_N(a)\in O$ for every nonzero label $a$.
 
 It also concludes that coordinates with nonzero labels $a,a'$ differ by a nonunit only when $a=\pm a'$. [`torsionIntegralDistinct_holds`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L87-L90) in `P.M13135` proves both parts. Integrality comes from [`torsion_x_mem`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L65-L69).
 
-The sixth power of the coordinate is a modular orbit value. Its $q$-expansion has coefficients in $O$. So the sixth power lies in $O$, and then the coordinate does too.
+The sixth power of the coordinate is a modular orbit value. Its $q$-expansion has coefficients in $O$ ([lines 66–67](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L66-L67)). So the sixth power lies in $O$, and then the coordinate does too ([lines 68–69](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L68-L69)).
 
-Distinctness comes from [`torsion_x_sub_not_mem_nonunits`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L70-L86). When $a\ne\pm b$, the inverse twelfth power of the difference is again a modular orbit value with coefficients in $O$. The lemma `wp_difference_units_of_orbits` gives nonvanishing. With the inverse in $O$ as well, the difference is a unit.
+Distinctness comes from [`torsion_x_sub_not_mem_nonunits`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L70-L86). When $a\ne\pm b$, the inverse twelfth power of the difference is again a modular orbit value with coefficients in $O$ ([lines 73–81](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L73-L81)). The lemma `wp_difference_units_of_orbits` gives nonvanishing ([line 72](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L72)). With the inverse in $O$ as well, the difference is a unit ([lines 82–85](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L82-L85)).
 
-Both integrality arguments use [`modular_orbit_value_mem`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L53-L64). It forms a monic polynomial from the finite orbit. Invariance expresses its coefficients as integral polynomials in $j=c_4^3$, so they lie in $O$.
+Both integrality arguments use [`modular_orbit_value_mem`](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L53-L64). It forms a monic polynomial from the finite orbit ([lines 55–57](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L55-L57)). Invariance expresses its coefficients as integral polynomials in $j=c_4^3$, so they lie in $O$ ([lines 58–64](../Edition/P/AdditionalResults/T/TorsionCoordinateReductionAndOrbits.lean#L58-L64)).
 
 Three further steps supply the finite place estimates, conjugate torsion and the dual witness.
 
@@ -220,21 +220,21 @@ The valuation subring comes from extending the place valuation ring inside $\mat
 
 For each level $N>1$ there is a matrix over $\mathbb Z/N$ matching the automorphism on torsion coordinates. Its determinant records the power applied to a root of unity.
 
-[`conj`](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L214-L241) in `P.M67653` proves it. The conjugate $j$-value has a period pair, and the frame construction matches its invariants to the conjugated $c_4$ and $c_6$.
+[`conj`](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L214-L235) in `P.M67653` proves it. The conjugate $j$-value has a period pair, and the frame construction matches its invariants to the conjugated $c_4$ and $c_6$ ([lines 215–217](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L215-L217)).
 
-The matrix comes from [`rel`](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L174-L207). The automorphism sends a primitive $N$-th root of unity to a unit power $s$. Fricke function values at nonzero torsion indices have integral expansions. Matching their conjugates gives an element of $\mathrm{SL}(2,\mathbb Z)$.
+The matrix comes from [`rel`](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L174-L207). The automorphism sends a primitive $N$-th root of unity to a unit power $s$ ([lines 177–179](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L177-L179)). Fricke function values at nonzero torsion indices have integral expansions ([line 190](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L190)). Matching their conjugates gives an element of $\mathrm{SL}(2,\mathbb Z)$ ([lines 191–200](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L191-L200)).
 
-The matrix is the diagonal matrix with entries $s$ and $1$, times the reduction of the inverse of that element. Its determinant is $s$. The Fricke product formula turns the value identity into the torsion coordinate identity.
+The matrix is the diagonal matrix with entries $s$ and $1$, times the reduction of the inverse of that element. Its determinant is $s$ ([lines 201–202](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L201-L202)). The Fricke product formula turns the value identity into the torsion coordinate identity ([lines 203–207](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L203-L207)).
 
-Non-CM is preserved by a scalar argument. A conjugate isogeny transports any endomorphism back. The non-CM hypothesis makes the transported matrix scalar over $\mathbb Z$. The transport relation then forces the original endomorphism to be scalar modulo every $N>1$, hence scalar over $\mathbb Z$. The frame and Fricke inputs stay cited by statement.
+Non-CM is preserved by a scalar argument. A conjugate isogeny transports any endomorphism back ([lines 218–220](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L218-L220)). The non-CM hypothesis makes the transported matrix scalar over $\mathbb Z$ ([line 221](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L221)). The transport relation then forces the original endomorphism to be scalar modulo every $N>1$ ([lines 222–230](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L222-L230)), hence scalar over $\mathbb Z$ ([lines 231–235](../Edition/P/AdditionalResults/F/FrameConjugationAndMatrixTransport.lean#L231-L235)). The frame and Fricke inputs stay cited by statement.
 
 **The determinant zero dual.** `Dual` ([`P.M61427`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L156-L159)) starts with a traceless witness of determinant zero. It returns a second witness, also determinant zero, joined to the first by a matrix of determinant $p$. Both period pairs satisfy the isogeny degree condition.
 
-[`dual_holds`](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L213-L248) in `P.M58036` proves it. A kernel matrix for the witness has determinant $p$ and first row zero modulo $p$. It moves the period pair to a second pair. The new witness matrix is the nilpotent matrix with a single $1$ below the diagonal.
+[`dual_holds`](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L213-L248) in `P.M58036` proves it. A kernel matrix for the witness has determinant $p$ and first row zero modulo $p$ ([line 214](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L214)). It moves the period pair to a second pair, and non-CM carries over ([lines 215–217](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L215-L217)). The new witness matrix is the nilpotent matrix with a single $1$ below the diagonal ([lines 218–219](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L218-L219)).
 
-The witness condition at the new pair is the hard part. An automorphism fixing the field gives a conjugate frame. Transport produces an intertwiner between the two torsion actions. Its upper right entry must vanish, or the primitive kernel matrix would vanish modulo $p$. The remaining entries give the normalizing scalar.
+The witness condition at the new pair is the hard part. An automorphism fixing the field gives a conjugate frame ([lines 220–222](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L220-L222)). Transport produces an intertwiner between the two torsion actions ([lines 223–231](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L223-L231)). Its upper right entry must vanish, or the primitive kernel matrix would vanish modulo $p$ ([lines 232–237](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L232-L237)). The remaining entries give the normalizing scalar ([lines 238–240](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L238-L240)).
 
-The degree condition at the new pair follows from the old one. A primitive isogeny from the new pair composes with the kernel matrix and the adjugate of its Galois conjugate. The coprime part of its determinant divides the corresponding part from the old pair, so squarefreeness carries over. The kernel, transport and intertwiner inputs stay cited by statement.
+The degree condition at the new pair follows from the old one. A primitive isogeny from the new pair composes with the kernel matrix and the adjugate of its Galois conjugate ([lines 241–244](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L241-L244)). The coprime part of its determinant divides the corresponding part from the old pair, so squarefreeness carries over ([lines 245–248](../Edition/P/AdditionalResults/S/SquarefreeConjugateDeterminants.lean#L245-L248)). The kernel, transport and intertwiner inputs stay cited by statement.
 
 ## WB · Project 04 · Eliminating the field discriminant
 
@@ -627,16 +627,67 @@ $$
 
 is **not scalar**, but $R^{6m}$ is scalar for some $1\le m\le d$.
 
+Both steps use that the matrices $S_s(a)$ compose up to sign: for the given $p\ge 1000$ and all
+$s,t\in\operatorname{Gal}(L/\mathbb Q)$ we have $S_{st}(a)=\pm S_s(t\circ a)\,S_t(a)$
+([`P.M58005 16–30`](../Edition/P/Consequences/F/FrameCompositionUpToSign.lean#L21-L35)).
+Put $a'=(st)\circ a=s\circ(t\circ a)$, $M=S_{st}(a)$ and $M'=S_s(t\circ a)S_t(a)$. Compute
+$(st)(\xi(a,0,v))$ in two ways with the relation $s(\xi(a,k,v))=\xi(s\circ a,k,S_s(a)v)$: once for
+$st$, and once for $t$ followed by $s$. This gives $\xi(a',0,Mv)=\xi(a',0,M'v)$ for every $v$. Under
+$\iota$ it says that the $\wp$-expression with $k=0$, which is $c_4c_6\wp/\Delta$ for the lattice of
+$\tau_{a'}$, takes the same value at $Mv$ and at $M'v$. Both determinants are nonzero, as shown
+above. The proof of `frame_matrix_power_condition` gets $j(W)\ne0$ and $j(W)\ne1728$ from the
+absence of CM
+([`P.M54167 18–19`](../Edition/P/Consequences/F/FrameMatrixPowerCondition.lean#L23-L24)). The
+$j$-value of $\tau_{a'}$ is the image of $j(W)$ under the injective map $\iota\circ a'$, so it is
+not $0$ or $1728$ either
+([`P.M13299 113–118`](../Edition/P/Consequences/F/FramePeriodLatticeHomothety.lean#L118-L123)).
+For such $\tau$ and $p\ge7$, two invertible matrices whose $k=0$ values agree at every $v\ne0$ are
+equal up to sign
+([`P.M88093 55–76`](../Edition/P/Consequences/F/FrickeValuesDetermineMatricesUpToSign.lean#L60-L81)).
+The lattice's $c_4$, $c_6$ and discriminant are nonzero, so equal values give equal values of
+$\wp$ at the two nonzero torsion points $Mv$ and $M'v$, and therefore $Mv=\pm M'v$
+([`P.M88093 47–53`](../Edition/P/Consequences/F/FrickeValuesDetermineMatricesUpToSign.lean#L52-L58)).
+Since $p\ge7$, a lemma on small families of matrices makes the sign the same for all $v$
+([`P.M60395 11–14`](../Edition/P/Consequences/S/SmallFamilyMatrixAgreementRigidity.lean#L16-L19)).
+On $H$ we have $t\circ a=a$, so $S_{st}(a)=\pm S_s(a)S_t(a)$
+([`P.M03164 243–248`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L248-L253)),
+and induction on $n\ge 1$ gives $S_{s^n}(a)=\pm S_s(s^{n-1}\circ a)\cdots S_s(a)$
+([`P.M66429 155–166`](../Edition/P/Consequences/S/ScalarPowerOfInertiaComparison.lean#L160-L171)).
+
 1. **The matrix $Y$ respects the trace-zero matrices up to sign**
    ([`P.M03164 220–297`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L225-L302)).
    Let $H$ be the group of all $s$ fixing both $a$ and $b$. It has index at most $d^2$
    ([`P.M03164 57–69`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L62-L74)).
    For $s\in H$ the matrices $S_s(b)Y$ and $YS_s(a)$ are proportional
    ([`P.M78313 42–134`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L47-L139)).
+
+   The lemma behind this holds for every $s$. If an integral $X$ sends $\tau_a$ to $\tau_b$ and
+   every matrix sending $\tau_{s\circ a}$ to $\tau_{s\circ b}$ is an integer multiple of $X'$,
+   then $S_s(b)X\equiv k\,X'S_s(a)$ modulo $p$ for some integer $k$
+   ([`P.M78313 42–47`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L47-L52)). The proof extends $s$ along $\iota$ to an automorphism $\sigma$ of $\mathbb C$,
+   which carries the curve at $c$ to the curve at $s\circ c$ ([`P.M78313 49–57`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L54-L62)). It scales the
+   period lattices at $a$, $b$, $s\circ a$ and $s\circ b$ and parametrizes their $p$-torsion
+   ([`P.M78313 58–65`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L63-L70)); on these parametrizations $\sigma$ acts through $\pm S_s(a)$ and $\pm S_s(b)$
+   ([`P.M78313 66–69`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L71-L74)). The automorphy factor of $X$ maps the lattice at $a$ into the one at $b$, which gives
+   an isogeny $\Psi$ ([`P.M78313 70–79`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L75-L84)). Its conjugate by $\sigma$ is an isogeny between the curves at
+   $s\circ a$ and $s\circ b$, whose multiplier maps one period lattice into the other
+   ([`P.M78313 80–93`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L85-L98)). So it comes from a matrix, which is $kX'$ by hypothesis ([`P.M78313 94–95`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L99-L100)). On
+   $p$-torsion, $\Psi$ acts as $X$ and its conjugate as $kX'$ ([`P.M78313 96–101`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L101-L106)). Following each
+   torsion point both ways gives $(\pm S_s(b))X=kX'(\pm S_s(a))$ ([`P.M78313 102–118`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L107-L123)), and the two
+   signs go into $k$ ([`P.M78313 119–134`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L124-L139)). For $s\in H$ the pair $(s\circ a,s\circ b)$ is $(a,b)$ again,
+   so $X=X'=X_0$.
+
    Hence $S_s(a)$ commutes or anticommutes with $J_a$ and also with $J'=Y^{-1}J_bY$. Since
    $s\mapsto S_s(a)$ is multiplicative up to sign on $H$, commuting with one of them defines a
    subgroup of index at most 2
    ([`P.M03164 123–218`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L128-L223)).
+   Fix $J=J_a$ or $J=J'$; both are invertible. Commuting and anticommuting with $J$ multiply like the signs $+1$ and $-1$, scalars change
+   neither ([`P.M03164 129–153`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L134-L158)), and since $p\ne2$ no invertible matrix does both ([`P.M03164 154–155`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L159-L160)).
+   So $S_{st}(a)$ commutes with $J$ exactly when $S_s(a)$ and $S_t(a)$ both commute or both
+   anticommute ([`P.M03164 156–176`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L161-L181)); the identity commutes, and $S_{s^{-1}}(a)$ commutes exactly when
+   $S_s(a)$ does ([`P.M03164 177–194`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L182-L199)). The $s$ that commute therefore form a subgroup $K$
+   ([`P.M03164 195–200`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L200-L205)). Either it is everything, or some $x$ anticommutes and every coset is $K$ or
+   $xK$, so the index is at most 2 ([`P.M03164 201–218`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L206-L223)).
    So $S_s(a)$ commutes with both for all $s$ in a subgroup of index at most $4d^2$ in the Galois
    group. If all these $S_s(a)$ were scalar, then $p\le B(60d^2)$ would follow
    ([`P.M91751 45–78`](../Edition/P/Consequences/S/ScalarFrameSubgroupPrimeBound.lean#L50-L83)),
@@ -677,22 +728,44 @@ is **not scalar**, but $R^{6m}$ is scalar for some $1\le m\le d$.
 
 3. **The matrix $R$ itself is not scalar**
    ([`P.M82410 118–219`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L123-L224)).
-   Suppose it is. Multiplying by $Y$ gives $S_s(a)=kY$ for some $k\in\mathbb F_p$. Since $w$ does
+   Suppose it is. Multiplying by $Y$ gives $S_s(a)=kY$ for some $k\in\mathbb F_p$
+   ([`P.M82410 141–150`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L146-L155)). Since $w$ does
    not divide $p$, the inertial element $s$ fixes the $p$-th roots of unity, so $\det S_s(a)=1$
    ([`P.M93279 44–73`](../Edition/P/Consequences/I/InertiaFrameDeterminantOne.lean#L49-L78)) and
-   $k^2N=1$ in $\mathbb F_p$. This equation determines $k$ up to sign, whatever $w$ and $s$ are. If
-   it has no solution, take $M=N$. Otherwise write one solution as $u/v$ modulo $p$ with integers
+   $k^2N=1$ in $\mathbb F_p$ ([`P.M82410 151–152`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L156-L157)). This equation determines $k$ up to sign, whatever $w$ and $s$ are. If
+   it has no solution, take $M=N$ ([`P.M82410 214–219`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L219-L224)). Otherwise write one solution as $u/v$ modulo $p$ with integers
    $u\ne0$, $v>0$ and $u^2,v^2\le p$
    ([`P.M06967 11–48`](../Edition/P/Consequences/S/SmallModularRationalRepresentatives.lean#L16-L53)),
-   and take $M=N|u|v$. This is at most $p^2$.
+   and take $M=N|u|v$. This is at most $p^2$, because $|u|v\le p$ and $N<p$ ([`P.M82410 175–189`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L180-L194)).
 
-   In $vS_s(a)=\pm uY$ absorb the sign into $u$. This leaves $M$ unchanged.
+   In $vS_s(a)=\pm uY$ absorb the sign into $u$. This leaves $M$ unchanged ([`P.M82410 194–195`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L199-L200) and
+   [`P.M82410 211–213`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L216-L218)).
    The numbers $u$, $v$ and the matrix $X_0$ define two lattices containing the period lattice
    of $\tau_a$, with indices $u^2N$ and $v^2$. Since $|u|$, $v$ and $N$ are positive and less
    than $p$, we have $p\nmid u^2Nv^2$. Inertia gives congruence modulo $w$ for each of the
    three functions at every nonzero $p$-torsion vector. Together with $w\nmid 6pM$,
    integrality of $a(j(W))$ at $w$ and $24(u^2N+v^2)<p^2$, this forces the two lattices to agree
    ([`P.M02975 142–316`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L148-L322)).
+
+   The rigidity proof first normalizes. It picks $c$ with $c^{12}=\Delta(\tau)^{-1}$ and scales the
+   period lattice of $\tau$ and both larger lattices by $c^{-1}$, so the scaled period lattice $\Lambda_0$
+   has discriminant 1 ([`P.M02975 154–176`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L160-L182)). Then $1728\,g_2(\Lambda_0)^3=j$ and $27\cdot1728\,g_3(\Lambda_0)^2=j-1728$
+   ([`P.M02975 177–187`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L183-L193)), so $g_2(\Lambda_0)$ and $g_3(\Lambda_0)$ are algebraic ([`P.M02975 188–203`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L194-L209)). With
+   $n_0=pu^2Nv^2$, the product of $p$ and the two indices, a number field $K$ inside $\mathbb C$ contains both, with a valuation
+   $\nu$ extending the one at $w$ ([`P.M02975 204–208`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L210-L214)). As $w\nmid 6n_0$, the numbers 2, 3, $n_0$, 27 and 1728
+   are $\nu$-units ([`P.M02975 209–230`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L215-L236)), and integrality of $j$ at $w$ gives $\nu(g_2)\le1$ and $\nu(g_3)\le1$
+   ([`P.M02975 231–244`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L237-L250)).
+
+   The test points are the scaled nonzero $p$-torsion points $Z$ ([`P.M02975 245–254`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L251-L260)). They are $p^2-1$
+   points, distinct modulo $\Lambda_0$ ([`P.M02975 255–264`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L261-L270) and [`P.M02975 276–280`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L282-L286)), each killed by $n_0$ in
+   $\mathbb C/\Lambda_0$ ([`P.M02975 265–275`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L271-L281)), and outside both scaled lattices because $p$ is prime to their
+   indices ([`P.M02975 281–290`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L287-L296)). The size condition gives $12(u^2N+v^2-1)<p^2-1=|Z|$
+   ([`P.M02975 291–295`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L297-L301)). The three functions are unchanged by the scaling, so the congruence
+   hypothesis becomes $\nu(f_k^{(1)}(z)-f_k^{(2)}(z))<1$ at every $z\in Z$ ([`P.M02975 296–305`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L302-L311)).
+   Good reduction of the Vélu isogenies then forces the scaled lattices to agree
+   ([`P.M02975 306–310`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L312-L316)), and scaling back by $c$ gives the equality of the original lattices
+   ([`P.M02975 311–316`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L317-L322)).
+
    So the period lattices of $\tau_a$ and $\tau_b$ differ by a complex factor and $a(j(W))=b(j(W))$.
    As $j(W)$ generates $F$, this forces $a=b$, a contradiction
    ([`P.M82410 56–116`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L61-L121)).

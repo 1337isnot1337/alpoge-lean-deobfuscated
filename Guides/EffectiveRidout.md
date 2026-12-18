@@ -496,6 +496,702 @@ auxiliary bound. This branch is where
 `assemble_auxiliary_estimate` uses `binomial_factor_parameter_selection`;
 the $n=2$ branch uses the depth-two construction instead.
 
+### From the strict tail bound to an auxiliary polynomial
+
+#### Unit cubes bound the lattice counts
+
+The [lattice comparison](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L114-L115)
+(`P.M38481 108–109`) works in any dimension $N$ with positive weights
+$w_j$. For a set of coordinates $X$, write $C(E)$ for the number of
+$m\in\mathbb N^N$ with $\sum_j w_jm_j\le E$, and $C_X(E,V)$ for the count
+with the additional restriction $\sum_{j\in X}w_jm_j<V$. Write $S(E)$ and
+$S_X(E,V)$ for the corresponding real regions in the nonnegative orthant.
+The two inequalities go in opposite directions.
+
+Attach to each lattice point $m$ the half-open box
+$\prod_j[m_j,m_j+1)$. Each box has volume one, and different boxes are
+disjoint: if a real point lies in both, its coordinatewise floors give
+both lattice points. Hence the volume of the union is the count
+([unit cubes](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L15-L41),
+`P.M38481 9–35`). The relevant sets of lattice points are finite
+because each coordinate satisfies $m_j\le E/w_j$
+([finiteness and the volume bound](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L43-L66),
+`P.M38481 37–60`).
+
+* [Lower bound on $C(E)$](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L68-L83)
+  (`P.M38481 62–77`): take the floor of each coordinate of any
+  $u\in S(E)$. Since the weights are positive, the weighted sum can only
+  go down. The resulting lattice point is counted by $C(E)$, so its
+  cube covers $u$ and $\operatorname{vol}S(E)\le C(E)$.
+* [Upper bound on $C_X(E,V)$](../Edition/P/Roth/W/WeightedLatticeCountVersusVolume.lean#L85-L112)
+  (`P.M38481 79–106`): every point of a cube based at a counted $m$
+  adds at most $\sum_jw_j$ to the full sum and at most $\sum_{j\in X}w_j$
+  to the restricted sum. Thus
+  $C_X(E,V)\le\operatorname{vol}S_X(E+\sum_jw_j,V+\sum_{j\in X}w_j)$.
+  The restricted inequality stays strict because it was strict at $m$.
+  The enlarged region is bounded coordinatewise, so its volume is finite.
+
+In the Witt count, the first comparison will bound the number of available
+monomials from below and the second will bound the number of conditions
+from above. Only the upper comparison pays for enlarging the cutoffs.
+
+#### Why the volume ratio is a binomial tail
+
+For $n\ge1$, $N=2n-1$, $|X|=n$, $E>0$ and $0\le V\le E$, the
+[weighted simplex formula](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L242-L287)
+(`P.M89663 236–281`) gives
+
+$$
+\operatorname{vol} S(E)=\frac{E^N}{N!\prod_j w_j},\qquad
+\operatorname{vol} S_X(E,V)=\frac{E^N}{N!\prod_j w_j}\,B_n(V/E).
+$$
+
+The change of variables $v_j=w_j u_j$ sends both regions to their
+unweighted versions. Its positive determinant is $\prod_j w_j$, so
+both volumes in the original coordinates acquire the same reciprocal
+factor ([diagonal change of variables](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L242-L264),
+`P.M89663 236–258`).
+
+For the unweighted full simplex in dimension $m$, the volume is
+$E^m/m!$: slicing by one coordinate $t$ integrates $(E-t)^{m-1}/(m-1)!$
+from $0$ to $E$, starting with volume one in dimension zero
+([full simplex induction](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L89-L127),
+`P.M89663 83–121`). For the truncated simplex, let $a$ be the number
+of restricted coordinates and $b$ the number of others. The
+[unweighted truncated volume](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L181-L223)
+(`P.M89663 175–217`) for $0<V\le E$ is
+
+$$
+F_{a,b}(E,V)=\sum_{j=0}^{b}
+ \frac{V^{a+j}(E-V)^{b-j}}{(a+j)!\,(b-j)!}.
+$$
+
+For $a=0$ the restriction is vacuous and the sum collapses to $E^b/b!$
+by the binomial theorem. To add a restricted coordinate $t$, the remaining
+slice has cutoffs $E-t$ and $V-t$ for $0<t<V$. Their difference is still
+$E-V$. Integrating term by term over $0\le t\le V$ changes
+$(V-t)^{a+j}/(a+j)!$ into $V^{a+j+1}/(a+j+1)!$
+([base case and integral step](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L138-L174),
+`P.M89663 132–168`).
+
+For $a=n$ and $b=n-1$, factor $E^{2n-1}/(2n-1)!$ out of this sum.
+The factorial ratio in term $j$ is $\binom{2n-1}{n+j}$; the remaining
+powers are $(V/E)^{n+j}(1-V/E)^{n-1-j}$. This is exactly
+[$B_n(V/E)$](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L225-L240)
+(`P.M89663 219–234`). At $V=0$ the strict restriction makes the
+region empty, and the tail also vanishes since every power of $V/E$
+has positive exponent ([the zero case](../Edition/P/Roth/T/TruncatedSimplexVolumeFormula.lean#L268-L278),
+`P.M89663 262–272`).
+
+#### The strict tail bound gives a strict monomial count
+
+Fix a prime $p$. Let $A$ be the set of exponent vectors of total Witt
+weight exactly $e$, and let $R\subseteq A$ consist of those with weight
+in the first slot strictly less than $\nu$
+([the index sets](../Edition/P/Roth/W/WittIndexSetsAndWeightPreservation.lean#L16-L21),
+`P.M64716 10–14`). The strict count needed for the auxiliary is
+$D|R|<|A|$. The lattice model has dimension $2n-1$, not $2n$,
+because one exponent is determined by the exact weight.
+
+The [coordinate enumeration](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L15-L55)
+(`P.M35427 10–50`) leaves out level zero in the second slot, retaining
+all $n$ first-slot coordinates as the set $X$. A free coordinate at
+level $\ell_j$ has weight $w_j=p^{\ell_j-(n-1)}$; the omitted weight
+is $p^{-(n-1)}$
+([the weights](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L66-L93),
+`P.M35427 61–88`). Given free exponents $m_j$ with $\sum_j w_jm_j\le e$,
+the omitted exponent must be
+
+$$
+e p^{n-1}-\sum_j p^{\ell_j}m_j
+$$
+
+([lines 150–153](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L150-L153), `P.M35427 145–148`). It is a nonnegative integer by the bound on the free weight:
+the free weight is the omitted weight $p^{-(n-1)}$ times the integer
+$\sum_j p^{\ell_j}m_j$ ([lines 164–171](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L164-L171), `P.M35427 159–166`), so
+$\sum_j w_jm_j\le e$ becomes $\sum_j p^{\ell_j}m_j\le ep^{n-1}$
+([lines 222–228](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L222-L228), `P.M35427 217–223`). The
+[completion and projection](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L150-L248)
+(`P.M35427 145–243`) give $C(e)\le |A|$ by completing each free
+vector, and $|R|\le C_X(e,\nu)$ by forgetting the omitted coordinate
+([lines 237–239](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L237-L239), `P.M35427 232–234`). A completed vector has exact weight $e$
+([lines 216–232](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L216-L232), `P.M35427 211–227`), and completion keeps the free coordinates, so it is
+injective ([lines 240–243](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L240-L243), `P.M35427 235–238`). Every exact-weight vector has free weight at most $e$,
+because the omitted term is nonnegative ([lines 190–196](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L190-L196), `P.M35427 185–191`).
+Projection is injective because $e$ determines the omitted exponent
+([lines 197–215](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L197-L215), `P.M35427 192–210`),
+and it preserves the first-slot weight because no first-slot coordinate
+was dropped ([lines 244–248](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L244-L248), `P.M35427 239–243`).
+
+In each slot the free weights are distinct powers of $1/p$, whose
+finite sum is at most $2$ since $p\ge2$
+([geometric bounds](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L107-L148),
+`P.M35427 102–143`). Consequently the enlargement in the lattice
+estimate costs at most $4$ in the full sum and $2$ in the first-slot
+sum. With $N=2n-1$, the [lattice-to-volume calculation](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L250-L311)
+(`P.M35427 245–306`) now reads
+
+$$
+D C_X(e,\nu)
+\le D\,\operatorname{vol}S_X(e+4,\nu+2)
+= \left[D(1+4/e)^N B_n\!\left(\frac{\nu+2}{e+4}\right)\right]
+  \operatorname{vol}S(e)
+< \operatorname{vol}S(e)\le C(e).
+$$
+
+Here $2(\nu+2)\le e+4$ places the cutoff in the range of the volume
+formula, and $e>0$ makes the full volume positive, so the strict tail
+bound on the bracket stays strict after multiplication.
+Finally [the Witt count comparison](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L313-L333)
+(`P.M35427 308–328`) inserts the two bounds on $|A|$ and $|R|$ and
+casts back to a strict inequality of natural numbers.
+
+#### From the count to one polynomial for all the forms
+
+The count is used over the algebraic closure of the prime field at $p$.
+Let $W$ be the polynomial space of exact weight $e$, with monomial basis
+indexed by $A$. Inside $W$, take the span of the monomials indexed by
+$A\setminus R$. Every one of these has first-slot weight at least $\nu$.
+For such a monomial, keep only its first-slot exponents: this factor
+is the evaluation at the first Witt variable of a one-slot monomial
+of weight at least $\nu$, so it is a generator of the corresponding
+weight ideal. Multiplying by the remaining monomial and taking linear
+combinations keeps the result in the ideal
+([membership from first-slot weight](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L34-L94),
+`P.M87136 28–88`).
+
+For each Witt linear form $l_i=\alpha_i X+\beta_i Y$, at least one of
+$\alpha_i,\beta_i$ has nonzero zeroth coefficient and is a unit. The
+[primitive lift](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L198-L211)
+(`P.M93850 171–184`) completes the row $(\alpha_i,\beta_i)$ by $(0,1)$
+if $\alpha_i$ is a unit by this criterion, or $(1,0)$ in the other case.
+The resulting determinant is $\alpha_i$ or $-\beta_i$. The substitution
+is injective, preserves exact weight, and sends membership in the first
+Witt variable's weight ideal to membership in the weight ideal of $l_i$.
+
+Let $U_i$ be the image of the span indexed by $A\setminus R$ under that
+substitution. The [dimension calculation](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L105-L129)
+(`P.M87136 99–123`) uses injectivity to keep $\dim U_i=|A|-|R|$, so
+each $U_i$ has codimension $|R|$ in $W$ and lies in the required ideal.
+Adjoining an intersection with $U_i$ lowers the dimension by at most
+$|R|$: the dimension of the sum of the two spaces is at most $\dim W$,
+and the dimensions of sum and intersection add up to the sum of
+their dimensions. [Inducting over the forms](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L130-L160)
+(`P.M87136 124–154`) gives
+
+$$
+\dim\left(W\cap\bigcap_i U_i\right)\ge |A|-D|R|>0.
+$$
+
+A nonzero element $Q$ of that intersection has exact weight $e$ and
+belongs to the weight ideal of every $l_i$. The
+[index-count criterion](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L162-L167)
+(`P.M87136 156–161`) applies the dimension argument for every prime $p$
+and every such family of forms.
+
+[The proof of the binomial criterion](../Edition/P/Roth/B/BinomialAuxExistence.lean#L14-L15)
+(`P.M95229 9–10`) takes `binomialWittCountComparison` as an input.
+It specializes this comparison at each prime and passes the strict count to `aux_exists_of_index_count`.
+[The chain assembly](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L19-L22)
+(`P.M86714 13–16`) supplies the comparison by applying `witt_count_lt_of_lattice_estimates`
+to the lattice bounds and the simplex volume formula. The strict tail bound then yields the common auxiliary in the $n\ge3$ branch.
+
+### Why the substitution in the primitive lift works
+
+#### Composition reverses matrix multiplication
+
+Write $K$ for the algebraic closure of the prime field and
+$\mathbf X=(X_0,X_1)^{\mathsf T}$ for the two Witt variables. For
+$B\in M_2(W(K))$, let $\sigma_B$ be the algebra endomorphism of the
+coordinate polynomial ring denoted by
+[`matrixAction`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L73-L88)
+(`P.M93850 64–76`). On a generator $X_{\ell,j}$, with $j<n$, it takes
+Witt coefficient $j$ of entry $\ell$ of $B\mathbf X$. The matrix acts
+on Witt vectors, while $\sigma_B$ acts on polynomials in their
+coordinates.
+
+The [composition lemma](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L90-L111)
+(`P.M93850 78–95`) checks equality on the coordinate generators.
+To compute $\sigma_B(\sigma_C(X_{\ell,j}))$, apply $\sigma_B$ to the
+coefficients of $C\mathbf X$. Since $\sigma_B$ fixes $K$, this commutes
+with applying $C$ over the polynomial ring. For each input variable,
+the image under the coefficient map and the corresponding entry of
+$B\mathbf X$ agree after truncation at $n$: their coefficients below
+$n$ agree by the definition of $\sigma_B$. The action of $C$ respects
+this truncated equality, so coefficient $j<n$ is the one from
+$C(B\mathbf X)$. Thus the algebra maps compose as
+
+$$
+\sigma_B\circ\sigma_C=\sigma_{CB},
+$$
+
+with the matrix factors in the opposite order. No equality of the
+untruncated vectors is needed.
+
+The [identity and injectivity lemmas](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L113-L126)
+(`P.M93850 97–109`) first check $\sigma_I=\mathrm{id}$ on the
+generators. When $\det B$ is a unit, $BB^{-1}=I$, so
+$\sigma_{B^{-1}}\circ\sigma_B=\sigma_{BB^{-1}}=\mathrm{id}$. The
+left inverse proves the injectivity used by the primitive lift.
+
+#### Converting the integral grading to normalized Witt weight
+
+The substitution proof grades $X_{\ell,j}$ by the integer $p^j$.
+For an exponent vector $a$, write $d(a)=\sum_{\ell,j}a_{\ell,j}p^j$.
+The name [`degreeFiltration`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L20-L30)
+(`P.M93850 14–23`) does not mean that its piece $F_N$ contains
+all degrees at most $N$: it is the additive subgroup of polynomials
+homogeneous of weighted degree $N$. Multiplying elements of $F_N$
+and $F_M$ gives an element of $F_{N+M}$.
+
+By the [coordinate weight definition](../Edition/P/CoordinateModels/W/WeightedWittCoordinatePolynomials.lean#L39-L41)
+(`P.M36453 34–36`), the normalized weight of $X_{\ell,j}$ is
+$p^{j+1}/p^n$ in either slot. In
+[`index_weight_eq_scaled_weight`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L33-L39)
+(`P.M93850 26–32`), Lean compares the two finite support sums
+term by term and factors out the common scalar:
+
+$$
+\operatorname{indexWeight}(p,1,a)=d(a)\frac{p}{p^n}.
+$$
+
+Thus [`totalDegree_le_of_mem_filtration`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L41-L48)
+(`P.M93850 34–41`) yields an equality of weights on the support,
+despite the `le` in its name. For each $a$ with nonzero coefficient in
+$P\in F_N$, homogeneity gives $d(a)=N$; the scaling identity then gives
+normalized weight $Np/p^n$. This lets the substitution proof work in the
+integral grading and return to `exactWeight` at the end.
+
+#### From homogeneous coordinates to exact weight
+
+The [input degree lemmas](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L50-L66)
+(`P.M93850 43–57`) put constants in $F_0$ and Witt coefficient
+$j$ of each $X_\ell$ in $F_{p^j}$. For $j<n$ the coefficient is a
+generator of degree $p^j$; for $j\ge n$ it is zero. The
+[filtered matrix action lemma](../Edition/Q/AdditionalResults/T/TeichmullerScalingAndFilteredWitt.lean#L228-L237)
+(`Q.M31110 219–228`) gives the same degree condition for each row
+of $B\mathbf X$: a lifted matrix entry has all coefficients in $F_0$,
+so Witt multiplication by it leaves the degree parameter $1$ unchanged,
+and the Witt sum of the row terms retains that parameter. Here
+parameter $1$ means that coefficient $j$ lies in $F_{1\cdot p^j}$.
+This is how
+[`matrix_action_coord_homogeneous`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L128-L135)
+(`P.M93850 111–117`) shows that $\sigma_B(X_{\ell,j})$ is homogeneous
+of the same degree as $X_{\ell,j}$.
+
+For a monomial $cX^a$, the
+[monomial lemma](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L137-L148)
+(`P.M93850 119–130`) expands its image as $c$ times the product
+of the substituted generators raised to their exponents. Each power
+contributes $a_{\ell,j}p^j$ to the degree, and $c$ contributes zero,
+so the product is homogeneous of degree $d(a)$.
+[`matrix_action_preserves_weight`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L150-L159)
+(`P.M93850 132–140`) writes $Q$ as a sum over its support. If $Q$
+has exact weight $\gamma$, the scaling identity puts the image of
+each supported monomial in the same `exactWeight` submodule at
+$\gamma$. Closure under sums gives the result for $\sigma_B(Q)$.
+This part uses no invertibility of $B$; invertibility is needed for
+injectivity, not for membership in the submodule.
+
+#### Transporting the first-slot weight ideal
+
+For a Witt vector $f$ with polynomial coefficients, let
+$\operatorname{ev}_f$ denote evaluation of a one-slot coordinate
+polynomial at the first $n$ coefficients of $f$.
+[`weightIdeal2`](../Edition/P/Roth/B/BinaryWittAuxiliaryConstructionCriteria.lean#L26-L28)
+(`P.M58536 20–22`) takes the ideal span of the images
+$\operatorname{ev}_f(P)$ for $P$ in the one-slot `weightAtLeast`
+submodule at $t$. The bound $t$ is imposed on $P$ before evaluation.
+
+The [evaluation lemmas](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L161-L175)
+(`P.M93850 142–152`) first check on the one-slot generators that
+$\sigma_B\circ\operatorname{ev}_{X_0}=\operatorname{ev}_{(B\mathbf X)_0}$.
+Indeed, a generator in position $j$ goes to $X_{0,j}$ under
+$\operatorname{ev}_{X_0}$, then to coefficient $j$ of $(B\mathbf X)_0$
+under $\sigma_B$. Expanding the two-term matrix row identifies
+$(B\mathbf X)_0$ with $L=B_{00}X_0+B_{01}X_1$, with matrix entries
+lifted to the Witt vectors over the coordinate ring.
+
+In [`matrix_action_bound`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L177-L194)
+(`P.M93850 154–167`), Lean proves the source ideal is contained in the
+comap of the target ideal along $\sigma_B$. For a source generator
+$g=\operatorname{ev}_{X_0}(P)$, the same witness $P$ gives
+$\sigma_B(g)=\operatorname{ev}_L(P)$, a target generator at the same
+$t$. Checking this on generators suffices for the ideal inclusion by
+`Ideal.span_le`. This transports ideal membership without requiring
+the linear form to be homogeneous in the first-slot weight alone.
+For the matrix with first row $(\alpha,\beta)$ and unit determinant,
+`primitive_lift_exists` packages this transport together with
+injectivity and preservation of exact total weight.
+
+### The auxiliary construction at depth two
+
+#### Choosing the parameters without a lattice count
+
+In this section $d$ is the degree of the binary form $F$, rather than
+the degree of the univariate polynomial in the Ridout statement. Put
+$\beta=1/(t+1)$, $k=\operatorname{truncatedAuxDegreeBound}(2,d,t)$ and
+$r=\operatorname{factorGroupingRadius}(2,d,t)$.
+[`depth_two_parameter_choice`](../Edition/P/Roth/D/DepthTwoParameterChoice.lean#L13-L41)
+(`P.M91274 8–36`) chooses
+
+$$
+t_0=\nu=2(3d+4)(t+1),\qquad
+a=d+\nu+2,\qquad K=a^3,\qquad h=1,\qquad
+e=\left\lceil\sqrt{2d}\,(\nu+\tfrac12)+1\right\rceil.
+$$
+
+The ceiling makes $e$ large enough for the root approximation certificate.
+Its upper bound $e<\sqrt{2d}(\nu+1/2)+2$, together with
+$\sqrt{2d}\le 2d$, gives $e\le2d(\nu+1)+2$. Lean bounds this by $2a^2$
+and then shows $K+e\le a^8$.
+The [depth-two degree budget](../Edition/P/Roth/D/DepthTwoParameterChoice.lean#L42-L67)
+(`P.M91274 37–62`) has the summand
+$(r^2+1)(\operatorname{rothIndexBound}(2,d,t)+a^8+1)$.
+This covers $(r^2+1)(K+e)$ and gives $a^5\le k$.
+The same estimate also pays for $8d(d+1)\le k$ and
+$4(d+2)/k\le1$ via bounds by $a^3$.
+
+The [last parameter inequality](../Edition/P/Roth/D/DepthTwoParameterChoice.lean#L68-L98)
+(`P.M91274 63–93`) converts the ceiling's upper bound into
+$e+3+4(d+2)/k\le(\kappa+\beta)(\nu-2)$. Replacing
+$\sqrt{2d}(\nu+1/2)$ by $\sqrt{2d}(\nu-2)$ costs
+$\tfrac52\sqrt{2d}\le5d$, and the other terms cost at most $6$.
+The term $\beta(\nu-2)=2(3d+4)-2/(t+1)\ge6d+6$ covers this loss,
+while $\sqrt{2d}\le\kappa$ covers the main term. Finally
+$r=4(d+1)(t+1)$ gives $\beta r=4(d+1)$, the radius inequality
+for $n=2$.
+
+#### Getting a nonvanishing binary certificate at a good prime
+
+Before choosing the point or the prime, the
+[depth-two construction](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L71-L90)
+(`P.M78530 65–84`) takes a nonzero bad-prime integer $\Delta$
+from the good-reduction bound at weights $(1,1)$. To fit its height into
+$k(1+\log\operatorname{binaryCoeffNorm} F)$, Lean first removes the
+maximum with $1$ in the norm bound: $F(1,0)\ne0$ implies that $F$
+has a nonzero integer coefficient, hence its norm is at least $1$.
+It then uses the numerical budget $8d(d+1)\le k$.
+
+At a prime $p>k$ with $p\nmid xyF(x,y)\Delta$, the
+[certificate call](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L91-L106)
+(`P.M78530 85–100`) uses $a^5\le k$ to obtain $a^5<p$
+and $d<p$. Since $p\nmid\Delta$, the latter inequality gives good
+reduction. The resulting
+[`RootApproxCertificate`](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryComponents.lean#L17-L27)
+(`P.M25128 11–21`) has the form
+$\mathcal A=\operatorname{Frob}(Y)^K B$, where $\operatorname{Frob}(Y)$
+is the Witt Frobenius substitution of the second variable. It has
+exact weight $E\le K+e$, with $B$ of weight at most $E-K$.
+
+In the [certificate proof](../Edition/P/Roth/R/RootApproxCertificateComponents.lean#L98-L142)
+(`P.M02504 92–136`), the auxiliary polynomial gives $B$ by reindexing,
+and its degree bound divided by $p$ pays for the weight beyond $K$.
+The expansion for a Frobenius power $K'\le K$ expresses
+$\operatorname{Frob}(Y)^{K'}B$ using products of the zeroth and first
+coefficients of the Witt evaluation of $F$. Every such product has
+one-slot weight $\nu$: the exponents are $p(\nu-j)$ and $j$, and
+the two weights are $1/p$ and $1$. This puts $\mathcal A$ in the
+weight ideal of $F$ at $\nu$. Finally the evaluation of the Frobenius
+factor is nonzero because $p\nmid y$, and $B$ has nonzero evaluation
+by the auxiliary polynomial's pairing condition.
+
+#### Replacing the certificate by a weighted graph representative
+
+Put $R=r^2+1$ and let $J_b$ denote the product of the relation space
+at degree bound $b$ with the weight-at-most-$b$ submodule of the
+factor-system ring. The [graph approximation](../Edition/P/Roth/B/BoundedGraphApproximation.lean#L18-L64)
+(`P.M04727 12–58`) starts with a homogeneous lift $Q$ of
+$\mathcal A$ and splits its support according to whether the weight
+in the auxiliary graph slot is at least $1$. The substitution sends
+that slot to the coefficients of the graph relation, so the part
+with weight at least $1$ lands in $J_b$. The image of the part
+with auxiliary weight less than $1$ is the representative $P$.
+The lift has combined weight at least $\nu$ in the auxiliary and
+value slots, so in the latter part the value slot already has
+weight at least $\nu-1$. The substitution preserves this lower bound
+by leaving that slot in place.
+
+The [application at depth two](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L107-L119)
+(`P.M78530 101–113`) takes $b=K+e$, not the full budget $k$.
+By the [graph approximation specification](../Edition/P/Roth/F/FactorAuxiliaryAndCountingReductions.lean#L65-L77)
+(`P.M04309 60–72`), $P$ then has total weight at most $K+e$,
+value-slot weight at least $\nu-1$ and $\tau$-weight at most
+
+$$
+\lambda\big((1+s)E-(\nu-1)((1+s)d-M)\big).
+$$
+
+Both upper bounds are weakened for the final witness: $K+e\le k$
+for total weight, and $E\le K+e$ for the $\tau$-bound since
+$\lambda(1+s)\ge0$. The difference $\operatorname{rename}(\mathcal A)-P$
+lies in $J_{K+e}\subseteq J_k$. Lean gets this inclusion by enlarging
+the weight bound in each factor of the submodule product. It retains
+the original total bound $K+e$ on $P$ as well, for the group-power
+constraints.
+
+#### Imposing the factor powers on the graph representative
+
+The [factor constraints](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L45-L51)
+(`P.M77217 39–45`) at level zero ask for powers of the cofactor
+slot $Y_c$ and of the group slots $U_j$, where $0\le j<R$. The
+prescribed exponents are $K$ for $\operatorname{Frob}(Y_c)$ and
+$(j-1)(\nu-2)$ for $\operatorname{Frob}(U_j)$, with subtraction
+in $\mathbb N$. The other base constraint at this level has exponent
+zero. The proof establishes the power conditions up to the relation
+space, not literal divisibility of $P$.
+
+For the cofactor constraint, the
+[Frobenius power reduction](../Edition/P/Roth/F/FrobeniusPowerFactorReduction.lean#L66-L102)
+(`P.M49727 61–97`) uses the relation
+$\rho=\operatorname{Frob}(Y)-\operatorname{Frob}(Y_c)\operatorname{Frob}(Y_d)$,
+where $Y_d$ is the divisor slot. In the expansion of
+$(\operatorname{Frob}(Y)-\rho)^K$, the term with no $\rho$ is
+$\operatorname{Frob}(Y)^K$. After multiplication by the renamed
+$B$, every term with a positive power $\rho^i$ belongs to $J_k$:
+the relation factor has weight $i$, and the remaining factor has
+weight at most $(K-i)+(k-K)$. This gives the desired cofactor
+power modulo $J_k$. The
+[depth-two application](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L120-L135)
+(`P.M78530 114–129`) obtains the required weight bound $k-K$ on
+$B$ from $E-K\le k-K$, then transfers the result from
+$\operatorname{rename}(\mathcal A)$ to $P$ by subtracting their
+difference in $J_k$.
+
+For the group powers, the
+[depth-two weight checks](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L136-L148)
+(`P.M78530 130–142`) use $(j+1)(K+e)\le R(K+e)\le k$
+and rewrite the value-slot minimum $\nu-1$ as
+$(\nu-2)+1$. These are the side inequalities for the group-power
+reduction with $g=\nu-2$, in addition to depth positivity and
+the total bound $K+e$ on $P$. In the
+[final constraint check](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L153-L164)
+(`P.M78530 147–158`), Lean combines the cofactor and group cases
+with the base exponent-zero case, where the Frobenius power is $1$
+and the total bound $k$ on $P$ suffices.
+
+#### Evaluating the representative and closing the depth-two branch
+
+At the integer factor-system point, the
+[relation check](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L34-L61)
+(`P.M78530 28–55`) proves all relations vanish before passing to
+Witt coordinates. The value slot is $F(x,y)$ by evaluation after
+renaming, and the divisor and cofactor slots multiply to $y$
+by the splitting theorem and $y>0$. In the group indexed by $j$,
+the grouping theorem gives $U_j^j\mid F(x,y)$; the other slot is
+the exact quotient, so their product recovers the value slot.
+
+[`relation_ideal_vanishes`](../Edition/P/Roth/W/WittRelationIdealVanishing.lean#L50-L67)
+(`P.M13869 44–60`) sends each Witt coefficient of an evaluated
+relation to zero. The relation-space weight is measured in the
+relation coordinates before substitution. Its lower bound of $1$
+rules out a constant term, so the polynomial vanishes when those
+coefficients are set to zero. Multiplying by the other weight-bounded
+factor still evaluates to zero, placing $J_k$ in the kernel. The
+[evaluation compatibility lemma](../Edition/P/Roth/F/FactorSystemEvalCompat.lean#L14-L24)
+(`P.M32421 9–19`) checks that the two renamed binary variables still
+evaluate to the Witt coordinates of $x,y$. Hence
+[`depth_two_factor_aux_of_estimates` at the point](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L149-L152)
+(`P.M78530 143–146`) uses $\operatorname{rename}(\mathcal A)-P\in J_k$
+to conclude that $P$ has the same nonzero evaluation as $\mathcal A$.
+This is why replacing the certificate by $P$ does not lose the
+nonvanishing witness.
+
+The [component assembly](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryComponents.lean#L53-L59)
+(`P.M25128 47–53`) takes $h,e,\nu$ from the parameter theorem
+and passes its bounds, including $R(K+e)\le k$ and $2\le r$, to the
+uniform auxiliary construction. It returns the factor parameter
+conditions and the uniform nonvanishing bound together.
+[`depth_two_factor_aux_exists`](../Edition/P/Roth/M/MainBoundsAssembly.lean#L56-L58)
+(`P.M24323 50–52`) supplies those components to produce the depth-two
+existence theorem used in the binomial and square-root alternatives
+above.
+
+### From prime selection to the balanced truncated count
+
+#### Setting the height scale for a putative counterexample
+
+The [balanced counting proof](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L72-L119)
+(`w803237`, `P.M64804 67–114`) works with coprime positive integers
+$x,y$ whose ratio lies between $1/(d+2)$ and $d+2$, with $d$ the degree
+of the binary form $F$. Write $m=F(x,y)\ne0$, $a_0=F(1,0)\ne0$,
+$H=\min(x,y)$, $L=\operatorname{binaryCoeffNorm} F$ and $T=\log H$.
+For the capped sum $N_{n-1}(m)=\operatorname{truncatedLogCounting}(n-1,m)$,
+negating the strict lower bound gives
+$N_{n-1}(m)\le(d-\kappa-2\beta)T$. The balance hypotheses give
+$H\le x,y\le(d+2)H$ by splitting on which coordinate is the minimum.
+
+The [height cutoff calculation](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L120-L168)
+(`P.M64804 115–163`) unfolds the hypothesis as
+
+$$
+T\ge (J_0+Q+1)(k+1)^2(1+\log L).
+$$
+
+Since $L\ge1$ and $J_0,Q\ge0$, this gives $T\ge1$,
+$J_0\le T$, $Q\log L\le T$, and $k^2+2k\log L\le T$.
+The balance inequalities also place both $\log x$ and $\log y$
+between $T$ and $T+\log(d+2)$.
+
+The [scale definitions](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L169-L193)
+(`P.M64804 164–188`) now set
+$J=4(d+2)T$, $\lambda=T/J$, $s=1/(K+e)$ and $w=sT$.
+The budget $4\le K+e\le k$ gives $(K+e)w=T$ and
+$kw\ge(k+1)^2(1+\log L)$. Expanding $(k+1)^2$ and dividing by
+$k>0$ yields the bound $w\ge(k+2)(1+\log L)$ used to absorb
+the coefficient and balance terms below.
+
+#### Bounding the height of the value
+
+In the [value-height calculation](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L194-L230)
+(`P.M64804 189–225`), let $M=\log|m|$. The bound
+`abs_eval_homogeneous_le_norm_mul_pow` applied at $(x,y)$ with
+$|x|,|y|\le(d+2)H$ gives
+$M\le\log L+d\log(d+2)+dT$. To get the coarse bound $M\le(d+1)T$,
+Lean uses $\log(d+2)\le d+1$, $d(d+1)\le k^2$ and
+$\log L\le k\log L$, then absorbs the extra terms using the height
+cutoff. In particular $M\le J/4$.
+
+The same error $\log L+d\log(d+2)$ is at most
+$d(k+2)(1+\log L)\le dw$, since $d+1\le k+2$ and $d\ge1$.
+This gives the separate scaled bound $M\le d(1+s)T$.
+For the [grouping loss](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L231-L257)
+(`P.M64804 226–252`), nonnegativity of the capped sum and the
+counterexample bound first give $d-\kappa-2\beta\ge0$. With
+$\kappa,\beta\ge0$ and $2n(d+1)\le\beta r$, Lean gets $2n<r$,
+in particular $n\le r$. The same parameter inequality and the coarse
+bound give $(n/r)M\le(\beta/2)T$.
+
+#### Passing from prime powers to grouped heights
+
+The assembly [splits the two factorizations](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L258-L290)
+(`P.M64804 253–285`). Write $A=\log|a_0|$ and $U$ for the integer
+log height of `leadingCofactorOfY a₀ y m`. Evaluating the norm bound
+at $(1,0)$ gives $0\le A\le\log L$, so $2kA\le T$.
+In [`log_y_sub_log_leading_le_height`](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L17-L48)
+(`w823559`, `P.M64804 12–43`), the leading divisor of $y$ divides
+$|a_0|$, so taking logs in the factorization of $y$ gives
+$U\ge\log y-A\ge T-A$.
+Similarly, in [`log_val_sub_log_leading_le_coprime`](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L50-L69)
+(`w853024`, `P.M64804 45–64`), the quotient of $|m|$ by
+$V=\operatorname{coprimePartOfValue}(a_0,y,m)$ divides $|a_0|$,
+giving $\log V\ge M-A$.
+
+Write $g_i=\operatorname{primePowerGroup}(r,i,a_0,y,m)$ and
+$G=\sum_{i=0}^{r^2}(i-(n-1))_+\log g_i$, with subtraction
+truncated at zero. [`prime_power_group_log_bound`](../Edition/P/Roth/P/PrimePowerGroupLogBound.lean#L44-L113)
+(`w517731`, `P.M64656 39–108`) expands the group logs into prime
+sums and uses `Finset.sum_fiberwise_of_maps_to` to combine the fibers
+of `groupedExponent`. For each prime $\ell$ in $V$, its contribution
+to $\log V-G$ is bounded by the capped contribution
+$\min(n-1,v_\ell(m))\log\ell$ plus $(n/r)v_\ell(m)\log\ell$.
+Extending these nonnegative terms to all prime divisors of $m$ gives
+$\log V-G\le N_{n-1}(m)+(n/r)M$. Inserting the counterexample
+bound and the grouping loss leaves
+
+$$
+G\ge M-A-(d-\kappa)T+\frac32\beta T.
+$$
+
+#### Making room for the two vanishing thresholds
+
+The [two corollary calls](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L291-L292)
+(`P.M64804 286–287`) supply the nonnegative thresholds $\gamma_0,\gamma_1$
+and the extra $1/k$ margin needed for prime selection.
+[`factor_threshold_energy_bound`](../Edition/P/Roth/F/FactorThresholdInequalityCorollaries.lean#L15-L97)
+(`w855726`, `P.M03987 10–92`) passes $A/T$ and $M/T$ to the
+underlying `factorThresholdInequality`. The estimate $2kA\le T$
+gives $A/T\le1/(2k)\le\min(\beta,s)/2$. The lower bound on $G$
+becomes $(M/T-A/T-(d-(\kappa+\beta))+\beta/2)T\le G$,
+which explains why the parameter tuple uses $\kappa+\beta$.
+Nonnegativity follows from $M/T\ge0$ and $d(t_0-1)\le K+e$.
+For the margin, the corollary multiplies by $J$ and uses
+$\lambda J=T$ and $J/k=4(d+2)T/k$ to match the underlying
+inequality. Its result is
+
+$$
+\gamma_0=\lambda\big((1+s)(K+e)-(t_0-1)((1+s)d-M/T)\big),
+\qquad
+\gamma_0+1/k\le\frac{KU+(t_0-2)G}{J}.
+$$
+
+[`factor_height_term_bound`](../Edition/P/Roth/F/FactorThresholdInequalityCorollaries.lean#L99-L130)
+(`w310246`, `P.M03987 94–125`) sets $\gamma_1=4h(1+s)\lambda$.
+Here $s\le1/4$ bounds $\gamma_1$ by $5h\lambda$, and
+$k\ge4(d+2)$ and $h\ge1$ give $1/k\le h\lambda$.
+Since $\log x/J$ and $\log y/J$ are both at least $\lambda$,
+the margin is covered by the two coordinate heights:
+
+$$
+\gamma_1+1/k\le 3h\,\frac{\log x}{J}+3h\,\frac{\log y}{J}.
+$$
+
+#### Turning the height margins into constraint sums
+
+Write $z=\operatorname{factorSystemPoint}(r,F,x,y)$ and let
+$\operatorname{ht}$ denote `integerLogHeight`. The [quarter-height bounds](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L293-L311)
+(`P.M64804 288–306`) start with $x,y,m$: the balance estimates,
+$T\ge1$ and $M\le J/4$ give $\operatorname{ht}\le J/4$ on these
+three coordinates. `factorSystemPoint_height_le` extends the bound
+to all of $z$. Every constraint evaluates to a coordinate of $z$
+or to $1$, so it also meets that bound.
+
+In the [constraint definitions](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L45-L51)
+(`w326793`, `w068731`, `P.M77217 39–45`), layer $0$ evaluates to the
+leading cofactor, $1$, and the groups $g_i$, with exponents $K$,
+$0$, and $(i-(n-1))_+(t_0-2)$, respectively. Layer $1$ uses
+$x,y$ with exponent $3h$ each, and $1$ with exponent $0$ in the
+remaining slots. The [two sum calculations](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L326-L357)
+(`P.M64804 321–352`) split the index type into the two basic slots
+and the group slots. Positivity of $g_i$ lets Lean rewrite its
+height as $\log g_i$ and collect the group sum into $G$.
+Thus the two sums of exponent times normalized evaluation height
+are exactly $(KU+(t_0-2)G)/J$ and $3h(\log x+\log y)/J$:
+the right sides of the preceding margin inequalities.
+
+The [normalization and exponent bound](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L358-L371)
+(`P.M64804 353–366`) set $\tau(l)=\operatorname{ht}(z_l)/J$.
+Then $0\le\tau(l)\le1/4$, and $\tau(l)J=\operatorname{ht}(z_l)$.
+For group slots, $i\le r^2$ and $t_0-2\le K+e$ bound the
+exponent by $r^2(K+e)\le k$, using the parameter budget
+$(r^2+1)(K+e)\le k$.
+
+#### Selecting a prime and contradicting nonvanishing
+
+The [excluded-product bound](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L312-L325)
+(`P.M64804 307–320`) takes $D\ne0$ from the uniform auxiliary
+hypothesis. Its height is at most $k(1+\log L)\le T$, by the
+original cutoff. The three factors $x,y,m$ each have height at
+most $J/4$. Subadditivity under multiplication gives
+$\operatorname{ht}(xymD)\le 3J/4+T\le kJ$, since $T\le J$ and
+$k\ge2$.
+
+In the [prime-selection call](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L372-L402)
+(`P.M64804 367–397`), Lean uses `polynomial_bound_factor_relations`
+with $Q\log L\le J$ and `eval_factor_relation_eq_zero` at $z$.
+For each of the two layers, the constraints are variables or $1$,
+so `polynomial_bound_factor_constraints` supplies their degree
+and coefficient bounds. The exponents are bounded by $k$; the
+evaluations are positive and pairwise coprime by
+`factor_constraint_eval_pos` and `factor_constraint_evals_coprime`.
+Together with the quarter-height and margin estimates, these
+are the hypotheses for `hC`. It returns a prime $p>k$ not dividing
+$xymD$, and `hpSpec` says that every member of the specified
+`null` space evaluates to zero at the integer Witt point of $z$.
+
+The [auxiliary specialization](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L403-L431)
+(`P.M64804 398–426`) needs stronger estimates on the first three
+coordinates than $\tau(l)\le1/4$. Since $\log(d+2)\le w=sT$,
+division by $J$ gives $\tau_x,\tau_y\le(1+s)\lambda$.
+For the value coordinate, $\tau_m=M/J=(M/T)\lambda$ with
+$0\le M/T\le d(1+s)$. At the selected $p$, the
+[`uniformFactorAuxBound` specification](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L84-L92)
+(`w099654`, `P.M77217 78–86`) then produces $P$ in the
+same `null` space with nonzero evaluation. In the last line,
+`hpSpec P hP` gives zero evaluation and `hPSpec` rejects it,
+discharging the assumed counterexample to the strict truncated
+count bound.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`

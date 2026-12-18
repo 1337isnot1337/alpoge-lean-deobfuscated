@@ -634,34 +634,34 @@ has type `RegularFormsFromBombieriLang`
 ([definition](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L16-L17)):
 for every bound function $G$, the imported Bombieri-Lang hypothesis for $G$
 implies the finiteness input `w902384`. The proof fixes the field, the record
-$P$, and $s$, $m$, $\varphi$ from that input. It packages the four elements
-$a = ![1, P.x, P.y, s]$ into a cone $V$ and identifies the function field of
+$P$, and $s$, $m$, $\varphi$ from that input ([line 29](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L29)). It packages the four elements
+$a = ![1, P.x, P.y, s]$ into a cone $V$ ([lines 31–34](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L31-L34)) and identifies the function field of
 $V$ with $K$ by an equivalence $e$ sending the indeterminate values to
-$1, P.x, P.y, s$. Generation of $K$ by $P.x$, $P.y$, $s$ makes $e$ bijective
-and the images of the indeterminate values generate $K$ over $\mathbb{Q}$. The two
-coordinates $t$ map under $e$ to $P.x$ and $P.y$, which form a transcendence
-basis. Next the proof chooses one large natural $g$ meeting three eventual
-conditions at once: $g$ is at least $V.M + m$, every indeterminate value is
+$1, P.x, P.y, s$ ([lines 39–40](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L39-L40)). Generation of $K$ by $P.x$, $P.y$, $s$ makes $e$ bijective
+and the images of the indeterminate values generate $K$ over $\mathbb{Q}$ ([lines 45–48](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L45-L48)). The two
+coordinates $t$ map under $e$ to $P.x$ and $P.y$ ([lines 41–43](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L41-L43)), which form a transcendence
+basis ([line 44](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L44)). Next the proof chooses one large natural $g$ meeting three eventual
+conditions at once ([lines 50–53](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L50-L53)): $g$ is at least $V.M + m$, every indeterminate value is
 algebraic over $\mathbb{Q}(P.x, P.y)$ with the required size control, and
 every $\varphi_i$ satisfies the quotient size condition. The exceptional
 polynomial is the product, over all nonzero integer bivariate polynomials of
 bounded size at bound $G\,g$, of their conversions to rational bivariate
-polynomials. It is nonzero: a zero product would give one factor vanishing
+polynomials ([lines 54–57](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L54-L57)). It is nonzero ([lines 58–62](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L58-L62)): a zero product would give one factor vanishing
 at $(P.x, P.y)$, the conversion lemma
 ([`aeval_integer_to_binary_polynomial`](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L18-L26))
 turns that into the integer polynomial itself vanishing there, and algebraic
 independence of $P.x$, $P.y$ then forces that polynomial to be zero. For a
 number field $F$, finiteness comes from a height bound. Northcott finiteness
 bounds the set of triples whose coordinates have logarithmic height at most
-$H_0 = G(g + [F:\mathbb{Q}])(1 + \log|\mathrm{discr}\,F|)[F:\mathbb{Q}]$.
+$H_0 = G(g + [F:\mathbb{Q}])(1 + \log|\mathrm{discr}\,F|)[F:\mathbb{Q}]$ ([lines 65–67](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L65-L67)).
 A triple $p$ satisfying the relations and avoiding the exceptional
 polynomial gives a point $x = (1, p)$ of $V$: the relations transfer through
-dehomogenization at the first coordinate. Applying the Bombieri-Lang
+dehomogenization at the first coordinate ([lines 71–76](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L71-L76)). Applying the Bombieri-Lang
 hypothesis at $g$, the cone $V$, the coordinate choice picking out $P.x$ and
-$P.y$, and the pulled-back $\varphi_i$ gives two outcomes. In the first, some
+$P.y$, and the pulled-back $\varphi_i$ gives two outcomes ([lines 77–79](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L77-L79)). In the first ([lines 80–85](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L80-L85)), some
 nonzero bounded integer polynomial vanishes at $(p_0, p_1)$. That polynomial
 is one factor of the exceptional product, so the product would vanish at
-$(p_0, p_1)$, against the assumption on $p$. In the second, a height
+$(p_0, p_1)$, against the assumption on $p$. In the second ([lines 86–88](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L86-L88)), a height
 inequality holds. Multiplying by the positive degree $[F:\mathbb{Q}]$ clears the denominator in the height estimate. The coordinate bound then gives a logarithmic height
 of at most $H_0$ for each coordinate of $p$. Every admissible triple therefore lies
 in the finite Northcott set, which is `w902384` for this $F$.
@@ -723,17 +723,21 @@ $$Dx/x=-\sum_j \frac{D(a_j/a_k)}{a_j/a_k}\cdot\frac{a_jx^j}{xf'(x)}$$
 for any nonzero coefficient $a_k$. Differentiating $f(x)=0$ gives
 $f'(x)Dx+\sum_j Da_jx^j=0$
 ([`derivation_eval_eq`](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L15-L22)).
-Writing each $Da_j$ through the ratio $a_j/a_k$ splits the sum in two. One
-part is a multiple of $\sum_j a_jx^j=f(x)$, so it vanishes. The other part
-is the displayed sum.
+Writing each $Da_j$ through the ratio $a_j/a_k$ splits the sum in two
+([lines 30–39](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L30-L39)). One
+part is a multiple of $\sum_j a_jx^j=f(x)$, so it vanishes ([lines 43–46](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L43-L46)). The other part
+is the displayed sum ([lines 47–59](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L47-L59)).
 
-For the bound, choose $k$ with $v(a_k)$ maximal. Each weight
-$a_jx^j/(xf'(x))$ then has valuation at most $1$ by hypothesis. Each ratio
+For the bound, choose $k$ with $v(a_k)$ maximal ([lines 73–74](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L73-L74)). Then $a_k\ne0$, since
+otherwise the leading coefficient would vanish ([lines 75–79](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L75-L79)). Each weight
+$a_jx^j/(xf'(x))$ has valuation at most $1$ by hypothesis ([lines 70–72](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L70-L72)). Each ratio
 factor also has valuation at most $1$. The ultrametric sum bound gives the
-non-strict clause. For the strict clause, take $v(x)=1$. If
-$v(a_j/a_k)=1$, the strict hypothesis makes the ratio factor small. If not,
+non-strict clause ([lines 82–85](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L82-L85)). For the strict clause, take $v(x)=1$
+([lines 86–88](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L86-L88)). If
+$v(a_j/a_k)=1$, the strict hypothesis makes the ratio factor small ([lines 89–90](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L89-L90)). If not,
 maximality gives $v(a_j/a_k)<1$, and rewriting the weight as
-$(a_j/a_k)(a_kx^k/(xf'(x)))(x^j/x^k)$ shows the weight is small instead.
+$(a_j/a_k)(a_kx^k/(xf'(x)))(x^j/x^k)$ shows the weight is small instead
+([lines 91–100](../Edition/P/Vojta/S/SimpleRootLogDerivativeEstimate.lean#L91-L100)).
 Either way every term has valuation below $1$.
 
 **Separated root coefficient bound.** [`separated_root_coeff_bound`](../Edition/P/Vojta/S/SeparatedRootCoefficientEstimates.lean#L52-L56) proves `valuationRootStatement`
@@ -763,8 +767,9 @@ nearest root to $x$, meaning $v(x-y_0)\le v(x-y)$ for all $y\in R$ and
 $y_0\ne x$. Assume $O$ contains every rational. Then the derivative of
 $(X-x)\prod_{y\in R}(X-y)$ has a zero $a$ with $v(x-a)=v(x-y_0)$.
 
-Scale by $d=x-y_0$. Each ratio $e_y=d/(x-y)$ lies in $O$, and $e_{y_0}=1$.
-Form $G=X\prod_{y\in R}(1+e_yX)$ over $O$. Substituting $x+dX$ into the
+Scale by $d=x-y_0$. Each ratio $e_y=d/(x-y)$ lies in $O$ because $y_0$ is nearest
+([lines 123–138](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L123-L138)), and $e_{y_0}=1$ ([line 170](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L170)).
+Form $G=X\prod_{y\in R}(1+e_yX)$ over $O$ ([lines 139–144](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L139-L144)). Substituting $x+dX$ into the
 original polynomial gives a constant multiple of $G$
 ([composition identity](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L145-L163)).
 So a critical point of $G$ at valuation $1$ gives the required point
@@ -774,19 +779,21 @@ The residue polynomial of $G$ has degree at least two. The factor for $y_0$
 contributes $1+X$, since $e_{y_0}=1$, and the leading $X$ contributes the
 second degree
 ([degree bound](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L104-L116)).
-Rationals in $O$ make every nonzero natural a unit of $O$. Write $m$ for the degree of the residue polynomial. Its leading term survives differentiation, so the
-coefficient of $G'$ in degree $m-1$ has valuation exactly $1$. Also $G'$ has constant
-coefficient $1$ and all coefficients of valuation at most $1$.
+Rationals in $O$ make every nonzero natural a unit of $O$ ([lines 164–169](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L164-L169)). Write $m$ for the degree of the residue polynomial. Its leading term survives differentiation, so the
+coefficient of $G'$ in degree $m-1$ has valuation exactly $1$ ([lines 182–193](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L182-L193)). Also $G'$ has constant
+coefficient $1$ ([lines 197–199](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L197-L199)) and all coefficients of valuation at most $1$ ([lines 194–196](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L194-L196)).
 
 A root $t$ of $G'$ with $v(t)=1$ comes from
 [`exists_root_valuation_eq_one`](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L43-L102).
 If no root had valuation $1$, the coefficient bounds would force every root
-to have valuation above $1$. Since the constant term is $1$, factoring over the roots would give
-$G'= \prod(1-a^{-1}X)$ with each $v(a^{-1})<1$.
+to have valuation above $1$: a root $r$ with $v(r)<1$ would give $v(G'(r))=v(1)=1$
+([lines 51–68](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L51-L68)). Factoring over the roots writes $G'$ as a constant times
+$\prod(1-a^{-1}X)$ with each $v(a^{-1})<1$ ([lines 69–92](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L69-L92)), and the constant term $1$
+makes that constant $1$ ([lines 94–98](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L94-L98)).
 By [`prod_linear_coeffs_small`](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L18-L41),
 every higher coefficient would have valuation below $1$. That contradicts
-the unit coefficient of $G'$. The chain rule for the composition identity
-then gives the critical point $a=x+dt$, and $v(x-a)=v(d)=v(x-y_0)$.
+the unit coefficient of $G'$ ([lines 99–102](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L99-L102)). The chain rule for the composition identity
+then gives the critical point $a=x+dt$, and $v(x-a)=v(d)=v(x-y_0)$ ([lines 200–209](../Edition/P/Vojta/C/CriticalPointAtNearestRootDistance.lean#L200-L209)).
 
 **How the three estimates combine.** [`algebraic_control_from_root_bounds`](../Edition/P/Vojta/A/AlgebraicLogDerivativeControl.lean#L90-L185) (`P.M60172 84–179`) proves the control statement by strong induction on the degree $N$ of the minimal polynomial of $x$ over $K_0$. The three estimates are the hypotheses [`valuationSubringPrinciple`](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L28-L31), [`valuationRootStatement`](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L33-L36) and [`ValuationSubringEstimate`](../Edition/P/Vojta/V/ValuationExtensionAndJacobianBounds.lean#L38-L41). The case $x=0$ needs no candidates. Otherwise the minimal polynomial splits over the algebraically closed $M$ as $F=(X-x)\prod_{y\in R}(X-y)$, and $x\notin R$ because $F$ is separable.
 

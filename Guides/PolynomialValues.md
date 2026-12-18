@@ -59,6 +59,11 @@ At the infinite place the tangent minor is the Jacobian determinant divided by $
 
 At each finite place, each coordinate is replaced by its shift by one when needed, so both chosen coordinates are units and the finite contributions vanish ([lines 259–300](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L259-L300)).
 
+At a finite place $w$, the frame keeps the coordinate $z_t$ when $|z_t|_w=1$ and otherwise takes the shifted coordinate in its place ([lines 259–260](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L259-L260)).
+Either choice has partial derivatives $\delta_{st}$ ([lines 261–272](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L261-L272)), so the tangent minor is $1/(x_{c_0}x_{c_1})$ ([lines 280–281](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L280-L281)).
+An integer $n$ with $|n|_w<1$ has $|n+1|_w=1$ ([`finitePlace_eq_one_or_succ`](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L115)), so both chosen coordinates have $|\cdot|_w=1$ ([lines 273–279](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L273-L279)) and are nonzero ([lines 282–285](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L282-L285)).
+After the imported bound is applied to these frames ([lines 286–288](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L286-L288)), each finite term is $\log|1/(1\cdot1)|_w=0$, and the place sum is the infinite term alone ([lines 289–299](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L289-L299)).
+
 The coordinate heights sum to at most a coefficient term plus the degree sum times $\log$ of the budget ([lines 305–311](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L305-L311)).
 
 Dividing by $g+1$ turns the degree choice into the $\varepsilon\log$ budget term, and exponentiating gives the estimate ([lines 313–330](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L313-L330)).
@@ -219,6 +224,7 @@ The helpers below these proofs stay cited by statement: the common right factor,
   * `QuadraticNormCharacterExists` (`w827422`, archive lines 296–297; proved by [`quadratic_norm_character_exists`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L204-L227), `w967193`, `P.M29873 198–221`): supplies $q>0$ and $\chi\ne1$ for any nonsquare $\Delta\in\mathbb Z$ such that $|x^2-\Delta y^2|$ is admissible whenever $x^2-\Delta y^2\ne0$.
     The construction is traced [below](#how-the-jacobi-symbol-gives-the-inert-prime-character).
   * `InertEvenHarmonicSum` (`w882342`, archive lines 299–300; proved by [`admissible_reciprocal_sum_bound`](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L337-L414), `w239582`, `P.M08879 332–409`): for any $q>0$, $\chi\ne1$, yields $C_1$ such that $\sum_{m\in T}1/m\le C_1\sqrt{\log Y}$ for every $Y\ge2$ and finite $T\subseteq\mathbb N$ of admissible $m\le Y$.
+    The bound is traced [below](#how-the-inert-prime-harmonic-sum-is-bounded).
   * `HarmonicImpliesCount` (`w191495`, archive line 305; proved by [`count_bound_from_prime_power_sieve`](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L199-L247), `w007950`, `P.M01170 194–242`): deduces `InertEvenCount` (`w324770`, archive lines 302–303: $|T|\le CY/\sqrt{\log Y}$) with $C=1+2C_1C_2$, where $C_2\ge0$ satisfies `primePowerLogSum x ≤ C₂ x` for all $x\ge0$ ([lines 203–205](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L203-L205), `P.M01170 198–200`).
     Dividing out the full prime-power part $p^{v_p(m)}$ (`p ^ m.factorization p`) for a prime $p$ preserves `IsInertEvenValuation χ` (`even_exponent_cond_div_prime_part`, starting at [line 84](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L84), `P.M01170 79`, called at [line 218](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L218), `P.M01170 213`), giving $\sum_{m\in T}\log m\le C_1C_2Y\sqrt{\log Y}$ ([lines 213–231](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L213-L231), `P.M01170 208–226`); splitting $T$ at $\sqrt Y$ via `card_le_sqrt_add_of_sum_log_le` and using $\sqrt Y\le Y/\sqrt{\log Y}$ yields
     $$
@@ -294,6 +300,30 @@ The module imports only `P.M88718`, for the two definitions in the statement; th
 The outputs $0<q$ and $\chi\ne1$ are the two hypotheses of `InertEvenHarmonicSum` in the list above.
 The statement does not ask that $q$ be the conductor of $\chi$, and the proof does not show it.
 
+### How the inert-prime harmonic sum is bounded
+
+[`admissible_reciprocal_sum_bound`](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L337-L414) (`P.M08879 332–409`) proves `InertEvenHarmonicSum`.
+Call $n$ good when $\chi(p)=1$ for every prime $p\mid n$ ([line 125](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L125), `P.M08879 120`).
+The proof combines three facts.
+
+1. **Factorization.** An admissible $m$ factors as $m=as^2t$ with $a$ good, $s\ge1$ and $t\mid q$ ([lines 273–275](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L273-L275), `P.M08879 268–270`).
+   The proof inducts over prime powers and coprime products.
+   For $p^k$ with $\chi(p)=0$, the prime $p$ divides $q$ and $p^k=(p^{\lfloor k/2\rfloor})^2p^{k\bmod 2}$; with $\chi(p)=1$, $p^k$ is good; with $\chi(p)=-1$, $k$ is even and $p^k$ is a square ([lines 278–298](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L278-L298), `P.M08879 273–293`).
+   Coprime factorizations multiply ([lines 299–332](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L299-L332), `P.M08879 294–327`).
+2. **Good reciprocals.** The good $a\le N$ satisfy $\bigl(\sum 1/a\bigr)^2\le K(1+2\log N)$ ([lines 203–204](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L203-L204), `P.M08879 198–199`).
+   Expanding the square gives a sum over pairs, grouped by the product $n=ab\le N^2$ ([lines 214–226](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L214-L226), `P.M08879 209–221`).
+   A product of good numbers is good, so $\chi(d)=1$ for every divisor $d$ of $n$, and $\sum_{d\mid n}\chi(d)$ is the number of divisors of $n$.
+   That is at least the number of pairs with product $n$, since a pair is fixed by its first entry ([lines 227–268](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L227-L268), `P.M08879 222–263`).
+   When no pair has product $n$, the divisor sum is still nonnegative, because $\chi$ is multiplicative with values in $\{-1,0,1\}$ ([lines 104–123](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L104-L123), `P.M08879 99–118`).
+   Finally $\sum_{n\le M}\frac1n\sum_{d\mid n}\chi(d)\le K(1+\log M)$, used at $M=N^2$ ([lines 163–201](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L163-L201), `P.M08879 158–196`).
+   Swapping the sums gives $\sum_{a\le M}\frac1a\sum_{b\le M/a}\chi(b)/b$; each inner sum is at most $K$ in absolute value because $\chi\ne1$ ([lines 57–58](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L57-L58), `P.M08879 52–53`), and the harmonic sum is at most $1+\log M$.
+3. **Assembly.** Put $N=\lfloor Y\rfloor$.
+   Every $m\in T$ is $as^2t$ with $a\le N$ good, $s\le N$ and $t\mid q$ ([lines 342–365](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L342-L365), `P.M08879 337–360`).
+   So $\sum_{m\in T}1/m$ is at most the sum of $1/(as^2t)$ over these triples ([lines 388–397](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L388-L397), `P.M08879 383–392`), which splits as a product of three sums ([lines 398–408](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L398-L408), `P.M08879 393–403`).
+   The sum over $a$ is at most $\sqrt{4K}\sqrt{\log Y}$, because $\log N\le\log Y$ and $1\le2\log Y$ for $Y\ge2$ give $1+2\log N\le4\log Y$ ([lines 366–377](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L366-L377), `P.M08879 361–372`).
+   The sum over $s$ of $1/s^2$ is at most $2$ ([lines 378–381](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L378-L381), `P.M08879 373–376`), and the sum over $t\mid q$ of $1/t$ is at most the number $d(q)$ of divisors of $q$ ([lines 382–387](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L382-L387), `P.M08879 377–382`).
+   So $C_1=2\sqrt{4K}\,d(q)$ works ([line 341](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L341), `P.M08879 336`; [lines 409–414](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L409-L414), `P.M08879 404–409`).
+
 ### How a quadratic irrational root of the top-degree form is reduced
 
 One step of the sparse case treats the weight $\lambda=1$, a real quadratic irrational $a$, and a polynomial whose top-degree form vanishes to exactly half its degree at $x=ay$.
@@ -363,7 +393,14 @@ Some monomial has $i<j$.
    Its conclusion is that $f$ is a composite or a norm form, or that there are $F\in K[u,v]$ and $b\in K$ with $f=F(x-\alpha y-b,\;x-\alpha'y-\tau b)$ and the three conditions on the monomials of $F$.
    The substitution is [`affineFactorSubstitution`](../Edition/P/Arithmetic/A/AffineFactorCoordinateChanges.lean#L19-L20) (`w739475`, `P.M00797 13–14`).
    Its second argument is the conjugate of its first.
-   The proof of that theorem, the rest of `P.M46702`, is not traced here.
+   The rest of `P.M46702` proves that theorem ([lines 56–198](../Edition/P/Arithmetic/C/ConjugateFactorNormalForm.lean#L56-L198), `P.M46702 51–193`).
+   Write $u=x-\alpha y$ and $v=x-\alpha'y$. In these coordinates the remainder keeps total degree below $2k$, so $f=G(u,v)$ with $G=c\,u^kv^k+\tilde R$ and $\deg\tilde R<2k$ ([lines 70–80](../Edition/P/Arithmetic/C/ConjugateFactorNormalForm.lean#L70-L80), `P.M46702 65–75`).
+   Let $\rho$ be the coefficient of $u^{k-1}v^k$ in $\tilde R$ and $b=-\rho/(ck)$. Shifting $G$ by $b$ in the first variable and $\tau b$ in the second gives $F$ with $f=F(u-b,\;v-\tau b)$ ([lines 81–84](../Edition/P/Arithmetic/C/ConjugateFactorNormalForm.lean#L81-L84), `P.M46702 76–79`).
+   The shift leaves the coefficients of total degree at least $2k$ alone, so the only such monomial of $F$ is $U^kV^k$, with coefficient $c$. It changes the coefficient of $U^{k-1}V^k$ to $\rho+ckb=0$ ([lines 85–100](../Edition/P/Arithmetic/C/ConjugateFactorNormalForm.lean#L85-L100), `P.M46702 80–95`).
+   Since $f$ has rational coefficients, and $\tau$ is an involution that swaps $\alpha,\alpha'$ and $b,\tau b$, applying $\tau$ to the coefficients of $F$ and swapping its variables gives $F$ back. So the coefficient of $U^{m_1}V^{m_0}$ is $\tau$ of the coefficient of $U^{m_0}V^{m_1}$ ([lines 101–124](../Edition/P/Arithmetic/C/ConjugateFactorNormalForm.lean#L101-L124), `P.M46702 96–119`).
+   If some monomial $U^{m_0}V^{m_1}$ of $F$ has $m_0<m_1$, then $F$ and $b$ give the second alternative: every monomial has degree below $2k$ or is $U^kV^k$, the monomial $U^{k-1}V^k$ is absent, and $U^kV^k$ is present ([lines 125–136](../Edition/P/Arithmetic/C/ConjugateFactorNormalForm.lean#L125-L136), `P.M46702 120–131`).
+   Otherwise the symmetry rules out $m_0>m_1$ as well, so every monomial is a power of $UV$ ([lines 137–147](../Edition/P/Arithmetic/C/ConjugateFactorNormalForm.lean#L137-L147), `P.M46702 132–142`). Then $F=\tilde P(UV)$ for a one-variable $\tilde P$ whose coefficients are fixed by $\tau$, hence rational, so $\tilde P$ comes from some $P\in\mathbb Q[t]$. Its coefficient at $k$ is $c\ne0$, so $\deg P\ge k\ge2$ ([lines 148–185](../Edition/P/Arithmetic/C/ConjugateFactorNormalForm.lean#L148-L185), `P.M46702 143–180`).
+   The product $(x-\alpha y-b)(x-\alpha'y-\tau b)$ is fixed by $\tau$ too, so it is a quadratic polynomial $Q\in\mathbb Q[x,y]$, and $f=P(Q)$ is composite ([lines 186–198](../Edition/P/Arithmetic/C/ConjugateFactorNormalForm.lean#L186-L198), `P.M46702 181–193`).
    In the first case the reduction returns the first alternative ([line 33](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L33), `P.M30380 27`).
    In the second case let $j\colon K\to\mathbb R$ be the inclusion ([lines 34–37](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L34-L37), `P.M30380 28–31`).
    The witnesses are $b:=j(b)$, the polynomial $F$ with $j$ applied to its coefficients, $a'=j(\alpha')$ and $b'=j(\tau b)$, and $a'\ne a$ because $j$ is injective ([line 38](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L38), `P.M30380 32`).

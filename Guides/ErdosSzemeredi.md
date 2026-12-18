@@ -370,8 +370,15 @@ If the two conditional entropies sum to less than $e^{-21/\varepsilon}$,
 small-entropy summand recovery applies directly. Otherwise the collision
 bound applies at $\kappa\le1/4$. Its error
 $\kappa(1-\log\kappa)+\kappa\log2$ is at most
-$\varepsilon e^{-21/\varepsilon}/2$, since $1-\log\kappa+\log2\le31/\varepsilon$
-([error bound](../Edition/P/Consequences/E/ExplicitEntropyThresholdReduction.lean#L16-L51)).
+$\varepsilon e^{-21/\varepsilon}/2$
+([error bound](../Edition/P/Consequences/E/ExplicitEntropyThresholdReduction.lean#L18-L51)).
+Here $\log\kappa=2\log\varepsilon-22/\varepsilon-\log100$, with
+$\log\varepsilon\ge1-1/\varepsilon$ and $\log100\le7\log2$, so
+$1-\log\kappa+\log2\le31/\varepsilon$ when $\varepsilon\le1$
+([logarithm bounds](../Edition/P/Consequences/E/ExplicitEntropyThresholdReduction.lean#L24-L42)).
+Multiplying by $\kappa$ gives at most
+$\tfrac{31}{100}\varepsilon e^{-22/\varepsilon}\le\tfrac12\varepsilon e^{-21/\varepsilon}$
+([final estimate](../Edition/P/Consequences/E/ExplicitEntropyThresholdReduction.lean#L43-L51)).
 Also $\sqrt\kappa\le\varepsilon/2$. Both error terms are then absorbed by
 $\varepsilon/2$ times the entropy sum. The dyadic threshold follows by
 monotonicity in $\kappa$
@@ -383,16 +390,25 @@ $2^{-32s}\le e^{-22/\varepsilon}$
 [supplier](../Edition/P/Consequences/E/ExplicitEntropyThresholdReduction.lean#L129-L137)).
 
 **Bounded fibers.** Put $M=2^{5000s^2}$ and $E=2^{1000s^2}$, so
-$2^{16000s^2}=M^3E$. The log-loss bound at $1/M$ feeds the separation
+$2^{16000s^2}=M^3E$
+([choice](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L205-L206),
+[product](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L214-L215)). The log-loss bound at $1/M$ feeds the separation
 estimate, which returns copy separation or vanishing with probability
 parameter $(\varepsilon/(24M))^2/2$ and expectation constant
 $52/((1/M)(\varepsilon/(24M))^2/2)$
-([assembly](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L195-L253)).
+([assembly](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L195-L253),
+[separation call](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L223-L229)).
 Since $1/s\le\varepsilon$, the probability parameter is at least
-$1/(1152s^2M^2)$. And $1152s^2M^2\le M^3E$, because $2^{16}s^2\le E$.
-So the parameter is at least $2^{-16000s^2}$. The expectation constant
-is at most $59904s^2M^3\le M^3E=2^{16000s^2}$. Monotonicity in both
-parameters gives the stated input at $(1/t,t)$ with $t=2^{16000s^2}$.
+$1/(1152s^2M^2)$
+([parameter](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L230-L235)). And $1152s^2M^2\le M^3E$, because $2^{16}s^2\le E$
+([power bound](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L208-L213),
+[cube bound](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L236-L240)).
+So the parameter is at least $2^{-16000s^2}$
+([lower bound](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L241-L243)). The expectation constant
+is at most $59904s^2M^3\le M^3E=2^{16000s^2}$
+([expectation](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L244-L250)). Monotonicity in both
+parameters gives the stated input at $(1/t,t)$ with $t=2^{16000s^2}$
+([monotonicity](../Edition/P/Consequences/C/CoupledIntegerSeparationBounds.lean#L251)).
 
 **Residue closeness.** The supplier fixes a bad prime and its depth data.
 A triple-copy disagreement bound and a refined residue predictor give a
@@ -403,9 +419,29 @@ given its local ball. Refined product entropy then bounds the entropy
 of the refined product residue. If $C$ is `constC7` and $H$ is `entropyBudget3`,
 the probability estimate gives near-pair mass at least
 $((\kappa/8)\exp(-8(2C+2H)/\kappa))^2$. A separate comparison bounds
-this square from below by $2^{-2^{200t^3}}$, using $1/t\le\kappa$
-and absorbing polynomial factors into $2^{200t^3}$
+this square from below by $2^{-2^{200t^3}}$
 ([comparison](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L200-L318)).
+Put $E=e^{84t^3}$. Two cited estimates give the prediction fraction
+$s_F\ge e^{-84t^3}/(4t)$ and the valuation entropy bound $0\le L\le7t$
+([fraction](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L167-L168),
+[entropy term](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L160-L161),
+[applied](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L222-L229)).
+Here $C=2\log2/(\varepsilon s_F)$ and $H=L+(L+C)/\varepsilon$.
+With $1/t\le\varepsilon$ the two estimates give $C\le8t^2E$ and
+$(L+C)/\varepsilon\le(7t+8t^2E)t$, so $X=2C+2H$ is at most $60t^3E$
+([constants](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L234-L249),
+[exponent](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L256-L261)).
+Since $84<122\log2$, $E\le2^{122t^3}$; and $2048t^4\le2^{11+4t}$ gives
+$2048t^4\,2^{122t^3}\le2^{200t^3}$. Together these give
+$16t+16tX\le2^{200t^3}\log2$
+([key inequality](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L262-L287)).
+Half of that exponent therefore bounds $8t+8tX$. With $e^{-8t}\le1/(8t)\le\kappa/8$
+and $8X/\kappa\le8tX$, both using $1/t\le\kappa$, one factor satisfies
+$\exp(-2^{200t^3}\log2/2)\le(\kappa/8)e^{-8X/\kappa}$
+([one factor](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L288-L307)).
+Squaring both sides gives the bound, because $2^{-2^{200t^3}}$ is
+the square of the left side
+([squaring](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L308-L318)).
 **Quotient entropy.** The supplier is
 [`archimedean_fiber_estimate`](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L308-L386).
 Under the uniform law on $A\times B\times C$ it bounds the entropy of the

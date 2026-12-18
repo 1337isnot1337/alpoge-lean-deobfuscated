@@ -201,14 +201,16 @@ $|c_i\,p_{k-i}|\le(2^rM^i)(\Delta M^{k-i-1})=2^r\Delta M^{k-1}$.
 Summing the $k$ terms and cancelling $k>0$ gives $|c_k|\le2^r\Delta M^{k-1}$
 ([`P.M53704 13–44`](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L18-L49)).
 
-Substitute a root of maximum modulus into its monic polynomial. The
+Substitute a root of maximum modulus into its monic polynomial
+([lines 62–70](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L62-L70)). The
 coefficient of $X^k$ is $c_{r-k}$, so
-$z_{a_0}^r=-\sum_{k<r}c_{r-k}z_{a_0}^k$. Each summand has absolute value at most
+$z_{a_0}^r=-\sum_{k<r}c_{r-k}z_{a_0}^k$ ([lines 71–73](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L71-L73)). Each summand has absolute value at most
 $2^r\Delta M^{r-1}$, by the coefficient bound with $M^{r-k-1}\cdot M^k=M^{r-1}$,
-so $M^r\le r\,2^r\Delta M^{r-1}$. If $M=0$ the result is immediate.
-Otherwise $M^{r-1}>0$ cancels, leaving $M\le r\,2^r\Delta$. The loosening
+so $M^r\le r\,2^r\Delta M^{r-1}$ ([lines 74–89](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L74-L89)). If $M=0$ the result is immediate
+([lines 59–61](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L59-L61)).
+Otherwise $M^{r-1}>0$ cancels, leaving $M\le r\,2^r\Delta$ ([lines 90–94](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L90-L94)). The loosening
 $r\le r^2$ then records this as $M\le r^2\,2^r\Delta$
-([lines 59–98](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L59-L98)).
+([lines 95–98](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L95-L98); the whole argument is [lines 59–98](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L59-L98)).
 
 The missing power of $M$ in the hypothesis is what the application supplies.
 In [`P.M18073 44–115`](../Edition/P/Arithmetic/F/FrameNormBoundsViaMonomialMatrices.lean#L49-L120),
@@ -389,23 +391,27 @@ starts from a plane model with first coordinate $x$ and equation $G$.
 The valuation form of the result
 ([lines 46–110](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L46-L110))
 collects a finite set in the constant field. It contains the coefficients
-of $G$, finite data preserving irreducibility after reduction, finite data
-preserving genus, and the inverse of the degree.
+of $G$ ([line 60](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L60)), finite data preserving irreducibility after reduction ([line 58](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L58)), finite data
+preserving genus ([line 59](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L59)), and the inverse of the degree ([line 61](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L61)).
 
-At a valuation subring containing that set, $G$ lifts to the subring.
-Its reduction stays monic and irreducible, so it gives a plane model over
-the residue field. A point reduction is built from the two models. Powers
-of the second coordinate form the frame. The degree stays nonzero in the
-residue field because its inverse is integral. That makes the residue of
-$x$ separating, and the genus data gives equality of genera.
+At a valuation subring containing that set, every coefficient of $G$ lies in the
+subring ([lines 62–72](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L62-L72)), so $G$ lifts to it ([lines 78–81](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L78-L81)).
+Its reduction stays monic and irreducible ([lines 81–83](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L81-L83)), so it gives a plane model over
+the residue field ([line 84](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L84)). A point reduction is built from the two models
+([lines 85–87](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L85-L87)). The residues of the two coordinates generate the reduced field, so powers
+of the second coordinate form the frame ([lines 88–91](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L88-L91)). The degree stays nonzero in the
+residue field because its inverse is integral ([lines 92–100](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L92-L100)). That makes the residue of
+$x$ separating ([lines 101–106](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L101-L106)), and the genus data gives equality of genera ([lines 107–108](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L107-L108)).
 
-Each independent family also contributes finitely many denominators.
+Each independent family also contributes finitely many denominators
+([lines 131–132](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L131-L132)).
 Those denominators are what independence of the reductions needs.
 One finite set of places then makes every collected element integral
-outside it. At a remaining place, a valuation subring over the place
-receives the reduction. The residues of $x$ and $y$ generate the reduced
-field, so the reduction is good over $K$. Independence follows family by
-family from the denominator condition.
+outside it ([line 133](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L133)). At a remaining place, a valuation subring over the place
+receives the reduction ([lines 135–138](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L135-L138)), and the reduction lies over that place
+([lines 141–142](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L141-L142)). The residues of $x$ and $y$ generate the reduced
+field, so the reduction is good over $K$ ([lines 143–147](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L143-L147)). Independence follows family by
+family from the denominator condition ([lines 148–150](../Edition/P/Arithmetic/G/GoodReductionOfPlaneModels.lean#L148-L150)).
 
 **A separating coordinate from the smaller field.**
 `IsGoodReductionOver.exists_separating_reduction`

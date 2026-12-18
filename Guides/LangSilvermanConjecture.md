@@ -375,13 +375,13 @@ arithmetic period model, and a dual torsion uniformization level
 ([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L143-L143)).
 It lifts the algebraic closure into $\mathbb C$, takes a rational exponential and the
 period and coordinate data, then the model with those periods and the level structure
-from the dual input. Write $v=\texttt{levelBound2}(8g)$. The construction of $k$ adjoins a $(16v^2)$-th root of unity
+from the dual input ([lines 103–108](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L103-L108)). Write $v=\texttt{levelBound2}(8g)$ ([lines 110–113](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L110-L113)). The construction of $k$ adjoins a $(16v^2)$-th root of unity
 and $8$-torsion, with factorial degree bound
-([exists_bounded_degree_torsion_field](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L24-L48)).
-A second enlargement $k'$ records the level structure. For a prime $p\nmid 32v^2$, an automorphism fixing $k$ and all
+([exists_bounded_degree_torsion_field](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L24-L48), applied at [line 115](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L115)).
+A second enlargement $k'$ records the level structure ([lines 116–119](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L116-L119)). Its degree is bounded through the slot degree ([line 109](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L109) and [lines 133–134](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L133-L134)), and the law field of the result reuses the level structure at $32N$ ([lines 135–137](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L135-L137)). For a prime $p\nmid 32v^2$, an automorphism fixing $k$ and all
 prime-to-$p$ torsion fixes $k'$ pointwise, by the Witt addition pullback
 ([level2](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L50-L76)).
-Theta values at level-$v$ characteristics lie in $k'$ because every automorphism
+Theta values at level-$v$ characteristics lie in $k'$ ([lines 120–127](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L120-L127); the theta field of the result matches them with $\kappa$ times their images at [lines 138–140](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L138-L140)) because every automorphism
 fixing $k'$ fixes them, by theta shift invariance
 ([bound_of_combined_polynomial_families](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L78-L99)).
 Tower growth absorbs the degree of $k'$ into the slot degree. The four inputs above
@@ -391,36 +391,50 @@ stay cited by statement.
 [normalized_log_discr_diff_bound](../Edition/P/AdditionalResults/R/RelativeLogDiscriminantBound.lean#L12-L22)
 supplies it with no imported input
 ([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L144-L144)).
-Inertia fixing $L$ away from $N$ gives ramification index one at those primes. The
+Inertia fixing $L$ away from $N$ gives ramification index one at those primes
+([lines 15–22](../Edition/P/AdditionalResults/R/RelativeLogDiscriminantBound.lean#L15-L22)). The
 relative bound
 ([reduction_main](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L14-L51))
 then applies. Its proof writes the discriminant of $L$ through the norm $n$ of the
-different ideal. A prime dividing $n$ ramifies, so it divides $N$. Each prime
-exponent in the discriminant is at most $[L:\mathbb Q]^2$, as traced next, so
-$n$ divides $N^{[L:\mathbb Q]^2}$ and $\log n\le[L:\mathbb Q]^2\log N$. The tower
-formula for discriminants identifies $[L:\mathbb Q]$ times the normalized difference with $\log n$, which
-gives the stated bound with room to spare.
+different ideal ([line 18](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L18), named $n$ at [line 28](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L28)). A prime dividing $n$ lies below a prime
+dividing the different, which ramifies, so it divides $N$ ([lines 21–27](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L21-L27)). Each prime
+exponent in the discriminant is at most $[L:\mathbb Q]^2$, as traced next
+(the hypothesis at [line 15](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L15)), so
+$n$ divides $N^{[L:\mathbb Q]^2}$ prime by prime ([lines 30–35](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L30-L35)) and
+$\log n\le[L:\mathbb Q]^2\log N$ ([lines 36–39](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L36-L39)). The tower
+formula for discriminants gives $\log|d_L|=\log n+[L:K]\log|d_K|$ ([lines 40–41](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L40-L41)), and with
+$[L:\mathbb Q]=[K:\mathbb Q][L:K]$ ([line 42](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L42)) it identifies $[L:\mathbb Q]$ times the
+normalized difference with $\log n$ ([lines 45–48](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L45-L48)). Since $\log N\ge0$, the factor $2$ in the
+stated bound is room to spare ([lines 49–51](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L49-L51)).
 
 *Why each prime exponent is at most the degree squared.*
 [discr_factorization_le_degree_sq](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L225-L246)
 (`P.M45138 220–241`) proves it for any number field $K$ of degree $n$ and any
-prime $p$, without any restriction on ramification. Put $q=p^n$, so $n<q$. The absolute value of the discriminant
-is the norm of the different ideal, and the norm of $(q)$ has $p$-exponent
-exactly $n\cdot n$. So it suffices to compare the different with $(q)$ prime by
-prime.
+prime $p$, without any restriction on ramification. Put $q=p^n$, so $n<q$
+([lines 228–229](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L228-L229)). The absolute value of the discriminant
+is the norm of the different ideal ([line 239](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L239)), and the norm of $(q)$ has $p$-exponent
+exactly $n\cdot n$ ([lines 233–238](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L233-L238)). So it suffices to compare the different with $(q)$ prime by
+prime ([line 240](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L240) and [line 246](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L246)).
 
 1. **Reduction to primes above $p$.** If every prime $P$ above $p$ occurs in the
    different at most as often as in $(q)$, then the $p$-exponents of the norms
    compare the same way
    ([absNorm_factorization_le_of_counts](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L173-L223), `P.M45138 168–218`).
-   The factors above $p$ multiply to a divisor of $(q)$, and the other factors
-   have norm prime to $p$.
-2. **A nonzero idempotent modulo $q$.** Write $(q)=P^jQ$ with $Q$ prime to $P$,
-   and suppose $P^j$ divides the different. The Chinese remainder theorem gives
-   $x\in Q$ with $1-x\in P^j$. Then $x^2-x\in(q)$ but $x\notin(q)$, so
-   $1\otimes x$ is a nonzero idempotent of $\mathbb Z/q\otimes\mathcal O_K$
-   ([lines 116–159](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L116-L159)). That ring is free of rank $n$ over
-   $\mathbb Z/q$, and $\mathbb Z/q$ is local because every element is a unit or
+   Split the different into its factors above $p$ and the rest
+   ([lines 178–183](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L178-L183)). The factors above $p$ multiply to a divisor of $(q)$
+   ([lines 184–194](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L184-L194)), and the other factors have norm prime to $p$, since a
+   prime dividing such a norm lies below one of them ([lines 195–213](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L195-L213)). The norm
+   is multiplicative, so only the first part contributes to the $p$-exponent
+   ([lines 214–223](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L214-L223)).
+2. **A nonzero idempotent modulo $q$.** Write $(q)=P^jQ$ with $Q$ prime to $P$
+   and $j\ge1$, since $q\in P$ ([lines 116–125](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L116-L125)),
+   and suppose $P^j$ divides the different ([lines 126–132](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L126-L132)). The Chinese remainder theorem gives
+   $x\in Q$ with $1-x\in P^j$ ([lines 133–136](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L133-L136)). Then $x^2-x\in(q)$ ([lines 137–142](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L137-L142))
+   but $x\notin(q)$, because otherwise $1\in P$ ([lines 143–148](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L143-L148)), so
+   $1\otimes x$ is an idempotent of $\mathbb Z/q\otimes\mathcal O_K$
+   ([lines 150–158](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L150-L158)), nonzero because an integer basis detects divisibility by $q$
+   ([line 159](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L159), with [mem_span_of_zmod_tensor_eq_zero](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L86-L99)). That ring is free of rank $n$ over
+   $\mathbb Z/q$, and $\mathbb Z/q$ is local ([line 149](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L149)) because every element is a unit or
    reduces to $0$ modulo $p$
    ([isLocalRing_zmod_prime_pow](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L16-L33), `P.M45138 11–28`).
 3. **Its trace is a small positive integer.** Over a local ring, multiplication
@@ -429,11 +443,11 @@ prime.
    ([trace_idempotent_eq_bounded_rank](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L35-L73), `P.M45138 30–68`). The
    trace commutes with base change to $\mathbb Z/q$
    ([trace_baseChange_zmod](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L77-L84), `P.M45138 72–79`), so
-   $\operatorname{Tr}(x)\equiv r\pmod q$. Since $0<r\le n<q$, $q$ does not
-   divide $\operatorname{Tr}(x)$.
+   $\operatorname{Tr}(x)\equiv r\pmod q$ ([lines 160–162](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L160-L162)). Since $0<r\le n<q$, $q$ does not
+   divide $\operatorname{Tr}(x)$ ([lines 163–168](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L163-L168)).
 4. **Contradiction.** For $x\in Q$ with trace outside $(q)$, the library lemma
-   `not_dvd_differentIdeal_of_intTrace_not_mem` says $P^j$ does not divide the
-   different. So $P$ occurs in the different fewer than $j$ times
+   `not_dvd_differentIdeal_of_intTrace_not_mem`, applied with $P^jQ=(q)$, says $P^j$ does not divide the
+   different ([lines 169–171](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L169-L171)). So $P$ occurs in the different fewer than $j$ times
    ([different_count_lt_prime_pow_count](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L101-L171), `P.M45138 96–166`),
    and step 1 gives the exponent bound $n^2$.
 
@@ -527,10 +541,14 @@ roots of unity fixes $s.k$ pointwise
 ([PeriodSetupWithInertiaControl](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L21-L23)).
 The roots half is proved
 ([roots_eq_of_dist_lt_one](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L16-L51)):
-for nonarchimedean $v$ with $v(n)=1$ and $\eta^n=\zeta^n=1$, use $v(\zeta)=1$ to obtain $v(\eta-\zeta)<1$ from the conditional hypothesis. Write
-$\eta=u\zeta$; then $v(u)=1$, $v(u-1)<1$, ultrametric induction gives $v(u^k-1)<1$ and
-$v(1+\cdots+u^{k-1}-k)<1$. At $k=n$, $(u-1)(1+\cdots+u^{n-1})=u^n-1=0$; the sum cannot
-vanish since $v(n)=1$, so $u=1$.
+for nonarchimedean $v$ with $v(n)=1$ and $\eta^n=\zeta^n=1$, every $n$-th root of unity
+has $v=1$ ([lines 21–22](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L21-L22)), so $v(\zeta)=1$ gives $v(\eta-\zeta)<1$ from the conditional hypothesis
+([line 28](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L28)). Write
+$\eta=u\zeta$ ([lines 23–27](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L23-L27)); then $v(u)=1$ and $v(u-1)<1$ ([line 29](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L29)). Ultrametric induction gives $v(u^k-1)<1$
+([lines 30–38](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L30-L38)) and
+$v(1+\cdots+u^{k-1}-k)<1$ ([lines 39–46](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L39-L46)). At $k=n$, $(u-1)(1+\cdots+u^{n-1})=u^n-1=0$
+([line 47](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L47)). If $u-1=0$ then $\eta=\zeta$ ([line 48](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L48)). The sum cannot
+vanish, since then $v(-n)=1<1$ ([lines 49–51](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L49-L51)), so $u=1$.
 
 *Setup.* Inertia control gives $s,z$; independent characters give $f$ with no relation;
 integral charts give $n\ne0$, $\log n\le\mathrm{slotDegree}(1,8g)[s.k:\mathbb Q]^{12}(1+\log\mathrm{Height}\,z.y)$
@@ -566,7 +584,8 @@ $s.k$. Conclusion: $\mathrm{discTerm}\le2[L:\mathbb Q]^{2}\log N_0$.
 *Absorption.* Three bounds feed `fin`: $\log N_0\le\mathrm{levelBound2}(8g)+\sum_{w\in
 S}\log\mathrm{absNorm}\,w$
 ([log_mul_prod_le_add_sum_log](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L53-L63),
-induction on $S$, $\log x\le x$); $\mathrm{discTerm}\le2D^{2}\log N_0$ above; and
+induction on $S$ with $\log x\le x$ in the base case at [line 59](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L59) and $\log$ of a product
+at [lines 61–63](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L61-L63)); $\mathrm{discTerm}\le2D^{2}\log N_0$ above; and
 $\log\mathrm{Height}\,z.y\le D(at)$ from
 [bound_of_combined_polynomial_families](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L18-L45),
 $D=[s.k:\mathbb Q]$, with $\log n\le uD^{12}(1+\log\mathrm{Height}\,z.y)$. That
@@ -580,7 +599,12 @@ Lemma `fin`
 [proof](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L109-L153))
 is real arithmetic: $2\le Z$, parameters $\le$ stated powers of $Z$, $1\le at$,
 $\sigma\le c(at+t+1)$, the preceding bounds on $\log N_0$, $\mathrm{discTerm}$, the height and $\log n$, and $4Z^{33}+bZ\le B$ imply $at+b+g(\mathrm{discTerm}+\kappa\log
-n)\le Bt$, by $h=Zt$, $g\cdot\mathrm{discTerm}\le8Z^{6}h$ and $g\cdot\kappa\log n\le2Z^{30}h$ (after multiplying $\mathrm{discTerm}\le8Z^{5}h$ and $\kappa\log n\le2Z^{29}h$ by $g\le Z$).
+n)\le Bt$. The proof rewrites $(4Z^{33}+bZ)t$ in terms of $h=Zt$
+([lines 119–125](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L119-L125)). The $\sigma$ and $\log N_0$ bounds give $\log N_0\le4Zh$ ([lines 128–131](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L128-L131)), so
+$\mathrm{discTerm}\le8Z^{5}h$ ([lines 132–134](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L132-L134)). The height bound gives $1+\mathrm{hy}\le2Z^2h$ and then
+$\kappa\log n\le2Z^{29}h$ ([lines 135–143](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L135-L143)). Multiplying by $g\le Z$ gives
+$g\cdot\mathrm{discTerm}\le8Z^{6}h$ and $g\cdot\kappa\log n\le2Z^{30}h$ ([lines 144–147](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L144-L147)), and
+$Z^6h\le Z^{30}h$, $4\le Z^2$ and $b\le bh$ close the inequality ([lines 148–153](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L148-L153)).
 Applied in `rel` with $b=\mathrm{ack}(31,g)$ and the auxiliary $Z$-bounds
 ([assembly](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L96-L100)),
 then $1\le at\le Bt$ gives the numerical clause while `mono` enlarges the bound on every regular form. Together these give `Poly.Over A (Bt)`.
