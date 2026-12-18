@@ -18,7 +18,7 @@ The extra predicate `HasLargeHeight` is easy to misread. It contains **no numeri
 
 The genus convention is explicit. The places are surjective discrete valuations trivial on nonzero constants. For every divisor $D$ of sufficiently large degree, the dimension of the span of functions satisfying the valuation bounds is $\deg D+1-g$ (`Statements.MordellPlaneCurves 32–41`). In particular the argument uses the function-field genus. The statement makes no smoothness assumption on the displayed plane equation.
 
-`P.M09518 6–14` applies a coordinate estimate at indices $0$ and $1$. The proof of that estimate in `P.M00823 20–29` separates the change of model (`w415927`) from the arithmetic height inequality (`w238596`).
+[`P.M09518 6–14`](../Edition/P/ExplicitBounds/P/PlaneCurveHeightOfGenusAtLeastTwo.lean#L11-L19) applies a coordinate estimate at indices $0$ and $1$. The proof of that estimate in [`P.M00823 20–29`](../Edition/P/ExplicitBounds/E/EffectiveMordellBoundAssembly.lean#L25-L37) separates the change of model (`w415927`) from the arithmetic height inequality (`w238596`).
 
 ## Choose a function that detects ramification
 
@@ -28,12 +28,12 @@ $$
 B\,\partial_Y g_0\equiv \Delta\pmod{g_0}.
 $$
 
-See `P.M39105 9–24`, `P.M39105 41–59` and the existence statement in `P.M39105 104–112`. The set $S$ of roots of $\Delta$ contains all finite branch values and has size at most $2\delta^3$ (`P.M96308 140–155`).
+See [`P.M39105 9–24`](../Edition/P/ExplicitBounds/F/FunctionFieldModelReductionStatements.lean#L15-L30), [`P.M39105 41–59`](../Edition/P/ExplicitBounds/F/FunctionFieldModelReductionStatements.lean#L47-L65) and the existence statement in [`P.M39105 104–112`](../Edition/P/ExplicitBounds/F/FunctionFieldModelReductionStatements.lean#L110-L118). The set $S$ of roots of $\Delta$ contains all finite branch values and has size at most $2\delta^3$ ([`P.M96308 140–155`](../Edition/P/ExplicitBounds/E/ExplicitHeightBoundAssembly.lean#L147-L162)).
 
 A second generator $s$ is integral over $k[t]$ and satisfies $\operatorname{ord}_Q(\partial s)=-(e_Q-1)$ whenever $Q$ lies over a finite $b$ with $e_Q=\operatorname{ord}_Q(t-b)\ge2$. This is the additive-order version of the `WithZero.exp` convention in `P.M39105 20–24`. The exact pole order matters.
 
-* At each ramified place, `P.M17647 30–46` isolates a proper subspace of choices to avoid. The proof uses coefficients $j^{i+\delta h}$ indexed by pairs $(h,i)$, with $0\le i<\delta$. The exponents are distinct. `P.M17647 47–83` chooses a single bounded $j$ avoiding the exceptional subspaces and produces an integral function $w$.
-* Another finite exclusion chooses $0\le c\le\delta^2+2\delta^4$ so $s=w+cy_\ast$ generates the field over $k(t)$ and retains the required derivative poles (`P.M17647 109–124` and `P.M17647 156–175`). `P.M96308 133–139` uses a representation $s=A(t,y_\ast)/\Delta(t)^{2\delta^5+1}$.
+* At each ramified place, [`P.M17647 30–46`](../Edition/P/ExplicitBounds/R/RamificationAuxiliaryFunctionAssembly.lean#L36-L52) isolates a proper subspace of choices to avoid. The proof uses coefficients $j^{i+\delta h}$ indexed by pairs $(h,i)$, with $0\le i<\delta$. The exponents are distinct. [`P.M17647 47–83`](../Edition/P/ExplicitBounds/R/RamificationAuxiliaryFunctionAssembly.lean#L53-L89) chooses a single bounded $j$ avoiding the exceptional subspaces and produces an integral function $w$.
+* Another finite exclusion chooses $0\le c\le\delta^2+2\delta^4$ so $s=w+cy_\ast$ generates the field over $k(t)$ and retains the required derivative poles (`P.M17647 109–124` and `P.M17647 156–175`). [`P.M96308 133–139`](../Edition/P/ExplicitBounds/E/ExplicitHeightBoundAssembly.lean#L138-L146) uses a representation $s=A(t,y_\ast)/\Delta(t)^{2\delta^5+1}$.
 
 ### How one power vector and one shift give an adapted generator
 
@@ -82,7 +82,7 @@ The packages behind these proofs remain inputs. They are the finite place bounds
 
 ## Why the denominator degree exceeds twice the covering degree
 
-The crucial lemma is `v796865` in `P.M62953 31–256`. Its compact statement appears in `P.M39105 87–92`. It gives $N\ge2$ and an integer $0\le l\le |S|N$ such that **every** representation
+The crucial lemma is `v796865` in [`P.M62953 31–256`](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L37-L262). Its compact statement appears in [`P.M39105 87–92`](../Edition/P/ExplicitBounds/F/FunctionFieldModelReductionStatements.lean#L93-L98). It gives $N\ge2$ and an integer $0\le l\le |S|N$ such that **every** representation
 
 $$
 \nu(t)=\operatorname{Norm}_{\Omega/k(t)}(l+\partial s)
@@ -91,7 +91,7 @@ $$
 
 has $\deg B_0>2N$. Here is the role of the shift $l$.
 
-1. Form the divisor $R=\operatorname{div}(dt)+2(t)_\infty$. Simple poles give $R_Q=0$ over infinity. At a finite point its coefficient is $e_Q-1$. `P.M62953 61–89` calculates $\deg R=2g-2+2N$.
+1. Form the divisor $R=\operatorname{div}(dt)+2(t)_\infty$. Simple poles give $R_Q=0$ over infinity. At a finite point its coefficient is $e_Q-1$. [`P.M62953 61–89`](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L67-L95) calculates $\deg R=2g-2+2N$.
 2. When taking a norm, a zero on one sheet could cancel a pole on another. Over each $b\in S$ there are at most $N$ points. Avoid the negatives of the residue values of $\partial s$ at those points. Among $|S|N+1$ consecutive integers one works (`P.M62953 103–149`). Adding this constant leaves every existing pole of order $e_Q-1$ intact (`P.M62953 150–161`).
 3. At each $b\in S$ the order of the norm is at most the negative of the sum of the ramification contributions above $b$ (`P.M62953 178–198`). The corresponding powers of $T-b$ must divide $B_0(T)$. Summing over the distinct $b$ gives $\deg B_0\ge2g-2+2N>2N$ (`P.M62953 217–256`).
 
@@ -99,15 +99,15 @@ This last strict inequality is where genus at least two makes a difference. For 
 
 ### The divisor $R$: local coefficients, degree and support
 
-The denominator degree bound in `exists_shift_large_norm_denominator` (`v796865`) comes from the divisor `R := differentialDivisor AlgNumbers t + (2 : ℤ) • (principalDivisorOfFunction AlgNumbers t)⁻` (`P.M62953 61`). By `differential_divisor_apply`, the coefficient of the first summand at $Q$ is `differentialOrder`, namely $\operatorname{ord}_Q(dt/du_Q)$ for the uniformizer $u_Q$.
+The denominator degree bound in `exists_shift_large_norm_denominator` (`v796865`) comes from the divisor `R := differentialDivisor AlgNumbers t + (2 : ℤ) • (principalDivisorOfFunction AlgNumbers t)⁻` ([`P.M62953 61`](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L67)). By `differential_divisor_apply`, the coefficient of the first summand at $Q$ is `differentialOrder`, namely $\operatorname{ord}_Q(dt/du_Q)$ for the uniformizer $u_Q$.
 
 * **Genus and $N\ge2$.** `hgg` (`P.M62953 40–45`) uses `Genus2.eq` to identify the hypothesis `Genus2 Ω g` with the canonical value `genus2`. `hn2` (`P.M62953 46–60`) handles $N=[\Omega:k(t)]=1$. In that case $k(t)=\Omega$, `genus_eq_zero_of_adjoin_eq_top` gives genus $0$, contradicting $g\ge2$.
 * **Poles of $t$.** If $|t|_Q>1$, `unramifiedAtInfinity` forces $|t|_Q=\exp(1)$, so $\operatorname{ord}_Qt=-1$. Then `deriv_order_eq_order_sub_one` gives $\operatorname{ord}_Q(dt/du_Q)=-2$, while $(t)_\infty$ contributes $2\cdot1$. Hence $R_Q=0$ (`hRZeroOfOrderNeg`, `P.M62953 62–71`).
-* **Zeros of $t-b$.** If $e=\operatorname{ord}_Q(t-b)>0$, then $t$ is integral at $Q$, so the pole term vanishes. Since $d(t-b)=dt$, the same lemma gives $R_Q=e-1$ (`hRamificationCoeffAtFinitePlace`, `P.M62953 72–85`).
+* **Zeros of $t-b$.** If $e=\operatorname{ord}_Q(t-b)>0$, then $t$ is integral at $Q$, so the pole term vanishes. Since $d(t-b)=dt$, the same lemma gives $R_Q=e-1$ (`hRamificationCoeffAtFinitePlace`, [`P.M62953 72–85`](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L78-L91)).
 
 `deriv_order_eq_order_sub_one` needs the order to be nonzero as an element of $k$ (hypothesis `hn`). The orders $-1$ and $e>0$ satisfy this because $k=\overline{\mathbb Q}$ has characteristic $0$.
 
-The degree `hDegreeR` (`P.M62953 86–89`) needs no local information:
+The degree `hDegreeR` ([`P.M62953 86–89`](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L92-L95)) needs no local information:
 
 $$
 \deg R=\deg\operatorname{div}(dt)+2\deg(t)_\infty=(2g-2)+2N.
@@ -115,18 +115,18 @@ $$
 
 The first term is `(canonical_degree_and_dimension hsep).1`, which applies because $t$ is separating. The second is `degree_pole_divisor_eq_finrank`, so $\deg(t)_\infty=[\Omega:k(t)]$. Then `hgg` rewrites $g$ on the right-hand side as `genus2 AlgNumbers Ω`.
 
-A place $Q$ that is not a pole of $t$ has a residue $b=Q.\mathrm{ev}(t)$ with $\operatorname{ord}_Q(t-b)>0$ (`hfin`, `P.M62953 90–91`). By the two local formulas, $R_Q\ne0$ forces $e_Q\ge2$. `hDerivativePoleAtRamification` (`P.M62953 92–101`) then puts $b$ in $S$ by the branch hypothesis `hS`, and `isAdaptedGenerator` gives $|\partial s|_Q=\exp(e_Q-1)$. The proof uses this twice.
+A place $Q$ that is not a pole of $t$ has a residue $b=Q.\mathrm{ev}(t)$ with $\operatorname{ord}_Q(t-b)>0$ (`hfin`, [`P.M62953 90–91`](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L96-L97)). By the two local formulas, $R_Q\ne0$ forces $e_Q\ge2$. `hDerivativePoleAtRamification` ([`P.M62953 92–101`](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L98-L107)) then puts $b$ in $S$ by the branch hypothesis `hS`, and `isAdaptedGenerator` gives $|\partial s|_Q=\exp(e_Q-1)$. The proof uses this twice.
 
 1. **The shifted value is nonzero.** Since $\deg R>0$, some $Q$ has $R_Q>0$. At this ramified place $x=l+\partial s$ has a pole of order $e_Q-1$ (`hShiftPreservesRamifiedPole`, `P.M62953 150–161`). Thus $x\ne0$ (`P.M62953 199–209`), and `norm_ne_zero` gives $\operatorname{Norm}(x)\ne0$ (`P.M62953 215`).
 2. **The pushforward lies over $S$.** Let $\pi$ be `simpleSubfieldInclusion t` and $P'_b$ the zero of $y-b$ on $k(t)$, where $y$ is the generator $t$. If $(\pi_*R)(P)\ne0$, then some $Q$ above $P$ has $R_Q\ne0$. Thus $b=Q.\mathrm{ev}(t)\in S$, and `generator_sub_const_zero_fiber_order` gives $P=P'_b$ (`hsupp`, `P.M62953 235–248`). Distinct $b$ give distinct $P'_b$ because $b$ is the residue of $y$ there (`hinj`, `P.M62953 230–234`).
 
-Combining `hsum` (`P.M62953 249–251`) with `FunctionFieldMorphism.degree_push` (`P.M62953 254–255`) gives
+Combining `hsum` ([`P.M62953 249–251`](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L255-L257)) with `FunctionFieldMorphism.degree_push` ([`P.M62953 254–255`](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L260-L261)) gives
 
 $$
 2g-2+2N=\deg R=\deg\pi_*R=\sum_{b\in S}(\pi_*R)(P'_b).
 $$
 
-Each summand is $\sum_{Q\mid P'_b}(e_Q-1)\ge0$ (`hPushNonneg`, `P.M62953 182–187`), so `Int.toNat` changes no exponent.
+Each summand is $\sum_{Q\mid P'_b}(e_Q-1)\ge0$ (`hPushNonneg`, [`P.M62953 182–187`](../Edition/P/ExplicitBounds/N/NormDenominatorDegreeBound.lean#L188-L193)), so `Int.toNat` changes no exponent.
 
 For $b\in S$, `hNormOrderLeNegRamification` (`P.M62953 188–198`) bounds $\operatorname{ord}_{P'_b}\operatorname{Norm}(x)\le-(\pi_*R)(P'_b)$. Since $|y|_{P'_b}\le1$, `valuation_aeval_le_one4` gives $\operatorname{ord}_{P'_b}A(y)\ge0$. Therefore $\operatorname{Norm}(x)B(y)=A(y)$ forces $\operatorname{ord}_{P'_b}B(y)\ge(\pi_*R)(P'_b)$. Then `linear_pow_dvd_of_valuation_bound` turns this into $(X-b)^{(\pi_*R)(P'_b)}\mid B$ (`hdvd`, `P.M62953 217–229`). `sum_root_exponents_le_natDegree` (`P.M62953 22–29`) multiplies these pairwise coprime factors, giving $2g-2+2N\le\deg B$. With $g\ge2$, the final `omega` yields $\deg B>2N$ (`P.M62953 252–256`).
 
@@ -166,7 +166,7 @@ The inputs below these proofs stay cited by statement. They are the integral der
 
 ## Translate the denominator into a polynomial condition
 
-The new equation $F(U,V,Z)$ is monic of degree $N$ in $Z$. Its coefficient of $Z^i$ is homogeneous of degree $a(N-i)$ in $U,V$, where $a=28\delta^9$. It satisfies $F(1,t,s)=0$. The factor $28$ comes from $2\delta\cdot14\delta^8$ (`P.M39105 131–142` and `P.M96308 163–172`).
+The new equation $F(U,V,Z)$ is monic of degree $N$ in $Z$. Its coefficient of $Z^i$ is homogeneous of degree $a(N-i)$ in $U,V$, where $a=28\delta^9$. It satisfies $F(1,t,s)=0$. The factor $28$ comes from $2\delta\cdot14\delta^8$ ([`P.M39105 131–142`](../Edition/P/ExplicitBounds/F/FunctionFieldModelReductionStatements.lean#L137-L148) and [`P.M96308 163–172`](../Edition/P/ExplicitBounds/E/ExplicitHeightBoundAssembly.lean#L171-L181)).
 
 Take the two norms, in the algebra obtained by adjoining a root of $F$, of
 
@@ -180,7 +180,7 @@ $$
 \deg H+2N<aN(N-1).
 $$
 
-Differentiating $F(1,t,s)=0$ gives $-F_V=F_Z\,\partial s$ at the point. Thus $D_1(1,t)=D_0(1,t)\nu(t)$ with $D_0(1,t)\ne0$ (`P.M09888 338–361`). Write $D_0=HB$ and $D_1=HA$. Cancellation makes $B(1,t)$ a denominator for $\nu$, so $\deg B\ge\deg B(1,t)>2N$. Combining this with the degree bound on $D_0$ proves the common-divisor inequality (`P.M09888 406–433`).
+Differentiating $F(1,t,s)=0$ gives $-F_V=F_Z\,\partial s$ at the point. Thus $D_1(1,t)=D_0(1,t)\nu(t)$ with $D_0(1,t)\ne0$ ([`P.M09888 338–361`](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L344-L367)). Write $D_0=HB$ and $D_1=HA$. Cancellation makes $B(1,t)$ a denominator for $\nu$, so $\deg B\ge\deg B(1,t)>2N$. Combining this with the degree bound on $D_0$ proves the common-divisor inequality ([`P.M09888 406–433`](../Edition/P/ExplicitBounds/N/NormDenominatorToPolynomialData.lean#L412-L439)).
 
 ### Differentiating the weighted equation and comparing the two norms on a common divisor
 
@@ -211,11 +211,11 @@ h(t_0)\le Y_\ast^{16\cdot10^7d}(1+\Sigma+\log|\operatorname{disc}K|)
 +Y_\ast^{31\cdot10^{14}d}
 $$
 
-when $F(1,t_0,s_0)=0$ (`P.M92723 8–9` and `P.M10611 167–192`). Its proof is another place to study the vanishing argument used in [Effective Roth](EffectiveRoth.md), now over a number field.
+when $F(1,t_0,s_0)=0$ (`P.M92723 8–9` and [`P.M10611 167–192`](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L178-L204)). Its proof is another place to study the vanishing argument used in [Effective Roth](EffectiveRoth.md), now over a number field.
 
-* Assuming the height is too large, `P.M10611 113–128` invokes the construction specified in `P.M87940 27–61`. There are five integral coordinates and two relations. In the notation of `P.M58935 16–21` these are a transformed equation $\widetilde F(z_0,z_2,z_1)=0$ and $m_0=z_3z_0+z_4z_2$.
+* Assuming the height is too large, `P.M10611 113–128` invokes the construction specified in [`P.M87940 27–61`](../Edition/P/ExplicitBounds/C/CurveTransferParametersAndStatements.lean#L32-L67). There are five integral coordinates and two relations. In the notation of [`P.M58935 16–21`](../Edition/P/ExplicitBounds/E/ExplicitCurveReductionStatements.lean#L22-L27) these are a transformed equation $\widetilde F(z_0,z_2,z_1)=0$ and $m_0=z_3z_0+z_4z_2$.
 * The selection rule `P.M56484 104–119` supplies a prime avoiding an excluded integer and $d$ maps from the ring of integers into Witt vectors. Their product on each element equals its norm. The rule forces vanishing for every polynomial in a prescribed space at the combined coordinate point.
-* `P.M10611 129–143` invokes local nonvanishing witnesses for each map. `P.M88021 244–263` multiplies the polynomials in their separate coordinate blocks. `P.M88021 289–293` checks membership and nonvanishing of the product. This contradicts the selection rule. The production of the local witnesses is a separate input to this argument.
+* [`P.M10611 129–143`](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L136-L154) invokes local nonvanishing witnesses for each map. [`P.M88021 244–263`](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L253-L273) multiplies the polynomials in their separate coordinate blocks. [`P.M88021 289–293`](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L301-L305) checks membership and nonvanishing of the product. This contradicts the selection rule. The production of the local witnesses is a separate input to this argument.
 
 ### The Witt-vector contradiction inside the weighted height bound
 
@@ -297,21 +297,21 @@ single-witness theorem (`P.M81657`), the product theorem (`P.M88021`, proved the
 [EffectiveCurveHeightBoundAssembly.lean:68-L80](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L68-L80) (`P.M10611 62–74`). No local witness or
 selection prime is constructed inside `P.M10611` itself beyond invoking those theorems.
 
-Finally, specialization at $\Delta(t_0)=0$ requires a separate estimate because of the denominator in $s$. `P.M70076 247–255` and `P.M96308 182–187` retain a direct small-height alternative. Otherwise each original coordinate has height at most $(\delta+2)^6(1+\eta+h(t_0))$. The full change-of-model estimate in `P.M39105 144–152` gives $\Sigma\le(\delta d+2)^{200}(1+\eta)$. Since $N\le\delta$, one has $Y_\ast\le X_\ast^{10}$. `P.M00823 37–51` and `P.M00823 63–69` absorb these factors into the two final exponents.
+Finally, specialization at $\Delta(t_0)=0$ requires a separate estimate because of the denominator in $s$. [`P.M70076 247–255`](../Edition/P/ExplicitBounds/H/HomogenizedQuotientCharacteristicRelation.lean#L254-L263) and [`P.M96308 182–187`](../Edition/P/ExplicitBounds/E/ExplicitHeightBoundAssembly.lean#L191-L196) retain a direct small-height alternative. Otherwise each original coordinate has height at most $(\delta+2)^6(1+\eta+h(t_0))$. The full change-of-model estimate in [`P.M39105 144–152`](../Edition/P/ExplicitBounds/F/FunctionFieldModelReductionStatements.lean#L150-L158) gives $\Sigma\le(\delta d+2)^{200}(1+\eta)$. Since $N\le\delta$, one has $Y_\ast\le X_\ast^{10}$. [`P.M00823 37–51`](../Edition/P/ExplicitBounds/E/EffectiveMordellBoundAssembly.lean#L45-L59) and [`P.M00823 63–69`](../Edition/P/ExplicitBounds/E/EffectiveMordellBoundAssembly.lean#L71-L77) absorb these factors into the two final exponents.
 
 ### Specialization at the discriminant locus and final exponent assembly
 
-The branch is created in `exists_bounded_quotient_relation`, before any division is specialized. For $t_0,y_0$ with $g(t_0,y_0)=0$, the proof splits on $\Delta(t_0)=0$, written `evalBivariate (RingHom.id K) t₀ y₀ (.C M.Δ) = 0`. The nonvanishing hypothesis of `eval_homogenized_charpoly_eq_zero` is exactly this second alternative, so the quotient $A(t_0,y_0)/\Delta(t_0)^n$ is only formed there (`P.M70076 247–255`).
+The branch is created in `exists_bounded_quotient_relation`, before any division is specialized. For $t_0,y_0$ with $g(t_0,y_0)=0$, the proof splits on $\Delta(t_0)=0$, written `evalBivariate (RingHom.id K) t₀ y₀ (.C M.Δ) = 0`. The nonvanishing hypothesis of `eval_homogenized_charpoly_eq_zero` is exactly this second alternative, so the quotient $A(t_0,y_0)/\Delta(t_0)^n$ is only formed there ([`P.M70076 247–255`](../Edition/P/ExplicitBounds/H/HomogenizedQuotientCharacteristicRelation.lean#L254-L263)).
 
 * If $\Delta(t_0)=0$, the first alternative is `ht_root_le_coeff_log_house_add_one M.ne_zero hCoeffZero16.2`, after `simpa [evalBivariate, eval_map] using hz`. It bounds $h(t_0)$ directly from a coefficient bound for $\Delta$. No value $s_0$ and no equation for a quotient are produced, and $\Delta(t_0)$ is never inverted.
 * If $\Delta(t_0)\ne0$, the second alternative supplies $s_0=A(t_0,y_0)/\Delta(t_0)^n$ with `homogenizedQuotientCharpoly M A m n` vanishing at $(1,t_0,s_0)$, by `eval_homogenized_charpoly_eq_zero M A (RingHom.id K) t₀ y₀ h0 hz hdvd`. Here `hdvd` is `delta_pow_dvd_charpoly_coeff`, so the polynomial divisibility needed for that evaluation is already available.
 
-`weighted_model_of_auxiliary_results` receives this dichotomy as `hSpecializationAlternatives`, from `hCF` at $m=14\delta^8$ and $n=2\delta^5+1$. It first splits `hInitialPointAlternatives P hP j` into a direct small-height case `h1`, absorbed by `sixth_power_height_le_two_hundredth_power`, and data $(t_0,y_0,hg_0,h_2)$. Only in the second case does it call `hSpecializationAlternatives t₀ y₀ hg₀` (`P.M96308 182–187`).
+`weighted_model_of_auxiliary_results` receives this dichotomy as `hSpecializationAlternatives`, from `hCF` at $m=14\delta^8$ and $n=2\delta^5+1$. It first splits `hInitialPointAlternatives P hP j` into a direct small-height case `h1`, absorbed by `sixth_power_height_le_two_hundredth_power`, and data $(t_0,y_0,hg_0,h_2)$. Only in the second case does it call `hSpecializationAlternatives t₀ y₀ hg₀` ([`P.M96308 182–187`](../Edition/P/ExplicitBounds/E/ExplicitHeightBoundAssembly.lean#L191-L196)).
 
 * On the $\Delta(t_0)=0$ outcome `h3`, the return is `Or.inl (h2.trans (height_with_parameter_le ... (ht_nonneg t₀) h3))`. Thus $h_2$, the bound $(\delta+2)^6(1+\eta+h(t_0))$ for the chosen original coordinate, is composed with `height_with_parameter_le`, which absorbs $h(t_0)$ using `h3` and returns a bound with no $t_0$ term.
 * On the outcome $\langle s_0,hs_0\rangle$, the return is `Or.inr ⟨s₀, t₀, hs₀, h2⟩`. Nothing is composed here: $s_0$ specializes the transformed equation, $hs_0$ is its vanishing at $(1,t_0,s_0)$, and $h_2$ is retained in the form $(\delta+2)^6(1+\eta+h(t_0))$.
 
-`plane_curve_coordinate_height_bound` then obtains the data $N,G',\alpha,\beta,\lambda$ and the pointwise alternatives from `bounded_plane_models`, and sets `hT` to `weighted_parameter_height_bound (28 * δ ^ 9) N d K hd G' α β lam hD` (`P.M00823 20–29`). In the notation above, `hT s t hst`, for $F(1,t,s)=0$, is the bound $h(t)\le Y_\ast^{16\cdot10^7d}(1+\Sigma+\log|\operatorname{disc}K|)+Y_\ast^{31\cdot10^{14}d}$, and `hS` is $\Sigma\le(\delta d+2)^{200}(1+\eta)$.
+`plane_curve_coordinate_height_bound` then obtains the data $N,G',\alpha,\beta,\lambda$ and the pointwise alternatives from `bounded_plane_models`, and sets `hT` to `weighted_parameter_height_bound (28 * δ ^ 9) N d K hd G' α β lam hD` ([`P.M00823 20–29`](../Edition/P/ExplicitBounds/E/EffectiveMordellBoundAssembly.lean#L25-L37)). In the notation above, `hT s t hst`, for $F(1,t,s)=0$, is the bound $h(t)\le Y_\ast^{16\cdot10^7d}(1+\Sigma+\log|\operatorname{disc}K|)+Y_\ast^{31\cdot10^{14}d}$, and `hS` is $\Sigma\le(\delta d+2)^{200}(1+\eta)$.
 
 $$
 (\delta d+2)^{200}\le X_\ast^{200},\qquad (\delta+2)^6\le X_\ast^{200},\qquad X_\ast=15\delta d.
@@ -323,7 +323,7 @@ $$
 Y_\ast=15(28\delta^9)Nd\le15(28\delta^9)\delta d=420\delta^{10}d\le15^{10}\delta^{10}d^{10}=X_\ast^{10}.
 $$
 
-This is `hsize`: $N\le\delta$ gives the first step by `gcongr`, and $d\le d^{10}$ is `Nat.le_self_pow` (`P.M00823 37–51`).
+This is `hsize`: $N\le\delta$ gives the first step by `gcongr`, and $d\le d^{10}$ is `Nat.le_self_pow` ([`P.M00823 37–51`](../Edition/P/ExplicitBounds/E/EffectiveMordellBoundAssembly.lean#L45-L59)).
 
 $$
 10(16\cdot10^7d)+2\cdot200+2\le2\cdot10^9d,\qquad 10(31\cdot10^{14}d)+200\le4\cdot10^{16}d.
@@ -331,7 +331,7 @@ $$
 
 These are `he` and `hf`, proved by `omega`. By `pow_le_pow_left₀` and `pow_mul`, `hsize` gives $Y_\ast^e\le X_\ast^{10e}$ and $Y_\ast^f\le X_\ast^{10f}$ for $e=16\cdot10^7d$ and $f=31\cdot10^{14}d$; these are `hY` and `hB`. The terms $2\cdot200+2$ and $200$ in `he` and `hf` are the slack left above $10e$ and $10f$ for the $X_\ast^{200}$ comparisons `hc` and `hc'`, and `hL` is `log_abs_discr_nonneg5`.
 
-The last split is on `hPointHeightAlternatives P hP j`, the pointwise form of the alternatives above (`P.M00823 63–69`). In the direct case, `h` is moved by `mul_le_mul` with `hc`, raised by `pow_le_pow_right₀` using `omega`, and then placed in the first summand by `le_add_of_nonneg_right`.
+The last split is on `hPointHeightAlternatives P hP j`, the pointwise form of the alternatives above ([`P.M00823 63–69`](../Edition/P/ExplicitBounds/E/EffectiveMordellBoundAssembly.lean#L71-L77)). In the direct case, `h` is moved by `mul_le_mul` with `hc`, raised by `pow_le_pow_right₀` using `omega`, and then placed in the first summand by `le_add_of_nonneg_right`.
 
 In the regular case $\langle s,t,hst,h\rangle$, the call to `transfer` receives `hY`, `hB`, `he` and `hf`, the bound `hS` composed with `hc`, the value `(hT s t hst).trans_eq (by ring)`, and `h` composed with `hc'`. It returns $h(P_j)\le X_\ast^{2\cdot10^9d}(1+\eta+\log|\operatorname{disc}K|)+X_\ast^{4\cdot10^{16}d}$ at each index $j$, and applying this at $j=0,1$ yields the stated bound with $X_\ast=15\delta d$.
 
