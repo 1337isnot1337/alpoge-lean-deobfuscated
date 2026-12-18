@@ -1098,6 +1098,18 @@ Write $K$ for the image of $\ker\psi$ under the inclusion $H\hookrightarrow G$. 
 
 The off-critical-line proof uses this identity as its `inducedPowerSum` hypothesis to group the completed factors associated with the powers of $\psi$ ([grouping the completed factors](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L53-L55), `P.M73415 41–43`).
 
+### Proof trace: characters pass the positive-type test (`P.M33210`)
+
+The second component, `positiveType_character_pairing_nonneg` (`w081724`), shows that $\operatorname{Re}\sum_g\theta(g)\chi(g)\ge0$ for a function $\theta$ of positive type and the character $\chi$ of any finite-dimensional representation $\rho$ ([the proof](../Edition/P/Zeta/C/CharacterPairingPositivity.lean#L46-L91), `P.M33210 40–85`). It writes $M(g)$ for the matrix of $\rho(g)$ in a fixed basis, so that $M(gh)=M(g)M(h)$, $M(1)=1$ and $\chi(g)=\operatorname{tr}M(g)$ ([lines 48–57](../Edition/P/Zeta/C/CharacterPairingPositivity.lean#L48-L57), `P.M33210 42–51`). No unitarity is assumed.
+
+Put $P=\sum_\tau M(\tau)M(\tau)^*$. Each $M(\tau)$ is invertible, with inverse $M(\tau^{-1})$, so each summand is positive definite, and so is $P$ ([lines 58–66](../Edition/P/Zeta/C/CharacterPairingPositivity.lean#L58-L66), `P.M33210 52–60`). Its inverse is positive semidefinite, hence a sum $P^{-1}=\sum_k v_kv_k^*$ ([lines 67–68](../Edition/P/Zeta/C/CharacterPairingPositivity.lean#L67-L68), `P.M33210 61–62`). Set $\varphi_{k,j}(\tau)=(v_k^*M(\tau))_j$. Inserting $PP^{-1}=1$ into $\operatorname{tr}M(\sigma)$ and expanding both sums gives
+
+$$
+\operatorname{tr}M(\sigma)=\sum_{k,j}\sum_\tau\varphi_{k,j}(\sigma\tau)\overline{\varphi_{k,j}(\tau)}
+$$
+
+([`key`](../Edition/P/Zeta/C/CharacterPairingPositivity.lean#L69-L81), `P.M33210 63–75`). The two matrix identities used there are [`trace_mul_rankOne`](../Edition/P/Zeta/C/CharacterPairingPositivity.lean#L23-L29), $\operatorname{tr}(A\,xx^*)=x^*Ax$ (`P.M33210 17–23`), and [`sum_vecMul_conj_eq_dotProduct`](../Edition/P/Zeta/C/CharacterPairingPositivity.lean#L31-L41), which turns $v^*AB\,B^*v$ into a sum over coordinates (`P.M33210 25–35`). Multiplying by $\theta(\sigma)$, summing over $\sigma$ and exchanging the sums writes the pairing as a sum over $(k,j)$ of the expressions that the positive-type condition makes nonnegative in real part, one for each $\varphi_{k,j}$ ([lines 82–91](../Edition/P/Zeta/C/CharacterPairingPositivity.lean#L82-L91), `P.M33210 76–85`). A worked note with a Lean replay of the same argument is in [`Notes/CharacterPairingPositivity`](../Notes/CharacterPairingPositivity/README.md).
+
 ### Proof trace: averaging an induced linear character (`P.M05021`)
 
 The fifth component, `averageInducedCharacter_eq_ite` (`w400534`), starts with the [induction formula](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L30) (`P.M41277 20–24`): for each $g$ it sums $\psi(x^{-1}gx)$ over $x\in G$ for which $x^{-1}gx\in H$, and divides by $|H|$.
