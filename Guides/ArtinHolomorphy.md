@@ -239,6 +239,98 @@ $$
 
 The sign is positive because the factors in $E$ are $1-a_iN_i^{-s}$. The [ramified correction](../Edition/P/Zeta/R/RamifiedCorrectionForFrobeniusSeries.lean#L72-L104) uses this finite product formula. The [combined identity](../Edition/P/Zeta/R/RamifiedCorrectionForFrobeniusSeries.lean#L128-L146) uses the common region $\Re s>1$.
 
+### Proof trace: the pair average in a larger Galois extension (`P.M40517`)
+
+Let $K\subset L\subset M$ be number fields with $L/K$ and $M/K$ Galois, let $v$ be a prime of $K$, and put $q=Nv$.
+For a function $\varphi$ on $\operatorname{Gal}(L/K)$ write $\tilde\varphi(g)=\varphi(g|_L)$ for its inflation to $\operatorname{Gal}(M/K)$.
+Write $b^L_{v,j}$ and $b^M_{v,j}$ for the pair averages computed in $L$ and in $M$.
+`averageFrobeniusValue_tower_lift` (`w625588`) states that they agree ([statement](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L19-L22), `P.M40517 14–17`):
+
+$$
+b^{M}_{v,j}(\tilde\varphi)=b^{L}_{v,j}(\varphi).
+$$
+
+The statement carries the hypothesis $j\ge1$, and the proof does not refer to it.
+The inflation step for the logarithmic series applies this identity term by term ([its use](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L38), `P.M05175 33`).
+
+**The pairs and the restriction map.**
+Let $S_L$ be the set of pairs $(P,h)$, where $P$ is a prime of $\mathcal O_L$ above $v$ and $h\in\operatorname{Gal}(L/K)$ satisfies $h(y)-y^{q^j}\in P$ for all $y\in\mathcal O_L$ ([`frobeniusPrimePairs`](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L29-L31), `P.M82919 23–25`).
+The average $b^L_{v,j}(\varphi)$ is the sum of $\varphi(h)$ over $S_L$ divided by the number of pairs ([`averageFrobeniusValue`](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L33-L34), `P.M82919 27–28`).
+Define $S_M$ in the same way.
+The restriction map sends $(Q,g)$ to $(Q\cap\mathcal O_L,\ g|_L)$ ([`restrictPair`](../Edition/P/Zeta/T/TowerRestrictionOfFrobeniusPairs.lean#L32-L34), `P.M45387 26–28`).
+It maps $S_M$ into $S_L$ ([`restrictPair_mem_frob_pairs`](../Edition/P/Zeta/T/TowerRestrictionOfFrobeniusPairs.lean#L41-L48), `P.M45387 35–42`).
+The contraction of $Q$ is prime and lies above $v$.
+For $y\in\mathcal O_L$ the image of $g|_L(y)$ in $\mathcal O_M$ is $g(y)$ ([`algebraMap_restrictNormal_smul2`](../Edition/P/Zeta/T/TowerRestrictionOfFrobeniusPairs.lean#L26-L30), `P.M45387 20–24`).
+So the congruence for $g$ modulo $Q$ gives the congruence for $g|_L$ modulo $Q\cap\mathcal O_L$.
+The fibre of a pair $y$ is the set of $x\in S_M$ that restrict to $y$ ([`frobPairFiber`](../Edition/P/Zeta/T/TowerRestrictionOfFrobeniusPairs.lean#L36-L39), `P.M45387 30–33`).
+
+**The sets are finite.**
+$S_L$ lies in the product of the finite set of primes above $v$ and the finite group ([`finite_frobenius_pairs`](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L23-L28), `P.M10758 18–23`).
+Each fibre is a subset of $S_M$, so it is finite ([`liftFiber_finite`](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L30-L32), `P.M10758 25–27`).
+
+**Lifting one pair.**
+Let $Q$ be a prime of $\mathcal O_M$ above $v$, put $P=Q\cap\mathcal O_L$, and let $h\in\operatorname{Gal}(L/K)$ satisfy the congruence modulo $P$.
+`exists_lift_of_power_congruence` (`w687179`) produces $g\in\operatorname{Gal}(M/K)$ with $g|_L=h$ that satisfies the congruence modulo $Q$ ([statement](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L21-L26), `P.M37317 15–20`).
+Let $\sigma$ be the arithmetic Frobenius at $Q$ ([its choice](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L30-L31), `P.M37317 24–25`).
+It satisfies $\sigma(x)\equiv x^q$ modulo $Q$ ([the congruence for $\sigma$](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L33-L37), `P.M37317 27–31`).
+By induction on $k$, $\sigma^k(x)\equiv x^{q^k}$ modulo $Q$ ([the induction](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L38-L45), `P.M37317 32–39`).
+So $\sigma^j$ satisfies the congruence modulo $Q$, and $\sigma^j|_L$ satisfies it modulo $P$ ([the two congruences](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L46-L54), `P.M37317 40–48`).
+Two elements that satisfy the same congruence modulo a prime differ by an element of its inertia group.
+In detail, if $g_0$ satisfies the congruence, then $g$ satisfies it exactly when $g_0^{-1}g$ is in the inertia group ([`frob_congr_iff_inv_mul_mem_inertia`](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L36-L38), `P.M67636 30–32`).
+Hence $(\sigma^j|_L)^{-1}h$ lies in the inertia group of $P$.
+Every element of the inertia group of $P$ is the restriction of an element of the inertia group of $Q$ ([`exists_inertia_lift_restrictNormal`](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L44-L46), `P.M42707 38–40`).
+Choose $i$ in the inertia group of $Q$ with $i|_L=(\sigma^j|_L)^{-1}h$ ([the choice](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L55), `P.M37317 49`).
+Then $g=\sigma^ji$ restricts to $h$, and it satisfies the congruence modulo $Q$ because $\sigma^{-j}g=i$ ([the conclusion](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L56-L57), `P.M37317 50–51`).
+
+**Every fibre is nonempty.**
+Let $(P,h)\in S_L$.
+Some prime $Q$ of $\mathcal O_M$ contracts to $P$, and then $Q$ lies above $v$ ([`liftFiber_nonempty`, the prime](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L34-L45), `P.M10758 29–40`).
+The lifting lemma gives $g$ with $(Q,g)$ in the fibre of $(P,h)$ ([the lift](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L46-L47), `P.M10758 41–42`).
+
+**Two pairs with the same prime.**
+Let $(P,h)$ and $(P,h')$ be in $S_L$.
+`ncard_liftFiber_eq` (`w769615`) states that their fibres have the same number of elements ([statement](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L20-L23), `P.M15587 15–18`).
+The element $i=h^{-1}h'$ lies in the inertia group of $P$ ([the inertia element](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L27-L30), `P.M15587 22–25`).
+For each prime $Q$ of $\mathcal O_M$ that contracts to $P$ choose $\ell(Q)$ in the inertia group of $Q$ with $\ell(Q)|_L=i$ ([the choice](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L31-L42), `P.M15587 26–37`).
+The map $(Q,g)\mapsto(Q,g\,\ell(Q))$ sends the fibre of $(P,h)$ into the fibre of $(P,h')$ ([the map](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L43-L54), `P.M15587 38–49`).
+The congruence persists because $g^{-1}\,(g\,\ell(Q))=\ell(Q)$ is in the inertia group of $Q$, and the restriction is $hi=h'$.
+The map is injective by cancellation ([injectivity](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L55-L59), `P.M15587 50–54`).
+It is surjective, since $(Q,g')$ is the image of $(Q,g'\ell(Q)^{-1})$ ([surjectivity](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L60-L73), `P.M15587 55–68`).
+
+**Conjugate pairs.**
+For $\tau\in\operatorname{Gal}(M/K)$ let $c_\tau(Q,g)=(\tau Q,\ \tau g\tau^{-1})$ ([`conjAction4`](../Edition/P/Zeta/C/ConjugationActionOnLiftFibres.lean#L30-L31), `P.M01851 24–25`).
+It is a bijection of the set of all pairs, with inverse $c_{\tau^{-1}}$ ([the equivalence](../Edition/P/Zeta/C/ConjugationActionOnLiftFibres.lean#L33-L49), `P.M01851 27–43`).
+Write $\bar\tau=\tau|_L$.
+If $x$ is in the fibre of $(P,h)$, then $c_\tau(x)$ is in the fibre of $(\bar\tau P,\ \bar\tau h\bar\tau^{-1})$ ([`conjAction_mem_liftFiber`](../Edition/P/Zeta/C/ConjugationActionOnLiftFibres.lean#L51-L77), `P.M01851 45–71`).
+The proof checks the three conditions for $c_\tau(x)\in S_M$ and then computes the restriction.
+It uses that $\tau$ fixes the image of $\mathcal O_K$ ([`galois_smul_algebraMap_fixed`](../Edition/P/Zeta/C/ConjugationActionOnLiftFibres.lean#L24-L28), `P.M01851 18–22`).
+`ncard_liftFiber_conj` (`w410927`) states that the two fibres have the same number of elements ([statement and proof](../Edition/P/Zeta/C/ConjugationActionOnLiftFibres.lean#L81-L105), `P.M01851 75–99`).
+Its proof applies the previous statement to $\tau^{-1}$ as well.
+This shows that the fibre of $(P,h)$ is exactly the preimage under $c_\tau$ of the fibre of $(\bar\tau P,\bar\tau h\bar\tau^{-1})$.
+
+**One count for all fibres.**
+`exists_uniform_liftFiber_card` (`w664636`) gives a positive integer $c$ such that the fibre of every pair in $S_L$ has exactly $c$ elements ([statement](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L49-L50), `P.M10758 44–45`).
+If $S_L$ is empty, $c=1$ works ([the empty case](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L53-L55), `P.M10758 48–50`).
+Otherwise fix $(P_0,h_0)\in S_L$ and let $c$ be the size of its fibre ([the choice](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L56-L57), `P.M10758 51–52`).
+It is positive because the fibre is finite and nonempty ([positivity](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L51-L52), `P.M10758 46–47`).
+Let $(P,h)\in S_L$.
+Both primes lie above $v$, so $P=\gamma P_0$ for some $\gamma\in\operatorname{Gal}(L/K)$, and $\gamma=\bar\tau$ for some $\tau\in\operatorname{Gal}(M/K)$ ([the conjugating element](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L58-L62), `P.M10758 53–57`).
+The fibre of $(\gamma P_0,\gamma h_0\gamma^{-1})$ has $c$ elements by the conjugation step ([its use](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L63), `P.M10758 58`).
+That pair lies in $S_L$, because its fibre is nonempty and restriction maps $S_M$ into $S_L$ ([membership](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L64-L66), `P.M10758 59–61`).
+It has the same prime as $(P,h)$, so the fibre of $(P,h)$ also has $c$ elements ([the last step](../Edition/P/Zeta/L/LiftFibreFinitenessAndUniformity.lean#L67), `P.M10758 62`).
+
+**The average.**
+The proof takes $c$ from the previous step and records that restriction maps $S_M$ into $S_L$ ([the setup](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L24-L29), `P.M40517 19–24`).
+Each fibre has $c$ elements ([the fibre counts](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L30-L37), `P.M40517 25–32`).
+Every $(Q,g)$ in the fibre of $(P,h)$ has $\tilde\varphi(g)=\varphi(h)$, so the fibre contributes $c\,\varphi(h)$ to the sum over $S_M$ ([the fibre sums](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L38-L42), `P.M40517 33–37`).
+Grouping the sum and the count over $S_M$ by fibres gives ([the regrouping](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L43-L48), `P.M40517 38–43`)
+
+$$
+b^M_{v,j}(\tilde\varphi)=\frac{\sum_{(P,h)\in S_L}c\,\varphi(h)}{c\,|S_L|}.
+$$
+
+Since $c\ne0$, the factor $c$ cancels ([the cancellation](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L49-L50), `P.M40517 44–45`).
+
 ## From a representation to an integer product
 
 `P.M20676 26–52` passes to a Galois overfield $M/\mathbb Q$ (`P.M19830 11–29`).
