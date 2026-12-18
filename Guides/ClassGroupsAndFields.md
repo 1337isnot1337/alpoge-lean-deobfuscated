@@ -321,6 +321,66 @@ $$
 
 as computed in the [final summation](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L56-L67). The same argument works for any Galois group whose nonzero indices are at least $a$.
 
+### Why the radical's $a$th power is at most the discriminant
+
+The Malle-type covering above needs three facts about
+$R_K=\prod_{p\mid\Delta_K}p$: it is positive, $R_K^{a}\le|\Delta_K|$, and every
+prime dividing $\Delta_K$ divides $R_K$. `P.M14822` proves them from one
+hypothesis, [`RamifiedPrimeHasIndexPowerDivisor`](../Edition/P/ExplicitBounds/D/DiscriminantStatementDefinitions.lean#L43-L44)
+(`w590581`, `P.M41859 37–38`): each prime $p\mid\Delta_K$ has an automorphism
+$\sigma$ of nonzero index $b$ with $p^{b}\mid\Delta_K$.
+
+**A fact about natural numbers.** [`radical_pow_dvd`](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L16-L31)
+(`w590612`, `P.M14822 10–25`) takes $n$ and $a$ with $p^{a}\mid n$ for every
+prime factor $p$ of $n$, and concludes
+
+$$
+\Bigl(\prod_{p\mid n}p\Bigr)^{a}\mid n .
+$$
+
+The proof is an induction over subsets $s$ of the set of prime factors of $n$,
+with the claim $(\prod_{p\in s}p)^{a}\mid n$ ([line 18](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L18), `P.M14822 12`). The
+empty product is $1$. To add a prime $q\notin s$, [lines 26–28](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L26-L28)
+(`P.M14822 20–22`) show that $q$ is coprime to $\prod_{p\in s}p$, because $q$
+is a prime different from each prime $p\in s$. Then $q^{a}$ and
+$(\prod_{p\in s}p)^{a}$ are coprime and both divide $n$, so their product
+divides $n$ ([lines 29–30](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L29-L30), `P.M14822 23–24`). Taking $s$ to be the whole set of
+prime factors finishes the proof.
+
+**The three conclusions for a field.** [`radical_discr_bounds`](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L33-L37)
+(`w112392`, `P.M14822 27–31`) assumes that hypothesis and, for one field $K$,
+that every automorphism has index $0$ or at least $a$. It applies the fact
+above to $n=|\Delta_K|$, which is not zero. For a prime factor $p$ of
+$|\Delta_K|$, the hypothesis gives $\sigma$ with index $b\ne0$ and
+$p^{b}\mid\Delta_K$. The index condition leaves $a\le b$, so
+$p^{a}\mid p^{b}\mid\Delta_K$ ([lines 39–45](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L39-L45), `P.M14822 33–39`). Hence
+$R_K^{a}\mid|\Delta_K|$, and the three conclusions follow in [lines 47–49](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L47-L49)
+(`P.M14822 41–43`):
+
+* $R_K>0$, as a product of primes;
+* $R_K^{a}\le|\Delta_K|$, since a divisor of a positive integer is at most
+  that integer;
+* each prime $p\mid\Delta_K$ divides $R_K$, as one of the factors of the
+  product.
+
+**Taking the root.** [`le_rpow_one_div_of_pow_le`](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L51-L56)
+(`P.M14822 45–50`) turns $m^{a}\le X$ into $m\le X^{1/a}$ for natural numbers
+$m$ and $a>0$ and a real $X$. It writes $m=(m^{a})^{1/a}$ and uses that
+$t\mapsto t^{1/a}$ is increasing on the nonnegative reals.
+
+**Where the covering uses them.** In
+[`malle_upper_of_unramified_outside`](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L16-L67)
+(`w421085`, `P.M64306 10–61`), [lines 28–29](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L28-L29) (`P.M64306 22–23`) obtain the
+three conclusions for a field $K$ of the family. Then [lines 30–37](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L30-L37)
+(`P.M64306 24–31`) move $R_K^{a}\le|\Delta_K|$ to the real numbers and combine
+it with $|\Delta_K|\le X$. After that, [line 38](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L38) (`P.M64306 32`) places $K$ in
+the family with modulus $R_K$: positivity gives $1\le R_K$, and the third
+conclusion is the condition on the primes. Finally [line 39](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L39) (`P.M64306 33`)
+takes the root, which gives $R_K\le\lfloor X^{1/a}\rfloor$. The six-iteration
+path makes the same two calls in
+[`malle_upper_of_unramified_outside2`](../Edition/P/ExplicitBounds/U/UniformFieldCountReductions.lean#L80-L101)
+(`w008701`, `P.M67740 74–95`), at [lines 93–99](../Edition/P/ExplicitBounds/U/UniformFieldCountReductions.lean#L93-L99) (`P.M67740 87–93`).
+
 ### Counting power classes by adjoining roots
 
 For a class $c$ with $c^\ell=1$, choose an integral ideal $I_c$ representing
