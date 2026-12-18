@@ -327,7 +327,7 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
       exact (div_eq_one_iff_eq hN.ne').mp h
     have hnn : max (w (derivativeBracket D b 0 1)) (w (derivativeBracket D b 2 3)) < minorSup2 D w b := by
       have h := hR.2.2.1
-      unfold normalizedBracketPairMax normalizedBracketSup at h
+      unfold twoPairBracketMax normalizedBracketSup at h
       exact (div_lt_div_iff_of_pos_right (pow_pos hN 2)).mp h
     have hLeftLt := lt_of_le_of_lt (le_max_left _ _) hnn
     have hRightLt := lt_of_le_of_lt (le_max_right _ _) hnn

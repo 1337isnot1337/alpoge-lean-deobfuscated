@@ -10,7 +10,7 @@ namespace ArithmeticCore.SmoothCurveData.MainAssembly
 open CategoryTheory AlgebraicGeometry Polynomial IntermediateField WeightedCopyFamily KaehlerDifferential
 namespace DerivationExtension5
 
-theorem isUnit_ratio (r : AffineFiberEvaluationProperties) (Φ : NodalFamily2) (E : Type) [Field E] [CharZero E] (φ : Φ.ComponentValuation E) :
+theorem isUnit_ratio (r : AffineFiberEvaluationProperties) (Φ : NodalFamily2) (E : Type) [Field E] [CharZero E] (φ : Φ.SmoothFiber E) :
     adjoin E {z | ∃ f, HasValueAt φ.q f z} = ⊤ := by
   obtain ⟨χ, hχ⟩ := Φ.exists_chart_containing (pointImage φ.q)
   obtain ⟨t, ρ, h⟩ := (r Φ E φ χ.toAffineChartData).1 hχ

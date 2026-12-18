@@ -144,8 +144,8 @@ lemma realPart_normalizedMinorSup_congr (w w' : Valuation F Γ) (H : ∀ g, L (w
   simp only [normalizedBracketSup, map_div₀, map_pow, realPart_finset_sup, H, realPart_coordinateSup_congr w w' H]
 
 lemma realPart_withinPairMinorSup_congr (w w' : Valuation F Γ) (H : ∀ g, L (w' g) = L (w g)) (a : Fin 4 → F) :
-    L (normalizedBracketPairMax D w' a) = L (normalizedBracketPairMax D w a) := by
-  simp only [normalizedBracketPairMax, map_div₀, map_pow, realPart_max, H, realPart_coordinateSup_congr w w' H]
+    L (twoPairBracketMax D w' a) = L (twoPairBracketMax D w a) := by
+  simp only [twoPairBracketMax, map_div₀, map_pow, realPart_max, H, realPart_coordinateSup_congr w w' H]
 
 lemma realPart_unitA_congr (w w' : Valuation F Γ) (H : ∀ g, L (w' g) = L (w g)) (a : Fin 4 → F) :
     L (firstPairMaxRatio w' a) = L (firstPairMaxRatio w a) := by
@@ -169,7 +169,7 @@ include hw
 lemma isReal_coordinateSup (a : Fin 4 → F) : Z (supCoordValuation w a) := isReal_finset_sup _ _ fun _ => hw _
 lemma isReal_normalizedMinorSup (a : Fin 4 → F) : Z (normalizedBracketSup D w a) :=
   isReal_div (isReal_finset_sup _ _ fun _ => hw _) (isReal_pow (isReal_coordinateSup w hw a) _)
-lemma isReal_withinPairMinorSup (a : Fin 4 → F) : Z (normalizedBracketPairMax D w a) := isReal_div (isReal_max (hw _) (hw _)) (isReal_pow (isReal_coordinateSup w hw a) _)
+lemma isReal_withinPairMinorSup (a : Fin 4 → F) : Z (twoPairBracketMax D w a) := isReal_div (isReal_max (hw _) (hw _)) (isReal_pow (isReal_coordinateSup w hw a) _)
 lemma isReal_unitA (a : Fin 4 → F) : Z (firstPairMaxRatio w a) := isReal_div (isReal_max (hw _) (hw _)) (isReal_coordinateSup w hw a)
 lemma isReal_unitB (a : Fin 4 → F) : Z (normalizedOcticDifference w a) := isReal_div (hw _) (isReal_pow (isReal_coordinateSup w hw a) _)
 lemma isReal_dominanceBound (a : Fin 4 → F) : Z (normalizedFirstMinor D w a) := isReal_div (hw _) (isReal_pow (isReal_coordinateSup w hw a) _)
@@ -285,11 +285,11 @@ lemma unitA_le_one (w : Valuation F Γ) (a : Fin 4 → F) : firstPairMaxRatio w 
 lemma div_le_div_right_of_le {x y n : Γ} (h : x ≤ y) : x / n ≤ y / n := by
   rw [div_eq_mul_inv, div_eq_mul_inv]; exact mul_le_mul_left h _
 
-lemma dominanceBound_le_withinPair (w : Valuation F Γ) (a : Fin 4 → F) : normalizedFirstMinor D w a ≤ normalizedBracketPairMax D w a :=
+lemma dominanceBound_le_withinPair (w : Valuation F Γ) (a : Fin 4 → F) : normalizedFirstMinor D w a ≤ twoPairBracketMax D w a :=
   div_le_div_right_of_le (le_max_left _ _)
 
-lemma dominanceBound_swap_le_withinPair (w : Valuation F Γ) (b : Fin 4 → F) : normalizedFirstMinor D w (swapPairs3 b) ≤ normalizedBracketPairMax D w b := by
-  unfold normalizedFirstMinor normalizedBracketPairMax
+lemma dominanceBound_swap_le_withinPair (w : Valuation F Γ) (b : Fin 4 → F) : normalizedFirstMinor D w (swapPairs3 b) ≤ twoPairBracketMax D w b := by
+  unfold normalizedFirstMinor twoPairBracketMax
   rw [coordinate_sup_swap_pairs, minor_swap_pairs]
   exact div_le_div_right_of_le (le_max_right _ _)
 
@@ -437,11 +437,11 @@ lemma admissible_block_or_swap_of_translation (projectedUnitValuation w' : Valua
       lt_of_le_of_lt (generatorSup_perturb_le projectedUnitValuation δ0 δ' φ hc b hn) (max_lt hQuotLe4 (mul_lt_of_lt_one_left hep hMulLe33))
     have hLOne : L (firstPairMaxRatio w' b) = 1 := by rw [realPart_unitA_congr projectedUnitValuation w' H, e1, map_one]
     have hLOneSwap : L (firstPairMaxRatio w' (swapPairs3 b)) = 1 := by rw [realPart_unitA_congr projectedUnitValuation w' H, hEqOne2, map_one]
-    have hLogComponentEq : L (normalizedBracketPairMax D w' b) < L (normalizedBracketSup D w' b) := by
+    have hLogComponentEq : L (twoPairBracketMax D w' b) < L (normalizedBracketSup D w' b) := by
       rw [realPart_withinPairMinorSup_congr projectedUnitValuation w' H, realPart_normalizedMinorSup_congr projectedUnitValuation w' H]; exact realPart_lt_of_isReal_lt (isReal_withinPairMinorSup projectedUnitValuation hDataZ b) (isReal_normalizedMinorSup projectedUnitValuation hDataZ b) r2
     have hLogCVarBound : L (normalizedCubicMinorSup D w' δ' b) < L (normalizedBracketSup D w' b) := by
       rw [realPart_generatorSup_congr projectedUnitValuation w' H, realPart_normalizedMinorSup_congr projectedUnitValuation w' H]; exact realPart_lt_of_isReal_lt (isReal_generatorSup projectedUnitValuation hDataZ δ' b) (isReal_normalizedMinorSup projectedUnitValuation hDataZ b) hjm
-    have hLogLe30 : L (normalizedFirstMinor D w' b) ≤ L (normalizedBracketPairMax D w' b) := monotone_L (dominanceBound_le_withinPair w' b)
+    have hLogLe30 : L (normalizedFirstMinor D w' b) ≤ L (twoPairBracketMax D w' b) := monotone_L (dominanceBound_le_withinPair w' b)
     have hLogLeW : L (normalizedCubicMinor D w' δ' b 2) ≤ L (normalizedCubicMinorSup D w' δ' b) := monotone_L (generatorRatio_le w' δ' b 2)
     by_cases hb1 : firstPairMaxRatio w' b < 1
     · left; unfold IsAdmissibleBlock; rw [if_pos hb1]
@@ -511,8 +511,8 @@ lemma generatorSup_swap_pairs (w : Valuation F Γ) (δ : F → F) (b : Fin 4 →
   · exact Finset.sup_le fun k _ => by
       rw [← swapIndex_swapIndex k, ← e]; exact generatorRatio_le w δ (swapPairs3 b) _
 
-lemma normalized_pair_minor_max_swap_pairs (w : Valuation F Γ) (b : Fin 4 → F) : normalizedBracketPairMax D w (swapPairs3 b) = normalizedBracketPairMax D w b := by
-  unfold normalizedBracketPairMax; rw [coordinate_sup_swap_pairs, minor_swap_pairs, minor_swap_pairs, max_comm]; rfl
+lemma normalized_pair_minor_max_swap_pairs (w : Valuation F Γ) (b : Fin 4 → F) : twoPairBracketMax D w (swapPairs3 b) = twoPairBracketMax D w b := by
+  unfold twoPairBracketMax; rw [coordinate_sup_swap_pairs, minor_swap_pairs, minor_swap_pairs, max_comm]; rfl
 
 lemma normalized_octic_diff_swap_pairs (w : Valuation F Γ) (b : Fin 4 → F) (hb : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) :
     normalizedOcticDifference w (swapPairs3 b) = normalizedOcticDifference w b := by
@@ -533,8 +533,8 @@ lemma generatorSup_swap_of_octic (w : Valuation F Γ) (δ : F → F) (b : Fin 4 
     normalized_minor_sup_swap_pairs, generatorSup_swap_pairs]
   exact ⟨le_antisymm (unitA_le_one _ _) (not_lt.mp hem), r1, r2, hQuotLe4⟩
 
-lemma normalized_pair_minor_max_ne_zero (w : Valuation F Γ) (b : Fin 4 → F) (hs : NondegenerateSolution D b) : normalizedBracketPairMax D w b ≠ 0 := by
-  unfold normalizedBracketPairMax
+lemma normalized_pair_minor_max_ne_zero (w : Valuation F Γ) (b : Fin 4 → F) (hs : NondegenerateSolution D b) : twoPairBracketMax D w b ≠ 0 := by
+  unfold twoPairBracketMax
   refine div_ne_zero ?_ (pow_ne_zero _ (coordinate_sup_ne_zero w b hs.ne))
   intro h
   have := le_max_left (w (derivativeBracket D b 0 1)) (w (derivativeBracket D b 2 3))
@@ -554,9 +554,9 @@ lemma normalizedMinorSup_ne_zero (w : Valuation F Γ) (b : Fin 4 → F) (hs : No
 
 lemma defectInvariant_ne_zero (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (hs : NondegenerateSolution D b) :
     primaryBoundSquared D w δ b ≠ 0 := by
-  have h : (normalizedBracketPairMax D w b * normalizedBracketSup D w b) ^ 2 ≠ 0 :=
+  have h : (twoPairBracketMax D w b * normalizedBracketSup D w b) ^ 2 ≠ 0 :=
     pow_ne_zero _ (mul_ne_zero (normalized_pair_minor_max_ne_zero w b hs) (normalizedMinorSup_ne_zero w b hs))
-  have hle : (normalizedBracketPairMax D w b * normalizedBracketSup D w b) ^ 2 ≤ primaryBoundSquared D w δ b := by
+  have hle : (twoPairBracketMax D w b * normalizedBracketSup D w b) ^ 2 ≤ primaryBoundSquared D w δ b := by
     unfold primaryBoundSquared; exact le_trans (le_max_left _ _) (le_max_left _ _)
   intro h0
   rw [h0, le_zero_iff] at hle
@@ -1064,7 +1064,7 @@ theorem derivation_generator_estimate {K F : Type} [Field K] [Field F] [Algebra 
     (w : Valuation F Γ) (δ δ' : F → F) (φ : F) (c : Fin 4 → F) (h2 : w 2 < 1)
     (hc : ∀ g, w (δ' g - δ g - φ * D g) ≤ w 2 * w g) (hs : NondegenerateSolution D c) (hr : IsAdmissibleBlock D w δ c)
     (hnb : normalizedOcticDifference w c < firstPairMaxRatio w c ^ 8) :
-    w (weightedSymbol D δ' c - weightedSymbol D δ c) ^ 2 ≤ max ((normalizedBracketPairMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c) := by
+    w (weightedSymbol D δ' c - weightedSymbol D δ c) ^ 2 ≤ max ((twoPairBracketMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c) := by
   by_cases hTwoNe12 : (2 : F) = 0
   · have e : ∀ d : F → F, weightedSymbol D d c = 0 := fun d => by simp [weightedSymbol, hTwoNe12]
     rw [e δ', e δ, sub_zero, map_zero, zero_pow two_ne_zero]; exact zero_le
@@ -1097,7 +1097,7 @@ theorem derivation_generator_estimate {K F : Type} [Field K] [Field F] [Algebra 
   have hem : firstPairMaxRatio w c = w (c 1 / c 3) := by unfold firstPairMaxRatio; rw [hEqZeroOne2, max_self, map_div₀, h3]
   have hOEq : normalizedOcticDifference w c = w (octicDifference c / c 3 ^ 8) := by unfold normalizedOcticDifference; rw [map_div₀, map_pow, h3]
   have hFEq : normalizedBracketSup D w c = w (p / c 3 ^ 2) := by unfold normalizedBracketSup; rw [hq, map_div₀, map_pow, h3]
-  have hRVal : normalizedBracketPairMax D w c = w (r / c 3 ^ 2) := by unfold normalizedBracketPairMax; rw [← hrv, map_div₀, map_pow, h3]
+  have hRVal : twoPairBracketMax D w c = w (r / c 3 ^ 2) := by unfold twoPairBracketMax; rw [← hrv, map_div₀, map_pow, h3]
   set A := r / c 3 ^ 2 * (p / c 3 ^ 2) with hAEq14
   set B := octicDifference c / c 3 ^ 8 * (p / c 3 ^ 2) ^ 2 / (c 1 / c 3) ^ 6 with hBDef
   have hEightLe : w 8 ≤ 1 := (valuation_eight_lt_one w h2).le
@@ -1157,7 +1157,7 @@ theorem derivation_generator_estimate {K F : Type} [Field K] [Field F] [Algebra 
     have e : B ^ 2 = (p / c 3 ^ 2) ^ 4 * (octicDifference c / c 3 ^ 8) ^ 2 /
         ((c 1 / c 3) ^ 4 * (c 1 / c 3) ^ 8) := by rw [hBDef]; ring
     rw [e]; simp only [map_pow, map_mul, map_div₀]
-  have hValA : w A = normalizedBracketPairMax D w c * normalizedBracketSup D w c := by rw [hRVal, hFEq, hAEq14, map_mul]
+  have hValA : w A = twoPairBracketMax D w c * normalizedBracketSup D w c := by rw [hRVal, hFEq, hAEq14, map_mul]
   have hsq := pow_le_pow_left₀ zero_le hX 2
   rcases le_total (w A) (w B) with h | h
   · rw [max_eq_right h, hValBSq] at hsq
@@ -1294,7 +1294,7 @@ theorem flat_case_main_estimate (K F : Type) [Field K] [IsAlgClosed K] [CharZero
     (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (c : Fin 4 → F) (hTransl : DyadicOcticApproximationBounds)
     (h2 : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hs : NondegenerateSolution D c) (hr : IsAdmissibleBlock D w δ c) (hem : firstPairMaxRatio w c < 1)
     (hnb : normalizedOcticDifference w c < firstPairMaxRatio w c ^ 8) :
-    w (weightedSymbol D δ c) ^ 2 ≤ max (max ((normalizedBracketPairMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) ((firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 4) := by
+    w (weightedSymbol D δ c) ^ 2 ≤ max (max ((twoPairBracketMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) ((firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 4) := by
   have hn : supCoordValuation w c ≠ 0 := coordinate_sup_ne_zero w c hs.ne
   have hnp : 0 < supCoordValuation w c := zero_lt_iff.mpr hn
   have hTwoNe12 : (2 : F) ≠ 0 := by
@@ -1519,7 +1519,7 @@ lemma eight_mul_derivation_bound {K F : Type} [Field K] [Field F] [Algebra K F] 
 
 lemma two_mul_derivation_bound {K F : Type} [Field K] [Field F] [Algebra K F] [CharZero F]
     {D : Derivation K F F} (w : Valuation F Γ) (b : Fin 4 → F) (hs : NondegenerateSolution D b)
-    (he : firstPairMaxRatio w b < 1) : normalizedBracketPairMax D w b ≤ max (normalizedFirstMinor D w b) (firstPairMaxRatio w b * normalizedBracketSup D w b) := by
+    (he : firstPairMaxRatio w b < 1) : twoPairBracketMax D w b ≤ max (normalizedFirstMinor D w b) (firstPairMaxRatio w b * normalizedBracketSup D w b) := by
   have hn : supCoordValuation w b ≠ 0 := coordinate_sup_ne_zero w b hs.ne
   have hMaxPos7 : 0 < supCoordValuation w b := zero_lt_iff.mpr hn
   have hP : ∀ i j, w (derivativeBracket D b i j) ≤ normalizedBracketSup D w b * supCoordValuation w b ^ 2 := minor_le_normalized_bound_mul_sq2 w b hn
@@ -1600,7 +1600,7 @@ lemma two_mul_derivation_bound {K F : Type} [Field K] [Field F] [Algebra K F] [C
               exact mul_le_mul' (mul_le_mul' le_rfl
                 (pow_le_pow_left₀ zero_le (le_max_left _ _) 7)) le_rfl
             · rw [map_mul]; exact mul_le_mul' hbe le_rfl
-  unfold normalizedBracketPairMax
+  unfold twoPairBracketMax
   rw [div_le_iff₀ (zero_lt_iff.mpr (pow_ne_zero _ hn))]
   exact max_le hp1 hEntry23Le
 
@@ -1639,7 +1639,7 @@ theorem contracted_flat_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K]
     (hBadAtD : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q))
     (hB : ∀ (w : Valuation F Γ) (δ : F → F) (c : Fin 4 → F), w 2 < 1 → IsApproximateDerivation2 2 w δ → NondegenerateSolution D c →
       IsAdmissibleBlock D w δ c → firstPairMaxRatio w c < 1 → normalizedOcticDifference w c < firstPairMaxRatio w c ^ 8 →
-      w (weightedSymbol D δ c) ^ 2 ≤ max (max ((normalizedBracketPairMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) ((firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 4))
+      w (weightedSymbol D δ c) ^ 2 ≤ max (max ((twoPairBracketMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) ((firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 4))
     (hNoSmall : firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1)
     (hp : ¬ normalizedFirstMinor D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) :
     size2 (selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z)) = size2 (selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a (algebraMap K F z)) := by
@@ -1694,13 +1694,13 @@ theorem contracted_flat_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K]
     have := normalized_cubic_minor_perturb_le S.projectedUnitValuation (S.δ d) S.δ0 (-φ) hc c hnc
     rw [hpn, max_self] at this
     exact le_trans this (max_le hCombBound (mul_le_of_le_one_left zero_le (valuation_eight_lt_one _ h2).le))
-  have hN : normalizedBracketPairMax D S.projectedUnitValuation c = E * P := by
+  have hN : twoPairBracketMax D S.projectedUnitValuation c = E * P := by
     refine le_antisymm ?_ (hpn ▸ dominanceBound_le_withinPair _ _)
     have := two_mul_derivation_bound S.projectedUnitValuation c hs hNoSmall
     rwa [hpn, max_self] at this
   have hELe19 : E ≤ 1 := unitA_le_one _ _
   have hEPLe : E * P ≤ P := mul_le_of_le_one_left zero_le hELe19
-  set T := (normalizedBracketPairMax D S.projectedUnitValuation c * P) ^ 2 with hT
+  set T := (twoPairBracketMax D S.projectedUnitValuation c * P) ^ 2 with hT
   have hEq : selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a (algebraMap K F z) = T := by
     rw [hx0, hP, hpn, hT, hN]
     congr 1
@@ -1713,7 +1713,7 @@ theorem contracted_flat_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K]
     calc (E * P) ^ 4 = ((E * P) * (E * P)) ^ 2 := by rw [← sq, ← pow_mul]
       _ ≤ (E * P * P) ^ 2 := pow_le_pow_left₀ zero_le (mul_le_mul' le_rfl hEPLe) 2
   have hpos : octicPairingBoundTerm D S.projectedUnitValuation c ≤ T := le_trans (matched_defect_bound S.projectedUnitValuation c hnc) hProdPow3
-  have hA : L (max ((normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) (octicPairingBoundTerm D (S.w d) c)) = L T := by
+  have hA : L (max ((twoPairBracketMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) (octicPairingBoundTerm D (S.w d) c)) = L T := by
     rw [realPart_max, map_pow, map_mul, realPart_withinPairMinorSup_congr _ _ H, realPart_normalizedMinorSup_congr _ _ H, realPart_ratioBound_congr _ _ H, ← map_mul, ← map_pow,
       ← realPart_max, max_eq_left hpos]
   rw [hxd, hEq]
@@ -2125,7 +2125,7 @@ lemma algebraMap_root_valuation {K F : Type} [Field K] [IsAlgClosed K] [CharZero
 
 lemma derivation_octic_relation {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) (hs : NondegenerateSolution D a)
-    (hem : firstPairMaxRatio w a < 1) : normalizedBracketPairMax D w a ≤ max (normalizedFirstMinor D w a) (firstPairMaxRatio w a ^ 7 * normalizedBracketSup D w a) := by
+    (hem : firstPairMaxRatio w a < 1) : twoPairBracketMax D w a ≤ max (normalizedFirstMinor D w a) (firstPairMaxRatio w a ^ 7 * normalizedBracketSup D w a) := by
   have hn := coordinate_sup_ne_zero w a hs.ne
   obtain ⟨-, -, hN2, -⟩ := octic_coordinateSup_attained_twice w a hs.eq hn hem
   have hM : ∀ i, i = 0 ∨ i = 1 → w (a i) ≤ firstPairMaxRatio w a * supCoordValuation w a := by
@@ -2144,7 +2144,7 @@ lemma derivation_octic_relation {K F : Type} [Field K] [CharZero K] [Field F] [A
     calc w (derivativeBracket D a 2 3) * supCoordValuation w a ^ 7 = supCoordValuation w a ^ 7 * w (derivativeBracket D a 2 3) := mul_comm _ _
       _ ≤ _ := hb
       _ = _ := by rw [mul_pow]; simp only [mul_comm, mul_assoc, mul_left_comm]
-  unfold normalizedBracketPairMax normalizedFirstMinor
+  unfold twoPairBracketMax normalizedFirstMinor
   exact div_le_max_div_of_le_max (pow_ne_zero _ hn) (max_le_max le_rfl h23)
 
 lemma unitB_le_one {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F) :
@@ -2253,7 +2253,7 @@ theorem rigid_case_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Fie
     (hBadAtD : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q))
     (hB : ∀ (w : Valuation F Γ) (δ : F → F) (c : Fin 4 → F), w 2 < 1 → IsApproximateDerivation2 2 w δ → NondegenerateSolution D c →
       IsAdmissibleBlock D w δ c → firstPairMaxRatio w c < 1 → normalizedOcticDifference w c < firstPairMaxRatio w c ^ 8 →
-      w (weightedSymbol D δ c) ^ 2 ≤ max (max ((normalizedBracketPairMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) ((firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 4))
+      w (weightedSymbol D δ c) ^ 2 ≤ max (max ((twoPairBracketMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) ((firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 4))
     (hNoSmall : firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1)
     (hp : normalizedFirstMinor D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) :
     size2 (selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z)) = size2 (selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a (algebraMap K F z)) := by
@@ -2329,7 +2329,7 @@ theorem rigid_case_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Fie
   obtain ⟨X, hX⟩ : ∃ X, X = max (normalizedFirstMinor D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ((firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2) :=
     ⟨_, rfl⟩
   rw [← hX]
-  have hProductSqLeXSq : (normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 ≤ X ^ 2 := by
+  have hProductSqLeXSq : (twoPairBracketMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 ≤ X ^ 2 := by
     apply pow_le_pow_left₀ zero_le
     rw [hX]
     rcases le_max_iff.mp hnn with h | h
@@ -2346,7 +2346,7 @@ theorem rigid_case_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Fie
   have hUnitProductFourthBound : (firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 4 ≤ X ^ 2 := by
     rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul]
     exact pow_le_pow_left₀ zero_le (by rw [hX]; exact le_max_right _ _) 2
-  have hSqLe : (normalizedFirstMinor D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 ≤ (normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 :=
+  have hSqLe : (normalizedFirstMinor D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 ≤ (twoPairBracketMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2 :=
     pow_le_pow_left₀ zero_le (mul_le_mul_left (dominanceBound_le_withinPair _ _) _) 2
   have hX2 : X ^ 2 = max ((normalizedFirstMinor D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2) ((firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 4) := by
     rw [hX, hsq, ← pow_mul]
@@ -2360,14 +2360,14 @@ theorem rigid_case_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Fie
   unfold primaryBoundSquared
   by_cases hOrderLt3 : normalizedOcticDifference (S.w d) c < firstPairMaxRatio (S.w d) c ^ 8
   · rw [if_pos hOrderLt3]
-    have hL : L (max (max ((normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) (octicPairingBoundTerm D (S.w d) c))
-        (S.w d (weightedSymbol D (S.δ d) c) ^ 2)) = L (max (max ((normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2)
+    have hL : L (max (max ((twoPairBracketMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) (octicPairingBoundTerm D (S.w d) c))
+        (S.w d (weightedSymbol D (S.δ d) c) ^ 2)) = L (max (max ((twoPairBracketMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2)
           (octicPairingBoundTerm D S.projectedUnitValuation c)) (S.projectedUnitValuation (weightedSymbol D (S.δ d) c) ^ 2)) := by
       simp only [realPart_max, map_pow, map_mul, realPart_withinPairMinorSup_congr _ _ H, realPart_normalizedMinorSup_congr _ _ H, realPart_ratioBound_congr _ _ H, H]
     rw [hL]
     congr 1
     have hMaxSqLe2 : S.projectedUnitValuation (weightedSymbol D (S.δ d) c) ^ 2 ≤
-        max (max ((normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2) (octicPairingBoundTerm D S.projectedUnitValuation c))
+        max (max ((twoPairBracketMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2) (octicPairingBoundTerm D S.projectedUnitValuation c))
           ((firstPairMaxRatio S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 4) := by
       have hb := hB (S.w d) (S.δ d) c hTwoLt12 (S.ap d) hMatched14 hBadAtD hRatioLt hOrderLt3
       apply realPart_le_imp_le (isReal_pow (hDataZ _) 2) (isReal_max (isReal_max (isReal_pow (isReal_mul (isReal_withinPairMinorSup _ hDataZ _)
@@ -2390,8 +2390,8 @@ theorem rigid_case_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Fie
       · rw [← hFourthOfNotLt hNotOrderLt]; exact le_trans (le_max_right _ _) (le_max_left _ _)
   · rw [if_neg hOrderLt3]
     have hNotOrderLt : ¬ normalizedOcticDifference S.projectedUnitValuation c < firstPairMaxRatio S.projectedUnitValuation c ^ 8 := fun h => hOrderLt3 (hStrictTransfer h)
-    have hL : L (max (max ((normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) (octicPairingBoundTerm D (S.w d) c)) 0) =
-        L (max (max ((normalizedBracketPairMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2) (octicPairingBoundTerm D S.projectedUnitValuation c)) 0) := by
+    have hL : L (max (max ((twoPairBracketMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) (octicPairingBoundTerm D (S.w d) c)) 0) =
+        L (max (max ((twoPairBracketMax D S.projectedUnitValuation c * normalizedBracketSup D S.projectedUnitValuation c) ^ 2) (octicPairingBoundTerm D S.projectedUnitValuation c)) 0) := by
       simp only [realPart_max, map_pow, map_mul, realPart_withinPairMinorSup_congr _ _ H, realPart_normalizedMinorSup_congr _ _ H, realPart_ratioBound_congr _ _ H, map_zero]
     rw [hL]
     congr 1
@@ -2833,8 +2833,8 @@ lemma eq_of_le_of_realPart_eq {x y : Γ} (hx : Z x) (hy : Z y) (h : x ≤ y) (hL
   · exact h
 
 lemma defect_dominance_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (w : Valuation F Γ) (c : Fin 4 → F) : normalizedBracketPairMax D w c ≤ normalizedBracketSup D w c := by
-  unfold normalizedBracketPairMax normalizedBracketSup
+    (w : Valuation F Γ) (c : Fin 4 → F) : twoPairBracketMax D w c ≤ normalizedBracketSup D w c := by
+  unfold twoPairBracketMax normalizedBracketSup
   exact div_le_div_right_of_le (max_le
     (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (0, 1)))
     (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (2, 3))))
@@ -2857,7 +2857,7 @@ def IsolatedCaseReduction : Prop := ∀ (K F : Type) [Field K] [IsAlgClosed K] [
   firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) = 1 → firstPairMaxRatio S.projectedUnitValuation (swapPairs3 (selectedColumn a (algebraMap K F z) q)) = 1 →
   firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1 →
   normalizedOcticDifference S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1 →
-  normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) →
+  twoPairBracketMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) →
   normalizedCubicMinor D S.projectedUnitValuation S.δ0 (selectedColumn a (algebraMap K F z) q) 2 = normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) →
   normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 (selectedColumn a (algebraMap K F z) q) = normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) →
   realPart (normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) ^ 4) ≤
@@ -2872,7 +2872,7 @@ theorem isolated_case_of_reduction (hMain42 : IsolatedCaseReduction) (K F : Type
     (hB : ∀ (w : Valuation F Γ) (δ : F → F) (c : Fin 4 → F), w 2 < 1 → IsApproximateDerivation2 2 w δ → NondegenerateSolution D c →
       IsAdmissibleBlock D w δ c → firstPairMaxRatio w c < 1 → normalizedOcticDifference w c < firstPairMaxRatio w c ^ 8 →
       w (weightedSymbol D δ c) ^ 2 ≤
-        max (max ((normalizedBracketPairMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) ((firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 4))
+        max (max ((twoPairBracketMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) ((firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 4))
     (hNoSmall : ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1)
     (hRatioLt6 : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
     size2 (selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z)) =
@@ -2922,7 +2922,7 @@ theorem isolated_case_of_reduction (hMain42 : IsolatedCaseReduction) (K F : Type
   have hnc : supCoordValuation S.projectedUnitValuation c ≠ 0 := coordinate_sup_ne_zero _ c hMatched14.ne
   have hNormNe : supCoordValuation (S.w d) c ≠ 0 := coordinate_sup_ne_zero _ c hMatched14.ne
   have hRatioOne4 : firstPairMaxRatio S.projectedUnitValuation c = 1 := le_antisymm (unitA_le_one _ _) (not_lt.mp hNoSmall)
-  have hNotAll : ¬ (normalizedOcticDifference S.projectedUnitValuation c < 1 ∧ normalizedBracketPairMax D S.projectedUnitValuation c < normalizedBracketSup D S.projectedUnitValuation c ∧ normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 c < normalizedBracketSup D S.projectedUnitValuation c) := by
+  have hNotAll : ¬ (normalizedOcticDifference S.projectedUnitValuation c < 1 ∧ twoPairBracketMax D S.projectedUnitValuation c < normalizedBracketSup D S.projectedUnitValuation c ∧ normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 c < normalizedBracketSup D S.projectedUnitValuation c) := by
     rintro ⟨r1, r2, hQuotLe4⟩
     apply hNoBadBase
     refine ⟨q, ?_⟩
@@ -2987,16 +2987,16 @@ theorem isolated_case_of_reduction (hMain42 : IsolatedCaseReduction) (K F : Type
     rw [hx0, max_eq_left hCvarLeA2, hMinorEq2]
   apply dim_eq_of_realPart_eq
   rw [hxd, hT]
-  have hLogLe82 : L ((normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) ≤ L (primaryBoundSquared D (S.w d) (S.δ d) c) :=
+  have hLogLe82 : L ((twoPairBracketMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) ≤ L (primaryBoundSquared D (S.w d) (S.δ d) c) :=
     monotone_L (le_trans (le_max_left _ _) (le_max_left _ _))
   have hz2 : L (octicPairingBoundTerm D (S.w d) c) ≤ L (primaryBoundSquared D (S.w d) (S.δ d) c) :=
     monotone_L (le_trans (le_max_right _ _) (le_max_left _ _))
   have hLogEq : L (normalizedBracketSup D S.projectedUnitValuation c ^ 4) = L (normalizedBracketSup D (S.w d) c ^ 4) := by
     rw [map_pow, map_pow, realPart_normalizedMinorSup_congr S.projectedUnitValuation (S.w d) H]
   apply le_antisymm
-  · have e1 : L ((normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) ≤ L (normalizedBracketSup D S.projectedUnitValuation c ^ 4) := by
+  · have e1 : L ((twoPairBracketMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) ≤ L (normalizedBracketSup D S.projectedUnitValuation c ^ 4) := by
       rw [hLogEq]; apply monotone_L
-      calc (normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2 ≤ (normalizedBracketSup D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2 :=
+      calc (twoPairBracketMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2 ≤ (normalizedBracketSup D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2 :=
             pow_le_pow_left₀ zero_le (mul_le_mul_left (defect_dominance_bound _ c) _) 2
         _ = normalizedBracketSup D (S.w d) c ^ 4 := by rw [← sq, ← pow_mul]
     have e2 : L (octicPairingBoundTerm D (S.w d) c) ≤ L (normalizedBracketSup D S.projectedUnitValuation c ^ 4) := by
@@ -3013,7 +3013,7 @@ theorem isolated_case_of_reduction (hMain42 : IsolatedCaseReduction) (K F : Type
       rw [realPart_max, realPart_max]; exact max_le (max_le e1 e2) hValFactor
     · rw [map_zero]; exact zero_le
   · by_cases hnb : normalizedOcticDifference S.projectedUnitValuation c < 1
-    · by_cases hnn : normalizedBracketPairMax D S.projectedUnitValuation c < normalizedBracketSup D S.projectedUnitValuation c
+    · by_cases hnn : twoPairBracketMax D S.projectedUnitValuation c < normalizedBracketSup D S.projectedUnitValuation c
       · have hj : normalizedBracketSup D S.projectedUnitValuation c ≤ normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 c := by
           by_contra h; exact hNotAll ⟨hnb, hnn, not_le.mp h⟩
         have hCvarEq : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 c = normalizedBracketSup D S.projectedUnitValuation c := le_antisymm hCvarLe hj
@@ -3026,7 +3026,7 @@ theorem isolated_case_of_reduction (hMain42 : IsolatedCaseReduction) (K F : Type
           simpa using realPart_lt_of_isReal_lt (isReal_unitB _ hDataZ c) isReal_one hnb)
         refine le_trans hMain (monotone_L ?_)
         unfold primaryBoundSquared; rw [if_pos hOrderLt3]; exact le_max_right _ _
-      · have hOEqF : normalizedBracketPairMax D S.projectedUnitValuation c = normalizedBracketSup D S.projectedUnitValuation c :=
+      · have hOEqF : twoPairBracketMax D S.projectedUnitValuation c = normalizedBracketSup D S.projectedUnitValuation c :=
           le_antisymm (defect_dominance_bound _ c) (not_lt.mp hnn)
         refine le_trans (le_of_eq ?_) hLogLe82
         rw [map_pow, map_pow, map_mul, realPart_withinPairMinorSup_congr S.projectedUnitValuation (S.w d) H, realPart_normalizedMinorSup_congr S.projectedUnitValuation (S.w d) H, hOEqF, ← sq,
@@ -3114,7 +3114,7 @@ theorem derivation_cross_estimate {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem derivation_square_estimate2 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (c : Fin 4 → F) (hNonzero : ∀ i, c i ≠ 0) (hEntriesLt : ∀ i, w (c i) = supCoordValuation w c)
-    (hnn : normalizedBracketPairMax D w c < normalizedBracketSup D w c) :
+    (hnn : twoPairBracketMax D w c < normalizedBracketSup D w c) :
     w (lam D c) = normalizedBracketSup D w c := by
   have hn : supCoordValuation w c ≠ 0 := by
     intro h
@@ -3125,11 +3125,11 @@ theorem derivation_square_estimate2 {K F : Type} [Field K] [Field F] [Algebra K 
   have hle : ∀ i j, w (derivativeBracket D c i j) ≤ M := fun i j =>
     Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (i, j))
   have hep : normalizedBracketSup D w c = M / supCoordValuation w c ^ 2 := rfl
-  have hnn' : normalizedBracketPairMax D w c = max (w (derivativeBracket D c 0 1)) (w (derivativeBracket D c 2 3)) / supCoordValuation w c ^ 2 := rfl
+  have hnn' : twoPairBracketMax D w c = max (w (derivativeBracket D c 0 1)) (w (derivativeBracket D c 2 3)) / supCoordValuation w c ^ 2 := rfl
   have hmax : max (w (derivativeBracket D c 0 1)) (w (derivativeBracket D c 2 3)) < M := by
     by_contra h
     rw [not_lt] at h
-    have h' : normalizedBracketSup D w c ≤ normalizedBracketPairMax D w c := by
+    have h' : normalizedBracketSup D w c ≤ twoPairBracketMax D w c := by
       rw [hep, hnn', div_eq_mul_inv, div_eq_mul_inv]
       exact mul_le_mul_left h _
     exact absurd hnn (not_lt.mpr h')
@@ -3488,7 +3488,7 @@ theorem derivation_block_bound {K F : Type} [Field K] [Field F] [Algebra K F] (D
 theorem rigid_case_selection {K F : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (hTransl : DyadicOcticApproximationBounds) (w : Valuation F Γ) (δ : F → F)
     (h2 : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (c : Fin 4 → F) (hs : NondegenerateSolution D c)
-    (hEntriesLt : ∀ i, w (c i) = supCoordValuation w c) (hnb : normalizedOcticDifference w c < 1) (hnn : normalizedBracketPairMax D w c < normalizedBracketSup D w c)
+    (hEntriesLt : ∀ i, w (c i) = supCoordValuation w c) (hnb : normalizedOcticDifference w c < 1) (hnn : twoPairBracketMax D w c < normalizedBracketSup D w c)
     (hmn : normalizedCubicMinor D w δ c 2 = normalizedBracketSup D w c) :
     normalizedBracketSup D w c ^ 2 ≤ w (weightedSymbol D δ c) := by
   have hNonzero := hs.ne
@@ -3618,7 +3618,7 @@ theorem isolated_case_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [
     (hBadAtD : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q))
     (hB : ∀ (w : Valuation F Γ) (δ : F → F) (c : Fin 4 → F), w 2 < 1 → IsApproximateDerivation2 2 w δ → NondegenerateSolution D c →
       IsAdmissibleBlock D w δ c → firstPairMaxRatio w c < 1 → normalizedOcticDifference w c < firstPairMaxRatio w c ^ 8 →
-      w (weightedSymbol D δ c) ^ 2 ≤ max (max ((normalizedBracketPairMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) ((firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 4))
+      w (weightedSymbol D δ c) ^ 2 ≤ max (max ((twoPairBracketMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) ((firstPairMaxRatio w c * normalizedBracketSup D w c) ^ 4))
     (hNoSmall : ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hRatioLt6 : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
     size2 (selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z)) = size2 (selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a (algebraMap K F z)) := by
   exact isolated_case_of_reduction Reductions2.isolated_reduction_holds K F D S a z d q hz ha hTransl hChoiceAx hNoBadBase hBadAtD hB hNoSmall hRatioLt6
@@ -3717,7 +3717,7 @@ lemma defect_ne_zero_of_matched {K F : Type} [Field K] [Field F] [Algebra K F] {
     (w : Valuation F Γ) (b : Fin 4 → F) (hs : NondegenerateSolution D b) (hMulLe33 : (8 : F) ≠ 0)
     (hEqZeroOne2 : max (w (b 0)) (w (b 1)) = supCoordValuation w b) (h23 : max (w (b 2)) (w (b 3)) = supCoordValuation w b)
     (i j : Fin 4) (hij : i ≠ j) (hi : w (b i) < supCoordValuation w b) (hj : w (b j) < supCoordValuation w b) :
-    normalizedBracketSup D w b ≤ normalizedBracketPairMax D w b := by
+    normalizedBracketSup D w b ≤ twoPairBracketMax D w b := by
   have heq : b 0 ^ 8 + b 3 ^ 8 - b 1 ^ 8 - b 2 ^ 8 = 0 := by linear_combination hs.eq
   have hDerivSumB : b 0 ^ 7 * D (b 0) + b 3 ^ 7 * D (b 3) - b 1 ^ 7 * D (b 1) -
       b 2 ^ 7 * D (b 2) = 0 := by
@@ -3739,8 +3739,8 @@ lemma defect_ne_zero_of_matched {K F : Type} [Field K] [Field F] [Algebra K F] {
   have e1 : w (1 : F) = 1 := map_one w
   have hNegOne : w (-1 : F) = 1 := by rw [Valuation.map_neg, map_one]
   have key : ∀ s t : Fin 4, (s = 0 ∨ s = 1) → (t = 2 ∨ t = 3) → w (b s) < supCoordValuation w b →
-      w (b t) < supCoordValuation w b → normalizedBracketSup D w b ≤ normalizedBracketPairMax D w b := by
-    rintro s t (rfl | rfl) (rfl | rfl) hs' ht' <;> unfold normalizedBracketPairMax
+      w (b t) < supCoordValuation w b → normalizedBracketSup D w b ≤ twoPairBracketMax D w b := by
+    rintro s t (rfl | rfl) (rfl | rfl) hs' ht' <;> unfold twoPairBracketMax
     · obtain ⟨htLe6, hcLe14, htBound10, hAuxLe8⟩ := defect_upper_bound (D := D) w b 1 0 3 2 1 1 (-1) e1 e1 hNegOne
         (by simp only [derivativeBracket]; linear_combination b 1 * hDerivSumB - D (b 1) * heq)
         (hMaxEq _ _ hEqZeroOne2 hs') (hMaxEq _ _ h23 ht') hs' ht'
@@ -3778,7 +3778,7 @@ lemma defect_realPart_congr {K F : Type} [Field K] [Field F] [Algebra K F] {D : 
     (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F) (hζ : ζ ^ 8 = -1) (hMulLe33 : (8 : F) ≠ 0)
     (hn : supCoordValuation w a ≠ 0) (q q' : Fin 3 × Bool) (hs : NondegenerateSolution D (selectedColumn a ζ q))
     (hEqZeroOne2 : firstPairMaxRatio w (selectedColumn a ζ q) = 1) (h23 : firstPairMaxRatio w (swapPairs3 (selectedColumn a ζ q)) = 1)
-    (h' : firstPairMaxRatio w (selectedColumn a ζ q') < 1) : normalizedBracketSup D w (selectedColumn a ζ q) ≤ normalizedBracketPairMax D w (selectedColumn a ζ q) := by
+    (h' : firstPairMaxRatio w (selectedColumn a ζ q') < 1) : normalizedBracketSup D w (selectedColumn a ζ q) ≤ twoPairBracketMax D w (selectedColumn a ζ q) := by
   have h1 := valuation_eighth_root_neg_one2 w ζ hζ
   have hnc : supCoordValuation w (selectedColumn a ζ q) = supCoordValuation w a := coordinate_sup_select_coordinate_block w a ζ hζ q
   have hnz : supCoordValuation w (selectedColumn a ζ q) ≠ 0 := by rw [hnc]; exact hn
@@ -4383,7 +4383,7 @@ lemma threshold_case_split (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [
     [Algebra K F] (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (c : Fin 4 → F)
     (hTransl : DyadicOcticApproximationBounds) (h2 : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hs : NondegenerateSolution D c) (hr : IsAdmissibleBlock D w δ c)
     (hem : ¬ firstPairMaxRatio w c < 1) :
-    w (weightedSymbol D δ c) ^ 2 ≤ max (max ((normalizedBracketPairMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) (normalizedBracketSup D w c ^ 4) := by
+    w (weightedSymbol D δ c) ^ 2 ≤ max (max ((twoPairBracketMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c)) (normalizedBracketSup D w c ^ 4) := by
   have hAllMax2 := derivation_final_estimate D w δ c hs hr hem
   have hBad := hr
   unfold IsAdmissibleBlock at hBad
@@ -4474,11 +4474,11 @@ theorem threshold_case_selection (K F : Type) [Field K] [IsAlgClosed K] [CharZer
     rw [map_pow, realPart_normalizedMinorSup_congr _ _ H, hep]
   have hB : L (octicPairingBoundTerm D (S.w d) c) = L (normalizedBracketSup D S.projectedUnitValuation a) ^ 4 := by
     rw [realPart_ratioBound_congr _ _ H, hFourthTerm, map_pow, hep]
-  have hA : L ((normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) ≤ L (normalizedBracketSup D S.projectedUnitValuation a) ^ 4 := by
+  have hA : L ((twoPairBracketMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2) ≤ L (normalizedBracketSup D S.projectedUnitValuation a) ^ 4 := by
     have e := monotone_L hThirdProp.le
     rw [realPart_withinPairMinorSup_congr _ _ H, realPart_normalizedMinorSup_congr _ _ H, hep] at e
     rw [map_pow, map_mul, realPart_withinPairMinorSup_congr _ _ H, realPart_normalizedMinorSup_congr _ _ H, hep]
-    calc (L (normalizedBracketPairMax D S.projectedUnitValuation c) * L (normalizedBracketSup D S.projectedUnitValuation a)) ^ 2 ≤ (L (normalizedBracketSup D S.projectedUnitValuation a) * L (normalizedBracketSup D S.projectedUnitValuation a)) ^ 2 :=
+    calc (L (twoPairBracketMax D S.projectedUnitValuation c) * L (normalizedBracketSup D S.projectedUnitValuation a)) ^ 2 ≤ (L (normalizedBracketSup D S.projectedUnitValuation a) * L (normalizedBracketSup D S.projectedUnitValuation a)) ^ 2 :=
           pow_le_pow_left₀ zero_le (mul_le_mul_left e _) 2
       _ = L (normalizedBracketSup D S.projectedUnitValuation a) ^ 4 := by rw [← sq, ← pow_mul]
   have hC : L (S.w d (weightedSymbol D (S.δ d) c) ^ 2) ≤ L (normalizedBracketSup D S.projectedUnitValuation a) ^ 4 := by
@@ -4909,7 +4909,7 @@ theorem valuation_case_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] 
     (hNoBadBase : ¬ ∃ q, IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (selectedColumn a (algebraMap K F z) q))
     (hBadAtD : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q))
     (hRatioLt6 : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) (hn : normalizedOcticDifference S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1)
-    (ht : ¬ normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) :
+    (ht : ¬ twoPairBracketMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) :
     size2 (selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z)) = size2 (selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a (algebraMap K F z)) := by
   have hζ : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hD : D (algebraMap K F z) = 0 := D.map_algebraMap z
@@ -4977,7 +4977,7 @@ theorem valuation_case_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] 
   have hBaseDefectEq : normalizedBracketSup D S.projectedUnitValuation c = normalizedBracketSup D S.projectedUnitValuation a := defect_block_compare S.projectedUnitValuation a _ hζ hD q
   have hPlaceDefectEq : normalizedBracketSup D (S.w d) c = normalizedBracketSup D (S.w d) a := defect_block_compare (S.w d) a _ hζ hD q
   have hLogDefectEq : L (normalizedBracketSup D (S.w d) c) = L (normalizedBracketSup D S.projectedUnitValuation a) := by rw [realPart_normalizedMinorSup_congr _ _ H, hBaseDefectEq]
-  have hLogComponentEq : L (normalizedBracketPairMax D (S.w d) c) = L (normalizedBracketSup D S.projectedUnitValuation a) := by
+  have hLogComponentEq : L (twoPairBracketMax D (S.w d) c) = L (normalizedBracketSup D S.projectedUnitValuation a) := by
     apply le_antisymm
     · rw [← hLogDefectEq]; exact monotone_L r2.le
     · rw [realPart_withinPairMinorSup_congr _ _ H, ← hBaseDefectEq]; exact monotone_L (not_lt.mp ht)
@@ -5016,7 +5016,7 @@ theorem valuation_case_main (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] 
     · split_ifs
       · rw [hApprox73]; exact pow_le_pow_left₀ zero_le hValLe2 2
       · exact zero_le
-  have hSqLeD : (normalizedBracketPairMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2 ≤ primaryBoundSquared D (S.w d) (S.δ d) c := by
+  have hSqLeD : (twoPairBracketMax D (S.w d) c * normalizedBracketSup D (S.w d) c) ^ 2 ≤ primaryBoundSquared D (S.w d) (S.δ d) c := by
     unfold primaryBoundSquared; exact le_trans (le_max_left _ _) (le_max_left _ _)
   apply dim_eq_of_realPart_eq
   rw [hxd, hx0]
@@ -5072,7 +5072,7 @@ theorem derivation_cancel_second {K F : Type} [Field K] [Field F] [Algebra K F] 
 
 theorem derivation_cancel_third {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (c : Fin 4 → F) (hs : NondegenerateSolution D c) (hEntriesLt : ∀ i, w (c i) = supCoordValuation w c)
-    (ht : normalizedBracketPairMax D w c < normalizedBracketSup D w c) : w (derivativeBracket D c 1 3) = normalizedBracketSup D w c * supCoordValuation w c ^ 2 := by
+    (ht : twoPairBracketMax D w c < normalizedBracketSup D w c) : w (derivativeBracket D c 1 3) = normalizedBracketSup D w c * supCoordValuation w c ^ 2 := by
   set N := supCoordValuation w c with hNSpec
   have hN : N ≠ 0 := coordinate_sup_ne_zero w c hs.ne
   have hN2 : 0 < N ^ 2 := zero_lt_iff.mpr (pow_ne_zero _ hN)
@@ -5095,7 +5095,7 @@ theorem derivation_cancel_third {K F : Type} [Field K] [Field F] [Algebra K F] (
     exact mul_lt_mul_of_pos_left h hN2
   have hnn : max (w (derivativeBracket D c 0 1)) (w (derivativeBracket D c 2 3)) < E * N ^ 2 := by
     have := ht
-    unfold normalizedBracketPairMax at this
+    unfold twoPairBracketMax at this
     rwa [div_lt_iff₀ hN2] at this
   have hEqZeroOne2 := small 0 1 (lt_of_le_of_lt (le_max_left _ _) hnn)
   have h23 := small 2 3 (lt_of_le_of_lt (le_max_right _ _) hnn)
@@ -5364,7 +5364,7 @@ theorem derivation_case_sum_bound {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem valuation_case_selection (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (c : Fin 4 → F)
     (hTransl : DyadicOcticApproximationBounds) (h2 : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hs : NondegenerateSolution D c)
-    (hEntriesLt : ∀ i, w (c i) = supCoordValuation w c) (hnb : normalizedOcticDifference w c < 1) (ht : normalizedBracketPairMax D w c < normalizedBracketSup D w c)
+    (hEntriesLt : ∀ i, w (c i) = supCoordValuation w c) (hnb : normalizedOcticDifference w c < 1) (ht : twoPairBracketMax D w c < normalizedBracketSup D w c)
     (hj1 : normalizedCubicMinorSup D w δ c ≤ normalizedBracketSup D w c) (hj2 : normalizedBracketSup D w c ≤ normalizedCubicMinorSup D w δ c) :
     w (weightedSymbol D δ c) = normalizedBracketSup D w c ^ 2 := by
   obtain ⟨hPartOne, hPartTwo⟩ := hTransl K F w δ h2 hap
@@ -5793,14 +5793,14 @@ theorem max_valuation_add_bound {F : Type} [Field F] (w : Valuation F Γ) (x y :
 
 theorem derivation_final_column {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (c : Fin 4 → F) (hs : NondegenerateSolution D c) (he : firstPairMaxRatio w c = 1) (hnb : normalizedOcticDifference w c ≤ 1) :
-    max ((normalizedBracketPairMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c) ≤ normalizedBracketSup D w c ^ 4 := by
+    max ((twoPairBracketMax D w c * normalizedBracketSup D w c) ^ 2) (octicPairingBoundTerm D w c) ≤ normalizedBracketSup D w c ^ 4 := by
   have hN : supCoordValuation w c ≠ 0 := coordinate_sup_ne_zero w c hs.ne
-  have hnn : normalizedBracketPairMax D w c ≤ normalizedBracketSup D w c := by
-    unfold normalizedBracketPairMax
+  have hnn : twoPairBracketMax D w c ≤ normalizedBracketSup D w c := by
+    unfold twoPairBracketMax
     rw [div_le_iff₀ (zero_lt_iff.mpr (pow_ne_zero _ hN))]
     exact max_le (minor_le_normalized_bound_mul_sq2 w c hN 0 1) (minor_le_normalized_bound_mul_sq2 w c hN 2 3)
   refine max_le ?_ ?_
-  · calc (normalizedBracketPairMax D w c * normalizedBracketSup D w c) ^ 2 ≤ (normalizedBracketSup D w c * normalizedBracketSup D w c) ^ 2 :=
+  · calc (twoPairBracketMax D w c * normalizedBracketSup D w c) ^ 2 ≤ (normalizedBracketSup D w c * normalizedBracketSup D w c) ^ 2 :=
           pow_le_pow_left₀ zero_le (mul_le_mul_left hnn _) 2
       _ = normalizedBracketSup D w c ^ 4 := by rw [← sq, ← pow_mul]
   · unfold octicPairingBoundTerm
@@ -5817,7 +5817,7 @@ theorem valuation_case_final (K F : Type) [Field K] [IsAlgClosed K] [CharZero K]
     (hNoBadBase : ¬ ∃ q, IsAdmissibleBlock D S.projectedUnitValuation S.δ0 (selectedColumn a (algebraMap K F z) q))
     (hBadAtD : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q))
     (hRatioLt6 : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) (hn : normalizedOcticDifference S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1)
-    (ht : normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) :
+    (ht : twoPairBracketMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) :
     size2 (selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z)) = size2 (selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a (algebraMap K F z)) := by
   set ζ := algebraMap K F z with hZetaDef5
   have hζ : ζ ^ 8 = -1 := by rw [hZetaDef5, ← map_pow, hz, map_neg, map_one]
@@ -6516,8 +6516,8 @@ theorem admissible_block_primary_bound_dim_eq : AdmissibleBlockPrimaryBoundDimEq
   have hc : ∀ g, S.projectedUnitValuation (S.δ d g - S.δ0 g - φ * D g) ≤ S.projectedUnitValuation 2 * S.projectedUnitValuation g := fun g => by
     have := hφ g; rwa [Nat.cast_ofNat] at this
   have hs : NondegenerateSolution D (selectedColumn a (algebraMap K F z) q) := (hChoiceAx K F D S.projectedUnitValuation S.δ0 a _ h2 S.generatorPencil2 hζ ha q).1
-  have hMaxBound2 : L (max ((normalizedBracketPairMax D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q)) ^ 2) (octicPairingBoundTerm D (S.w d) (selectedColumn a (algebraMap K F z) q))) =
-      L (max ((normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) ^ 2) (octicPairingBoundTerm D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q))) := by
+  have hMaxBound2 : L (max ((twoPairBracketMax D (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q)) ^ 2) (octicPairingBoundTerm D (S.w d) (selectedColumn a (algebraMap K F z) q))) =
+      L (max ((twoPairBracketMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) ^ 2) (octicPairingBoundTerm D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q))) := by
     simp only [realPart_max, map_pow, map_mul, realPart_withinPairMinorSup_congr _ _ H, realPart_normalizedMinorSup_congr _ _ H, realPart_ratioBound_congr _ _ H]
   unfold primaryBoundSquared
   rw [if_pos hOrderLt3]
@@ -6573,7 +6573,7 @@ theorem admissible_block_primary_bound_dim_eq : AdmissibleBlockPrimaryBoundDimEq
       rw [mul_comm (firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) ^ 4), mul_assoc, ← pow_add]
     apply dim_eq_of_realPart_eq
     have hle : L (S.w d (weightedSymbol D (S.δ d) (selectedColumn a (algebraMap K F z) q)) ^ 2) ≤
-        L (max ((normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) ^ 2) (octicPairingBoundTerm D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q))) := by
+        L (max ((twoPairBracketMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) ^ 2) (octicPairingBoundTerm D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q))) := by
       have := monotone_L hFlat15
       have e2 : L ((firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) * normalizedBracketSup D (S.w d) (selectedColumn a (algebraMap K F z) q)) ^ 4) = L (octicPairingBoundTerm D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)) := by
         rw [hpos]; simp only [map_pow, map_mul, realPart_unitA_congr _ _ H, realPart_normalizedMinorSup_congr _ _ H]
@@ -6592,7 +6592,7 @@ theorem contracted_flat_case : ContractedFlatCase := by
   · by_cases hRatioLt6 : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1
     · exact isolated_case_main K F D S a z d q hz ha hTransl hChoiceAx hNoBadBase hq hB hNoSmall hRatioLt6
     · by_cases hn : normalizedOcticDifference S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1
-      · by_cases ht : normalizedBracketPairMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)
+      · by_cases ht : twoPairBracketMax D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < normalizedBracketSup D S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q)
         · exact valuation_case_final K F D S a z d q hz ha hTransl hChoiceAx hNoBadBase hq hRatioLt6 hn ht
         · exact valuation_case_main K F D S a z d q hz ha hTransl hChoiceAx hNoBadBase hq hRatioLt6 hn ht
       · exact threshold_case_selection K F D S a z d q hz ha hTransl hChoiceAx hNoBadBase hq hRatioLt6 hn

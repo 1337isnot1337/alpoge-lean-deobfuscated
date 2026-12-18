@@ -243,7 +243,7 @@ theorem projective_vanishing_of_height {G : ℕ → ℕ} (hG : Monotone G) (h : 
     rw [Nat.cast_mul]
     exact mul_le_mul (Nat.cast_le.2 (hG (Nat.add_le_add_left hd g))) h1 h0 (Nat.cast_nonneg _)
 
-theorem importedGeneralHeightTheorem : importedGeneralOver fun g => ack 19 (g + 6) := projective_height_of_logarithmic importedLogarithmicGeneralBound
+theorem importedGeneralHeightTheorem : importedGeneralOver fun g => ack 19 (g + 6) := projective_height_of_logarithmic projectiveGeneralBound
 
 theorem importedProjectiveHypersurfaceTheorem : importedOneHypersurfaceOver fun g => ack 19 (g + 6) :=
   projective_vanishing_of_height (fun _ _ h => ack_mono_right 19 (Nat.add_le_add_right h 6)) importedGeneralHeightTheorem

@@ -41,10 +41,10 @@ private theorem periodicityForFirstZero
   recurrence_bound_of_hypotheses
     exp_poly_initial_vanishing polyExpSeq_satisfies_recurrence
     rec_seq_initial_recurrence_unique recurrence_root_integral_bounded
-    interpolation_bound_of_uniqueness recurrence_zero_bound_of_root_facts
+    interpolation_bound_of_uniqueness rec_seq_exp_poly_repr_of_root_facts
     integer_root_abs_le_of_coeff_bound form_height_le_log_of_house_bound
-    exp_poly_progression_bound recurrence_zero_bound_of_inputs
-    recurrence_bound_of_root_criterion shiftAfterDroppingZeroLastCoefficient
+    exp_poly_progression_bound exp_poly_residue_collapse_of_inputs
+    zeros_periodic_of_exp_poly_repr_and_residue_collapse shiftAfterDroppingZeroLastCoefficient
     recurrence_zero_bound_by_induction A C
 
 -- Project 03 · P.M85133 · lines 40–45, 47–53 · adapted
@@ -66,7 +66,7 @@ private theorem computableSearchBoundFromArithmeticInputs : SkolemBoundExistsFro
     -- The search cutoff is the periodicity cutoff plus one full period.
     change FirstZeroWithinBound
       (fun order height => zeroPeriodicityCutoff A C order height + skolemResiduePeriod order)
-    exact early_zero_of_modular_periodicity skolemResiduePeriod (zeroPeriodicityCutoff A C) periodic
+    exact early_zero_of_periodic_zeros skolemResiduePeriod (zeroPeriodicityCutoff A C) periodic
   exact ⟨zeroSearchCutoff A C, cutoffComputable, cutoffSuffices⟩
 
 -- Project 03 · P.M85133 · lines 47–53 · adapted

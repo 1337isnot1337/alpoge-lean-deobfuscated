@@ -44,7 +44,7 @@ theorem smooth_at_curve_point_image (G : BaseIngredients) (rank : IndependentDer
     (RationalFunctionLocalRings : LocalRingProperties) (hResidueLift3 : PointEvaluationProperties) (restrict : RestrictionProperty)
     (extend11 : AffineRegularFunctionsDedekind)
     (reducer : SmoothLocusProperties) (solver : AffineFiberEvaluationProperties) (Φ : NodalFamily2) (E : Type) [Field E]
-    [CharZero E] (φ : Φ.ComponentValuation E) (z : φ.C.X) : Φ.IsSmoothAt2 (φ.i z) := by
+    [CharZero E] (φ : Φ.SmoothFiber E) (z : φ.C.X) : Φ.IsSmoothAt2 (φ.i z) := by
   obtain ⟨χ, hy⟩ := Φ.exists_chart_containing (φ.i z)
   rw [(reducer Φ).2.2 χ _ hy]
   by_contra hns

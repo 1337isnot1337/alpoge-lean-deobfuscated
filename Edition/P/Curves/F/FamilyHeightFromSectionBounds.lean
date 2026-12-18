@@ -102,7 +102,7 @@ theorem family_height_bound : FamilyHeightStep := by
   intro F E _ _ _ _ _ C x C' p x' S t i a b hd hg hS hbc hx hpb ha hb
   obtain ⟨z, G, hzSpec, hPG⟩ := hA F C S hd hg hS
   obtain ⟨z', G', hEnlargement, hRepresentation8⟩ := hCP F E C C' p n z G hbc hzSpec
-  let φ : Φ.ComponentValuation E := ⟨C', t, i, hpb⟩
+  let φ : Φ.SmoothFiber E := ⟨C', t, i, hpb⟩
   have hcell := hBound E φ x' z' G' a b hEnlargement ha hb
   have hcan := hB0 F E ⟨C, x, ∅, by simp, by simp⟩ C' p x' S hd hg rfl
     (by simp [Pair.degree3]) hbc hx (family_height_bound.empty_pair_good_outside_of_curve hG C x hS) m hm

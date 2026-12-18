@@ -1066,7 +1066,7 @@ theorem strict_bounds_of_large_primary (K F : Type) [Field K] [Field F] [Algebra
     (hem : firstPairMaxRatio w a < 1) (hBadPrimes2 : IsAdmissibleBlock D w δ a) (hn : LocalConfiguration w a) (hX : X ≠ 0)
     (hz : primaryBoundSquared D w δ a = X ^ 2) (hNotPrimaryLe : ¬ primaryBoundSquared D w δ a ≤ (w 2 * (firstPairMaxRatio w a * normalizedBracketSup D w a) ^ 2) ^ 2)
     (hChartLe4 : chartBoundSup D w δ a ≤ w 2 * X) :
-    normalizedCubicMinor D w δ a 2 * firstPairMaxRatio w a * normalizedBracketSup D w a < X ∧ normalizedBracketPairMax D w a * normalizedBracketSup D w a < X := by
+    normalizedCubicMinor D w δ a 2 * firstPairMaxRatio w a * normalizedBracketSup D w a < X ∧ twoPairBracketMax D w a * normalizedBracketSup D w a < X := by
   have hw0 : ∀ i, w (a i) ≠ 0 := fun i => (Valuation.ne_zero_iff w).2 (hMatched7.ne i)
   have hle : ∀ i, w (a i) ≤ supCoordValuation w a := fun i =>
     Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ i)
@@ -1209,7 +1209,7 @@ theorem strict_bounds_of_large_primary (K F : Type) [Field K] [Field F] [Algebra
     X (w (derivativeBracket D a 2 3) / supCoordValuation w a ^ 2) (w (lam D a)) h2 hem hExcessNeZero hScaleNeZero3 hpn0 hX hnb hBadPrimesUnfold.1 hProdLtX2
     hTripleCases hScaledCases hr hLamNeZero4
   refine ⟨g1, lt_of_le_of_lt (mul_le_mul' ?_ le_rfl) g2⟩
-  rw [normalizedBracketPairMax]
+  rw [twoPairBracketMax]
   rcases le_total (w (derivativeBracket D a 0 1)) (w (derivativeBracket D a 2 3)) with h | h
   · rw [max_eq_right h]; exact le_max_right _ _
   · rw [max_eq_left h, normalizedFirstMinor]; exact le_max_left _ _
@@ -1428,7 +1428,7 @@ theorem chart_product_eq_of_large_primary (K F : Type) [Field K] [Field F] [Char
       max (w (2 * (B ^ 2 - 1))) (max (w 4) (w (B ^ 8 - 1))))
     (hMatched7 : NondegenerateSolution D a) (hem : firstPairMaxRatio w a < 1) (hBadPrimes2 : IsAdmissibleBlock D w δ a) (hn : LocalConfiguration w a)
     (hz : primaryBoundSquared D w δ a = X ^ 2) (hNotPrimaryLe : ¬ primaryBoundSquared D w δ a ≤ (w 2 * (firstPairMaxRatio w a * normalizedBracketSup D w a) ^ 2) ^ 2)
-    (hProdLtX : normalizedBracketPairMax D w a * normalizedBracketSup D w a < X) :
+    (hProdLtX : twoPairBracketMax D w a * normalizedBracketSup D w a < X) :
     normalizedCubicMinor D w δ a 2 * firstPairMaxRatio w a * normalizedBracketSup D w a = X := by
   have hNonzero := hMatched7.ne
   have hWitness : ∀ x : F, x ≠ 0 → 0 < w x := fun x hx => zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 hx)
@@ -1491,7 +1491,7 @@ theorem chart_product_eq_of_large_primary (K F : Type) [Field K] [Field F] [Char
           simp only [← map_pow, ← map_mul]
           congr 1
           ring
-  have hSqProdLt : (normalizedBracketPairMax D w a * normalizedBracketSup D w a) ^ 2 < X ^ 2 := pow_lt_pow_left₀ hProdLtX zero_le two_ne_zero
+  have hSqProdLt : (twoPairBracketMax D w a * normalizedBracketSup D w a) ^ 2 < X ^ 2 := pow_lt_pow_left₀ hProdLtX zero_le two_ne_zero
   have hSymbolVal : w (weightedSymbol D δ a) = X := by
     have hz' := hz
     unfold primaryBoundSquared at hz'
@@ -1762,10 +1762,10 @@ theorem q_le_of_large_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K
       (mul_lt_mul_of_pos_right hc (zero_lt_iff.2 (hWitness _ two_ne_zero))) (mul_le_mul' le_rfl hc.le)))
   have hBaseProduct : primaryBoundSquared D S.projectedUnitValuation S.δ0 a ≤ (S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a) ^ 2) ^ 2 := by
     rw [hBaseNorm, hValCriterion2 _ hBaseFirst hBaseCubeLe hBaseFourth, ← hX]
-  have hEpProductLe : normalizedBracketPairMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := by
+  have hEpProductLe : twoPairBracketMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := by
     have := hBaseLambda; simpa only [secondaryBound, hBaseProduct, ↓reduceIte] using this
-  have hMinorLe : S.projectedUnitValuation (derivativeBracket D a 0 1 / a 3 ^ 2) ≤ normalizedBracketPairMax D S.projectedUnitValuation a := by
-    rw [normalizedBracketPairMax, ← hBaseCubeLe, map_div₀, map_pow, div_eq_mul_inv, div_eq_mul_inv]
+  have hMinorLe : S.projectedUnitValuation (derivativeBracket D a 0 1 / a 3 ^ 2) ≤ twoPairBracketMax D S.projectedUnitValuation a := by
+    rw [twoPairBracketMax, ← hBaseCubeLe, map_div₀, map_pow, div_eq_mul_inv, div_eq_mul_inv]
     exact mul_le_mul' (le_max_left _ _) le_rfl
   have hProdLe : S.projectedUnitValuation (derivativeBracket D a 0 1 / a 3 ^ 2 * (lam D a * (a 1 / a 3))) ≤ S.projectedUnitValuation (2 * ratioWeightedLambdaSquare D a) := by
     rw [map_mul, map_mul S.projectedUnitValuation 2, ← hScaleNeZero3, ← hX]; exact (mul_le_mul' hMinorLe le_rfl).trans hEpProductLe
@@ -2280,11 +2280,11 @@ theorem q_le_of_small_primary (K F : Type) [Field K] [IsAlgClosed K] [CharZero K
     have e : S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a) ^ 2 = S.projectedUnitValuation (ratioWeightedLambdaSquare D a) := by
       rw [hLatticeValuation, hLamNeZero3, hScaleNeZero3, hExcessNeZero, hG]
     rw [hBaseNormSpec, e, hNormalizedAux]
-  have hnn : normalizedBracketPairMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := by
+  have hnn : twoPairBracketMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := by
     rw [secondaryBound, if_pos hBaseProduct] at hBaseLambdaSpec
     exact hBaseLambdaSpec
-  have hp : S.projectedUnitValuation (derivativeBracket D a 0 1 / a 3 ^ 2) ≤ normalizedBracketPairMax D S.projectedUnitValuation a := by
-    rw [normalizedBracketPairMax, hNormNeZero5, map_div₀, map_pow]
+  have hp : S.projectedUnitValuation (derivativeBracket D a 0 1 / a 3 ^ 2) ≤ twoPairBracketMax D S.projectedUnitValuation a := by
+    rw [twoPairBracketMax, hNormNeZero5, map_div₀, map_pow]
     exact div_le_div_of_nonneg_right (le_max_left _ _) zero_le'
   have hHalfTermLt : S.projectedUnitValuation (weightedFirstLogDerivDiff D a / 2) < X := by
     have e : weightedFirstLogDerivDiff D a / 2 = derivativeBracket D a 0 1 / a 3 ^ 2 * (lam D a * (a 1 / a 3)) * (a 1 / a 3) *
@@ -2536,7 +2536,7 @@ theorem exists_quadratic_approx_constants (K F : Type) [Field K] [IsAlgClosed K]
     rw [h1, hDegRatio, hL]; unfold ratioWeightedLambdaSquare; simp only [map_mul, map_pow]
   have hRatioNe : S.projectedUnitValuation (a 1 / a 3) ≠ 0 := hw0 (div_ne_zero (ha 1) (ha 3))
   have hM1 : S.projectedUnitValuation (a 1 / a 3) < 1 := hDegRatio ▸ hem
-  have hBaseProduct : secondaryBound D S.projectedUnitValuation S.δ0 a = normalizedBracketPairMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a := by
+  have hBaseProduct : secondaryBound D S.projectedUnitValuation S.δ0 a = twoPairBracketMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a := by
     have hc : primaryBoundSquared D S.projectedUnitValuation S.δ0 a ≤ (S.projectedUnitValuation 2 * (firstPairMaxRatio S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a) ^ 2) ^ 2 := by
       rw [hz2, ← hLamNeZero4, hDegRatio, hXEqBaseLattice]
       apply le_of_eq
@@ -2544,11 +2544,11 @@ theorem exists_quadratic_approx_constants (K F : Type) [Field K] [IsAlgClosed K]
       rw [show ratioWeightedLambdaSquare D a = 2 * (a 1 / a 3 * (lam D a * (a 1 / a 3))) ^ 2 by unfold ratioWeightedLambdaSquare; ring]
       simp only [map_mul, map_pow]
     simp only [secondaryBound, hc, ↓reduceIte]
-  have hnn : normalizedBracketPairMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := hBaseProduct ▸ hChartBound3
+  have hnn : twoPairBracketMax D S.projectedUnitValuation a * normalizedBracketSup D S.projectedUnitValuation a ≤ S.projectedUnitValuation 2 * X := hBaseProduct ▸ hChartBound3
   have hRatioValuesEq : S.projectedUnitValuation (a 0 / a 3) = S.projectedUnitValuation (a 1 / a 3) := by rw [map_div₀, map_div₀, hMaxNeZero2]
   have hq : S.projectedUnitValuation (derivativeBracket D a 0 1 / (a 0 * a 1)) ≤ S.projectedUnitValuation (4 * (a 1 / a 3) * lam D a) := by
-    have hpn : S.projectedUnitValuation (derivativeBracket D a 0 1) / supCoordValuation S.projectedUnitValuation a ^ 2 ≤ normalizedBracketPairMax D S.projectedUnitValuation a := by
-      unfold normalizedBracketPairMax; exact div_le_div_of_nonneg_right (le_max_left _ _) zero_le
+    have hpn : S.projectedUnitValuation (derivativeBracket D a 0 1) / supCoordValuation S.projectedUnitValuation a ^ 2 ≤ twoPairBracketMax D S.projectedUnitValuation a := by
+      unfold twoPairBracketMax; exact div_le_div_of_nonneg_right (le_max_left _ _) zero_le
     have h := (mul_le_mul_of_nonneg_right hpn zero_le).trans hnn
     have e1 : S.projectedUnitValuation (derivativeBracket D a 0 1) / supCoordValuation S.projectedUnitValuation a ^ 2 * normalizedBracketSup D S.projectedUnitValuation a =
         S.projectedUnitValuation (derivativeBracket D a 0 1 / (a 0 * a 1)) * S.projectedUnitValuation (a 1 / a 3 * ((a 1 / a 3) ^ 2 * lam D a)) := by

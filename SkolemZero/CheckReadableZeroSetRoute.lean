@@ -14,7 +14,7 @@ set_option maxHeartbeats 24000000 in
 run_cmd do
   let adapted := ``SkolemZeroTeaching.describeSkolemZerosFromArithmeticBounds
   let archived := ``skolem_computability_reduction
-  let bypass := ``recurrence_effective_with_columns
+  let bypass := ``skolem_zero_set_from_aux
   let required := [``SkolemZeroTeaching.shiftAfterDroppingZeroLastCoefficient,
     ``SkolemZeroTeaching.computePaddedRecurrenceTerms,
     ``SkolemZeroTeaching.computableZeroSetFromTailPeriodicity]

@@ -198,10 +198,10 @@ theorem normalized_minor_sup_orient_pairs (w : Valuation F Γ) (a : Fin 4 → F)
     rwa [swap_pairs_swap_pairs3] at this
 
 theorem within_pair_minor_sup_orient_pairs (w : Valuation F Γ) (a : Fin 4 → F) (s : Bool) :
-    normalizedBracketPairMax D w (swapPairsIf s a) = normalizedBracketPairMax D w a := by
+    twoPairBracketMax D w (swapPairsIf s a) = twoPairBracketMax D w a := by
   cases s
   · rfl
-  · rw [orient_pairs_true, normalizedBracketPairMax, normalizedBracketPairMax, coordinate_sup_swap_pairs, max_comm]; rfl
+  · rw [orient_pairs_true, twoPairBracketMax, twoPairBracketMax, coordinate_sup_swap_pairs, max_comm]; rfl
 
 theorem minor_le_normalized_bound_mul_sq (w : Valuation F Γ) (a : Fin 4 → F) (ha : ∀ i, a i ≠ 0) (i j : Fin 4) :
     w (derivativeBracket D a i j) ≤ normalizedBracketSup D w a * supCoordValuation w a ^ 2 := by
@@ -299,24 +299,24 @@ theorem valuation_two_pos2 (w : Valuation F Γ) (h2 : (2 : F) ≠ 0) : 0 < w 2 :
   zero_lt_iff.mpr ((Valuation.ne_zero_iff w).mpr h2)
 
 theorem normalized_minor_mul_le (w : Valuation F Γ) (a : Fin 4 → F) (ha : ∀ i, a i ≠ 0) (X : Γ) (h2 : (2 : F) ≠ 0)
-    (hnn : normalizedBracketPairMax D w a * normalizedBracketSup D w a ≤ w 2 * X) (i j : Fin 4) (g : F)
+    (hnn : twoPairBracketMax D w a * normalizedBracketSup D w a ≤ w 2 * X) (i j : Fin 4) (g : F)
     (hg : w g ≤ max (w (derivativeBracket D a 0 1)) (w (derivativeBracket D a 2 3))) :
     w (derivativeBracket D a i j) * w g / (w 2 * supCoordValuation w a ^ 4) ≤ X := by
   have hN : 0 < supCoordValuation w a := zero_lt_iff.mpr (coordinate_sup_ne_zero w a ha)
   have hN2 : 0 < supCoordValuation w a ^ 2 := pow_pos hN 2
   rw [div_le_iff₀ (mul_pos (valuation_two_pos2 w h2) (pow_pos hN 4))]
-  have hg' : w g ≤ normalizedBracketPairMax D w a * supCoordValuation w a ^ 2 := by
-    rw [normalizedBracketPairMax, div_mul_cancel₀ _ hN2.ne']; exact hg
-  calc w (derivativeBracket D a i j) * w g ≤ (normalizedBracketSup D w a * supCoordValuation w a ^ 2) * (normalizedBracketPairMax D w a * supCoordValuation w a ^ 2) :=
+  have hg' : w g ≤ twoPairBracketMax D w a * supCoordValuation w a ^ 2 := by
+    rw [twoPairBracketMax, div_mul_cancel₀ _ hN2.ne']; exact hg
+  calc w (derivativeBracket D a i j) * w g ≤ (normalizedBracketSup D w a * supCoordValuation w a ^ 2) * (twoPairBracketMax D w a * supCoordValuation w a ^ 2) :=
         mul_le_mul' (minor_le_normalized_bound_mul_sq w a ha i j) hg'
-    _ = (normalizedBracketPairMax D w a * normalizedBracketSup D w a) * supCoordValuation w a ^ 4 := by
+    _ = (twoPairBracketMax D w a * normalizedBracketSup D w a) * supCoordValuation w a ^ 4 := by
         rw [show supCoordValuation w a ^ 4 = supCoordValuation w a ^ 2 * supCoordValuation w a ^ 2 by rw [← pow_add]]
         simp only [mul_comm, mul_assoc, mul_left_comm]
     _ ≤ (w 2 * X) * supCoordValuation w a ^ 4 := mul_le_mul' hnn le_rfl
     _ = X * (w 2 * supCoordValuation w a ^ 4) := by simp only [mul_comm, mul_left_comm]
 
 theorem first_term_le_scaled_bound (w : Valuation F Γ) (a : Fin 4 → F) (ha : ∀ i, a i ≠ 0) (X : Γ) (h2 : (2 : F) ≠ 0)
-    (hnn : normalizedBracketPairMax D w a * normalizedBracketSup D w a ≤ w 2 * X) (hZeroOneEq2 : w (a 0) = w (a 1)) (hnA : supCoordValuation w a = w (a 3)) :
+    (hnn : twoPairBracketMax D w a * normalizedBracketSup D w a ≤ w 2 * X) (hZeroOneEq2 : w (a 0) = w (a 1)) (hnA : supCoordValuation w a = w (a 3)) :
     w (scaledFirstPairMinor D a) ≤ X * (w (a 1) / w (a 3)) := by
   have h1 := ha 1
   have h3 := ha 3
@@ -333,7 +333,7 @@ theorem first_term_le_scaled_bound (w : Valuation F Γ) (a : Fin 4 → F) (ha : 
   simpa only [map_div₀, map_mul, map_pow] using this
 
 theorem second_term_le_scaled_bound (w : Valuation F Γ) (a : Fin 4 → F) (ha : ∀ i, a i ≠ 0) (X : Γ) (h2 : (2 : F) ≠ 0)
-    (hnn : normalizedBracketPairMax D w a * normalizedBracketSup D w a ≤ w 2 * X) (h23 : w (a 2) = w (a 3)) (hnA : supCoordValuation w a = w (a 1)) :
+    (hnn : twoPairBracketMax D w a * normalizedBracketSup D w a ≤ w 2 * X) (h23 : w (a 2) = w (a 3)) (hnA : supCoordValuation w a = w (a 1)) :
     w (scaledSecondPairMinor D a) ≤ X * (w (a 3) / w (a 1)) := by
   have h1 := ha 1
   have h3 := ha 3
@@ -351,7 +351,7 @@ theorem second_term_le_scaled_bound (w : Valuation F Γ) (a : Fin 4 → F) (ha :
 
 theorem pair_term_bounds_of_controlled (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (X : Γ) (hX : X ≠ 0)
     (hMatched17 : NondegenerateSolution D a) (h2 : (2 : F) ≠ 0) (hMulLe33 : (8 : F) ≠ 0) (hz : AdmissiblePairBounds D w δ a X) (hn : LocalConfiguration w a)
-    (hnn : normalizedBracketPairMax D w a * normalizedBracketSup D w a ≤ w 2 * X) :
+    (hnn : twoPairBracketMax D w a * normalizedBracketSup D w a ≤ w 2 * X) :
     w (scaledFirstPairMinor D a) ≤ X ∧ w (scaledSecondPairMinor D a) ≤ X ∧ (w (a 1) < w (a 3) → w (scaledFirstPairMinor D a) < X) ∧
       (w (a 3) < w (a 1) → w (scaledSecondPairMinor D a) < X) := by
   have ha := hMatched17.ne
@@ -382,7 +382,7 @@ theorem pair_term_bounds_of_controlled (w : Valuation F Γ) (δ : F → F) (a : 
 
 theorem minor_product_le_of_small_bound (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (X : Γ) (hMatched17 : NondegenerateSolution D a)
     (hz : AdmissiblePairBounds D w δ a X) (hX : X ≤ w 2 * (pairMaxRatio w a * normalizedBracketSup D w a) ^ 2) :
-    normalizedBracketPairMax D w a * normalizedBracketSup D w a ≤ w 2 * X := by
+    twoPairBracketMax D w a * normalizedBracketSup D w a ≤ w 2 * X := by
   obtain ⟨s, hR, hz2, hN⟩ := hz
   have hem := admissible_ratio_eq_min_pair_ratio w δ a hMatched17.ne s hR
   rw [secondaryBound, if_pos, within_pair_minor_sup_orient_pairs, normalized_minor_sup_orient_pairs] at hN

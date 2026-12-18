@@ -48,7 +48,7 @@ end AffineFiberFiniteness
 theorem affine_fiber_finiteness : ChartRigidityStep := by
   intro G hSectionLaws2 hNormLe hF2 Φ P g hMod hS K L _ _ _ _ hTRpow
   have fib : ∀ φ ∈ {t : P.A →+* K | t g ≠ 0 ∧ ∃ ρ : P.B →+* L, IsGeneratingFiberMap t ρ},
-      ∃ F : Φ.ComponentValuation K, F.t = AffineFiberFiniteness.fieldPoint hSectionLaws2 Φ P φ ∧
+      ∃ F : Φ.SmoothFiber K, F.t = AffineFiberFiniteness.fieldPoint hSectionLaws2 Φ P φ ∧
         Nonempty (F.C.field ≃ₐ[K] L) := by
     rintro φ ⟨hg, ρ, hρ⟩
     obtain ⟨F, hF⟩ := hNormLe Φ K _ (hS _ (AffineFiberFiniteness.point_image_mem_basic_open_of_ne_zero hSectionLaws2 Φ P φ g hg))

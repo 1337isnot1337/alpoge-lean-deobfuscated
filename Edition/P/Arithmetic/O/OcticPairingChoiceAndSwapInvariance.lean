@@ -100,7 +100,7 @@ theorem admissible_valuation_dichotomy (D : Derivation K F F) (w : Valuation F �
     obtain ⟨h2, h3⟩ := both_eq_max_of_octic_diff_lt2 w hMaxHighEq hs'
     refine ⟨fun i => by fin_cases i <;> assumption, ?_⟩
     have hN2 : (0 : Γ) < supCoordValuation w b ^ 2 := pow_pos hN 2
-    rw [normalizedBracketPairMax, normalizedBracketSup, div_lt_div_iff_of_pos_right hN2, max_lt_iff] at hnn
+    rw [twoPairBracketMax, normalizedBracketSup, div_lt_div_iff_of_pos_right hN2, max_lt_iff] at hnn
     exact hnn
 
 end translation_gives_choice
@@ -536,7 +536,7 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem symbol_term_swap_difference_le (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F)
     (hNonzero : ∀ i, b i ≠ 0) (heq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) (hbe : octicDifference b ≠ 0)
     (h2 : (2 : F) ≠ 0) (hw : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hAllNorm : ∀ i, w (b i) = supCoordValuation w b) :
-    w (weightedSymbol D δ b - weightedSymbol D δ (swapPairs3 b)) ≤ max (normalizedOcticDifference w b * normalizedBracketSup D w b ^ 2) (normalizedBracketPairMax D w b * normalizedBracketSup D w b) := by
+    w (weightedSymbol D δ b - weightedSymbol D δ (swapPairs3 b)) ≤ max (normalizedOcticDifference w b * normalizedBracketSup D w b ^ 2) (twoPairBracketMax D w b * normalizedBracketSup D w b) := by
   have hN := coordinate_sup_pos w b hNonzero
   have hNormNe : supCoordValuation w b ≠ 0 := ne_of_gt hN
   have hg : octicDifference b / b 3 ^ 8 ≠ 0 := div_ne_zero hbe (pow_ne_zero _ (hNonzero 3))
@@ -554,8 +554,8 @@ theorem symbol_term_swap_difference_le (D : Derivation K F F) (w : Valuation F �
   have wl : w (lam D b) ≤ normalizedBracketSup D w b := by
     rw [lam, Valuation.map_div, map_mul, hAllNorm, hAllNorm, ← sq, normalizedBracketSup, div_le_div_iff_of_pos_right hN2]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (3, 1))
-  have wp : w (derivativeBracket D b 1 0 / (b 1 * b 3)) ≤ normalizedBracketPairMax D w b := by
-    rw [Valuation.map_div, map_mul, hAllNorm, hAllNorm, ← sq, normalizedBracketPairMax, div_le_div_iff_of_pos_right hN2,
+  have wp : w (derivativeBracket D b 1 0 / (b 1 * b 3)) ≤ twoPairBracketMax D w b := by
+    rw [Valuation.map_div, map_mul, hAllNorm, hAllNorm, ← sq, twoPairBracketMax, div_le_div_iff_of_pos_right hN2,
       minor_valuation_symm]
     exact le_max_left _ _
   have hTwoPos3 : (0 : Γ) < w 2 := (Valuation.pos_iff w).2 h2
@@ -572,9 +572,9 @@ theorem symbol_term_swap_difference_le (D : Derivation K F F) (w : Valuation F �
   · rw [Valuation.map_div, map_pow, hRatioOne, one_pow, div_one, map_mul, map_mul, map_mul, map_mul,
       map_pow, wr, one_pow, mul_one]
     have h42 : w 4 * w e2 ≤ 1 := mul_le_one' hFourLe18 (le_trans hRatioBound (le_of_lt hw))
-    calc w 4 * w e2 * w (lam D b) * w (derivativeBracket D b 1 0 / (b 1 * b 3)) ≤ 1 * normalizedBracketSup D w b * normalizedBracketPairMax D w b :=
+    calc w 4 * w e2 * w (lam D b) * w (derivativeBracket D b 1 0 / (b 1 * b 3)) ≤ 1 * normalizedBracketSup D w b * twoPairBracketMax D w b :=
           mul_le_mul' (mul_le_mul' h42 wl) wp
-      _ = normalizedBracketPairMax D w b * normalizedBracketSup D w b := by rw [one_mul, mul_comm]
+      _ = twoPairBracketMax D w b * normalizedBracketSup D w b := by rw [one_mul, mul_comm]
 
 end translation_gives_choice
 
@@ -613,8 +613,8 @@ theorem normalized_minor_sup_swap_pairs (D : Derivation K F F) (w : Valuation F 
   rw [t.2.2.2, coordinate_sup_swap_pairs]
 
 theorem within_pair_minor_sup_swap_pairs (D : Derivation K F F) (w : Valuation F Γ) (b : Fin 4 → F) :
-    normalizedBracketPairMax D w (swapPairs3 b) = normalizedBracketPairMax D w b := by
-  unfold normalizedBracketPairMax; rw [coordinate_sup_swap_pairs, max_comm]; rfl
+    twoPairBracketMax D w (swapPairs3 b) = twoPairBracketMax D w b := by
+  unfold twoPairBracketMax; rw [coordinate_sup_swap_pairs, max_comm]; rfl
 
 theorem normalized_unitB_swap_pairs (w : Valuation F Γ) (b : Fin 4 → F)
     (heq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) : normalizedOcticDifference w (swapPairs3 b) = normalizedOcticDifference w b := by
@@ -674,9 +674,9 @@ theorem bounds_eq_of_admissible_swap [CharZero F] (D : Derivation K F F) (w : Va
     rw [le_div_iff₀ (lt_of_lt_of_le hFourPos3 (le_max_right _ _)), mul_comm (normalizedBracketSup D w b ^ 4)]
     exact mul_le_of_le_one_right zero_le (max_le (le_of_lt hnb) hFourLe18)
   have hd : w (weightedSymbol D δ b - weightedSymbol D δ (swapPairs3 b)) ^ 2 ≤
-      max ((normalizedBracketPairMax D w b * normalizedBracketSup D w b) ^ 2) (octicPairingBoundTerm D w b) := by
+      max ((twoPairBracketMax D w b * normalizedBracketSup D w b) ^ 2) (octicPairingBoundTerm D w b) := by
     refine le_trans (pow_le_pow_left₀ zero_le close 2) ?_
-    rcases le_total (normalizedOcticDifference w b * normalizedBracketSup D w b ^ 2) (normalizedBracketPairMax D w b * normalizedBracketSup D w b) with h | h
+    rcases le_total (normalizedOcticDifference w b * normalizedBracketSup D w b ^ 2) (twoPairBracketMax D w b * normalizedBracketSup D w b) with h | h
     · rw [max_eq_right h]; exact le_max_left _ _
     · rw [max_eq_left h]; refine le_max_of_le_right (le_trans (le_of_eq ?_) hpos)
       rw [mul_pow, ← pow_mul]

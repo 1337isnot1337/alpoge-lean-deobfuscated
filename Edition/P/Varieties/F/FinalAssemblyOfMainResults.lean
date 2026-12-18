@@ -37,7 +37,7 @@ theorem abc_reduction_laws : AbcReductionSteps where
 
 theorem abc_conjecture_holds : ExplicitEstimateStatements :=
   have z := SmoothHypersurfaces2.explicit_bounds_of_ingredients
-  have s := log_descent_height_steps
+  have s := hyperbolicity_proof_steps
   have hBaseExpansion := s.baseConsequence z.base20
   have hMollify := s.convolve hBaseExpansion
   ⟨z, hBaseExpansion, s.independentInput2, s.intermediate_condition z.base20 z.pointwiseInput hMollify (s.auxiliary_consequence z.base20 (s.combined_auxiliary_condition z.base20

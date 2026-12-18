@@ -34,19 +34,19 @@ variable (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F)
 
 def supCoordValuation : Γ := Finset.univ.sup fun i => w (a i)
 def normalizedBracketSup : Γ := (Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2)) / supCoordValuation w a ^ 2
-def normalizedBracketPairMax : Γ := max (w (derivativeBracket D a 0 1)) (w (derivativeBracket D a 2 3)) / supCoordValuation w a ^ 2
+def twoPairBracketMax : Γ := max (w (derivativeBracket D a 0 1)) (w (derivativeBracket D a 2 3)) / supCoordValuation w a ^ 2
 def pairMaxRatio : Γ := min (max (w (a 0)) (w (a 1))) (max (w (a 2)) (w (a 3))) / supCoordValuation w a
 def normalizedDerivativeMinorSup : Γ := (Finset.univ.sup fun k => w (deletedRowDerivativeMinor D a (δ ∘ a) k)) / supCoordValuation w a ^ 3
 def symbolOrMinorSize : Γ :=
   if w (a 0 + a 1) < w (a 1) ∧ w (a 2 + a 3) < w (a 3) then w (normalizedPairSymbol D δ a) * supCoordValuation w a ^ 3
   else w (deletedRowDerivativeMinor D a (δ ∘ a) (if max (w (a 0)) (w (a 1)) < supCoordValuation w a then 2 else 0)) / supCoordValuation w a ^ 3
-def localValuationBound : Γ := max (max ((normalizedBracketSup D w a * normalizedBracketPairMax D w a) ^ 12)
+def localValuationBound : Γ := max (max ((normalizedBracketSup D w a * twoPairBracketMax D w a) ^ 12)
     ((w (sumLastTwoSeventhPowers a) / supCoordValuation w a ^ 7 * normalizedBracketSup D w a ^ 2) ^ 12 / pairMaxRatio w a ^ 59))
   (max (pairMaxRatio w a ^ 11 * normalizedBracketSup D w a ^ 10 * symbolOrMinorSize D w δ a ^ 14) (pairMaxRatio w a * symbolOrMinorSize D w δ a ^ 24))
 def pairingGrowth : Γ :=
-  if h : ∃ i, normalizedBracketPairMax D w (permutePairing i a) < normalizedBracketSup D w a then localValuationBound D w δ (permutePairing h.choose a)
+  if h : ∃ i, twoPairBracketMax D w (permutePairing i a) < normalizedBracketSup D w a then localValuationBound D w δ (permutePairing h.choose a)
   else max (normalizedBracketSup D w a) (normalizedDerivativeMinorSup D w δ a) ^ 24
-def normalizedBracketRatio : Γ := ((∏ i, normalizedBracketPairMax D w (permutePairing i a)) / normalizedBracketSup D w a) ^ 12
+def normalizedBracketRatio : Γ := ((∏ i, twoPairBracketMax D w (permutePairing i a)) / normalizedBracketSup D w a) ^ 12
 
 def base_proof : Set F := {g | (∃ i, g = a i) ∨ ∃ i j, g = a i + a j ∨ g = a i ^ 7 + a j ^ 7 ∨ g = derivativeBracket D a i j}
 def comparisonList : List F := List.ofFn a ++ List.ofFn (deletedRowDerivativeMinor D a (δ ∘ a)) ++

@@ -15,7 +15,7 @@ run_cmd do
   let env ← getEnv
   let sourceModule := `P.Roth.R.RecurrenceBoundFromRootCriterion
   let currentModule := `Notes.SkolemResiduePeriodicity.Proof
-  let original := ``ArithmeticCore.Roth2.Subspace2.recurrence_bound_of_root_criterion
+  let original := ``ArithmeticCore.Roth2.Subspace2.zeros_periodic_of_exp_poly_repr_and_residue_collapse
   let teaching := ``SkolemResiduePeriodicity.recurrenceZerosPeriodicOfRootCriterion
   let some sourceIndex := env.getModuleIdx? sourceModule
     | throwError "Missing the P.M50225 reading module"

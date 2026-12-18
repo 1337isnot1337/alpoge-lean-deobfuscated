@@ -194,7 +194,7 @@ include hD
 theorem wronskian_sup_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0 ≤ secondaryOrder (normalizedBracketSup D w b) :=
   order_nonneg_div_of_order_zero (order_nonneg_finset_sup _ _ fun _ => hw _ (minor_mem D hD (fun i => (hb i).1) _ _)) (valuation_order_pow_eq_zero5 (coordinate_sup_order_zero w hw hb) 2)
 
-theorem paired_wronskian_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0 ≤ secondaryOrder (normalizedBracketPairMax D w b) :=
+theorem paired_wronskian_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0 ≤ secondaryOrder (twoPairBracketMax D w b) :=
   order_nonneg_div_of_order_zero (order_nonneg_max (hw _ (minor_mem D hD (fun i => (hb i).1) _ _))
     (hw _ (minor_mem D hD (fun i => (hb i).1) _ _))) (valuation_order_pow_eq_zero5 (coordinate_sup_order_zero w hw hb) 2)
 

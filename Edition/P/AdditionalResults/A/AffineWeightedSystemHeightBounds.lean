@@ -13,7 +13,7 @@ namespace SupplementaryConsequences.C.PolynomialHeightBounds
 open MvPolynomial hiding funext
 open Module SupplementaryConditions.TraceForms
 open Matrix hiding map
-open ArithmeticBackground (Qbar FixedSlotDegreeForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open BoundContext (algebraicTupleLogHeight)
 noncomputable section
 

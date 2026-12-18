@@ -515,7 +515,7 @@ The first component comes from `block_propagation_reduction` ([`P.M54612 1187`](
 Fix a valuation $w$, an approximate derivation $\delta$ and $M=M_w(a)$. The following come from `ValuationComplexes` ([`P.M57097 15–32`](../Edition/P/Arithmetic/S/SeventhPowerDifferentialInvariants.lean#L21-L39)) and are shared with `OcticBounds`:
 
 * `f670928` `normalizedBracketSup` $=\sup_{i,j}w(B_{ij})/M^2$.
-* `o153732` `normalizedBracketPairMax` $=\max\bigl(w(B_{01}),w(B_{23})\bigr)/M^2$.
+* `o153732` `twoPairBracketMax` $=\max\bigl(w(B_{01}),w(B_{23})\bigr)/M^2$.
 * `v015178` `deletedRowDerivativeMinor D a b k` is the $3\times3$ determinant with rows $(a_i,\,D a_i,\,b_i)$ for $i\ne k$, in increasing order.
 
 The following come from `OcticBounds` ([`P.M58569 16–61`](../Edition/P/Arithmetic/O/OcticPairingAndValuationBounds.lean#L22-L67)):

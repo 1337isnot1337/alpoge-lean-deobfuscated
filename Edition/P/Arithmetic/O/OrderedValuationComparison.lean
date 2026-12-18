@@ -68,8 +68,8 @@ theorem ordered_valuation_comparison {K F : Type} [Field K] [Field F] [CharZero 
     rw [hem, normalizedBracketSup, div_pow, ← mul_div_assoc, div_mul_eq_mul_div, div_eq_mul_inv _ (supCoordValuation w b ^ 2),
       div_eq_mul_inv _ (supCoordValuation w b ^ 2)]
     exact mul_le_mul' this le_rfl
-  have hnn : ValuationComplexes.normalizedBracketPairMax D w b = max (OcticBounds.normalizedFirstMinor D w b) (w (derivativeBracket D b 2 3) / supCoordValuation w b ^ 2) := by
-    rw [ValuationComplexes.normalizedBracketPairMax, OcticBounds.normalizedFirstMinor, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, max_mul]
+  have hnn : ValuationComplexes.twoPairBracketMax D w b = max (OcticBounds.normalizedFirstMinor D w b) (w (derivativeBracket D b 2 3) / supCoordValuation w b ^ 2) := by
+    rw [ValuationComplexes.twoPairBracketMax, OcticBounds.normalizedFirstMinor, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, max_mul]
   have p0 := combinedGeneratorBound_holds K F D w δ b X h2 s hInvLtOne
   have hFourLeOne : w 4 ≤ 1 := by
     rw [show (4 : F) = 2 * 2 by norm_num, map_mul]; exact mul_le_one' h2.le h2.le

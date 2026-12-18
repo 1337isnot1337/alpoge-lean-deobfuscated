@@ -66,7 +66,7 @@ theorem power_smul5 {k K : Type} [Field k] [Field K] [Algebra k K] (m : ℕ) (a 
   simp
 
 theorem hasValueAt_rescaled_restriction (hPlaceResidue5 : PointEvaluationProperties) (hChartProps3 : RestrictionProperty) (SL : NodalLocalWeightProperties)
-    {Φ : NodalFamily2} {E : Type} [Field E] (φ : Φ.ComponentValuation E) (m : ℕ) (η : Φ.K) (η' : φ.C.field)
+    {Φ : NodalFamily2} {E : Type} [Field E] (φ : Φ.SmoothFiber E) (m : ℕ) (η : Φ.K) (η' : φ.C.field)
     (y : φ.C.X)
     (κ : φ.C.field) (hKappaNe11 : κ ≠ 0) (hκ : HasValueAt φ.q (Φ.c (φ.i y) / Φ.c (pointImage φ.q)) κ)
     (hη : HasValueAt φ.q (η / Φ.c (pointImage φ.q) ^ m) η')

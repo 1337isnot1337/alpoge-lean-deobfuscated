@@ -128,7 +128,7 @@ def UniformLogHeightDifferenceBound : Prop := ∀ (m k M : ℕ) (N : ℕ+), 0 < 
 
 def CellSystemExistence : Prop := ∀ (Φ : PointedFamily2) (ν ν' : ℕ) (s : Fin ν → Φ.K) (r : Fin ν' → Φ.K) (k : ℕ),
   IsAmple2 Φ.π Φ.chartRatio → IsPresentation2 Φ.chartRatio s r k → ∃ m > 0, ∃ (M : ℕ) (N : ℕ+), ∀ (E : Type) [Field E] [NumberField E]
-    (φ : Φ.ComponentValuation E) (x : φ.C.RationalPoint2) a b, φ.i x.centre2 ∉ Set.range Φ.z → IsImage2 (x.1 ≫ φ.i) s a →
+    (φ : Φ.SmoothFiber E) (x : φ.C.RationalPoint2) a b, φ.i x.centre2 ∉ Set.range Φ.z → IsImage2 (x.1 ≫ φ.i) s a →
       IsImage2 (x.1 ≫ φ.i) r b → HasNormalizedSystem x (φ.i ⁻¹' Set.range Φ.z) a b m k M N
 
 def ApproxImplication : Prop := CopyFamilyHypotheses → UniformBivariateRelationBound

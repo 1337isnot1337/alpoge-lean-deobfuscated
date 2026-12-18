@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences.C
 open MvPolynomial Module Matrix SupplementaryConditions.TraceForms
-open ArithmeticBackground (Qbar FixedSlotDegreeForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open BoundContext (algebraicTupleLogHeight)
 noncomputable section
 variable {f : ProjectiveSelfMap 2} {R n J m : ℕ} {ι : Fin 3 → AlgebraicForms 1} {q : AlgebraicForms 2} {A : Fin 2 → AlgebraicForms 2}

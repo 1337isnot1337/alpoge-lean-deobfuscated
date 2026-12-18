@@ -115,7 +115,7 @@ theorem minimum_pair_ratio_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : p
   show min (max (w (a 2)) (w (a 3))) (max (w (a 0)) (w (a 1))) / supCoordValuation w (swapPairs3 a) = _
   rw [coordinate_sup_swap_pairs, min_comm]; rfl
 
-theorem normalized_pair_minor_max_swap_pairs2 (w : Valuation F Γ) (a : Fin 4 → F) : normalizedBracketPairMax D w (swapPairs3 a) = normalizedBracketPairMax D w a := by
+theorem normalized_pair_minor_max_swap_pairs2 (w : Valuation F Γ) (a : Fin 4 → F) : twoPairBracketMax D w (swapPairs3 a) = twoPairBracketMax D w a := by
   show max (w (derivativeBracket D a 2 3)) (w (derivativeBracket D a 0 1)) / supCoordValuation w (swapPairs3 a) ^ 2 = _
   rw [coordinate_sup_swap_pairs, max_comm]; rfl
 
@@ -322,7 +322,7 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
     unfold normalizedBracketSup; rw [hq, hN, map_div₀, map_pow]
   obtain ⟨s, hR, hz, -⟩ := hDataZ
   have hInvariant : normalizedBracketSup D w (swapPairsIf s a) = normalizedBracketSup D w a ∧ normalizedOcticDifference w (swapPairsIf s a) = normalizedOcticDifference w a ∧
-      normalizedBracketPairMax D w (swapPairsIf s a) = normalizedBracketPairMax D w a ∧ firstPairMaxRatio w (swapPairsIf s a) = w (a 0 / a 2) := by
+      twoPairBracketMax D w (swapPairsIf s a) = twoPairBracketMax D w a ∧ firstPairMaxRatio w (swapPairsIf s a) = w (a 0 / a 2) := by
     cases s
     · exact ⟨rfl, rfl, rfl, hem⟩
     · refine ⟨normalized_minor_sup_swap_pairs _ _, normalized_octic_diff_swap_pairs2 _ heq, normalized_pair_minor_max_swap_pairs2 _ _, ?_⟩
@@ -334,7 +334,7 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
   obtain ⟨hs1, hsMid, hAuxBound3, hsAux⟩ := hInvariant
   unfold primaryBoundSquared at hz
   have hpos : octicPairingBoundTerm D w (swapPairsIf s a) ≤ X ^ 2 := hz ▸ le_max_of_le_left (le_max_right _ _)
-  have hSqLe : (normalizedBracketPairMax D w a * normalizedBracketSup D w a) ^ 2 ≤ X ^ 2 := by
+  have hSqLe : (twoPairBracketMax D w a * normalizedBracketSup D w a) ^ 2 ≤ X ^ 2 := by
     rw [← hs1, ← hAuxBound3]; exact hz ▸ le_max_of_le_left (le_max_left _ _)
   have h4 : w 4 < 1 := (valuation_four_eight_le_two hw).1.trans_lt hw
   obtain ⟨m, hm0, hmw, hmLt⟩ : ∃ m : F, m ≠ 0 ∧
@@ -409,17 +409,17 @@ theorem symbol_swap_error_lt_of_ordered_pairs [CharZero F] {w : Valuation F Γ} 
     have hp0 : 0 < w (derivativeBracket D a 0 1 / a 2 ^ 2) * w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) := by
       refine zero_lt_iff.mpr (mul_ne_zero ?_ ?_) <;> rw [map_div₀, map_pow] <;>
         exact div_ne_zero (by assumption) (pow_ne_zero _ (hwa 2))
-    have hnn : w (derivativeBracket D a 0 1 / a 2 ^ 2) ≤ normalizedBracketPairMax D w a := by
-      unfold normalizedBracketPairMax
+    have hnn : w (derivativeBracket D a 0 1 / a 2 ^ 2) ≤ twoPairBracketMax D w a := by
+      unfold twoPairBracketMax
       rw [hN, map_div₀, map_pow, div_eq_mul_inv, div_eq_mul_inv]
       exact mul_le_mul' (le_max_left _ _) le_rfl
-    have hProdLe14 : normalizedBracketPairMax D w a * normalizedBracketSup D w a ≤ X :=
+    have hProdLe14 : twoPairBracketMax D w a * normalizedBracketSup D w a ≤ X :=
       (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).mp hSqLe
     rw [key, map_mul, map_mul]
     calc w (derivativeBracket D a 0 1 / a 2 ^ 2) * w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) * _
         < w (derivativeBracket D a 0 1 / a 2 ^ 2) * w (derivativeBracket D a q.1 q.2 / a 2 ^ 2) :=
           mul_lt_of_lt_one_right hp0 hr
-      _ ≤ normalizedBracketPairMax D w a * normalizedBracketSup D w a := by rw [hep]; exact mul_le_mul' hnn le_rfl
+      _ ≤ twoPairBracketMax D w a * normalizedBracketSup D w a := by rw [hep]; exact mul_le_mul' hnn le_rfl
       _ ≤ X := hProdLe14
 
 theorem weighted_symbol_swap_sub_lt [CharZero F] {w : Valuation F Γ} {δ : F → F} {a : Fin 4 → F} {X : Γ}
