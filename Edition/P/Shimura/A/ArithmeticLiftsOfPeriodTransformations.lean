@@ -10,8 +10,8 @@ set_option linter.unusedSectionVars false
 noncomputable section
 namespace MixedShimura3.ProjectiveVarieties2
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S Kronecker
-open Siegel2 (SymplecticIndex IsInfinitesimallySymplectic MatrixFamily hcLe2 intToRat SubFamily FrobeniusData)
-open MixedShimura2 (toSubmodule2 scaledBoxBudget matrixBlock group_compatibility_of_lifts e3 IsPowerProductForm ReducedFourVertexData tau2 local_rules FixesLowVectors IsLowFixingSymplectic)
+open Siegel2 (SymplecticIndex IsInfinitesimallySymplectic MatrixFamily hcLe2 intToRat SubFamily EventuallyOnPositiveMultiples)
+open MixedShimura2 (toSubmodule2 scaledBoxBudget matrixBlock jacobiBlockMatrix e3 IsPowerProductForm ReducedFourVertexData tau2 local_rules FixesLowVectors IsLowFixingSymplectic)
 variable {n g r : ℕ} {D : ActionCompatibilityData n} {μ₀ μ μ' : Vec2 n ℂ} {B : MixedDatum g} {𝔲 : MixedShimura2.Sub r} (e : CoordinateRankEmbedding D μ₀ r B 𝔲)
 
 theorem main_of_finiteness_inputs {β δ} (h : ∀ x, ∃ y, e.ρ y * β = β * e.ρ x ∧ e.α *ᵥ y = δ *ᵥ e.α *ᵥ x) : ∃ γ, IsTranslationBound e β δ γ := by
@@ -22,7 +22,7 @@ theorem main_of_finiteness_inputs {β δ} (h : ∀ x, ∃ y, e.ρ y * β = β * 
       ((Pi.basisFun ℚ _).ext fun k => ?_) x⟩
   · simp only [Pi.basisFun_apply, toLin'_apply, ← mulVec_mulVec, c, q]
   · simp only [Pi.basisFun_apply, LinearMap.comp_apply, mulVecLin_apply, c]; exact p _
-theorem eventually_integral_of_translation_bound : FrobeniusData fun M => ∀ β β' δ γ, IsTranslationBound e β δ γ → β * β' = 1 → Support2 M (β - 1) → Support2 2⁻¹ β' → Support2 M (δ - 1) → Support2 1 γ := by
+theorem eventually_integral_of_translation_bound : EventuallyOnPositiveMultiples fun M => ∀ β β' δ γ, IsTranslationBound e β δ γ → β * β' = 1 → Support2 M (β - 1) → Support2 2⁻¹ β' → Support2 M (δ - 1) → Support2 1 γ := by
   obtain ⟨l, hl⟩ := (e.ρ.prod e.α.mulVecLin).exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.2 fun x y h => inj e (congrArg Prod.fst h) (congrArg Prod.snd h))
   obtain ⟨N, hN, h1⟩ := exists_pos_of_eventually_div (linear_preserves_congruence (f := fun X => of fun i (_ : Unit) => (l ∘ₗ .inl ℚ _ _) X i)
@@ -117,7 +117,7 @@ theorem block_posDef_and_intertwining (m : μ ∈ hermitianDomain2 D μ₀) {θ}
     · rw [← sq (N := ad B.D.L ℝ (hqMem3 ℝ e.α *ᵥ realScaledPeriod μ)) (matrix_ext_of_map_dual_eq fun φ => by rw [map_rat_matrix_mul, map_dual_mul_ratCast, S.functional_comp_ad_mulVec, S.functional_comp_ad_mulVec, dual_comp_ratCast_mulVec, (e.monoElt _).2.1]),
         alpha_real_scaled_period e m, ad_smul, smul_pow, smul_smul, twistMatrix]
       norm_num
-theorem exists_power_series_correction : FrobeniusData fun M => ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, ∀ (γ : SubFamily g) δ, PureShimura2.IsAut2 B.D.L B.D.y₀ δ → Siegel2.CongruentMod M γ.1 1 → sameValueAt M δ.1 1 →
+theorem eventually_lift_symplectic_and_translation_blocks : EventuallyOnPositiveMultiples fun M => ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, ∀ (γ : SubFamily g) δ, PureShimura2.IsAut2 B.D.L B.D.y₀ δ → Siegel2.CongruentMod M γ.1 1 → sameValueAt M δ.1 1 →
     hqMem3 ℝ (intToRat γ.1) * hcLe2 (tau2 (e.σ μ).1) = hcLe2 (tau2 (e.σ μ').1) * hqMem3 ℝ (intToRat γ.1) → (e.σ μ').2 = act2 δ (e.σ μ).2 → ∀ x,
       (∃ y, symplecticBlock e y = intToRat γ.1 * symplecticBlock e x * (intToRat γ.1)⁻¹ ∧ e.α *ᵥ y = castMap2 δ *ᵥ e.α *ᵥ x) ∧ intToRat γ.1 * translationBlock e x ∈ LinearMap.range (translationBlock e) := by
   obtain ⟨F, hF⟩ := exists_column_splitting e a
@@ -148,15 +148,15 @@ theorem exists_power_series_correction : FrobeniusData fun M => ∀ μ ∈ hermi
     linear_combination (norm := noncomm_ring) this * J (Fin g) ℚ + symplecticBlock e (u *ᵥ x) * J_squared (Fin g) ℚ
   · obtain ⟨u, hu⟩ := (hF.exists_intertwiner_iff_commutes a).2 fun i j => h' i j _ _ _ _ (rational_symplectic_mul_inv γ).1 p (int_cast_supported_on_one _) s' (neg_symplectic_mul_period_posDef e a m') (hF.column_section_commutes_period a h₀ m i j) (hF.column_section_commutes_period a h₀ m' i j) c
     exact ⟨u *ᵥ x, ((mul_translation_block_eq_iff e).2 fun j => by rw [mulVec_mulVec, hu, mulVec_mulVec]).symm⟩
-theorem grade_two_translation_lift {s} (h : s ∈ G D ℚ 2) : IsTranslationBound e (group_compatibility_of_lifts 1 0 (hOrderAux e s)) 1 (1 + ad D.L ℚ s) := by
+theorem grade_two_translation_lift {s} (h : s ∈ G D ℚ 2) : IsTranslationBound e (jacobiBlockMatrix 1 0 (hOrderAux e s)) 1 (1 + ad D.L ℚ s) := by
   refine ⟨by rw [Matrix.mul_add, (e.monoElt s).2.1, alpha_eq_zero_of_positive_grade e h, ad_zero]; simp, fun x => ?_⟩
   rw [add_mulVec, one_mulVec, ad_mul_vec_antisymm, ad_mulVec_of_grade_two (weight_zero_or_degree_one h₀) x h, ← neg_smul, map_add, map_smul, rho_eq_block_matrix e a h₀ x, complex_rho_grade_two_blocks e a h,
     ((a.l.hML2 g r).1 ℚ _ _ _ _ _ _ _ _ _).1, powAct a (one_mem _) _ _ _ _ _ (rho_block_decomposition e a x).2.1]
   simp [scaledBoxBudget]
-theorem dual_apply_sum_mul_eval : FrobeniusData fun M => ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, ∀ (β : SubFamily (g + r)) δ, FixesLowVectors β → PureShimura2.IsAut2 B.D.L B.D.y₀ δ →
+theorem dual_apply_sum_mul_eval : EventuallyOnPositiveMultiples fun M => ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, ∀ (β : SubFamily (g + r)) δ, FixesLowVectors β → PureShimura2.IsAut2 B.D.L B.D.y₀ δ →
     Siegel2.CongruentMod M (MixedShimura2.castBlock β.1) 1 → (∀ i j, (M : ℤ) ∣ β.1 (e3 g r (.inl i)) (.inr (Fin.natAdd g j))) → sameValueAt M δ.1 1 →
       e.σ μ' = (Siegel2.act2 β.1 (e.σ μ).1, act2 δ (e.σ μ).2) → ∃ γ, Support2 1 γ ∧ IsTranslationBound e (intToRat β.1) (castMap2 δ) γ := by
-  refine eventually_mono (eventually_and2 (eventually_and2 (exists_power_series_correction e a h₀) (eventually_integral_of_translation_bound e)) (Q := (2 ∣ ·)) ⟨2, two_pos, fun _ _ h => h⟩)
+  refine eventually_mono (eventually_and2 (eventually_and2 (eventually_lift_symplectic_and_translation_blocks e a h₀) (eventually_integral_of_translation_bound e)) (Q := (2 ∣ ·)) ⟨2, two_pos, fun _ _ h => h⟩)
     ?_
   rintro M - ⟨⟨h, h'⟩, k, hk⟩ μ m μ' m' β δ p d c1 c2 hCompat w
   obtain ⟨-, γ, b, c, e1, e2⟩ := (a.l.hOptimalInput g r).2.2.1 β p
@@ -191,28 +191,28 @@ theorem dual_apply_sum_mul_eval : FrobeniusData fun M => ∀ μ ∈ hermitianDom
   rw [← (blocks_of_graded_projections e a z).2.2] at hz
   have hZSpec := rho_inv_mul_rho (D := D) z
   generalize BinaryPolynomial2 D ℚ *ᵥ z = z at hz hZSpec
-  obtain ⟨u, hu⟩ := main_of_finiteness_inputs e (β := group_compatibility_of_lifts (intToRat γ.1) b 0) (δ := castMap2 δ) fun x => by
+  obtain ⟨u, hu⟩ := main_of_finiteness_inputs e (β := jacobiBlockMatrix (intToRat γ.1) b 0) (δ := castMap2 δ) fun x => by
     obtain ⟨⟨y, hYSpec, y2⟩, hSubmoduleMem⟩ := h x
     obtain ⟨v, hVEq⟩ := add_mem (sub_mem hSubmoduleMem (r1 y _ hBMemRange)) (Submodule.smul_mem _ (-slotDegree D ℚ x) hBMemRange)
     obtain ⟨t, ht⟩ := sub_mem (add_mem (LinearMap.mem_range_self _ x) (r2 _ hBMemRange _ hSubmoduleMem)) (Submodule.smul_mem _ (2 : ℚ)⁻¹ (r2 _ hBMemRange _ (r1 y _ hBMemRange)))
     obtain ⟨u, u1, hUSpec⟩ := mk e a (-slotDegree D ℚ x) y v t
     exact ⟨u, by rw [rho_eq_block_matrix e a h₀ x, powAct a s _ _ _ _ _ (rho_block_decomposition e a x).2.1, u1, hVEq, ht, hYSpec, smul_zero, add_zero], hUSpec.trans y2⟩
-  have e3 : group_compatibility_of_lifts 1 0 (hOrderAux e z) * group_compatibility_of_lifts (intToRat γ.1) b 0 = intToRat β.1 := by
+  have e3 : jacobiBlockMatrix 1 0 (hOrderAux e z) * jacobiBlockMatrix (intToRat γ.1) b 0 = intToRat β.1 := by
     rw [(((a.l.hOptimalInput g r).1 ℚ).2.2 1 (one_mem _) _ _).2.1, e2, hz]; simp [scaledBoxBudget]
-  have hDiffHalfBound : Support2 2⁻¹ (group_compatibility_of_lifts 1 (0 : IsPowerProductForm g r ℚ) (hOrderAux e z) - 1) :=
+  have hDiffHalfBound : Support2 2⁻¹ (jacobiBlockMatrix 1 (0 : IsPowerProductForm g r ℚ) (hOrderAux e z) - 1) :=
     block_transform_sub_one_supported (by simpa using supportedOn_zero) supportedOn_zero (by simpa using supportedOn_zero) (by simpa [hz] using hc.scaleChain 2⁻¹)
   have hAdOneBound : Support2 1 (ad D.L ℚ z) := by
     have := e.localShiftPoint z hZSpec fun i j => by
       obtain ⟨k, hk⟩ := hDiffHalfBound i j
-      rw [complex_rho_grade_two_blocks e a hZSpec, show toSubmodule2 0 0 0 (hOrderAux e z) i j = (group_compatibility_of_lifts 1 (0 : IsPowerProductForm g r ℚ) (hOrderAux e z) - 1) i j by
+      rw [complex_rho_grade_two_blocks e a hZSpec, show toSubmodule2 0 0 0 (hOrderAux e z) i j = (jacobiBlockMatrix 1 (0 : IsPowerProductForm g r ℚ) (hOrderAux e z) - 1) i j by
         obtain ⟨i, rfl⟩ := (MixedShimura2.e3 g r).surjective i
         obtain ⟨j, rfl⟩ := (MixedShimura2.e3 g r).surjective j
-        rcases i with i | i | i <;> rcases j with j | j | j <;> simp [group_compatibility_of_lifts, toSubmodule2, matrixBlock, one_apply], ← hk]
+        rcases i with i | i | i <;> rcases j with j | j | j <;> simp [jacobiBlockMatrix, toSubmodule2, matrixBlock, one_apply], ← hk]
       simp [mul_left_comm]
     intro i j
     simp only [ad, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
     exact sum_mem fun k _ => ⟨(z k).num * D.L.c k i j, by simp [Rat.coe_int_num_of_den_eq_one (this k)]⟩
-  refine ⟨_, (one_supported_on_one.add hAdOneBound).realSquareMatrix (h' _ (intToRat β⁻¹.1 * group_compatibility_of_lifts 1 0 (hOrderAux e z)) _ _ hu (mul_eq_one_comm.1 (by rw [mul_assoc, e3, (rational_symplectic_mul_inv β).2]))
+  refine ⟨_, (one_supported_on_one.add hAdOneBound).realSquareMatrix (h' _ (intToRat β⁻¹.1 * jacobiBlockMatrix 1 0 (hOrderAux e z)) _ _ hu (mul_eq_one_comm.1 (by rw [mul_assoc, e3, (rational_symplectic_mul_inv β).2]))
     (block_transform_sub_one_supported (supportedOn_sub_one_of_dvd (e1 ▸ c1)) hb ((hb.translateWitt.realSquareMatrix symplectic_form_supported_one).realSquareMatrix (int_cast_supported_on_one _)) (supportedOn_zero.sub2 ((((hb.translateWitt.realSquareMatrix symplectic_form_supported_one).mul hb).scaleChain _).mono k ?_)))
     ((int_cast_supported_on_one _).mul_of_left_integral ?_) (supportedOn_sub_one_of_dvd hCompat)), by simpa [e3] using (grade_two_translation_lift e a h₀ hZSpec).mul hu⟩
   · rw [hk]; push_cast; ring

@@ -49,7 +49,7 @@ theorem over_induced_place (m : FunctionFieldMorphism k F k' E) (Q : Place2 k' E
 theorem exists_transcendental_unique_zero (P : Place2 k F) : ∃ t : F, Transcendental k t ∧ ∀ R : Place2 k F, 0 < R.ord2 t ↔ R = P := by
   obtain ⟨t, ht, -⟩ := hasGraphSizeBound.ex (k := k) (F := F)
   obtain ⟨n, a, b, ha, hb, -, rfl⟩ := exists_div_of_single_pole_functions P t
-  obtain ⟨s, s1, s2⟩ : ∃ s ∈ combinedStageValue (n • point2 P), Transcendental k s := by
+  obtain ⟨s, s1, s2⟩ : ∃ s ∈ riemannRochSpace (n • point2 P), Transcendental k s := by
     by_contra! c
     exact ht ((div_eq_mul_inv a b).symm ▸ (not_not.1 (c a ha)).mul (not_not.1 (c b hb)).inv)
   have i : Transcendental k s⁻¹ := fun h => s2 (IsAlgebraic.inv_iff.1 h)
@@ -206,7 +206,7 @@ theorem FunctionFieldMorphism.pull_apply (m : FunctionFieldMorphism k F k' E) (D
     simp [Finsupp.single_apply, eq_comm, mul_comm]
 
 theorem FunctionFieldMorphism.map_mem_riemann_roch_pull_iff (m : FunctionFieldMorphism k F k' E) (D : Divisor3 k F) (f : F) :
-    m.φ f ∈ combinedStageValue (m.pull D) ↔ f ∈ combinedStageValue D := by
+    m.φ f ∈ riemannRochSpace (m.pull D) ↔ f ∈ riemannRochSpace D := by
   rcases eq_or_ne f 0 with rfl | hfNeZero3
   · simp
   simp only [mem_riemann_roch_iff_neg_le_order hfNeZero3, mem_riemann_roch_iff_neg_le_order ((map_ne_zero m.φ).2 hfNeZero3), m.pull_apply, m.order_map, ← mul_neg,

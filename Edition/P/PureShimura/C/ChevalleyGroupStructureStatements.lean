@@ -125,7 +125,7 @@ def UniformResiduesBelowDepth (D : Datum2) (r M : ℕ) : Set (SquareMatrix D.n �
 def invariantSubspaceClosed : Prop := ∀ (D : Datum2) (M : ℕ) (K : Type) [Field K] [CharZero K], 0 < M →
   (∀ a, (∀ y ∈ D.X, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat a = 0) → a = 0) → ∀ W : Submodule K (Vec2 D.n K),
     (∀ γ ∈ D.level2 M, ∀ a ∈ W, γ.1.map (Int.cast : ℤ → K) *ᵥ a ∈ W) → ∀ b, ∀ a ∈ W, ad D.L K b *ᵥ a ∈ W
-def ua_mem_univ : Prop := everyAtom fun H c _ => ∀ (D : Datum2) (r : ℕ) [Fact r.Prime] P, c < r → IsEquivariantEmbedding H D (r := r) P →
+def PadicQuadraticAdjointApproximation : Prop := everyAtom fun H c _ => ∀ (D : Datum2) (r : ℕ) [Fact r.Prime] P, c < r → IsEquivariantEmbedding H D (r := r) P →
   (∀ a, (∀ y ∈ D.X, ad D.L ℝ y *ᵥ countable_algebraicClosure_rat a = 0) → a = 0) → ∀ M, 0 < M → M.Coprime r → ∀ i, H.wt i ≠ 0 → ∀ (a : ℚ_[r]) (ε : ℝ),
     0 < ε → ∃ α ∈ UniformResiduesBelowDepth D r M, ∀ j j', ‖(α j j' : ℚ_[r]) - (1 + a • ad D.L ℚ_[r] (Pᵀ i) +
       (a ^ 2 / 2) • ad D.L ℚ_[r] (Pᵀ i) ^ 2 : SquareMatrix D.n ℚ_[r]) j j'‖ < ε
@@ -142,7 +142,7 @@ def SpecialPointNilpotentVanishing : Prop := ∀ n (L : LieLattice2 n), ∀ J �
     (∃ j, Odd ((v ᵥ* A) j)) → (∀ i, e i ∈ E) → (∀ j, monoElt L ℂ (monoElt L ℂ (P'.e j) (P'.f j)) e = (v ᵥ* A) j • e) →
     ∀ a : Vec2 n ℚ, (fun i => (a i : ℂ)) ∈ Submodule.span ℂ {z | ∃ σ : ℂ ≃+* ℂ, z = σ ∘ e ∨ z = σ ∘ monoElt L ℂ e (star e)} →
       IsNilpotent (ad L ℚ a) → a = 0
-def finitenessImplication : Prop := invariantSubspaceClosed → BoundedSeminormKernelGenerators → GramDeterminantAndGenerationBounds → ua_mem_univ
+def finitenessImplication : Prop := invariantSubspaceClosed → BoundedSeminormKernelGenerators → GramDeterminantAndGenerationBounds → PadicQuadraticAdjointApproximation
 def ExpApproxFromInputs : Prop := invariantSubspaceClosed → GramDeterminantAndGenerationBounds → Lie.Comparison2 → CongruenceApproxOfExp
 
 end PureShimura2.FiniteGrowthAlgebra

@@ -37,7 +37,7 @@ private lemma eval_at_generators_surjective (x : ι → K) : Function.Surjective
   exact ⟨h, Subtype.ext ((coe_eval_at_generators x h).trans hh)⟩
 
 private lemma val_aeval_adjoin [Algebra k ℂ] (x : ι → K) (φ : ComplexPoint (Algebra.adjoin k (range x))) (h : MvPolynomial ι k) :
-    φ.val (MvPolynomial.aeval x h) = MvPolynomial.aeval (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion x φ) h := by
+    φ.val (MvPolynomial.aeval x h) = MvPolynomial.aeval (ComplexPoint.evalFamily x φ) h := by
   have hm : MvPolynomial.aeval x h ∈ Algebra.adjoin k (range x) := by
     rw [← coe_eval_at_generators]; exact (aevalToAdjoin x h).2
   rw [val_eq_apply_of_mem3 φ hm]
@@ -66,7 +66,7 @@ theorem closed_embedding_and_range_of_adjoin : CharacterSpaceClosedEmbedding := 
     by_cases hs : s ∈ Algebra.adjoin k (range x)
     · simp only [G, hs, ite_true]; exact continuous_aeval_complex _
     · simp only [G, hs, ite_false]; exact continuous_const
-  have hChartEval : ∀ φ : ComplexPoint (Algebra.adjoin k (range x)), G (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion x φ) = fun s => φ.val s := by
+  have hChartEval : ∀ φ : ComplexPoint (Algebra.adjoin k (range x)), G (ComplexPoint.evalFamily x φ) = fun s => φ.val s := by
     intro φ; funext s
     by_cases hs : s ∈ Algebra.adjoin k (range x)
     · simp only [G, hs, ite_true]
@@ -78,16 +78,16 @@ theorem closed_embedding_and_range_of_adjoin : CharacterSpaceClosedEmbedding := 
     · simp only [G, hs, ite_false]; exact (val_zero_of_not_mem φ hs).symm
   have hind : Topology.IsInducing (fun φ : ComplexPoint (Algebra.adjoin k (range x)) => fun s => φ.val s) :=
     ⟨rfl⟩
-  have hcont : Continuous (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion x : ComplexPoint (Algebra.adjoin k (range x)) → ι → ℂ) :=
+  have hcont : Continuous (ComplexPoint.evalFamily x : ComplexPoint (Algebra.adjoin k (range x)) → ι → ℂ) :=
     continuous_pi fun i => (continuous_apply (x i)).comp hind.continuous
-  have hinj : Function.Injective (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion x : ComplexPoint (Algebra.adjoin k (range x)) → ι → ℂ) := by
+  have hinj : Function.Injective (ComplexPoint.evalFamily x : ComplexPoint (Algebra.adjoin k (range x)) → ι → ℂ) := by
     intro φ ψ e
     have hWitness := congrArg G e
     rw [hChartEval, hChartEval] at hWitness
     refine AlgHom.ext fun y => ?_
     have := congrFun hWitness y
     rwa [val_eq_apply_of_mem3 φ y.2, val_eq_apply_of_mem3 ψ y.2] at this
-  have hrange : range (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion x : ComplexPoint (Algebra.adjoin k (range x)) → ι → ℂ) =
+  have hrange : range (ComplexPoint.evalFamily x : ComplexPoint (Algebra.adjoin k (range x)) → ι → ℂ) =
       {v | ∀ h : MvPolynomial ι k, MvPolynomial.aeval x h = 0 → MvPolynomial.aeval v h = 0} := by
     ext v
     constructor
@@ -106,11 +106,11 @@ theorem closed_embedding_and_range_of_adjoin : CharacterSpaceClosedEmbedding := 
       have hx : (⟨x i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ : Algebra.adjoin k (range x)) =
           aevalToAdjoin x (MvPolynomial.X i) := by
         rw [aevalToAdjoin, MvPolynomial.aeval_X]
-      simp only [ComplexPoint.mul_vec_eq_of_cm_fixed_torsion]
+      simp only [ComplexPoint.evalFamily]
       rw [val_eq_apply_of_mem3 φ (Algebra.subset_adjoin ⟨i, rfl⟩), hx]
       simp only [φ, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, Ideal.quotientKerAlgEquivOfSurjective_symm_apply, Ideal.Quotient.liftₐ_apply]
       exact MvPolynomial.aeval_X v i
-  have hclosed : IsClosed (range (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion x : ComplexPoint (Algebra.adjoin k (range x)) → ι → ℂ)) := by
+  have hclosed : IsClosed (range (ComplexPoint.evalFamily x : ComplexPoint (Algebra.adjoin k (range x)) → ι → ℂ)) := by
     rw [hrange]
     have : {v : ι → ℂ | ∀ h : MvPolynomial ι k, MvPolynomial.aeval x h = 0 → MvPolynomial.aeval v h = 0} =
         ⋂ h : MvPolynomial ι k, ⋂ _ : MvPolynomial.aeval x h = 0, {v | MvPolynomial.aeval v h = 0} := by
@@ -118,9 +118,9 @@ theorem closed_embedding_and_range_of_adjoin : CharacterSpaceClosedEmbedding := 
     rw [this]
     exact isClosed_iInter fun h => isClosed_iInter fun _ =>
       isClosed_eq (continuous_aeval_complex h) continuous_const
-  have hEvalInducing : Topology.IsInducing (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion x : ComplexPoint (Algebra.adjoin k (range x)) → ι → ℂ) :=
+  have hEvalInducing : Topology.IsInducing (ComplexPoint.evalFamily x : ComplexPoint (Algebra.adjoin k (range x)) → ι → ℂ) :=
     Topology.IsInducing.of_comp hcont hG (by
-      have : G ∘ ComplexPoint.mul_vec_eq_of_cm_fixed_torsion x = fun φ : ComplexPoint (Algebra.adjoin k (range x)) => fun s => φ.val s :=
+      have : G ∘ ComplexPoint.evalFamily x = fun φ : ComplexPoint (Algebra.adjoin k (range x)) => fun s => φ.val s :=
         funext hChartEval
       rw [this]; exact hind)
   exact ⟨⟨⟨hEvalInducing, hinj⟩, hclosed⟩, hrange⟩

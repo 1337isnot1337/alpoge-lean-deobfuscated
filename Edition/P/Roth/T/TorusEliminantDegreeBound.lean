@@ -1,6 +1,8 @@
 /- Reading edition
-Combines degree estimates for recursive monomial reduction, matrix entries and
-determinants to bound the degree of the torus elimination polynomial.
+Combines coefficient-degree estimates for recursive monomial reduction,
+reduction-matrix entries, characteristic-matrix entries and determinants to
+bound the natDegree of the torus elimination polynomial. This assumes each
+coefficient polynomial has natDegree at most E.
 -/
 
 import P.Roth.T.TorusMinimumEliminationPolynomial

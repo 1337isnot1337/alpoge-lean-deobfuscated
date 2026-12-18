@@ -2,7 +2,7 @@ import P.AbelianHeights.C.ComplexIntegralWithThreeSingularities
 import Notes.ComplexOuterKernelIntegrability.Proof
 import Lean
 
-open ArithmeticCore.AbelianHeights2.ArtinSchreier
+open ArithmeticCore.AbelianHeights2.Semiabelian2
 open ComplexOuterKernelIntegrability
 
 set_option smartUnfolding false in
@@ -18,7 +18,7 @@ open Lean Elab Command
 
 private def auditDependencies (target : Name) (required : List Name) : CommandElabM Unit := do
   let env ← getEnv
-  let oldNamespace := `ArithmeticCore.AbelianHeights2.ArtinSchreier
+  let oldNamespace := `ArithmeticCore.AbelianHeights2.Semiabelian2
   let mut seen : NameSet := {}
   let mut reached : NameSet := {}
   let mut pending : Array Name := #[target]

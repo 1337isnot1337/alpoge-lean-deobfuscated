@@ -10,8 +10,8 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura3.LocalUniformization
 open Matrix Complex PureShimura2 Filter Topology MixedDatum MixedShimura3.L
-open Siegel2 (CoordinateFamily Orthogonal2 hcLe2)
-open Siegel2.AnalyticUniformization (sym projective_chart_result_of_embedding symLinear sym_unsym_of_transpose_eq unsym_sym upperHalf ackermannBound2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional hcLe2)
+open Siegel2.AnalyticUniformization (sym upperTriangularCoords symLinear sym_unsym_of_transpose_eq unsym_sym upperHalf ackermannBound2)
 open MixedShimura2 (co local_rules tau2 lowerUnit traceOrthogonalCenter hSignSq siegelBlockMatrices)
 open MixedShimura2.AnalyticUniformization (nonvanishingLocus ratioCoords2 ratio_coords_invariant_of_relation)
 variable {g r M : ℕ} {B : MixedDatum g} {κ : Type} [Fintype κ] {θ : Vec2 B.D.n ℝ → κ → ℂ} {W : Set (B.P r)} {G : FunctionalTranscendence.ActionDatum} {Φ : FunctionalTranscendence.Point3 G → B.P r}
@@ -51,12 +51,12 @@ structure Loc (c₀ : MixedShimura2.PreservesUpper g r M × κ) (𝒰 : Finset (
   hAnalytic2 : ∀ v ∈ G.X, (∀ k, AnalyticAt ℂ (fun v => co M (Φ v).1 k) v) ∧ ∀ i, AnalyticAt ℂ (fun v => θ (Φ v).2 i) v
   zariski_closure_is_submonoid : U.Ω.Nonempty → ∃ P, FunctionalTranscendence.IsDefiningPrime U P
   conn : IsPreconnected U.Ω
-  sep : ∀ v ∈ U.Ω, ∀ v' ∈ U.Ω, U.x v = U.x v' → Φ v' ∈ relfinrank_bounds_of_orbit_card M {Φ v}
+  sep : ∀ v ∈ U.Ω, ∀ v' ∈ U.Ω, U.x v = U.x v' → Φ v' ∈ levelOrbit M {Φ v}
   discBound : ∀ β, FunctionalTranscendence.IsAdmissibleCurve2 U β → (scaleFactor6 (ex intStep) fun u => (MixedShimura2.inducedMap (Φ (β u)).1, permutationTags (Φ (β u)).2)) ∧
     (∀ i j, (fun u => (Real.exp |(hSignSq (Φ (β u)).1 i j).im| : ℂ)) ∈ ex intStep) ∧
     (fun u => (co M (Φ (β u)).1 c₀.1)⁻¹) ∈ ex intStep ∧ (fun u => (θ (Φ (β u)).2 c₀.2)⁻¹) ∈ ex intStep
-theorem proportional_of_mem_orbit {𝒯 blockFamily2} (y : LieAndAnalyticInputs) (blockSumEmbedding : MixedShimura2.ThetaFamilyStructure g r M 𝒯) (b : B.D.Base M θ blockFamily2) {z z' : B.P r} (m : z ∈ B.X r) (h : z' ∈ relfinrank_bounds_of_orbit_card M {z}) :
-    Orthogonal2 (stateAt (co M) θ z) (stateAt (co M) θ z') ∧ Orthogonal2 (stateAt (co M) θ z') (stateAt (co M) θ z) := by
+theorem proportional_of_mem_orbit {𝒯 blockFamily2} (y : LieAndAnalyticInputs) (blockSumEmbedding : MixedShimura2.ThetaFamilyStructure g r M 𝒯) (b : B.D.Base M θ blockFamily2) {z z' : B.P r} (m : z ∈ B.X r) (h : z' ∈ levelOrbit M {z}) :
+    NonzeroScalarProportional (stateAt (co M) θ z) (stateAt (co M) θ z') ∧ NonzeroScalarProportional (stateAt (co M) θ z') (stateAt (co M) θ z) := by
   obtain ⟨γ, u, δ, v, _, rfl, rfl⟩ := h
   obtain ⟨s, s0, e⟩ := ((blockSumEmbedding.mem γ).1 u).2 _ m.1
   obtain ⟨t, t0, e'⟩ := (b.sep _ m.2 _ ((((y.lv _ M).1 δ).1 v).1.2.le ⟨_, m.2, rfl⟩)).2 ⟨δ, v, rfl⟩
@@ -64,7 +64,7 @@ theorem proportional_of_mem_orbit {𝒯 blockFamily2} (y : LieAndAnalyticInputs)
     simp only [stateAt, e, e', Pi.smul_apply, smul_eq_mul] <;> field_simp
 theorem exists_local_uniformization_at_point (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) (anchor : AnalyticUniformizationInputs) (M0 : 0 < M) {c packing baseLevel4 𝒯} (hRelation3 : MixedShimura2.Good g M c packing) (b : B.D.Base M θ baseLevel4)
     (normExponent : Siegel2.F.ImportedModel (B.X r) (stateAt (co M) θ) 𝒯) {p} (hpMem11 : p ∈ B.X r) : ∃ c₀ 𝒰, c₀ ∈ 𝒰 ∧ p ∈ nonvanishingLocus (B.X r) (stateAt (co M) θ) 𝒰 ∧
-      ∀ W G Φ π, LocalUniformizationData M W G Φ π → Siegel2.F.Subvariety2 (B.X r) (Siegel2.F.coordForm (stateAt (co M) θ)) (relfinrank_bounds_of_orbit_card M W) → ∃ U, Loc θ Φ c₀ 𝒰 U := by
+      ∀ W G Φ π, LocalUniformizationData M W G Φ π → Siegel2.F.Subvariety2 (B.X r) (Siegel2.F.coordForm (stateAt (co M) θ)) (levelOrbit M W) → ∃ U, Loc θ Φ c₀ 𝒰 U := by
   classical
   have blockSumEmbedding := a.b.hMLeB2 g r M c packing hRelation3
   obtain ⟨c₀, n₀⟩ := Function.ne_iff.1 (normExponent.ne p hpMem11)
@@ -79,7 +79,7 @@ theorem exists_local_uniformization_at_point (a : OptimalSubvarietyInputs) (y : 
     simp only [nonvanishingLocus, Set.mem_ofPred, Finset.prod_ne_zero_iff, Finset.mem_product, stateAt, mul_ne_zero_iff]
     exact ⟨fun m => ⟨⟨m.1.1, fun k i => (m.2 (k, c₀.2) ⟨i, c2⟩).1⟩, m.1.2, fun k i => (m.2 (c₀.1, k) ⟨c1, i⟩).2⟩,
       fun m => ⟨⟨m.1.1, m.2.1⟩, fun k i => ⟨m.1.2 _ i.1, m.2.2 _ i.2⟩⟩⟩
-  have hOptimalWitness : MixedShimura2.AnalyticUniformization.ContainsSpecialLinear2 packing supportFirst := ⟨(blockSumEmbedding.off _ hpMem11.1).1.imp fun T i => ⟨i.1, fun k j => (u₁ _).2 (Finset.prod_ne_zero_iff.1 i.2 k j)⟩,
+  have hOptimalWitness : MixedShimura2.AnalyticUniformization.CoversThetaIndices packing supportFirst := ⟨(blockSumEmbedding.off _ hpMem11.1).1.imp fun T i => ⟨i.1, fun k j => (u₁ _).2 (Finset.prod_ne_zero_iff.1 i.2 k j)⟩,
     fun o => ((blockSumEmbedding.off _ hpMem11.1).2 o).imp fun k => (u₁ _).2⟩
   obtain ⟨U₁, i₁, mu, -⟩ := (anchor.hom_isSaturated_mono g r M c packing hRelation3).2 _ hOptimalWitness _ c1
   obtain ⟨C, hC⟩ := y.chartBound_scale B.D
@@ -92,14 +92,14 @@ theorem exists_local_uniformization_at_point (a : OptimalSubvarietyInputs) (y : 
   obtain ⟨L₁, L₂, R, s⟩ := split (r := r) C
   have e1 := fun v m => sym_unsym_of_transpose_eq (X v m).1.1
   have e2 := fun v m => C.bij.2 _ (X v m).2
-  have a1 : ∀ v ∈ G.X, AnalyticAt ℂ (fun v => projective_chart_result_of_embedding (Φ v).1) v ∧ AnalyticAt ℂ (fun v => C.cd (Φ v).2) v := fun v m =>
+  have a1 : ∀ v ∈ G.X, AnalyticAt ℂ (fun v => upperTriangularCoords (Φ v).1) v ∧ AnalyticAt ℂ (fun v => C.cd (Φ v).2) v := fun v m =>
     ⟨((L₁.analyticAt _).comp (h.hAnalytic2 v m).1).congr ((G.op.eventually_mem m).mono fun v m => (s _ (X v m)).1),
       ((L₂.analyticAt _).comp (h.hAnalytic2 v m).1).congr ((G.op.eventually_mem m).mono fun v m => (s _ (X v m)).2.1)⟩
   have hAnalytic2 : ∀ v ∈ G.X, (∀ k, AnalyticAt ℂ (fun v => co M (Φ v).1 k) v) ∧ ∀ i, AnalyticAt ℂ (fun v => θ (Φ v).2 i) v := fun v m => by
     obtain ⟨-, -, 𝓗, H, -, -, H', -⟩ := a.hMax2 g r
     obtain ⟨repr2, -, -, -, H''⟩ := y.mod B.D C
     exact ⟨fun k => ((((H _).1 (H' M k)).1 _ ((e1 v m).symm.subst (motive := (· ∈ siegelBlockMatrices g r)) (X v m).1)).comp
-      (f := fun v => projective_chart_result_of_embedding (Φ v).1) (a1 v m).1).congr ((G.op.eventually_mem m).mono fun v m => congrArg (co M · k) (e1 v m)), fun i =>
+      (f := fun v => upperTriangularCoords (Φ v).1) (a1 v m).1).congr ((G.op.eventually_mem m).mono fun v m => congrArg (co M · k) (e1 v m)), fun i =>
       (((H'' _).1 (b.holomorphic i).1 _ (e2 v m).1).comp (f := fun v => C.cd (Φ v).2) (a1 v m).2).congr
         ((G.op.eventually_mem m).mono fun v m => congrArg (θ · i) (e2 v m).2.1)⟩
   have a2 : ∀ k, ∀ v ∈ G.X, AnalyticAt ℂ (fun v => stateAt (co M) θ (Φ v) k) v := fun k v m => ((hAnalytic2 v m).1 k.1).mul ((hAnalytic2 v m).2 k.2)
@@ -112,7 +112,7 @@ theorem exists_local_uniformization_at_point (a : OptimalSubvarietyInputs) (y : 
   have n := fun v (m : v ∈ Ω) => Finset.prod_ne_zero_iff.1 m.2.2 _ c0
   have hAnalyticOn : AnalyticOnNhd ℂ (fun v => ratioCoords2 (stateAt (co M) θ) c₀ 𝒰 (Φ v)) Ω := fun v m => analyticAt_pi_iff.2 (Option.rec
     (((a2 _ v m.1).pow _).div (a3 v m.1) m.2.2) fun k => (a2 k v m.1).div (a2 _ v m.1) (n v m))
-  have f1 : ∀ v ∈ Ω, projective_chart_result_of_embedding (Φ v).1 ∈ U₁.Ω ∧ U₁.x (projective_chart_result_of_embedding (Φ v).1) = fun o => MvPolynomial.eval (ratioCoords2 (stateAt (co M) θ) c₀ 𝒰 (Φ v)) (Q₁ o) :=
+  have f1 : ∀ v ∈ Ω, upperTriangularCoords (Φ v).1 ∈ U₁.Ω ∧ U₁.x (upperTriangularCoords (Φ v).1) = fun o => MvPolynomial.eval (ratioCoords2 (stateAt (co M) θ) c₀ 𝒰 (Φ v)) (Q₁ o) :=
     fun v m => by
       simp only [i₁.2.1, i₁.2.2, Set.mem_preimage, e1 v m.1]
       exact ⟨((om _).1 m.2).1, q₁ _ _ _ _ _ _ _ (θ (Φ v).2 c₀.2) c1 (fun _ => rfl) m.2.2⟩
@@ -183,15 +183,15 @@ theorem exists_local_uniformization_at_point (a : OptimalSubvarietyInputs) (y : 
     exact ⟨γ, u, δ, w, _, rfl, Prod.ext e e'⟩
   case rightAnalytic =>
     obtain ⟨hAnalytic, hMapsTo, t, hIndexCardLe⟩ := xl
-    have d1 : AnalyticOnNhd ℂ (fun u => projective_chart_result_of_embedding (Φ (β u)).1) upperHalf := fun u m => (a1 _ (hMapsTo m).1).1.comp (hAnalytic u m)
+    have d1 : AnalyticOnNhd ℂ (fun u => upperTriangularCoords (Φ (β u)).1) upperHalf := fun u m => (a1 _ (hMapsTo m).1).1.comp (hAnalytic u m)
     obtain ⟨t', -, hTSpec⟩ := norm_mem_iff_coords_mem.2 fun o => eval_mem_of_variables_mem (norm_mem_iff_coords_mem.1 (mem_exp_growth_of_bound (A := upperHalf) fun u m _ =>
       ((norm_real _).trans (norm_norm _)).trans_le (hIndexCardLe u m))) (Q₁ o)
-    have xl : MixedShimura2.AnalyticUniformization.IsAdmissibleCurve2 U₁ fun u => projective_chart_result_of_embedding (Φ (β u)).1 := ⟨d1, fun u m => (f1 _ (hMapsTo m)).1, t', fun u m =>
+    have xl : MixedShimura2.AnalyticUniformization.IsAdmissibleCurve2 U₁ fun u => upperTriangularCoords (Φ (β u)).1 := ⟨d1, fun u m => (f1 _ (hMapsTo m)).1, t', fun u m =>
       (f1 _ (hMapsTo m)).2 ▸ ((norm_real _).trans (norm_norm _)).symm.trans_le (hTSpec u m m)⟩
     obtain ⟨t1, -, s1⟩ := anchor.discBound g r _ U₁ mu _ xl
     obtain ⟨𝓜, -, s2, hMSpec, -⟩ := anchor.hAdmissible42 g r M c packing hRelation3 _ hOptimalWitness _ c1 U₁ i₁ mu
     have e3 := fun u (m : u ∈ upperHalf) => sym_unsym_of_transpose_eq (A := tau2 (Φ (β u)).1) (hMapsTo m).2.1.1.2.1
-    obtain ⟨t2, hT2Spec⟩ := anchor.analyticLift g (fun u => projective_chart_result_of_embedding (tau2 (Φ (β u)).1)) (fun u m => analyticAt_pi_iff.2 fun p => analyticAt_pi_iff.1
+    obtain ⟨t2, hT2Spec⟩ := anchor.analyticLift g (fun u => upperTriangularCoords (tau2 (Φ (β u)).1)) (fun u m => analyticAt_pi_iff.2 fun p => analyticAt_pi_iff.1
       ((h.hAnalytic2 _ (hMapsTo m).1).1.comp (hAnalytic u m)) (Sum.inl (_, _))) fun u m => (e3 u m).symm.subst (motive := (· ∈ Siegel2.siegelProof g)) (hMapsTo m).2.1.1.2
     obtain ⟨hProjFirst, k, hProjLast⟩ := y.exists_scalar_of_commute B.D (fun u => (Φ (β u)).2) (fun u m => (hMapsTo m).2.1.2) fun u m => analyticAt_pi_iff.2 fun i =>
       analyticAt_pi_iff.1 ((h.hAnalytic2 _ (hMapsTo m).1).1.comp (hAnalytic u m)) (Sum.inr i)

@@ -1,7 +1,7 @@
 /- Reading edition
-Develops symmetric power and polynomial multiplication matrices, identifies evaluation
-kernels with shift images, and relates projective coordinates to matrix actions and
-Frobenius iterates.
+Proves symmetric power, coordinate chart and Frobenius identities on the projective line.
+For invertible matrices with pairwise independent first rows, the stacked jet map is onto
+and its kernel is the image of multiplication by the product of powers of the row forms.
 -/
 
 module
@@ -48,13 +48,13 @@ theorem det_chartMatrix (s : OnePoint K) : (chartMatrix s).det = 1 := by
   cases s <;> simp [chartMatrix]
 theorem pointToModel_ne_zero (s : OnePoint K) : point2 s ≠ 0 := by
   cases s <;> simp [point2]
-theorem kernelVector_chartMatrix_eq_or_neg (s : OnePoint K) : kernelVector (chartMatrix s) = point2 s ∨
-    kernelVector (chartMatrix s) = -point2 s := by
-  cases s <;> simp [chartMatrix, kernelVector, point2]
+theorem kernelVector_chartMatrix_eq_or_neg (s : OnePoint K) : firstRowKernelVector (chartMatrix s) = point2 s ∨
+    firstRowKernelVector (chartMatrix s) = -point2 s := by
+  cases s <;> simp [chartMatrix, firstRowKernelVector, point2]
 theorem chart_first_coord_eq_zero_iff (v s : OnePoint K) :
     chartMatrix v 0 0 * (point2 s).1 + chartMatrix v 0 1 * (point2 s).2 = 0 ↔ v = s := by
   cases v <;> cases s <;> simp [chartMatrix, point2, add_neg_eq_zero, eq_comm]
-theorem exists_point_of_nested_bound {p : K × K} (hp : p ≠ 0) : ∃ (s : OnePoint K) (c : K), c ≠ 0 ∧ p = c • point2 s := by
+theorem exists_eq_smul_point {p : K × K} (hp : p ≠ 0) : ∃ (s : OnePoint K) (c : K), c ≠ 0 ∧ p = c • point2 s := by
   obtain ⟨a, b⟩ := p
   rcases eq_or_ne b 0 with rfl | hb
   · exact ⟨OnePoint.infty, a, fun h => hp (by simp [h]), by simp [point2]⟩
@@ -88,7 +88,7 @@ theorem comap_evalRow_bot_eq_map_shiftMatrix {p : K × K} (hp : p ≠ 0) (e : �
     SubmoduleModel.Sub.comap2 (M := M.toSubmoduleModel) (evalRow p (e + 1)) ⊥ = SubmoduleModel.Sub.map (shiftMatrix p.2 (-p.1) e) ⊤ := by
   have h₀ : evalRow p (e + 1) * shiftMatrix p.2 (-p.1) e = 0 := by
     ext u j
-    have h := PolynomialAction2.mem_and_val_mul p (natDegree_linear_le (a := p.2) (b := -p.1)) ((natDegree_X_pow_le j).trans
+    have h := PolynomialAction2.val_mul p (natDegree_linear_le (a := p.2) (b := -p.1)) ((natDegree_X_pow_le j).trans
       (Nat.le_sub_one_of_lt j.2))
     rw [show 1 + (e - 1) = e by have := j.2; omega, PolynomialAction2.val_eq_sum_coeff p 1, PolynomialAction2.val_eq_sum_coeff p e] at h
     rw [shiftMatrix_eq_multMatrix]
@@ -130,25 +130,25 @@ theorem distinct_chart_jet_matrix {k : ℕ} (g : Fin k → Matrix (Fin 2) (Fin 2
 
 namespace FrobeniusData
 variable (Λ : FrobeniusData K)
-theorem up_down2 (f : ℕ) (s : OnePoint K) : Λ.up f (Λ.exists_root_of_pow_eq f s) = s := by
+theorem up_down2 (f : ℕ) (s : OnePoint K) : Λ.up f (Λ.down f s) = s := by
   cases s with
   | infty => rfl
   | coe a => exact congrArg _ (Function.LeftInverse.iterate Λ.φ.apply_symm_apply f a)
-theorem down_up2 (f : ℕ) (s : OnePoint K) : Λ.exists_root_of_pow_eq f (Λ.up f s) = s := by
+theorem down_up2 (f : ℕ) (s : OnePoint K) : Λ.down f (Λ.up f s) = s := by
   cases s with
   | infty => rfl
   | coe a => exact congrArg _ (Function.LeftInverse.iterate Λ.φ.symm_apply_apply f a)
-@[simp] theorem down_zero (s : OnePoint K) : Λ.exists_root_of_pow_eq 0 s = s := by
+@[simp] theorem down_zero (s : OnePoint K) : Λ.down 0 s = s := by
   cases s <;> rfl
-@[simp] theorem one_down (f : ℕ) (s : OnePoint K) : (one2 K).exists_root_of_pow_eq f s = s := by
+@[simp] theorem one_down (f : ℕ) (s : OnePoint K) : (one2 K).down f s = s := by
   cases s with
   | infty => rfl
   | coe a => exact congrArg _ (Function.iterate_fixed rfl f)
-theorem up_one_down_succ (f : ℕ) (s : OnePoint K) : Λ.up 1 (Λ.exists_root_of_pow_eq (f + 1) s) = Λ.exists_root_of_pow_eq f s := by
+theorem up_one_down_succ (f : ℕ) (s : OnePoint K) : Λ.up 1 (Λ.down (f + 1) s) = Λ.down f s := by
   cases s with
   | infty => rfl
   | coe a => exact congrArg _ ((congrArg Λ.φ (Function.iterate_succ_apply' _ f a)).trans (Λ.φ.apply_symm_apply _))
-theorem down_up_comm (f e : ℕ) (s : OnePoint K) : Λ.exists_root_of_pow_eq f (Λ.up e s) = Λ.up e (Λ.exists_root_of_pow_eq f s) := by
+theorem down_up_comm (f e : ℕ) (s : OnePoint K) : Λ.down f (Λ.up e s) = Λ.up e (Λ.down f s) := by
   cases s with
   | infty => rfl
   | coe a =>

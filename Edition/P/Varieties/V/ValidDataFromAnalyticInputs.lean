@@ -12,7 +12,7 @@ open MvPolynomial MeasureTheory Filter Topology Matrix
 namespace ProjectiveVarieties2.OperatorModel
 open nuProps
 
-theorem valid_data_of_analytic_inputs : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.hasLogSupport_of_eventuallyEq_of_le J D.ϑ D.ν := fun o σ J J' _ _ D ok p U G G' P hMemU y hy s hs => by
+theorem valid_data_of_analytic_inputs : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.IteratedDerivativeNormBound J D.ϑ D.ν := fun o σ J J' _ _ D ok p U G G' P hMemU y hy s hs => by
   obtain ⟨pj, -, hLift53⟩ := ok (G' y) (o.holomorphicCharts _ _ _ _ _ _ J' U G' hMemU.top y hy)
   have pa := hMemU.patch y hy
   obtain ⟨hLift53, mp, pf⟩ := hLift53 (G y) (P y) pa
@@ -32,7 +32,7 @@ theorem valid_data_of_analytic_inputs : AnalyticInputs → forallValidData fun _
   obtain ⟨β, hβ⟩ := (pa.periodPoints2 ℂ _ _ on.self_of_nhds).1
   obtain ⟨a1, a2⟩ := (o.chartTransform2 σ J J' (G y) (G' y) (P y) _ _ pa pj).2.2 q (c x) β hAnalytic hβ
   have ev : ∀ i, ∀ᶠ z in 𝓝 (c x), On2 (gen (G y)) (RingHom.id ℂ) ((P y).point2 (RingHom.id ℂ) β (q z) i) ∧ (P y).point2 (RingHom.id ℂ) β (q z) i (σ.l β i) = 1 := fun i => by
-    obtain ⟨A, b, -⟩ := shiftDerivation hAnalytic.differentiableAt ((P y).h β)
+    obtain ⟨A, b, -⟩ := exists_hasFDerivAt_eval_comp hAnalytic.differentiableAt ((P y).h β)
     filter_upwards [on, b.continuousAt.eventually_ne hβ] with z a b
     refine ⟨((pa.periodPoints2 ℂ _ _ a).2 β b).1 i, ?_⟩
     rw [PatchPolynomials.point2, ((pa.hom β).2.2 i).1]

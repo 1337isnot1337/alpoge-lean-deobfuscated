@@ -11,25 +11,25 @@ set_option exponentiation.threshold 999
 set_option synthInstance.maxHeartbeats 80000
 set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
-local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instLinearApproach {Sₜ SourceSpace} {IndexType2 : Type} {weightFn4 : IndexType2 → ℝ} {n : IndexType2 → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => delta% PureShimura2.hPowDiv2.U.e2 (n idx9)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => PureShimura2.hPowDiv2.U.e2 (n idx9)) SourceSpace := instApprox
-local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instWeightedApproach {Sₜ SourceSpace} {IndexType2 : Type} {weightFn4 : IndexType2 → ℝ} {n : IndexType2 → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => delta% PureShimura2.hPowDiv2.U.hIdem4 (n idx9)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => PureShimura2.hPowDiv2.U.hIdem4 (n idx9)) SourceSpace := instApprox
-local instance PureShimuraBounds2.WeightedTensor.e2BlockApproach {Sₜ SourceSpace} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.hPowDiv2.U.e2 n)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.hPowDiv2.U.e2 n)) SourceSpace := instApprox
-local instance PureShimuraBounds2.WeightedTensor.expTwoPiIBlockApproach {Sₜ SourceSpace} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.hPowDiv2.U.hIdem4 n)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.hPowDiv2.U.hIdem4 n)) SourceSpace := instApprox
+local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instLinearApproach {Sₜ SourceSpace} {IndexType2 : Type} {weightFn4 : IndexType2 → ℝ} {n : IndexType2 → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => delta% PureShimura2.SubdataAndModularForms.U.e2 (n idx9)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => PureShimura2.SubdataAndModularForms.U.e2 (n idx9)) SourceSpace := instApprox
+local instance (priority := 500) PureShimuraBounds2.WeightedTensor.instWeightedApproach {Sₜ SourceSpace} {IndexType2 : Type} {weightFn4 : IndexType2 → ℝ} {n : IndexType2 → ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => delta% PureShimura2.SubdataAndModularForms.U.hIdem4 (n idx9)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.EndomorphismLevelData weightFn4 fun idx9 => PureShimura2.SubdataAndModularForms.U.hIdem4 (n idx9)) SourceSpace := instApprox
+local instance PureShimuraBounds2.WeightedTensor.e2BlockApproach {Sₜ SourceSpace} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.SubdataAndModularForms.U.e2 n)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.SubdataAndModularForms.U.e2 n)) SourceSpace := instApprox
+local instance PureShimuraBounds2.WeightedTensor.expTwoPiIBlockApproach {Sₜ SourceSpace} {n : ℕ} [instApprox : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (delta% PureShimura2.SubdataAndModularForms.U.hIdem4 n)) SourceSpace] : PureShimuraBounds2.WeightedTensor.Control Sₜ (PureShimuraBounds2.WeightedTensor.Condition (PureShimura2.SubdataAndModularForms.U.hIdem4 n)) SourceSpace := instApprox
 set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.EntrywiseAnalyticAt.G.I
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.U Filter Topology
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.U Filter Topology
 open W (FrameworkConditions norm2 isIrreducibleDatum)
 open NormedSpace (exp)
-open N.hBound6 (killingBilin twistTerm expAdLinear)
-open scoped N.hBound6
+open N.NilpotentOrbitDegeneration (killingBilin twistTerm expAdLinear)
+open scoped N.NilpotentOrbitDegeneration
 open Complex hiding exp
 open P (base_point_mem_domain)
 open H (dist_sq_le_of_segment blockMinGram_pos isAut_of_mem_congruence)
 variable {D : Datum2} {γ : IntGL D.n}
-theorem exists_bounded_weight_form (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (nu : NumericalDomainBounds) (hKernel7 : IntegralKernelBasisBounds) (hDescent6 : CellEigenstructureBounds) (scaleChain : poincareSeriesConvergence) (n : ℕ) : PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition n) (PureShimuraBounds2.WeightedTensor.affineLineGrading 11) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition n) (PureShimuraBounds2.WeightedTensor.affineLineGrading 11) PureShimuraBounds2.WeightedTensor.Condition fun (k : ℕ) => 0 < k ∧ ∀ D : Datum2, D.n ≤ n → isIrreducibleDatum D →
-    ∃ Φ : ℕ → Vec2 D.n ℝ → ℝ, ∀ T M y x h, CellAssignment D T 1 y x h → 3 ∣ M → T ^ c ≤ M → ∃ E, D.hFLe3 M k E ∧
-      1 ≤ 2 * (norm2 D k E y * √(hPowDiv2.rho2 D y x ^ k)) ∧ ∀ u ∈ D.X, ‖E u‖ ≤ Φ T u := by
+theorem exists_bounded_weight_form (inner_frame_apply_eq_matrix_sum : ModularFunctionBounds.BoundedThetaSetupExists) (nu : NumericalDomainBounds) (hKernel7 : IntegralKernelBasisBounds) (hDescent6 : CellEigenstructureBounds) (scaleChain : poincareSeriesConvergence) (n : ℕ) : PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition n) (PureShimuraBounds2.WeightedTensor.affineLineGrading 11) PureShimuraBounds2.WeightedTensor.Condition fun (c : ℕ) => PureShimuraBounds2.WeightedTensor.ExponentVector (PureShimuraBounds2.WeightedTensor.Condition n) (PureShimuraBounds2.WeightedTensor.affineLineGrading 11) PureShimuraBounds2.WeightedTensor.Condition fun (k : ℕ) => 0 < k ∧ ∀ D : Datum2, D.n ≤ n → isIrreducibleDatum D →
+    ∃ Φ : ℕ → Vec2 D.n ℝ → ℝ, ∀ T M y x h, CellAssignment D T 1 y x h → 3 ∣ M → T ^ c ≤ M → ∃ E, D.IsAutomorphicForm M k E ∧
+      1 ≤ 2 * (norm2 D k E y * √(SubdataAndModularForms.rho2 D y x ^ k)) ∧ ∀ u ∈ D.X, ‖E u‖ ≤ Φ T u := by
   obtain ⟨c₁, -, hDescent6⟩ := hDescent6 n
   obtain ⟨ν, hν⟩ : ∃ ν, ν = (n + 1) ^ n := ⟨_, rfl⟩
   try have hHeightEq5 := PureShimuraBounds2.WeightedTensor.FieldInequalityAt.eq hν
@@ -51,7 +51,7 @@ theorem exists_bounded_weight_form (inner_frame_apply_eq_matrix_sum : hDivMulLe.
   have t := K.2.1
   obtain ⟨s, τ, κ, Y, hScaleSpec, hCoordSpec, t1, t2⟩ := H.uniform_genus_bound_of_auxiliaries hx S.pt.2.2.1
   obtain ⟨b, hB, hBSpec⟩ := (hDescent6 D l T 1 y x h s τ κ one_pos S hScaleSpec).2.2.1
-  obtain ⟨p1, p2⟩ := admissible_of_choice one_pos S hScaleSpec
+  obtain ⟨p1, p2⟩ := mem_traceOrthogonalCenter_and_ad_mem one_pos S hScaleSpec
   obtain ⟨g, N, hNBound, g1, g2, hRest11⟩ := change_support_weight_bound cayley_param_bijection lie_domain_chart_structure H.idealUnit dist_sq_le_of_segment D b x _ hB
   have N2 := hNBound.trans l
   have hFunCardLeNu : Fintype.card (Fin N → Fin D.n) ≤ ν := by
@@ -83,10 +83,10 @@ theorem exists_bounded_weight_form (inner_frame_apply_eq_matrix_sum : hDivMulLe.
     q.elim fun _ q => pt u mu F 1 _ _ γ ia (form_basis_eq_one q.1 q.2.1) (tensor_power_entry_bound (hCZeroBound u mu).1.2.1 N2 (entriesBounded_frame_mul (hCZeroBound u mu).1 q.2.1)) (by positivity)
       (by rw [← tensorPow_mul2, ← mul_assoc, q.1, one_mul])
   have T1 : (1 : ℝ) ≤ T := by linarith
-  obtain ⟨ι, γ, i₁, hGammaAux, invGamma, hTrace, hGammaBounds⟩ := tensorEval dist_sq_le_of_segment scaleChain M (k := 2 * m) (left_independent_input_proof _ hProdCardLeNuSq (fun _ _ => hInjective _ _ 1) (r := 2 * (1 * n * 2 + c₀))
+  obtain ⟨ι, γ, i₁, hGammaAux, invGamma, hTrace, hGammaBounds⟩ := tensorEval dist_sq_le_of_segment scaleChain M (k := 2 * m) (degreeBoundCondition_of_intMatrix_entriesBounded _ hProdCardLeNuSq (fun _ _ => hInjective _ _ 1) (r := 2 * (1 * n * 2 + c₀))
     (one_le_mul_of_one_le_of_one_le (one_le_pow₀ (n := a) T1) (one_le_pow₀ (n := 1 * n * 2 + c₀) C1)) fun u mu => ⟨_, by
       have hNu := (nu D l u mu _ base_point_mem_domain).2.2.1
-      rw [hPowDiv2.rho2, A.point_map_basepoint_one dist_sq_le_of_segment mu, block_min_gram_base_point dist_sq_le_of_segment, norm_one, one_pow, div_one, mul_one] at hNu
+      rw [SubdataAndModularForms.rho2, A.point_map_basepoint_one dist_sq_le_of_segment mu, block_min_gram_base_point dist_sq_le_of_segment, norm_one, one_pow, div_one, mul_one] at hNu
       refine (div_le_iff₀ (blockMinGram_pos mu)).2 ((le_mul_of_one_le_right (by positivity) (hNu.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀
         (add_nonneg zero_le_one ((domainPairMatrix_eq_quadForm _ _).ge.trans' ((height_bound_of_offdiag base_point_mem_domain).nonneg8 _))) (hCZeroBound u mu).2 _) (blockMinGram_pos mu).le))).trans_eq ?_)
       generalize 1 + ‖u‖ = s
@@ -152,9 +152,9 @@ theorem exists_bounded_weight_form (inner_frame_apply_eq_matrix_sum : hDivMulLe.
   have hApply := hermitianDomain2 (hZeta _ _ _ _ · · · hProdCardLeNuSq (hInj P)) t (hGammaBounds y hy).2.of_norm (fun i => ⟨(sp i).1, fun p => ⟨(sp i).2 p.1 p.2,
     (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 (congrFun (congrFun ((cg i₁).trans (cg i).symm) p.1) p.2)⟩⟩) (hInj P) k2 hExponentProductLeM
       (by exact_mod_cast hParam)
-  have hRatioNonneg : 0 ≤ hPowDiv2.rho2 D y x := div_nonneg (mul_pos gy (blockMinGram_pos hx)).le (sq_nonneg _)
+  have hRatioNonneg : 0 ≤ SubdataAndModularForms.rho2 D y x := div_nonneg (mul_pos gy (blockMinGram_pos hx)).le (sq_nonneg _)
   have hNormSqPos : 0 < ‖D.idx5 g y‖ ^ 2 := k1_2 ▸ mul_pos (pow_pos (Real.exp_pos χ) 2) gy
-  rw [norm2, mul_comm 2 m, pow_mul (blockMinGram D y), pow_mul (hPowDiv2.rho2 D y x), Real.sqrt_sq (pow_nonneg gy.le _), Real.sqrt_sq (pow_nonneg hRatioNonneg _), mul_assoc,
+  rw [norm2, mul_comm 2 m, pow_mul (blockMinGram D y), pow_mul (SubdataAndModularForms.rho2 D y x), Real.sqrt_sq (pow_nonneg gy.le _), Real.sqrt_sq (pow_nonneg hRatioNonneg _), mul_assoc,
     ← mul_pow, ← mul_assoc, mul_comm m 2]
   refine le_trans ?_ (mul_le_mul hApply (pow_le_pow_left₀ hNormSqPos.le (upperRay hB hCoordSpec t1 t2 g1 g2) m)
     (pow_nonneg hNormSqPos.le _) ((norm_nonneg _).trans hApply))

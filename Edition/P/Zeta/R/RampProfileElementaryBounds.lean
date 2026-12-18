@@ -1,7 +1,17 @@
 /- Reading edition
-Collects elementary positivity, monotonicity, vanishing and upper-bound-by-one facts for
-the ramp profile value and its nonnegative real truncation, along with unfolding lemmas
-for the ramp grid profiles.
+Proves elementary bounds for the tent expression in `foldedMin_le` and
+`abs_tent_sub_le_mul_sub`, positivity of `scaledHeight2 h` and `gridRightEndpoint`,
+positivity of `shiftedLevelCount β r` when `1 ≤ r`, and nonnegativity of
+`segmentOffset β r` under `ParameterSet`. For `rampProfileValue`, it proves
+monotonicity in the coupled arguments `b` and `r * b`, an upper bound of `1` when
+`0 ≤ b` and `b ≤ 1`, nonnegativity under the stated conditions, and vanishing at `0`
+when `0 < μ`. It also proves the corresponding `Real.toNNReal` facts and unfolding
+equations for `rampGridProfile` and `scaledSegmentWeights`. Note `hWeightNonneg8`,
+`hExpEqPow2`, and `hProdLe15` each bind different facts in different proofs. The
+theorem names `peakCenter_pos`, `upperEdge_pos`, and `liftedProfile_apply` refer to
+`scaledHeight2 h`, `gridRightEndpoint h η k`, and `scaledSegmentWeights`. Those
+synonyms are not defined in this file. The names `segment_value_mono2` and
+`segment_value_le_one2` are shared with another module, so their suffixes stay.
 -/
 
 module
@@ -75,20 +85,20 @@ theorem segment_value_le_one2 (hh : 0 < h) (hr : 1 ≤ r) (l : ℕ) (μ : ℝ) {
   have ha := peakCenter_pos hh
   have hD : 0 < 3 * scaledHeight2 h * (shiftedLevelCount β r : ℝ) := mul_pos (mul_pos (by norm_num) ha) (shiftedLevelCount_pos hr)
   have hT := foldedMin_le (μ := μ) (mul_nonneg ha.le hNonneg6)
-  have hTPos4 := le_max_left (0 : ℝ) (6 * min (scaledHeight2 h * b) μ - 3 * scaledHeight2 h * b - 2 * μ)
-  have hCastEqWeightAddTwoR : (shiftedLevelCount β r : ℝ) = segmentDegree β r + 2 * r := by unfold shiftedLevelCount; push_cast; ring
-  have hSizePos2 : (0 : ℝ) ≤ segmentDegree β r := Nat.cast_nonneg _
+  have hMaxZeroTentNonneg := le_max_left (0 : ℝ) (6 * min (scaledHeight2 h * b) μ - 3 * scaledHeight2 h * b - 2 * μ)
+  have hCastShiftedLevelCountEqSegmentDegreeAddTwoR : (shiftedLevelCount β r : ℝ) = segmentDegree β r + 2 * r := by unfold shiftedLevelCount; push_cast; ring
+  have hSegmentDegreeNonneg : (0 : ℝ) ≤ segmentDegree β r := Nat.cast_nonneg _
   have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg _
   have hlNonneg : (0 : ℝ) ≤ l := Nat.cast_nonneg _
   unfold rampProfileValue
-  rw [div_le_one hD, hCastEqWeightAddTwoR]
-  generalize max 0 (6 * min (scaledHeight2 h * b) μ - 3 * scaledHeight2 h * b - 2 * μ) = T at hT hTPos4 ⊢
-  have e1 : T * ((segmentDegree β r : ℝ) / 2 - l) ≤ T * ((segmentDegree β r : ℝ) / 2) := mul_le_mul_of_nonneg_left (by linarith) hTPos4
+  rw [div_le_one hD, hCastShiftedLevelCountEqSegmentDegreeAddTwoR]
+  generalize max 0 (6 * min (scaledHeight2 h * b) μ - 3 * scaledHeight2 h * b - 2 * μ) = T at hT hMaxZeroTentNonneg ⊢
+  have e1 : T * ((segmentDegree β r : ℝ) / 2 - l) ≤ T * ((segmentDegree β r : ℝ) / 2) := mul_le_mul_of_nonneg_left (by linarith) hMaxZeroTentNonneg
   have e2 : T * ((segmentDegree β r : ℝ) / 2) ≤ scaledHeight2 h * b * ((segmentDegree β r : ℝ) / 2) := mul_le_mul_of_nonneg_right hT (by linarith)
   have hExpEqPow2 : 0 ≤ scaledHeight2 h * r * (1 - b) := mul_nonneg (mul_nonneg ha.le hr0) (by linarith)
-  have hWeightNonneg8 : 0 ≤ scaledHeight2 h * segmentDegree β r * (1 - b) := mul_nonneg (mul_nonneg ha.le hSizePos2) (by linarith)
+  have hWeightNonneg8 : 0 ≤ scaledHeight2 h * segmentDegree β r * (1 - b) := mul_nonneg (mul_nonneg ha.le hSegmentDegreeNonneg) (by linarith)
   have hMulRNonneg : 0 ≤ scaledHeight2 h * r := mul_nonneg ha.le hr0
-  have hMulWeightNonneg : 0 ≤ scaledHeight2 h * segmentDegree β r := mul_nonneg ha.le hSizePos2
+  have hScaledHeightMulSegmentDegreeNonneg : 0 ≤ scaledHeight2 h * segmentDegree β r := mul_nonneg ha.le hSegmentDegreeNonneg
   linarith
 
 theorem rampProfileValue_nonneg (hh : 0 < h) (hr : 1 ≤ r) {l : ℕ} (hl : l ≤ segmentDegree β r) (μ : ℝ) {b : ℝ} (hNonneg6 : 0 ≤ b) :
@@ -96,17 +106,17 @@ theorem rampProfileValue_nonneg (hh : 0 < h) (hr : 1 ≤ r) {l : ℕ} (hl : l �
   have ha := peakCenter_pos hh
   have hD : 0 < 3 * scaledHeight2 h * (shiftedLevelCount β r : ℝ) := mul_pos (mul_pos (by norm_num) ha) (shiftedLevelCount_pos hr)
   have hT := foldedMin_le (μ := μ) (mul_nonneg ha.le hNonneg6)
-  have hTPos4 := le_max_left (0 : ℝ) (6 * min (scaledHeight2 h * b) μ - 3 * scaledHeight2 h * b - 2 * μ)
+  have hMaxZeroTentNonneg := le_max_left (0 : ℝ) (6 * min (scaledHeight2 h * b) μ - 3 * scaledHeight2 h * b - 2 * μ)
   have hl' : (l : ℝ) ≤ segmentDegree β r := by exact_mod_cast hl
-  have hSizePos2 : (0 : ℝ) ≤ segmentDegree β r := Nat.cast_nonneg _
+  have hSegmentDegreeNonneg : (0 : ℝ) ≤ segmentDegree β r := Nat.cast_nonneg _
   have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg _
   unfold rampProfileValue
   refine div_nonneg ?_ hD.le
-  generalize max 0 (6 * min (scaledHeight2 h * b) μ - 3 * scaledHeight2 h * b - 2 * μ) = T at hT hTPos4 ⊢
-  have e1 : 0 ≤ T * ((segmentDegree β r : ℝ) - l) := mul_nonneg hTPos4 (by linarith)
+  generalize max 0 (6 * min (scaledHeight2 h * b) μ - 3 * scaledHeight2 h * b - 2 * μ) = T at hT hMaxZeroTentNonneg ⊢
+  have e1 : 0 ≤ T * ((segmentDegree β r : ℝ) - l) := mul_nonneg hMaxZeroTentNonneg (by linarith)
   have e2 : T * ((segmentDegree β r : ℝ) / 2) ≤ scaledHeight2 h * b * ((segmentDegree β r : ℝ) / 2) := mul_le_mul_of_nonneg_right hT (by linarith)
   have hExpEqPow2 : 0 ≤ scaledHeight2 h * r * b := mul_nonneg (mul_nonneg ha.le hr0) hNonneg6
-  have hWeightNonneg8 : 0 ≤ scaledHeight2 h * segmentDegree β r * b := mul_nonneg (mul_nonneg ha.le hSizePos2) hNonneg6
+  have hWeightNonneg8 : 0 ≤ scaledHeight2 h * segmentDegree β r * b := mul_nonneg (mul_nonneg ha.le hSegmentDegreeNonneg) hNonneg6
   linarith
 
 theorem rampProfileValue_zero (l : ℕ) {μ : ℝ} (hμ : 0 < μ) : rampProfileValue h β r 0 0 l μ = 0 := by

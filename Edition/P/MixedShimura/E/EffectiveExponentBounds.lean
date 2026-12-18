@@ -11,11 +11,11 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2
 open Matrix Complex Siegel2 Filter Topology Metric
-open GrowthBounds (E ContainsSpecialLinear2)
+open GrowthBounds (E ScaleAtLeast65536)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 structure IsSufficientlyLarge (G R : ℕ) : Prop where
-  hundred_le_lam : ContainsSpecialLinear2 R
+  hundred_le_lam : ScaleAtLeast65536 R
   lin : 2 * G + 1 ≤ R
   sq : (G + G) * (G + G) ≤ R
 theorem IsSufficientlyLarge.up {G R : ℕ} (h : IsSufficientlyLarge G R) (k : ℕ) : IsSufficientlyLarge G (E k R) := ⟨h.hundred_le_lam.E k, GrowthBounds.le_E_of_le k h.lin, GrowthBounds.le_E_of_le k h.sq⟩
@@ -27,33 +27,33 @@ theorem IsSufficientlyLarge.s {G R : ℕ} (h : IsSufficientlyLarge G R) : G ≤ 
 theorem IsSufficientlyLarge.c {G R a b : ℕ} (h : IsSufficientlyLarge G R) (ha : a ≤ G + G) (hb : b ≤ G + G) : a * b ≤ R := (Nat.mul_le_mul ha hb).trans h.sq
 theorem le_tower_add_of_le_tower_comp {a b c R : ℕ} (h : c ≤ E a (E b R)) : c ≤ E (a + b) R := GrowthBounds.E_comp a b R ▸ h
 
-def EffectiveReductionStatement : Prop := ∀ g R₀ : ℕ, ContainsSpecialLinear2 R₀ → g ≤ R₀ → ∃ c : ℝ, c⁻¹ ≤ E 1 R₀ ∧ 0 < c ∧
+def EffectiveReductionStatement : Prop := ∀ g R₀ : ℕ, ScaleAtLeast65536 R₀ → g ≤ R₀ → ∃ c : ℝ, c⁻¹ ≤ E 1 R₀ ∧ 0 < c ∧
   ∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c (act2 γ.1 τ)
-def EffectiveSiegelLemmaStatement : Prop := ∀ (κ : Type) [Fintype κ], ∀ R₀ : ℕ, ContainsSpecialLinear2 R₀ → Fintype.card κ ≤ R₀ → ∃ e : ℕ, e ≤ E 10 R₀ ∧
+def EffectiveSiegelLemmaStatement : Prop := ∀ (κ : Type) [Fintype κ], ∀ R₀ : ℕ, ScaleAtLeast65536 R₀ → Fintype.card κ ≤ R₀ → ∃ e : ℕ, e ≤ E 10 R₀ ∧
   ∀ (ι : Type) (N : ℕ) (A : ι → κ → ℤ) (b : ι → ℤ),
   (∀ i, |b i| ≤ N ∧ ∀ k, |A i k| ≤ N) →
   (∀ x : κ → ℚ, (∀ i, ∑ k, (A i k : ℚ) * x k = 0) → x ∈ Submodule.span ℚ
     {y | ∃ z : κ → ℤ, (∀ k, |z k| ≤ (N + 2) ^ e) ∧ (∀ i, ∑ k, A i k * z k = 0) ∧ y = fun k => (z k : ℚ)}) ∧
   ((∃ x : κ → ℝ, ∀ i, ∑ k, (A i k : ℝ) * x k = b i) → ∃ (q : ℕ) (z : κ → ℤ), 0 < q ∧ q ≤ (N + 2) ^ e ∧
     (∀ k, |z k| ≤ (N + 2) ^ e) ∧ ∀ i, ∑ k, A i k * z k = q * b i)
-def EffectiveNormalFormStatement : Prop := ∀ g r (c : ℝ), 0 < c → ∀ R₀ : ℕ, ContainsSpecialLinear2 R₀ → g ≤ R₀ → r ≤ R₀ → c⁻¹ ≤ R₀ → ∃ e : ℕ, e ≤ E 25 R₀ ∧
+def EffectiveNormalFormStatement : Prop := ∀ g r (c : ℝ), 0 < c → ∀ R₀ : ℕ, ScaleAtLeast65536 R₀ → g ≤ R₀ → r ≤ R₀ → c⁻¹ ≤ R₀ → ∃ e : ℕ, e ≤ E 25 R₀ ∧
   ∀ (𝔩 : Lie (g + r)) T N, IsReducedMixedPoint c T → TorsionMatrixCompatibility 𝔩 T → SizeAtMost2 𝔩 N →
   ∃ (q : ℕ) (v₀ : IsPowerProductForm g r ℤ) (s₀ : ReducedFourVertexData r ℤ) (liePrime : Lie (g + r)), 0 < q ∧ q ≤ (N + 2) ^ e ∧ s₀.IsSymm ∧
     (∀ i j, |v₀ i j| ≤ (N + 2) ^ e) ∧ (∀ i j, |s₀ i j| ≤ (N + 2) ^ e) ∧
-    HasBoundedDuplicationModel (group_compatibility_of_lifts 1 ((q : ℚ)⁻¹ • v₀.map Int.cast) ((q : ℚ)⁻¹ • s₀.map Int.cast)) liePrime 𝔩 ∧ lowerRightBlock2 g r ∈ liePrime.normalizer ∧
-    (IsAdmissibleExtension 𝔩 T → lowerRightBlock2 g r ∈ liePrime) ∧ SpannedByBounded (projection_zero_of_neg_eigenvector liePrime).toSubmodule ((N + 2) ^ e) ∧ SpannedByBounded (weight_polynomial_matrix_bound liePrime) ((N + 2) ^ e) ∧
+    HasBoundedDuplicationModel (jacobiBlockMatrix 1 ((q : ℚ)⁻¹ • v₀.map Int.cast) ((q : ℚ)⁻¹ • s₀.map Int.cast)) liePrime 𝔩 ∧ lowerRightBlock2 g r ∈ liePrime.normalizer ∧
+    (IsAdmissibleExtension 𝔩 T → lowerRightBlock2 g r ∈ liePrime) ∧ SpannedByBounded (baseBlockLieSubalgebra liePrime).toSubmodule ((N + 2) ^ e) ∧ SpannedByBounded (weight_polynomial_matrix_bound liePrime) ((N + 2) ^ e) ∧
     SpannedByBounded (two_pow_mono liePrime) ((N + 2) ^ e)
 namespace Special2
 section
 open Siegel2.uniformHeightOrSubspace
-open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym projective_chart_result_of_embedding heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
-def EffectiveHeightDescentStatement : Prop := ∀ R₀ : ℕ, ContainsSpecialLinear2 R₀ → ∃ c : ℕ, c ≤ E 3 R₀ ∧
+open Siegel2.AnalyticUniformization (hNLeMul3 Point3 sym upperTriangularCoords heightSubmodule act5 imagPartMatrix repMatrix conjAction3 StepFiber ParameterFiberPair actFiber IsEquivariantSheetCover upperHalf)
+def EffectiveHeightDescentStatement : Prop := ∀ R₀ : ℕ, ScaleAtLeast65536 R₀ → ∃ c : ℕ, c ≤ E 3 R₀ ∧
   ∀ (G G' : ℕ) (d e : Type) [Fintype d] [Fintype e] (X : ℝ) (h : MvPolynomial (Option d) ℤ)
   (S : Set (ParameterFiberPair G (Option d) e)) (Γ : Subgroup (SubFamily G)) (f : Point3 G → Point3 G') (π : Γ →* SubFamily G'), 2 ≤ X → IsHeightBounded3 X h →
   MvPolynomial.X none ∣ h → IsEquivariantSheetCover (complexify2 h) S Γ → IsConnected S → IsFiniteUpToGroup X S Γ → EquivariantPeriodMap S Γ f π (Real.exp (X ^ c)) →
   ∃ s y n β remaining_condition T, ∃ (A : Set Γ) (b o : Option d → ℂ) (σ : ℂ → StepFiber G e) (a : SubmoduleReindexing G') (k : ℕ),
     PeriodicLiftData (complexify2 h) S Γ X s y n β remaining_condition T ∧ (∀ u ∈ upperHalf, ‖upperRay s y u‖ ≤ Real.exp (X ^ c)) ∧ X ≤ X ^ c ∧
-    a.bounded_descent_of_flatness ∧ a.c = 0 ∧ Real.exp (-X ^ c) ≤ a.R ∧ (∀ t, a.β t = f (σ t).1) ∧
+    a.IsAnalyticDisc ∧ a.c = 0 ∧ Real.exp (-X ^ c) ≤ a.R ∧ (∀ t, a.β t = f (σ t).1) ∧
     (∀ t ∈ ball (0 : ℂ) a.R, (b + t • o, σ t) ∈ S ∧ ‖b + t • o‖ ≤ Real.exp (X ^ c)) ∧
     (∀ m Q : ℕ, 0 < Q → m ≤ Q → IsSmallRationalPoint (X ^ c + Real.log Q) (b + ((m : ℂ) / Q) • o)) ∧
     Submonoid.closure A = ⊤ ∧ (k : ℝ) ≤ X ^ c ∧ (∀ γ ∈ A, RelChain IntegralAdjoints k a (a.map (act5 (π γ)))) ∧
@@ -74,7 +74,7 @@ def EffectiveLatticeSpanStatement : Prop := ∀ g r, ∀ R₀ : ℕ, IsSufficien
   (∀ N q v₀ s₀ 𝔥 B L (𝔮 : Lie (g + r)), BoundedSplitPresentation N q v₀ s₀ 𝔥 B L 𝔮 →
     SpannedByBounded 𝔮.toSubmodule ((N + 2) ^ e)) ∧ ∀ (N : ℕ) (γ : SubFamily (g + r)) (𝔮 ambientLie : Lie (g + r)), Control N γ.1 → Control N γ⁻¹.1 →
     Siegel2.HasBoundedDuplicationModel (intToRat γ.1) 𝔮 ambientLie → SpannedByBounded ambientLie.toSubmodule N → SpannedByBounded 𝔮.toSubmodule ((N + 2) ^ e)
-def AnalyticCurveCounting : Prop := ∀ (m n : Type) [Fintype m] [Fintype n], ∀ R₀ : ℕ, ContainsSpecialLinear2 R₀ → Fintype.card m * Fintype.card n ≤ R₀ → ∃ e : ℕ, e ≤ E 11 R₀ ∧
+def AnalyticCurveCounting : Prop := ∀ (m n : Type) [Fintype m] [Fintype n], ∀ R₀ : ℕ, ScaleAtLeast65536 R₀ → Fintype.card m * Fintype.card n ≤ R₀ → ∃ e : ℕ, e ≤ E 11 R₀ ∧
   ∀ N : ℕ,
   (∃ 𝒰 : Finset (Submodule ℚ (Matrix m n ℚ)), 𝒰.card ≤ (N + 2) ^ e ∧ ∀ U, SpannedByBounded U N → U ∈ 𝒰) ∧
   ∀ (U : Submodule ℚ (Matrix m n ℚ)) x, SpannedByBounded U N → x ∉ U → ∃ l : Matrix m n ℤ, Control ((N + 2) ^ e) l ∧ prob l x ≠ 0 ∧

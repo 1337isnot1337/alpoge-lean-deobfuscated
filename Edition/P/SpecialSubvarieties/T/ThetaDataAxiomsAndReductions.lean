@@ -11,9 +11,9 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.IsProductDecomp
 open Matrix Complex PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial Filter Topology
-open Siegel2 (CoordinateFamily Orthogonal2)
+open Siegel2 (CoordinateFamily NonzeroScalarProportional)
 open MixedShimura2 (co siegelBlockMatrices hSignSq PreservesUpper)
-open GrowthBounds (CoordDual E ContainsSpecialLinear2)
+open GrowthBounds (CoordDual E ScaleAtLeast65536)
 open PureShimura2.EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 
 def hDependsY {g r : ℕ} (T : CoordinateFamily (g + r)) : ℝ := ((MixedShimura2.tau2 T).map im).det
@@ -56,25 +56,25 @@ def IsHomogeneousOfDegree {A κ : Type} [Fintype κ] (X : Set A) (θ : A → κ 
   (∀ x ∈ X, ∀ x' ∈ X, ∀ s : ℂ, θ x' = s • θ x → u x' = s ^ k * u x) ∧ ∃ C : ℝ, ∀ x ∈ X, ‖u x‖ ≤ C * ‖θ x‖ ^ k
 def UniformlyHolds (Q : ∀ (n : ℕ) (D : ActionCompatibilityData n) (μ₀ : Vec2 n ℂ) (g r : ℕ) (B : MixedDatum g) (𝔲 : MixedShimura2.Sub r) (_ : CoordinateRankEmbedding D μ₀ r B 𝔲) (κ : Type) [Fintype κ],
     (B.P r → κ → ℂ) → Subgroup (IntGL n) → ℕ → Prop) : Prop :=
-  forAllCoordinateEmbeddings fun n D μ₀ g r B 𝔲 e => ∀ M (κ : Type) [Fintype κ] (t : _ → κ → ℂ) Λ Γ a a' j b 𝒥, ContainsSpecialLinear2 b → a ≤ b → a' ≤ b → j ≤ b → boundedWeightRepresentation e b →
+  forAllCoordinateEmbeddings fun n D μ₀ g r B 𝔲 e => ∀ M (κ : Type) [Fintype κ] (t : _ → κ → ℂ) Λ Γ a a' j b 𝒥, ScaleAtLeast65536 b → a ≤ b → a' ≤ b → j ≤ b → boundedWeightRepresentation e b →
     ModularFormData g r M a b → coefficientSpace B.D t Λ a' j b 𝒥 → Lw e M Λ Γ → Q n D μ₀ g r B 𝔲 e _ (stateAt (co M) t) Γ b
 def GaloisEquivThetaRatios : Prop := forAllCoordinateEmbeddings fun _ _ _ _ _ _ _ e => ∃ q s, BoundedCoefficients e q s
 def SiegelTestsExist : Prop := ∀ g M r R, ZilberPink3.logT 9 g M → ZilberPink3.layeredSizeAtMost g r M R → ∃ a ≤ E 1 R, ModularFormData g r M a (E 1 R)
 def AnalyticCurveStatement : Prop := ForAllLatticeBases fun _ _ _ _ _ B _ _ g' τ M R => ∃ a ≤ E 1 (R + M), ∃ j ≤ E 1 (R + M), ∃ 𝒥,
-  coefficientSpace B.D (fun y => Siegel2.bound_of_combined_polynomial_families M (τ y)) {δ | ∃ δ' ∈ Siegel2.diagonal_equalizer_stable g' M, PureShimuraBounds2.B.IsEquivariantLift τ δ δ'} a j (E 1 (R + M)) 𝒥 ∧ ∀ y ∈ B.D.X, τ y ∈ Siegel2.siegelProof g'
+  coefficientSpace B.D (fun y => Siegel2.thetaConstantAtLevel M (τ y)) {δ | ∃ δ' ∈ Siegel2.diagonal_equalizer_stable g' M, PureShimuraBounds2.B.IsEquivariantLift τ δ δ'} a j (E 1 (R + M)) 𝒥 ∧ ∀ y ∈ B.D.X, τ y ∈ Siegel2.siegelProof g'
 def ScaledBoundStatement : Prop := forAllCoordinateEmbeddings fun _ _ _ _ _ _ _ e => ∀ R, separatedImageBound e R → boundedWeightRepresentation e (E 3 R)
 def CutOutVanishingLoci : Prop := UniformlyHolds fun _ D μ₀ _ _ _ _ e κ _ Θ Γ b => ∀ δ (P : MvPolynomial κ ℂ), CoordDual Set.univ δ P →
   CutOutInWeight2 D.trivialValue2 μ₀ Γ (E 2 (δ + b)) {μ ∈ hermitianDomain2 D μ₀ | eval (Θ (e.σ μ)) P = 0}
 def HomogeneousSeparation : Prop := UniformlyHolds fun _ D μ₀ _ _ _ _ e _ _ Θ Γ b =>
-  (∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, Orthogonal2 (Θ (e.σ μ)) (Θ (e.σ μ')) → ∃ γ ∈ Γ, μ' = γ.1.map Int.cast *ᵥ μ) →
+  (∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, NonzeroScalarProportional (Θ (e.σ μ)) (Θ (e.σ μ')) → ∃ γ ∈ Γ, μ' = γ.1.map Int.cast *ᵥ μ) →
   ∀ δ, ∀ F ∈ formsLe2 D.trivialValue2 μ₀ Γ δ, ∀ μ₁ ∈ hermitianDomain2 D μ₀, F μ₁ ≠ 0 → ∃ k u, 0 < k ∧ k ≤ E 1 (δ + b) ∧ EntrywiseAnalyticAt (e.σ '' hermitianDomain2 D μ₀) u ∧
     IsHomogeneousOfDegree (e.σ '' hermitianDomain2 D μ₀) Θ k u ∧ u (e.σ μ₁) ≠ 0 ∧ ∀ μ ∈ hermitianDomain2 D μ₀, F μ = 0 → u (e.σ μ) = 0
 def TorsionReductionRigidity : Prop := ∀ g r M (B : MixedDatum g) (κ : Type) [Fintype κ] (θ : _ → κ → ℂ) c growthParam baseData19 𝒯 (l : B.L r) x Δ k u, 0 < M → 3 ∣ M →
   MixedShimura2.Good g M c growthParam → B.D.Base M θ baseData19 → Siegel2.F.ImportedModel (B.X r) (stateAt (co M) θ) 𝒯 → TorsionMatrixCompatibility l x →
-  Siegel2.F.Subvariety2 (B.X r) (Siegel2.F.coordForm (stateAt (co M) θ)) (relfinrank_bounds_of_orbit_card M (scheme_bound_of_auxiliary_inputs l x)) → PureShimuraBounds2.B.StepFiber (scheme_bound_of_auxiliary_inputs l x) (stateAt (co M) θ) Δ → 0 < k → EntrywiseAnalyticAt (scheme_bound_of_auxiliary_inputs l x) u →
-  IsHomogeneousOfDegree (scheme_bound_of_auxiliary_inputs l x) (stateAt (co M) θ) k u → ∀ p ∈ scheme_bound_of_auxiliary_inputs l x, u p ≠ 0 → ∃ P, CoordDual Set.univ (Δ * k) P ∧ eval (stateAt (co M) θ p) P ≠ 0 ∧
-    ∀ z ∈ scheme_bound_of_auxiliary_inputs l x, u z = 0 → eval (stateAt (co M) θ z) P = 0
-def first_height_le_second_height : Prop := ForAllLatticeBases fun _ D μ₀ _ _ _ _ e _ τ _ R => ∃ 𝔥, MixedShimura2.IsAdmissibleExtension 𝔥 (signMatrix e τ μ₀) ∧ MixedShimura2.SizeAtMost2 𝔥 (E 2 R) ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀) = signMatrix e τ '' hermitianDomain2 D μ₀
-def FirstBranchReduction : Prop := SiegelTestsExist → AnalyticCurveStatement → ScaledBoundStatement → CutOutVanishingLoci → ∀ F, PureShimuraBounds2.GroundRelation F → ThetaUpperBounds F
-def SecondBranchReduction : Prop := SiegelTestsExist → AnalyticCurveStatement → ScaledBoundStatement → HomogeneousSeparation → TorsionReductionRigidity → first_height_le_second_height → ∀ F, PureShimuraBounds2.GroundRelation F → ThetaLowerBounds F
+  Siegel2.F.Subvariety2 (B.X r) (Siegel2.F.coordForm (stateAt (co M) θ)) (levelOrbit M (pairedLocus l x)) → PureShimuraBounds2.B.StepFiber (pairedLocus l x) (stateAt (co M) θ) Δ → 0 < k → EntrywiseAnalyticAt (pairedLocus l x) u →
+  IsHomogeneousOfDegree (pairedLocus l x) (stateAt (co M) θ) k u → ∀ p ∈ pairedLocus l x, u p ≠ 0 → ∃ P, CoordDual Set.univ (Δ * k) P ∧ eval (stateAt (co M) θ p) P ≠ 0 ∧
+    ∀ z ∈ pairedLocus l x, u z = 0 → eval (stateAt (co M) θ z) P = 0
+def BoundedAdmissibleExtensionExists : Prop := ForAllLatticeBases fun _ D μ₀ _ _ _ _ e _ τ _ R => ∃ 𝔥, MixedShimura2.IsAdmissibleExtension 𝔥 (signMatrix e τ μ₀) ∧ MixedShimura2.SizeAtMost2 𝔥 (E 2 R) ∧ MixedShimura2.lieLocus 𝔥 (signMatrix e τ μ₀) = signMatrix e τ '' hermitianDomain2 D μ₀
+def FirstBranchReduction : Prop := SiegelTestsExist → AnalyticCurveStatement → ScaledBoundStatement → CutOutVanishingLoci → ∀ F, PureShimuraBounds2.MonotoneWithAckermannLowerBound F → ThetaUpperBounds F
+def SecondBranchReduction : Prop := SiegelTestsExist → AnalyticCurveStatement → ScaledBoundStatement → HomogeneousSeparation → TorsionReductionRigidity → BoundedAdmissibleExtensionExists → ∀ F, PureShimuraBounds2.MonotoneWithAckermannLowerBound F → ThetaLowerBounds F
 end ShimuraComponentBounds.IsProductDecomp

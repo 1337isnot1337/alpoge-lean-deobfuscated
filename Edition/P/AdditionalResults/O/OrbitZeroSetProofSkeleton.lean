@@ -11,7 +11,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425 ENNReal
+open MvPolynomial IntermediateField Filter ArithmeticBackground ENNReal
 noncomputable section
 
 def SeparationOrDenseAlternative : Prop := ∀ (S : Scheme2 Qbar) (Ω : Type) [Field Ω] [Algebra Qbar Ω] [IsAlgClosed Ω] (T : OrbitDerivationData S Ω),
@@ -25,12 +25,12 @@ def ConjugateResidueMassBound : Prop := ∀ (S : Scheme2 Qbar) (x) (σ : Infinit
       T.e.val a ∉ σ.canonicalPlaceSystem.UniformResiduesBelowDepth q} ≤ ε * σ.indicatorWeight (T.e.val ∘ T.w u)}
 def ReductionMassLowerBound : Prop := ∀ (S : Scheme2 Qbar) (x) (D), S.HasDenseRange x → S.IsPrimeDivisor D → Hom D → ¬ S.IsExceptional D → ∃ (i₁ : ℕ) (c : ℝ≥0∞), c ≠ 0 ∧
   ∀ (σ : InfiniteDepthScaling) (n : σ.I → ℕ), σ.IsComparableToPower S.d n →
-    (∀ (m : ℕ) (P : S.R), P.IsHomogeneous m → aeval (σ.relfinrank_bounds_of_orbit_card S x n) P = 0 → P ∈ S.I) → c * σ.indicatorWeight (σ.relfinrank_bounds_of_orbit_card S x n) ≤
-      σ.canonicalPlaceSystem.mass {q | ∃ i ≤ i₁, ∀ P ∈ D, (σ.canonicalPlaceSystem.O q).valuation (aeval (S.map_mem2^[i] (σ.relfinrank_bounds_of_orbit_card S x n)) P) < 1}
+    (∀ (m : ℕ) (P : S.R), P.IsHomogeneous m → aeval (σ.iteratePoint S x n) P = 0 → P ∈ S.I) → c * σ.indicatorWeight (σ.iteratePoint S x n) ≤
+      σ.canonicalPlaceSystem.mass {q | ∃ i ≤ i₁, ∀ P ∈ D, (σ.canonicalPlaceSystem.O q).valuation (aeval (S.map_mem2^[i] (σ.iteratePoint S x n)) P) < 1}
 def GenericBackwardOrbitCoincidence : Prop := ∀ (S : Scheme2 Qbar) (x) (σ : InfiniteDepthScaling) (n : σ.I → ℕ) (Ω : Type) [Field Ω] [Algebra Qbar Ω] [IsAlgClosed Ω]
   (e : σ.CoordinateFamily Ω) (y y' : ℤ → S.ι → Ω), S.HasDenseRange x → σ.IsComparableToPower S.d n → S.isGenericBackwardOrbit y → S.isGenericBackwardOrbit y' → (∃ a, y a = y' a) →
-  (∀ b i, y b i ∈ e.O ∧ e.val (y b i) = σ.relfinrank_bounds_of_orbit_card S x (fun j => (n j - b).toNat) i) →
-  (∀ (m : ℕ) (P : S.R), P.IsHomogeneous m → aeval (σ.relfinrank_bounds_of_orbit_card S x n) P = 0 → P ∈ S.I) →
+  (∀ b i, y b i ∈ e.O ∧ e.val (y b i) = σ.iteratePoint S x (fun j => (n j - b).toNat) i) →
+  (∀ (m : ℕ) (P : S.R), P.IsHomogeneous m → aeval (σ.iteratePoint S x n) P = 0 → P ∈ S.I) →
   (∀ b, ∀ a ∈ embed2 (y' b), σ.Small2 (e.val a)) → S.VectorFiltrationSystem y y'
 def PeriodicReductionUniqueness : Prop := ∀ (k : Type) [Field k] [IsAlgClosed k] (S : PolarizedDynamicalSystem k), S.ShiftChainCondition → ∀ (Ω : Type) [Field Ω] [Algebra k Ω]
   [IsAlgClosed Ω] (y y' : ℤ → S.ι → Ω) (O : ValuationSubring Ω) (z : ℤ → S.ι → k) (π : ℕ), S.IsAdmissibleZeta y y' → Over k O →

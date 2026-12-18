@@ -10,7 +10,7 @@ noncomputable section
 namespace ShimuraComponentBounds.IsProductDecomp
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3 MixedShimura3.S MixedShimura3.EmbeddingCompatibility MixedShimura3.MixedDatum MvPolynomial
 open MixedShimura2 (co hSignSq PreservesUpper)
-open GrowthBounds (E Le ContainsSpecialLinear2 exists_power_series_correction le_E_of_le)
+open GrowthBounds (E Le ScaleAtLeast65536 le_E_succ_of_Le le_E_of_le)
 open PureShimuraBounds2.B (tracedHeight)
 open PureShimura2.EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 
@@ -50,12 +50,12 @@ theorem main_of_inputs9 (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs)
   obtain ⟨i₂, e₂⟩ := Nat.exists_eq_add_of_le (show k' + k ≤ a₂ * (q * a₁ * (δ + b)) from (show _ ≤ δ + b by omega).trans
     ((Nat.le_mul_of_pos_left _ (mul_pos q0 a0)).trans (Nat.le_mul_of_pos_left _ hATwoPos)))
   let T := AdmissibleSubspaceSequence D μ₀ (fun μ => co M (e.σ μ).1) (fun μ => t (e.σ μ).2) (E 1 b)
-  have T₁ : ∀ c, T 1 0 (stepIndex e (MixedShimura2.mul_vec_eq_of_cm_fixed_torsion c.1)) fun μ => co M (e.σ μ).1 c := fun c => by
-    have v : ∀ {l} p, tracedHeight l b (MixedShimura2.mul_vec_eq_of_cm_fixed_torsion c.1 p) := fun p => by
+  have T₁ : ∀ c, T 1 0 (stepIndex e (MixedShimura2.pairIndicator c.1)) fun μ => co M (e.σ μ).1 c := fun c => by
+    have v : ∀ {l} p, tracedHeight l b (MixedShimura2.pairIndicator c.1 p) := fun p => by
       obtain ⟨_ | o, c⟩ := c
-      exacts [⟨1, ⟨by simp [MixedShimura2.mul_vec_eq_of_cm_fixed_torsion], by simp [MixedShimura2.mul_vec_eq_of_cm_fixed_torsion]⟩, .discriminant_estimates_le_bound⟩, .ite6 _ .one2]
+      exacts [⟨1, ⟨by simp [MixedShimura2.pairIndicator], by simp [MixedShimura2.pairIndicator]⟩, .discriminant_estimates_le_bound⟩, .ite6 _ .one2]
     have cr : ∀ {l}, Le l b (Fintype.card (Fin r)) := .pairSub ((Fintype.card_fin r).trans_le sr.2.1)
-    refine ⟨⟨(coord_tagged_character idealUnit h₀ e a x M c).ho, (coord_tagged_character idealUnit h₀ e a x M c).finiteIndex⟩, hqLower fun i => tracedHeight.exists_power_series_correction (k := 0) (j := 50) hJProp ?_,
+    refine ⟨⟨(coord_tagged_character idealUnit h₀ e a x M c).ho, (coord_tagged_character idealUnit h₀ e a x M c).finiteIndex⟩, hqLower fun i => tracedHeight.heightAtMost_E_succ (k := 0) (j := 50) hJProp ?_,
       fun μ μ' s s' y _ => by simpa using congrFun y c, 1, zero_le_one, fun μ => by simpa using norm_le_pi_norm _ c⟩
     rw [stepIndex, div_eq_mul_inv]
     exact .mul (.neg2 (.sum2 hJProp cr fun p => .mul (v p) (.sum2 hJProp cr fun p' => .mul (.pairSub (sr.2.2.1 i _ _) le_rfl) (v p'))))
@@ -63,14 +63,14 @@ theorem main_of_inputs9 (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs)
   have T₂ : ∀ c, T 0 1 0 fun μ => t (e.σ μ).2 c := fun c => ⟨equivariant_zero_of_holomorphic a x idealUnit h₀ e (sc.holomorphic.2.2.2 c), hqPos2 _ _,
     fun μ μ' s s' _ y => by simpa using congrFun y c, 1, zero_le_one, fun μ => by simpa using norm_le_pi_norm _ c⟩
   have T₃ : T U.card k' 0 fun μ => (∏ c ∈ U, co M (e.σ μ).1 (none, c)) * eval (t (e.σ μ).2) h := by
-    have i0 : stepIndex e (MixedShimura2.mul_vec_eq_of_cm_fixed_torsion none) = 0 := funext fun _ => by simp [stepIndex, show MixedShimura2.mul_vec_eq_of_cm_fixed_torsion (r := r) none = 0 from rfl]
+    have i0 : stepIndex e (MixedShimura2.pairIndicator none) = 0 := funext fun _ => by simp [stepIndex, show MixedShimura2.pairIndicator (r := r) none = 0 from rfl]
     simpa [i0, eval_eq] using (AdmissibleSubspaceSequence.degree_le_of_bounded_shear (fun c => T₁ (none, c)) (fun _ => 1) U).mul
       (AdmissibleSubspaceSequence.sum2 (hqPos2 _ 0) h.support fun β m => by simpa using AdmissibleSubspaceSequence.admissibleSubspaceSequence_monomial T₂ hh m)
   obtain ⟨S, ψ, p, eq⟩ := AdmissibleSubspaceSequence.eval2 (fun c : _ × κ => (T₁ c.1).mul (T₂ c.2)) hP (((T₁ c₀).pow i₁).mul ((T₂ witnessIndex).pow i₂))
   simp only [add_zero, zero_add, mul_one, mul_zero] at p
   have hPowJ : B.D.IsHolomorphicAtIdentity fun y => 𝒥 y ^ (q * a₁ * (δ + b)) :=
     sc.holomorphic.2.2.1.elim fun φ p => ⟨φ ^ _, p.1.pow _, fun y u => congrArg (· ^ _) (p.2 y u)⟩
-  choose! f f₁ f₂ using fun c (m : c ∈ S) => left_supplement_of_base a idealUnit h₀ e hProd5 lw (a₁ * (j * (δ + b))) (((p c m).mul T₃).hFiberDistSq.mul (equivariant_zero_of_holomorphic a x idealUnit h₀ e hPowJ))
+  choose! f f₁ f₂ using fun c (m : c ∈ S) => exists_form_of_character_equivariant a idealUnit h₀ e hProd5 lw (a₁ * (j * (δ + b))) (((p c m).mul T₃).hFiberDistSq.mul (equivariant_zero_of_holomorphic a x idealUnit h₀ e hPowJ))
     (fun β hβ δ' hδ => ⟨(fs.law.2 β hβ).1, (sc.law δ' hδ).1, fun μ μ' m' y => by
       obtain ⟨s₁, l₁, l₂⟩ := (fs.law.2 β hβ).2 _ (point2 e m').1
       obtain ⟨s₂, l₃, l₄⟩ := (sc.law δ' hδ).2 _ (point2 e m').2.1
@@ -96,11 +96,11 @@ theorem main_of_inputs9 (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs)
   have m1 : Le 9 (E 1 (δ + b)) (a₁ * (j * (δ + b))) := .mul (hLeE ab₁) (.mul (hLeE hThirdAb) (.pairSub (le_E_of_le 1 le_rfl)))
   have hLeEb : ∀ {l}, Le l (E 1 (δ + b)) (E 1 b) := .pairSub (GrowthBounds.E_mono 1 le_add_self)
   refine ⟨fun μ => (∑ c ∈ S, ψ c μ) * ((∏ c ∈ U, co M (e.σ μ).1 (none, c)) * eval (t (e.σ μ).2) h) * 𝒥 (e.σ μ).2 ^ (q * a₁ * (δ + b)),
-    ⟨_, exists_power_series_correction rowSchedule (.mul (.of_le2 hProd5.le.2 (.add (hLeE sr.2.1) .discriminant_estimates_le_bound)) m1.mono), S, f, fun c m => ⟨fun i => ?_, fHigh (by simpa only [add_zero] using f₁ c m),
+    ⟨_, le_E_succ_of_Le rowSchedule (.mul (.of_le2 hProd5.le.2 (.add (hLeE sr.2.1) .discriminant_estimates_le_bound)) m1.mono), S, f, fun c m => ⟨fun i => ?_, fHigh (by simpa only [add_zero] using f₁ c m),
       fun _ _ y z => by rw [show y = 0 from z, dotProduct_zero, dotProduct_zero]⟩, fun μ F c => ?_⟩, ?_, fun ν m => ?_⟩
   · obtain ⟨z, y, w⟩ := (p c m).ht i
-    exact PureShimuraBounds2.B.heightAtMost_iff.2 ⟨z, _, y.trans (exists_power_series_correction rowSchedule (.mul (.of_le2 (show _ ≤ 2 * _ by rw [e₁]; omega) (.mul .discriminant_estimates_le_bound m1.mono)) (.mul hLeEb hLeEb.factorial3))),
-      Nat.factorial_pos _, exists_power_series_correction rowSchedule hLeEb.factorial3, w⟩
+    exact PureShimuraBounds2.B.heightAtMost_iff.2 ⟨z, _, y.trans (le_E_succ_of_Le rowSchedule (.mul (.of_le2 (show _ ≤ 2 * _ by rw [e₁]; omega) (.mul .discriminant_estimates_le_bound m1.mono)) (.mul hLeEb hLeEb.factorial3))),
+      Nat.factorial_pos _, le_E_succ_of_Le rowSchedule hLeEb.factorial3, w⟩
   · rw [Finset.sum_congr rfl fun y m => f₂ y m μ F c, ← Finset.sum_div, ← Finset.sum_mul, ← Finset.sum_mul, div_eq_zero_iff,
       or_iff_left (pow_ne_zero _ (hProd5.ne μ F c))]
   · exact mul_ne_zero (mul_ne_zero ((eq μ₁).trans_ne (mul_ne_zero (fun z => c₁ ⟨m₁, z⟩) (mul_ne_zero (pow_ne_zero _ n₀) (pow_ne_zero _ n₀'))))

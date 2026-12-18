@@ -1,6 +1,6 @@
 /- Reading edition
-Sums the geometric tail bound over two natural number indices and uses exponential and
-logarithmic estimates to derive the pole estimate.
+Proves tailToPoleReduction from a tail bound, using (1 - exp(-x))⁻¹ ≤ 1/x + 1 for
+the s-sum and -log(1 - exp(-i/T)) for the a-sum to get the exponentialTail bound.
 -/
 
 import P.AuxiliaryPolynomials.W.WeightedExponentCountingEstimates
@@ -37,8 +37,8 @@ private theorem pole_inner_geometric_sum_le (p m D i a : ℕ) {T : ℝ} (hT : 0 
       ENNReal.ofReal (Real.exp (-D / T) *
         (T * p ^ m * (Real.exp (-i / T) ^ (a + 1) / (a + 1)) + Real.exp (-i / T) ^ (a + 1))) := by
   set y := Real.exp (-1 / (T * p ^ m)) with hy
-  have hPowNonneg7 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 hp) m
-  have hProdPos3 : 0 < T * (p : ℝ) ^ m := mul_pos hT hPowNonneg7
+  have hPowPos : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 hp) m
+  have hProdPos3 : 0 < T * (p : ℝ) ^ m := mul_pos hT hPowPos
   have hy0 : 0 ≤ y := (Real.exp_pos _).le
   have hy1 : y ^ (a + 1) < 1 := by
     rw [hy, exp_neg_inv_pow]
@@ -114,7 +114,7 @@ private theorem pole_outer_series_le (p m D i : ℕ) {T : ℝ} (hT : 0 < T) (hp 
         add_le_add le_rfl (mul_le_mul_of_nonneg_left (hExpRatioLe.trans hle) hENonneg)
     _ = _ := by ring
 
-theorem tailToExcessBound : tailToPoleReduction := by
+theorem tailToPoleEstimate : tailToPoleReduction := by
   intro tail p m D i T hp hT hm hi
   have hp0 : 0 < p := by omega
   rw [ENNReal.tsum_prod']

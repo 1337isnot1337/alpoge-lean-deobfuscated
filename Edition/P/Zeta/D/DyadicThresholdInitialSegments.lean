@@ -1,6 +1,12 @@
 /- Reading edition
-Identifies dyadic threshold sets as initial segments and proves a lower bound of 1/1400
-for unit profiles in a narrow central window.
+Characterises a downward-closed predicate on the natural numbers by the
+cardinality of its filtered initial segment. It applies this to dyadic
+thresholds, identifies binary dyadic layers with the shifted weight system at
+tagged threshold counts, and shows a nonzero threshold count forces the
+peak-window condition. It also computes `segmentDegree (1 / 20) r = 1200 * r`
+and proves a lower bound for `shiftedSegmentWeights 1 η (1 / 20) r l ν k`
+under the stated bounds on `r`, `l`, and `ν` and exponential bounds around
+`1.4`. Warning: `hCardLe27` states `ν ≤ m`. It asserts no cardinality bound.
 -/
 
 module
@@ -59,7 +65,7 @@ theorem binary_layer_eq_shifted_count {h η β : ℝ} {r h₀ : ℕ} {Φ : Type}
     binaryDyadicLayers h₀ (shiftedUnitFamily (Φ := Φ) (β := β) (r := r) h η) (((φ, i), x.1.1), x.1.2) =
       shiftedWeightSystem r (taggedThresholdCount η β r h₀) (reflectedIndex φ i x) := by
   funext j k
-  simp only [binaryDyadicLayers, shiftedUnitFamily, shiftedWeightSystem, WeightSystem.exists_weights_halve_of_truncate, shiftedProfile3, taggedThresholdCount, reflectedIndex, unitMonomialSupport_scale_invariant hh]
+  simp only [binaryDyadicLayers, shiftedUnitFamily, shiftedWeightSystem, WeightSystem.indicatorBelow, shiftedProfile3, taggedThresholdCount, reflectedIndex, unitMonomialSupport_scale_invariant hh]
   have hi := i.isLt
   have key := dyadic_threshold_iff_lt_count (η := η) hβ x.1 k ((i : ℕ) + j)
   by_cases hc : ((x.1.2 : ℕ) : ℝ≥0) + 1 ≤ (2 : ℝ≥0) ^ h₀ * shiftedSegmentWeights 1 η β r (x.1.1 : ℕ) ((i : ℕ) + j) k
@@ -83,19 +89,19 @@ theorem width_one_twentieth_eq (r : ℕ) : segmentDegree (1 / 20) r = 1200 * r :
   exact Nat.ceil_natCast _
 
 theorem unit_profile_central_lower_bound {η : ℝ} (hη : 0 < η) {r l : ℕ} (hr : 1 ≤ r) (hl : (l : ℝ) ≤ 3 * r) {ν : ℕ}
-    (hν : (ν : ℝ) < r / 500) {k : ℤ} (hOneLe29 : 1.4 * (1 - 1 / 400) ≤ Real.exp (k * η))
-    (hExpLe22 : Real.exp ((k + 1) * η) ≤ 1.4 * (1 + 1 / 400)) :
+    (hν : (ν : ℝ) < r / 500) {k : ℤ} (hExpLowerBound : 1.4 * (1 - 1 / 400) ≤ Real.exp (k * η))
+    (hExpSuccUpperBound : Real.exp ((k + 1) * η) ≤ 1.4 * (1 + 1 / 400)) :
     (1 : ℝ) / 1400 ≤ (shiftedSegmentWeights 1 η (1 / 20) r l ν k : ℝ) := by
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
   have hExpStepLe : Real.exp (k * η) ≤ Real.exp ((k + 1) * η) := Real.exp_le_exp.mpr (by nlinarith)
-  have hStepCondition : isPeakWindow 1 η (1 / 20) k := by
+  have hPeakWindow : isPeakWindow 1 η (1 / 20) k := by
     unfold isPeakWindow scaledHeight2 gridRightEndpoint
-    constructor <;> norm_num at hOneLe29 hExpLe22 ⊢ <;> linarith
+    constructor <;> norm_num at hExpLowerBound hExpSuccUpperBound ⊢ <;> linarith
   have hNuDivRLt : (ν : ℝ) / r < 1 / 500 := by
     rw [div_lt_iff₀ (by linarith)]; linarith
   have hNuDivRNonneg : (0 : ℝ) ≤ (ν : ℝ) / r := div_nonneg (Nat.cast_nonneg _) (by linarith)
   have hb : max 0 (1 - (ν : ℝ) / r) = 1 - (ν : ℝ) / r := max_eq_right (by linarith)
-  set b := 1 - (ν : ℝ) / r with hBEq4
+  set b := 1 - (ν : ℝ) / r with hbEq
   have hb1 : 998 / 1000 ≤ b := by linarith
   have hb2 : b ≤ 1 := by linarith
   have hR : ((segmentDegree (1 / 20) r : ℕ) : ℝ) = 1200 * r := by rw [width_one_twentieth_eq]; push_cast; ring
@@ -104,14 +110,14 @@ theorem unit_profile_central_lower_bound {η : ℝ} (hη : 0 < η) {r l : ℕ} (
   have hθ : segmentOffset (1 / 20) r = (2 - 1 / 20 / 2) * (1200 * r) / (3 * (1202 * r)) := by
     unfold segmentOffset; rw [hR, hρ]
   set μ := gridRightEndpoint 1 η k with hMuDef2
-  have hμ1 : 13965 / 10000 ≤ μ := by simp only [hMuDef2, gridRightEndpoint]; norm_num at hOneLe29 ⊢; linarith
-  have hMuUpper : μ ≤ 14035 / 10000 := by simp only [hMuDef2, gridRightEndpoint]; norm_num at hExpLe22 ⊢; linarith
+  have hμ1 : 13965 / 10000 ≤ μ := by simp only [hMuDef2, gridRightEndpoint]; norm_num at hExpLowerBound ⊢; linarith
+  have hMuUpper : μ ≤ 14035 / 10000 := by simp only [hMuDef2, gridRightEndpoint]; norm_num at hExpSuccUpperBound ⊢; linarith
   have hG : 138 / 100 ≤ 6 * min (7 / 5 * 1 * b) μ - 3 * (7 / 5 * 1) * b - 2 * μ := by
     rcases min_cases (7 / 5 * 1 * b) μ with ⟨e, _⟩ | ⟨e, _⟩ <;> rw [e] <;> linarith
   have hG' : 138 / 100 ≤ max 0 (6 * min (7 / 5 * 1 * b) μ - 3 * (7 / 5 * 1) * b - 2 * μ) :=
     hG.trans (le_max_right _ _)
   have hRPos : (0 : ℝ) < r := by linarith
-  have hDiffLower : (1 : ℝ) / 1400 ≤ rampProfileValue 1 (1 / 20) r b (r * b) l μ - segmentOffset (1 / 20) r := by
+  have hRampMinusOffsetLower : (1 : ℝ) / 1400 ≤ rampProfileValue 1 (1 / 20) r b (r * b) l μ - segmentOffset (1 / 20) r := by
     rw [hθ]
     unfold rampProfileValue scaledHeight2
     rw [hR, hρ]
@@ -123,8 +129,8 @@ theorem unit_profile_central_lower_bound {η : ℝ} (hη : 0 < η) {r l : ℕ} (
     rw [e1]
     nlinarith
   unfold shiftedSegmentWeights
-  simp only [hStepCondition, ↓reduceIte]
+  simp only [hPeakWindow, ↓reduceIte]
   rw [hb, Real.coe_toNNReal _ (by linarith)]
-  exact hDiffLower
+  exact hRampMinusOffsetLower
 
 end ZetaTheory.SieveParams.towerOutputBound

@@ -116,7 +116,7 @@ theorem simple_relation_of_lift : PointParametersOfAffineSpecialization := by
     exact Ideal.eq_top_of_isUnit_mem J hmem ((isUnit_iff_ne_zero.2 hl).map _)
   let qs : PrimeSpectrum (X.chart2 b) := ⟨q, hmax.isPrime⟩
   obtain ⟨z, hz⟩ := hBaseHyp L K X n b qs hyCond hySpec hmax
-  let R := compare_of_coordinate_dependence qs
+  let R := localRingSubalgebra qs
   have hChartLeR : X.chart2 b ≤ R := fun a ha => mem_local_ring_of_mem_chart qs ha
   let _ : Algebra (X.chart2 b) R := (Subalgebra.inclusion hChartLeR).toRingHom.toAlgebra
   have hloc : IsLocalization qs.asIdeal.primeCompl R := by
@@ -171,7 +171,7 @@ theorem simple_relation_of_lift : PointParametersOfAffineSpecialization := by
   have hSpanZEqMax : Ideal.span (Set.range zInR) = IsLocalRing.maximalIdeal R := by
     refine le_antisymm (Ideal.span_le.2 ?_) fun r hr => ?_
     · rintro _ ⟨j, rfl⟩; exact hzMemMax j
-    · obtain ⟨e, he, hrRep⟩ : (r : K) ∈ span_bounded_elements_eq_top (X.localRing2 b qs) z := hz ▸ (hm r).1 hr
+    · obtain ⟨e, he, hrRep⟩ : (r : K) ∈ spanOver (X.localRing2 b qs) z := hz ▸ (hm r).1 hr
       rw [Ideal.mem_span_range_iff_exists_fun]
       refine ⟨fun j => ⟨e j, he j⟩, Subtype.ext ?_⟩
       rw [hrRep]; simp [zInR]

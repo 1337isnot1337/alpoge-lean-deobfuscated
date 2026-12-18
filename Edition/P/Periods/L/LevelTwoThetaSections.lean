@@ -30,37 +30,37 @@ theorem two_mul_pairing_int (b : LayeredIndex (Fin g) 2) {l : RatCharSpace (Fin 
   congr 1 <;> refine Finset.sum_congr rfl fun i _ => ?_ <;> ring
 
 theorem level_two_theta_section (hPos22 : CellAssignment Ω) (b : LayeredIndex (Fin g) 2) :
-    IsLatticeSection Ω (intLattice (Fin g)) (2 ^ 2) (translate_theta_eq_root_mul Ω 2 (hpq2 b)) := by
+    IsLatticeSection Ω (intLattice (Fin g)) (2 ^ 2) (scaledTranslatedTheta Ω 2 (hpq2 b)) := by
   have := holomorphic_of_scaled_argument (hPos22.holomorphic.translateWitt hPos22 (withTensor (hpq2 b))) ((2 : ℕ) : ℝ)
   rw [mul_one, ← Nat.cast_pow] at this
   refine ⟨this, fun l hl => ?_⟩
   obtain ⟨z, hz⟩ := two_mul_pairing_int b hl
-  rw [translate_theta_of_even_scale hPos22 even_two hl, hz, hBetaLe5.ex_eq_of_sub_even (t := 0) z (by simp)]
+  rw [translate_theta_of_even_scale hPos22 even_two hl, hz, PiIExponential.ex_eq_of_sub_even (t := 0) z (by simp)]
   simp [ex]
 
 theorem exists_bounded_witnesses (hPos22 : CellAssignment Ω) {y : V (Fin g)} (hy : ∀ l, y ≠ localShiftPoint l) : ∃ F₁ F₂ : V (Fin g) → ℂ,
     IsLatticeSection Ω (intLattice (Fin g)) (2 ^ 2) F₁ ∧ IsLatticeSection Ω (intLattice (Fin g)) (2 ^ 2) F₂ ∧ F₁ 0 = 0 ∧ F₁ y ≠ 0 ∧
       F₂ 0 ≠ 0 := by
   classical
-  have hSwap : ∀ a b, translate_theta_eq_root_mul Ω 2 (hpq2 b) a = mul_vec_eq_of_cm_fixed_torsion 2 Ω a b := fun a b => by rw [translate_theta_eq_root_mul, withTensor_ratTorsionRep]; rfl
+  have hSwap : ∀ a b, scaledTranslatedTheta Ω 2 (hpq2 b) a = scaledTranslatedThetaChar 2 Ω a b := fun a b => by rw [scaledTranslatedTheta, withTensor_ratTorsionRep]; rfl
   have E := theta_level_projective_immersion hPos22 even_two two_ne_zero
   obtain ⟨P, hP⟩ := hPos22.exists_differential_equiv_rat
-  obtain ⟨b₀, hb₀⟩ : ∃ b₀, mul_vec_eq_of_cm_fixed_torsion 2 Ω 0 b₀ ≠ 0 := Function.ne_iff.1 (by
+  obtain ⟨b₀, hb₀⟩ : ∃ b₀, scaledTranslatedThetaChar 2 Ω 0 b₀ ≠ 0 := Function.ne_iff.1 (by
     rw [hPos22.shifted_eq_exp_smul]
-    exact smul_ne_zero (hBetaLe5.ex_ne_zero _) (E.ne_zero _))
-  obtain ⟨b, hb⟩ : ∃ b, mul_vec_eq_of_cm_fixed_torsion 2 Ω 0 b₀ * mul_vec_eq_of_cm_fixed_torsion 2 Ω y b - mul_vec_eq_of_cm_fixed_torsion 2 Ω 0 b * mul_vec_eq_of_cm_fixed_torsion 2 Ω y b₀ ≠ 0 := by
+    exact smul_ne_zero (PiIExponential.ex_ne_zero _) (E.ne_zero _))
+  obtain ⟨b, hb⟩ : ∃ b, scaledTranslatedThetaChar 2 Ω 0 b₀ * scaledTranslatedThetaChar 2 Ω y b - scaledTranslatedThetaChar 2 Ω 0 b * scaledTranslatedThetaChar 2 Ω y b₀ ≠ 0 := by
     by_contra! h
-    have lin : mul_vec_eq_of_cm_fixed_torsion 2 Ω y = (mul_vec_eq_of_cm_fixed_torsion 2 Ω y b₀ / mul_vec_eq_of_cm_fixed_torsion 2 Ω 0 b₀) • mul_vec_eq_of_cm_fixed_torsion 2 Ω 0 := funext fun b' => by
+    have lin : scaledTranslatedThetaChar 2 Ω y = (scaledTranslatedThetaChar 2 Ω y b₀ / scaledTranslatedThetaChar 2 Ω 0 b₀) • scaledTranslatedThetaChar 2 Ω 0 := funext fun b' => by
       rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hb₀]
       linear_combination h b'
-    rw [hPos22.shifted_eq_exp_smul, hPos22.shifted_eq_exp_smul, smul_smul, ← eq_inv_smul_iff₀ (hBetaLe5.ex_ne_zero _), smul_smul] at lin
+    rw [hPos22.shifted_eq_exp_smul, hPos22.shifted_eq_exp_smul, smul_smul, ← eq_inv_smul_iff₀ (PiIExponential.ex_ne_zero _), smul_smul] at lin
     have mem := (E.fibre _ _).1 ⟨_, lin⟩
     rw [show remaining_condition Ω 0 = 0 by rw [← hP, map_zero], sub_zero] at mem
     obtain ⟨l, hl⟩ := mem_periodLattice_iff4.1 mem
     rw [← hP] at hl
     exact hy l (P.injective hl).symm
-  have m : ∀ b, translate_theta_eq_root_mul Ω 2 (hpq2 b) ∈ latticeSectionSpace Ω (intLattice (Fin g)) (2 ^ 2) := level_two_theta_section hPos22
-  refine ⟨mul_vec_eq_of_cm_fixed_torsion 2 Ω 0 b₀ • translate_theta_eq_root_mul Ω 2 (hpq2 b) - mul_vec_eq_of_cm_fixed_torsion 2 Ω 0 b • translate_theta_eq_root_mul Ω 2 (hpq2 b₀), translate_theta_eq_root_mul Ω 2 (hpq2 b₀),
+  have m : ∀ b, scaledTranslatedTheta Ω 2 (hpq2 b) ∈ latticeSectionSpace Ω (intLattice (Fin g)) (2 ^ 2) := level_two_theta_section hPos22
+  refine ⟨scaledTranslatedThetaChar 2 Ω 0 b₀ • scaledTranslatedTheta Ω 2 (hpq2 b) - scaledTranslatedThetaChar 2 Ω 0 b • scaledTranslatedTheta Ω 2 (hpq2 b₀), scaledTranslatedTheta Ω 2 (hpq2 b₀),
     Submodule.sub_mem _ (Submodule.smul_mem _ _ (m b)) (Submodule.smul_mem _ _ (m b₀)), m b₀, ?_, ?_, ?_⟩
   · simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hSwap]
     ring

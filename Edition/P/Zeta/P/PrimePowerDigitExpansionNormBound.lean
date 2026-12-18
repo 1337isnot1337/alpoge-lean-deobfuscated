@@ -62,7 +62,7 @@ theorem nondegenerate_digitFamily (E : ZeroDensityData2 L) {r : ℕ} {V : Sample
 
 theorem entropy_mod_pow_le (E : ZeroDensityData2 L) {j : ℕ} {Z : SampleDomain → ResidueVector E.w.D (E.P ^ j)} (h : Loc Z) :
     H Z ≤ (j : ℝ) * (Fintype.card E.w.D * Real.log (E.P : ℝ)) := by
-  refine (AuxiliaryTheory.EffectiveMixedShimuraModelForm.UniformCoordinates.entropy_le_log_card2 h).trans (le_of_eq ?_)
+  refine (AuxiliaryTheory.GrowthScaleModels.UniformCoordinates.entropy_le_log_card2 h).trans (le_of_eq ?_)
   simp only [ZeroEstimates.Field.ResidueVector, Fintype.card_fun, ZMod.card]
   push_cast
   rw [Real.log_pow, Real.log_pow]

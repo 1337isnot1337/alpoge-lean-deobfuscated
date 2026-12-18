@@ -1,6 +1,6 @@
 /- Reading edition
-Uses compactness of normalized cone elements to obtain exact inequalities from approximate
-ones and establish existence of a normalized multiplicative functional.
+Compactness of {f ∈ C | f 1 = 1} in Cone c C yields exact limits from approximate
+bounds and, given f ∈ C with f 1 = 1, g ∈ C with g 1 = 1 and g (S * U) = g S * g U.
 -/
 
 module
@@ -22,7 +22,7 @@ structure Cone (c : M → ℝ) (C : Set (M → ℝ)) : Prop where
   tr : ∀ f ∈ C, ∀ S, (fun U => f (S * U)) ∈ C
   comm : ∀ f ∈ C, ∀ S T U, f (S * (T * U)) = f (T * (S * U))
   one : ∀ f ∈ C, ∀ S, f (S * 1) = f S
-  rowSchedule : ∀ f ∈ C, ∀ U, 0 ≤ f U ∧ f U ≤ c U * f 1
+  bounds : ∀ f ∈ C, ∀ U, 0 ≤ f U ∧ f U ≤ c U * f 1
 
 variable {c : M → ℝ} {C : Set (M → ℝ)}
 
@@ -30,7 +30,7 @@ lemma Cone.isCompact_normalized (h : Cone c C) : IsCompact {f ∈ C | f 1 = 1} :
   refine (isCompact_univ_pi fun U => isCompact_Icc (a := (0:ℝ)) (b := c U)).of_isClosed_subset
     (h.closed.inter (isClosed_eq (continuous_apply 1) continuous_const)) ?_
   rintro f ⟨hf, h1⟩ U -
-  have := h.rowSchedule f hf U
+  have := h.bounds f hf U
   rwa [h1, mul_one] at this
 
 lemma Cone.cut2 (h : Cone c C) (R : Set (ℝ × M × ℝ × M)) :
@@ -50,7 +50,7 @@ lemma Cone.cut2 (h : Cone c C) (R : Set (ℝ × M × ℝ × M)) :
     rw [h.comm f hf.1 S, h.comm f hf.1 S]; exact hf.2 r hr _⟩
   comm f hf := h.comm f hf.1
   one f hf := h.one f hf.1
-  rowSchedule f hf := h.rowSchedule f hf.1
+  bounds f hf := h.bounds f hf.1
 
 lemma Cone.sum2 (h : Cone c C) (p : ℕ → M → ℝ) (hp : ∀ n, p n ∈ C) (N : ℕ) :
     ∑ n ∈ range N, p n ∈ C := by
@@ -58,7 +58,7 @@ lemma Cone.sum2 (h : Cone c C) (p : ℕ → M → ℝ) (hp : ∀ n, p n ∈ C) (
   | zero => simpa using h.smul _ (hp 0) 0 le_rfl
   | succ N ih => rw [sum_range_succ]; exact h.add _ ih _ (hp N)
 
-lemma Cone.ultralimitFiltration (h : Cone c C) (R : Set (ℝ × M × ℝ × M)) (e : ℝ × M × ℝ × M → ℝ)
+lemma Cone.exists_exact_of_approx (h : Cone c C) (R : Set (ℝ × M × ℝ × M)) (e : ℝ × M × ℝ × M → ℝ)
     (H : ∀ ε > 0, ∃ f ∈ C, 0 < f 1 ∧ ∀ r ∈ R, r.1 * f r.2.1 ≤ r.2.2.1 * f r.2.2.2 + ε * e r * f 1) :
     ∃ f ∈ C, f 1 = 1 ∧ ∀ r ∈ R, r.1 * f r.2.1 ≤ r.2.2.1 * f r.2.2.2 := by
   choose p hp h1 hR using fun n : ℕ => H (1 / ((n:ℝ) + 1)) (by positivity)
@@ -98,20 +98,20 @@ lemma Cone.exists_normalized_translate_dichotomy (h : Cone c C) (S : M) {l : ℝ
       simp only [sum_range_succ, Pi.add_apply, ih]; linarith
   have hB : ∀ N, 1 ≤ (∑ n ∈ range (N + 1), p n) 1 := fun N => by
     rw [sum_range_succ', Pi.add_apply]
-    have := (h.rowSchedule _ (h.sum2 _ (fun n => hp (n + 1)) N) 1).1
+    have := (h.bounds _ (h.sum2 _ (fun n => hp (n + 1)) N) 1).1
     have e : p 0 1 = 1 := h1
     linarith
-  have hc : ∀ U, 0 ≤ c U := fun U => by have := h.rowSchedule f hf U; rw [h1] at this; linarith
+  have hc : ∀ U, 0 ≤ c U := fun U => by have := h.bounds f hf U; rw [h1] at this; linarith
   by_cases hb : ∀ ε > 0, ∃ N, p (N + 1) 1 ≤ ε
-  · obtain ⟨g, hg, g1, hR⟩ := h.ultralimitFiltration {r | ∃ U, r = (1, S * U, l, U)} (fun r => l * c r.2.2.2)
+  · obtain ⟨g, hg, g1, hR⟩ := h.exists_exact_of_approx {r | ∃ U, r = (1, S * U, l, U)} (fun r => l * c r.2.2.2)
       fun ε hε => by
         obtain ⟨N, hN⟩ := hb ε hε
         refine ⟨_, h.sum2 p hp (N + 1), by linarith [hB N], ?_⟩
         rintro _ ⟨U, rfl⟩
         simp only [key, one_mul]
-        have a1 := mul_le_mul_of_nonneg_left ((h.rowSchedule _ (hp (N + 1)) U).2.trans
+        have a1 := mul_le_mul_of_nonneg_left ((h.bounds _ (hp (N + 1)) U).2.trans
           (mul_le_mul_of_nonneg_left hN (hc U))) hl.le
-        have a2 := mul_nonneg hl.le (h.rowSchedule f hf U).1
+        have a2 := mul_nonneg hl.le (h.bounds f hf U).1
         have a3 := mul_le_mul_of_nonneg_left (hB N) (mul_nonneg hε.le (mul_nonneg hl.le (hc U)))
         linarith
     exact ⟨g, hg, g1, Or.inr fun U => by simpa using hR _ ⟨U, rfl⟩⟩
@@ -121,22 +121,22 @@ lemma Cone.exists_normalized_translate_dichotomy (h : Cone c C) (S : M) {l : ℝ
       induction N with
       | zero => simpa using zero_le_one.trans (hB 0)
       | succ N ih => rw [sum_range_succ, Pi.add_apply]; push_cast; linarith [hb N]
-    obtain ⟨g, hg, g1, hR⟩ := h.ultralimitFiltration {r | ∃ U, r = (l, U, 1, S * U)} (fun r => l * c r.2.1)
+    obtain ⟨g, hg, g1, hR⟩ := h.exists_exact_of_approx {r | ∃ U, r = (l, U, 1, S * U)} (fun r => l * c r.2.1)
       fun ε hε => by
         obtain ⟨N, hN⟩ := exists_nat_ge (1 / (ε * η))
         rw [div_le_iff₀ (by positivity)] at hN
         refine ⟨_, h.sum2 p hp (N + 1), by linarith [hB N], ?_⟩
         rintro _ ⟨U, rfl⟩
         simp only [key, one_mul]
-        have a1 := mul_nonneg hl.le (h.rowSchedule _ (hp (N + 1)) U).1
-        have a2 := mul_le_mul_of_nonneg_left (h.rowSchedule f hf U).2 hl.le
+        have a1 := mul_nonneg hl.le (h.bounds _ (hp (N + 1)) U).1
+        have a2 := mul_le_mul_of_nonneg_left (h.bounds f hf U).2 hl.le
         have a3 := mul_le_mul_of_nonneg_left (hB' N) (mul_nonneg hε.le (mul_nonneg hl.le (hc U)))
         have hScaledNBound := mul_le_mul_of_nonneg_left hN (mul_nonneg hl.le (hc U))
         rw [h1] at a2
         linarith
     exact ⟨g, hg, g1, Or.inl fun U => by simpa using hR _ ⟨U, rfl⟩⟩
 
-theorem Cone.convolveMatrix (h : Cone c C) {f} (hf : f ∈ C) (h1 : f 1 = 1) :
+theorem Cone.exists_multiplicative (h : Cone c C) {f} (hf : f ∈ C) (h1 : f 1 = 1) :
     ∃ g ∈ C, g 1 = 1 ∧ ∀ S U, g (S * U) = g S * g U := by
   classical
   have one' : ∀ {C}, Cone c C → ∀ g ∈ C, ∀ U, g (1 * U) = g U := fun h g hg U => by
@@ -151,13 +151,13 @@ theorem Cone.convolveMatrix (h : Cone c C) {f} (hf : f ∈ C) (h1 : f 1 = 1) :
     | insert i u _ ih =>
       intro C h f hf h1
       obtain ⟨g, hg, g1, H | H⟩ := h.exists_normalized_translate_dichotomy i.1 i.2.2 hf h1
-      · obtain ⟨g', hg', hInductiveProperty, H'⟩ := ih _ (h.cut2 {(i.2.1, 1, 1, i.1)}) g
+      · obtain ⟨g', hg', hNorm, H'⟩ := ih _ (h.cut2 {(i.2.1, 1, 1, i.1)}) g
           ⟨hg, by simpa [one' h g hg] using H⟩ g1
-        exact ⟨g', hg'.1, hInductiveProperty, forall_mem_insert _ _ _ |>.2 ⟨Or.inl fun U => by
+        exact ⟨g', hg'.1, hNorm, forall_mem_insert _ _ _ |>.2 ⟨Or.inl fun U => by
           simpa [one' h g' hg'.1] using hg'.2 _ rfl U, H'⟩⟩
-      · obtain ⟨g', hg', hInductiveProperty, H'⟩ := ih _ (h.cut2 {(1, i.1, i.2.1, 1)}) g
+      · obtain ⟨g', hg', hNorm, H'⟩ := ih _ (h.cut2 {(1, i.1, i.2.1, 1)}) g
           ⟨hg, by simpa [one' h g hg] using H⟩ g1
-        exact ⟨g', hg'.1, hInductiveProperty, forall_mem_insert _ _ _ |>.2 ⟨Or.inr fun U => by
+        exact ⟨g', hg'.1, hNorm, forall_mem_insert _ _ _ |>.2 ⟨Or.inr fun U => by
           simpa [one' h g' hg'.1] using hg'.2 _ rfl U, H'⟩⟩
   obtain ⟨g, ⟨hg, g1⟩, H⟩ := h.isCompact_normalized.inter_iInter_nonempty t
     (fun i => by
@@ -169,9 +169,9 @@ theorem Cone.convolveMatrix (h : Cone c C) {f} (hf : f ∈ C) (h1 : f 1 = 1) :
       exact ⟨g, ⟨hg, g1⟩, by simpa using H⟩
   rw [Set.mem_iInter] at H
   refine ⟨g, hg, g1, fun S U => ?_⟩
-  have hS := (h.rowSchedule g hg S).1
-  have hU := (h.rowSchedule g hg U).1
-  have hSU := (h.rowSchedule g hg (S * U)).1
+  have hS := (h.bounds g hg S).1
+  have hU := (h.bounds g hg U).1
+  have hSU := (h.bounds g hg (S * U)).1
   have aux : ∀ ε > 0, ε / (g U + 1) * g U ≤ ε := fun ε hε => by
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; nlinarith
   refine le_antisymm (le_of_forall_pos_le_add fun ε hε => ?_)

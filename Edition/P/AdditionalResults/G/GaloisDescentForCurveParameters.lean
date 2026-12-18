@@ -9,7 +9,7 @@ import P.AdditionalResults.H.HeightReductionStatementsForMaps
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 MvPolynomial
+open ArithmeticBackground MvPolynomial
 noncomputable section
 variable {K : Type} [Field K] [CharZero K]
 abbrev PrimeFieldClosure (K : Type) [Field K] : Type := AlgebraicClosure K
@@ -105,13 +105,13 @@ theorem FiniteCoords.val (h : FiniteCoords P O x) (d : sectionDefect P) (hWitnes
   rw [map_sub, t.1, h.2 σ τ t] at h1
   exact residue_unique4 h1 e
 
-variable {f : E291425.HomogeneousSelfMap (PrimeFieldClosure K) 2} (hf : ∀ i, ∃ F, f.F i = map (algebraMap K (PrimeFieldClosure K)) F) (o : Over f P' P)
+variable {f : ArithmeticBackground.HomogeneousSelfMap (PrimeFieldClosure K) 2} (hf : ∀ i, ∃ F, f.F i = map (algebraMap K (PrimeFieldClosure K)) F) (o : Over f P' P)
 include hf
 omit [CharZero K] in
 theorem map_phi_comm {τ' : P'.Φ →+* P'.Φ} (t' : AuxiliaryBounds P' σ τ') (t : AuxiliaryBounds P σ τ) (u : P.Φ) : τ' (o.φ u) = o.φ (τ u) := by
   have h1 : ∀ i, τ' (f.map_mem2 P'.y i) = f.map_mem2 P'.y i := fun i => by
     obtain ⟨F, e⟩ := hf i
-    rw [E291425.HomogeneousSelfMap.map_mem2, e]
+    rw [ArithmeticBackground.HomogeneousSelfMap.map_mem2, e]
     exact t'.aeval F
   have h2 := eq_inv_of_mul_eq_one_left ((o.eq P.b).symm.trans (by rw [P.one, map_one]))
   refine mem_subfield_of_constants_and_coords (RingHom.eqLocusField (τ'.comp o.φ) ((o.φ : P.Φ →+* P'.Φ).comp τ)) (fun a => ?_) (fun j => ?_) u
@@ -130,7 +130,7 @@ theorem exists_local_lift_map (d' : sectionDefect P') (d : sectionDefect P) {O :
       (m = 1 → growthRate o.φ = 1) ∧ aeval ![x, 1] (map (algebraMap K (PrimeFieldClosure K)) (ψ.F 0)) =
         aeval ![x, 1] (map (algebraMap K (PrimeFieldClosure K)) (ψ.F 1)) * o.φ z ∧ ∀ w (c c' : K), Val P' x w c → Val P z (upper_companion o.φ w) c' →
         ∃ a : K, a ≠ 0 ∧ a • ψ.act2 ![c, 1] = ![c', 1] := by
-  obtain ⟨m, α, β, m0, m1, hRhoInv, rel, hRelAux, hWittPullback⟩ := (exists_power_series_correction o.φ h.1 h'.1).2 le
+  obtain ⟨m, α, β, m0, m1, hRhoInv, rel, hRelAux, hWittPullback⟩ := (minimalPoleFunction_ord_le_and_relation o.φ h.1 h'.1).2 le
   have fx : ∀ σ : PrimeFieldClosure K ≃ₐ[K] PrimeFieldClosure K, ∀ i < m, σ (α i) - α i = 0 ∧ σ (β i) - β i = 0 := fun σ => by
     obtain ⟨τ', t'⟩ := d' σ
     obtain ⟨τ, t⟩ := d σ

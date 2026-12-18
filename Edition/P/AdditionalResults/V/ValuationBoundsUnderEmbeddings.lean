@@ -13,8 +13,8 @@ namespace ValuationHeights3.IntegralityBounds
 end ValuationHeights3.IntegralityBounds
 namespace DynamicalHeightDescent.IntegralityBounds
 open ValuationHeights3 ValuationHeights3.IntegralityBounds
-export ValuationHeights3.IntegralityBounds (ringHom_aeval4 map_aeval_sum_elim aeval_rename_sum_map ev eval_compose_eq ev_X_inl ev_X_inr ev_rename_inl coordWeight det_map_div_eq2 equalityExponent exists_adapted_valuation_subring height_bound_of_offdiag cleared_form_eq_zero_iff Corresponds place_le_of_integral_equality rel_inf_right_le iSup_place_eq_pow_of_valuation exists_infinite_place_bound exists_place_dominant_term encoding_of_combined_input bounded_relation_mono4 bounded_rep_mono gramBound_of_ratio bounded_cleared_form exists_place_bounds_for_ratios coeff_weight_le left_supplement_of_base)
-open MvPolynomial BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences SupplementaryConsequences.C.Construction16 ArithmeticCore.V.Vojta NumberField Sum
+export ValuationHeights3.IntegralityBounds (ringHom_aeval4 map_aeval_sum_elim aeval_rename_sum_map ev eval_compose_eq ev_X_inl ev_X_inr ev_rename_inl coordWeight det_map_div_eq2 equalityExponent exists_adapted_valuation_subring clearedForm cleared_form_eq_zero_iff Corresponds place_le_of_integral_equality rel_inf_right_le iSup_place_eq_pow_of_valuation exists_infinite_place_bound exists_place_dominant_term encoding_of_combined_input bounded_relation_mono4 bounded_rep_mono gramBound_of_ratio bounded_cleared_form exists_place_bounds_for_ratios coeff_weight_le exists_jacobian_ratio_unit_valuation)
+open MvPolynomial BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences SupplementaryConsequences.C.Construction16 ArithmeticCore.V.Vojta NumberField Sum
 open Fintype (card)
 noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree
@@ -68,7 +68,7 @@ theorem valuation_bound_of_quotients {L τ κ Λ : Type} [Field L] [CharZero L] 
           (fun l => ev x (mu ∘ inl) (n c l) / ev x (mu ∘ inl) (m c l)) = 1) := by
     have s : g + (1 + g * (d * g + d * g) + (d + 1) ^ g) + 1 ≤ T 46 g :=
       boostedConfig 7 39 (((a0 _ _).add ((Le.add Le.discriminant_estimates_le_bound ((a0 _ _).mul (d3.add d3))).add d2.mono)).add Le.discriminant_estimates_le_bound)
-    refine ⟨fun c => height_bound_of_offdiag (o c) (fun μ => X (inr (inr ⟨c, μ⟩))) (fun l => r (n c l)) fun l => r (m c l), fun c => bounded_mono184 s
+    refine ⟨fun c => clearedForm (o c) (fun μ => X (inr (inr ⟨c, μ⟩))) (fun l => r (n c l)) fun l => r (m c l), fun c => bounded_mono184 s
       (bounded_cleared_form (υ := κ ⊕ Λ ⊕ Σ c, Z c → Fin (d + 1)) (d := d) (o := o c) (c := fun μ => inr (inr ⟨c, μ⟩))
         (fun l => hr.1 _ (b2 c l).1) (fun l => hr.1 _ (b2 c l).2) (finiteness_branch_of_auxiliary_results c)),
       fun Ω _ x mu c z => ?_⟩
@@ -105,7 +105,7 @@ theorem ht (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) 
   simp only [eval_compose_eq] at f q0 hQAux
   have g1 : 1 ≤ g := by omega
   have n1 : n + 1 ≤ g := (Fintype.card_fin _).ge.trans (le_of_add_le_left h.2.1)
-  obtain ⟨U, Λ', _, _, mu, u, j, c1, c2, finiteness_branch_of_auxiliary_results, hSlotLabels, hSlotEq⟩ := left_supplement_of_base al valuation5 lo (I := Σ a, Fin (r a) ⊕ Fin (l a)) lam (fun i => i.2.elim
+  obtain ⟨U, Λ', _, _, mu, u, j, c1, c2, finiteness_branch_of_auxiliary_results, hSlotLabels, hSlotEq⟩ := exists_jacobian_ratio_unit_valuation al valuation5 lo (I := Σ a, Fin (r a) ⊕ Fin (l a)) lam (fun i => i.2.elim
     (fun t => ev w (fun l => (lam l : L)) (p i.1 t) / ev w (fun l => (lam l : L)) q) fun k => aeval w (s i.1 k)) c h
     (by simp only [Fintype.card_sigma, Fintype.card_sum, Fintype.card_fin]; omega) (by
       rintro ⟨a, i | i⟩
@@ -205,7 +205,7 @@ theorem ht (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) 
     ⟨E.F, inferInstance, inferInstance, algebraMap E.F Qbar, τ.codRestrict E.F a, fun i => ⟨x i, b (x i).2⟩, rfl, fun _ => rfl, c⟩
   have hEvalCompat : ∀ [Algebra ℤ K.F] (P : MvPolynomial κ ℤ), σ (aeval ξ P) = algebraMap K.F Qbar (aeval x P) := fun P => by rw [ringHom_aeval4, ringHom_aeval4, _root_.funext x1]
   have hLogHouseEq : ∀ {ι : Type} [Fintype ι] (a : ι → K.F) (b : ι → E), (∀ i, σ (b i) = algebraMap K.F Qbar (a i)) → SupplementaryConditions.logHouse a = SupplementaryConditions.logHouse b := fun a b h =>
-    (SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding _ a).symm.trans ((congrArg algebraicTupleLogHeight (_root_.funext h).symm).trans (SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding σ b))
+    (SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding _ a).symm.trans ((congrArg algebraicTupleLogHeight (_root_.funext h).symm).trans (SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding σ b))
   replace s1 := fun l => up baseEmbed (s1 l)
   replace s2 := s2 E baseEmbed
   replace conclusion_of_auxiliary_hypotheses := conclusion_of_auxiliary_hypotheses E baseEmbed
@@ -226,7 +226,7 @@ theorem ht (al : AlgebraicDependenceBound4) (valuation5 : NullstellensatzBound) 
   replace v0 := (f2 ξ m).1 v0
   refine ⟨by rw [hAevalSumElim]; exact (map_ne_zero σ).2 v0.1.1, fun a β hβ => ?_⟩
   rw [_root_.funext fun i => hAevalSumElim (p a i), show algebraicTupleLogHeight (fun i => σ (ev ξ (m ∘ inl) (p a i))) = SupplementaryConditions.logHouse fun i =>
-    ev ξ (m ∘ inl) (p a i) / ev ξ (m ∘ inl) q from (SupplementaryConsequences.C.hTensor4.affineHeight_comp_embedding σ fun i => ev ξ (m ∘ inl) (p a i)).trans
+    ev ξ (m ∘ inl) (p a i) / ev ξ (m ∘ inl) q from (SupplementaryConsequences.C.PolynomialHeightBounds.affineHeight_comp_embedding σ fun i => ev ξ (m ∘ inl) (p a i)).trans
       ((SupplementaryConditions.logHouse_smul _ (inv_ne_zero v0.1.2)).symm.trans (congrArg _ (_root_.funext fun i => (div_eq_inv_mul _ _).symm))),
     hLogHouseEq (fun k => aeval x (s a k)) (fun k => aeval ξ (s a k)) fun k => hEvalCompat (s a k)]
   have u0 : ∀ β i, ev (ξ ∘ S) m (u β i) ≠ 0 := fun β i => Finset.prod_ne_zero_iff.1

@@ -14,8 +14,8 @@ noncomputable section
 namespace TorsionPoints2
 open Matrix
 open Siegel2 (CoordinateFamily MatrixFamily SymplecticIndex siegelProof hcLe2 GaloisCompatibleData LaurentPoly)
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
-open GrowthBounds (ContainsSpecialLinear2)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
+open GrowthBounds (ScaleAtLeast65536)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 def ProfiniteIntegers : Subring (∀ N : ℕ+, ZMod N) := ⨅ (N : ℕ+) (N' : ℕ+) (h : (N : ℕ) ∣ N'),
@@ -34,21 +34,21 @@ theorem int_matrix_cast_mul {μ : Type} [Fintype ι] (a : Matrix κ ι ℤ) (b :
   ext; simp [mul_apply]
 end
 
-structure Scheme2 (Γ ι : Type) [Group Γ] [Fintype ι] [DecidableEq ι] where
+structure LatticeRepresentationData (Γ ι : Type) [Group Γ] [Fintype ι] [DecidableEq ι] where
   j : Matrix ι ι ℝ
   ρ : Γ →* Matrix ι ι ProfiniteIntegers
 
 variable {Γ Γ' ι κ : Type} [Group Γ] [Group Γ'] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
-  (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ)
+  (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ)
 
-def Scheme2.sum2 : Scheme2 Γ (ι ⊕ κ) := ⟨fromBlocks L.j 0 0 L'.j, ⟨⟨fun s => fromBlocks (L.ρ s) 0 0 (L'.ρ s), by
+def LatticeRepresentationData.sum2 : LatticeRepresentationData Γ (ι ⊕ κ) := ⟨fromBlocks L.j 0 0 L'.j, ⟨⟨fun s => fromBlocks (L.ρ s) 0 0 (L'.ρ s), by
   simp only [map_one, fromBlocks_one]⟩, fun s t => by simp [fromBlocks_multiply]⟩⟩
-def Scheme2.pow (μ : Type) [Fintype μ] [DecidableEq μ] : Scheme2 Γ (ι × μ) := ⟨blockDiagonal fun _ => L.j,
+def LatticeRepresentationData.pow (μ : Type) [Fintype μ] [DecidableEq μ] : LatticeRepresentationData Γ (ι × μ) := ⟨blockDiagonal fun _ => L.j,
   ⟨⟨fun s => blockDiagonal fun _ => L.ρ s, by simp only [map_one]; exact blockDiagonal_one⟩, fun s t => by
     simp only [map_mul]; exact blockDiagonal_mul _ _⟩⟩
-def Scheme2.comap2 (r : Γ' →* Γ) : Scheme2 Γ' ι := ⟨L.j, L.ρ.comp r⟩
-def Scheme2.negateAndPrecompose (c : Γ →* Γ) : Scheme2 Γ ι := ⟨-L.j, L.ρ.comp c⟩
-def Scheme2.ofComplexStructure (j : Matrix ι ι ℝ) : Scheme2 Unit ι := ⟨j, 1⟩
+def LatticeRepresentationData.comap2 (r : Γ' →* Γ) : LatticeRepresentationData Γ' ι := ⟨L.j, L.ρ.comp r⟩
+def LatticeRepresentationData.negateAndPrecompose (c : Γ →* Γ) : LatticeRepresentationData Γ ι := ⟨-L.j, L.ρ.comp c⟩
+def LatticeRepresentationData.ofComplexStructure (j : Matrix ι ι ℝ) : LatticeRepresentationData Unit ι := ⟨j, 1⟩
 
 def Hom (Δ : Subgroup Γ) : AddSubgroup (Matrix κ ι ℤ) where
   carrier := {a | intMatrixCast4 ℝ a * L.j = L'.j * intMatrixCast4 ℝ a ∧ ∀ s ∈ Δ, intMatrixCast4 ProfiniteIntegers a * L.ρ s = L'.ρ s * intMatrixCast4 ProfiniteIntegers a}
@@ -60,12 +60,12 @@ def Hom (Δ : Subgroup Γ) : AddSubgroup (Matrix κ ι ℤ) where
 
 def HasScaledLeftInverse (a : Matrix κ ι ℤ) (δ : ℕ) : Prop := 0 < δ ∧ ∃ a' : Matrix ι κ ℤ, a' * a = δ • 1
 def IsometricMatch : Prop := Fintype.card ι = Fintype.card κ ∧ ∃ T ∈ Hom L L' ⊤, ∃ δ, HasScaledLeftInverse T δ
-def IsPolarizationForm2 (χ : Γ → ProfiniteIntegers) (L : Scheme2 Γ ι) (E : Matrix ι ι ℤ) : Prop :=
+def IsPolarizationForm2 (χ : Γ → ProfiniteIntegers) (L : LatticeRepresentationData Γ ι) (E : Matrix ι ι ℤ) : Prop :=
   L.j * L.j = -1 ∧ IsPositiveAlternatingForm L.j E ∧ ∀ s, (L.ρ s)ᵀ * intMatrixCast4 ProfiniteIntegers E * L.ρ s = χ s • intMatrixCast4 ProfiniteIntegers E
-def ArithmeticCompatibleForms (χ : Γ → ProfiniteIntegers) (L : Scheme2 Γ ι) : Prop := ∃ E, IsPolarizationForm2 χ L E
+def ArithmeticCompatibleForms (χ : Γ → ProfiniteIntegers) (L : LatticeRepresentationData Γ ι) : Prop := ∃ E, IsPolarizationForm2 χ L E
 def TorsionMatrixCompatibility : Prop := ∀ s, ∀ a ∈ Hom L L' ⊥, ∃ a' ∈ Hom L L' ⊥, L'.ρ s * intMatrixCast4 ProfiniteIntegers a = intMatrixCast4 ProfiniteIntegers a' * L.ρ s
 def Proj (U : AddSubgroup (Matrix ι ι ℤ)) (N : ℕ) : Prop := 0 < N ∧ ∀ x, ∃ y ∈ U, ∀ z ∈ U, ((N • x - y) * z).trace = 0
-def IsometricProjectionBound (Δ : Subgroup Γ) (X : ℕ) : Prop := ∀ L₁ : Scheme2 Γ ι, IsometricMatch L₁ L → ∃ N ≤ X, Proj (Hom L₁ L₁ Δ) N
+def IsometricProjectionBound (Δ : Subgroup Γ) (X : ℕ) : Prop := ∀ L₁ : LatticeRepresentationData Γ ι, IsometricMatch L₁ L → ∃ N ≤ X, Proj (Hom L₁ L₁ Δ) N
 def IntegralAdjoints (Q : Matrix ι ι ℝ) (U : AddSubgroup (Matrix ι ι ℤ)) : Prop :=
   ∀ a ∈ U, ∃ (m : ℕ) (b : _), 0 < m ∧ b ∈ U ∧ Q * intMatrixCast4 ℝ b = m • ((intMatrixCast4 ℝ a)ᵀ * Q)
 def IsSaturated2 (U : AddSubgroup (Matrix κ ι ℤ)) : Prop := ∀ (m : ℕ) a, 0 < m → m • a ∈ U → a ∈ U
@@ -94,19 +94,19 @@ def DiagonalTorsion (c : Γ →* Γ) (X : ℕ) : Prop := ∀ n : ℕ+, ∃ N, 0 
 def FixingAutomorphisms (k : ComplexSubfield) : Subgroup (RingAut ℂ) := fixingSubgroup (RingAut ℂ) (k : Set ℂ)
 def IsGaloisTwistLift {h : ℕ} (σ : ℂ ≃+* ℂ) (τ : CoordinateFamily h) (u : MatrixFamily h ProfiniteIntegers) : Prop :=
   ∃ u', GaloisCompatibleData σ τ τ u' ∧ ∀ N : ℕ+, reduceMod4 N u = intMatrixCast4 (ZMod N) (u' N)
-def HasSiegelModel (k : ComplexSubfield) (L : Scheme2 (FixingAutomorphisms k) ι) : Prop := ∃ (h : ℕ) (τ : CoordinateFamily h) (E : Matrix ι ι ℚ) (φ : Fin 8 → Matrix ι (SymplecticIndex h) ℤ),
+def HasSiegelModel (k : ComplexSubfield) (L : LatticeRepresentationData (FixingAutomorphisms k) ι) : Prop := ∃ (h : ℕ) (τ : CoordinateFamily h) (E : Matrix ι ι ℚ) (φ : Fin 8 → Matrix ι (SymplecticIndex h) ℤ),
   h = 4 * Fintype.card ι ∧ τ ∈ siegelProof h ∧ Eᵀ = -E ∧ ∑ i, (intMatrixCast4 ℚ (φ i))ᵀ * E * intMatrixCast4 ℚ (φ i) = J (Fin h) ℚ ∧
     (∀ i, intMatrixCast4 ℝ (φ i) * -hcLe2 τ = L.j * intMatrixCast4 ℝ (φ i)) ∧
     ∀ σ : FixingAutomorphisms k, ∃ u, IsGaloisTwistLift σ.1 τ u ∧ ∀ i, intMatrixCast4 ProfiniteIntegers (φ i) * u = L.ρ σ * intMatrixCast4 ProfiniteIntegers (φ i)
 def IsComplexStructureRetract {h : ℕ} (j : Matrix ι ι ℝ) (τ : CoordinateFamily h) : Prop := ∃ (a : Matrix (SymplecticIndex h) ι ℤ) (b : Matrix ι (SymplecticIndex h) ℤ),
   b * a = 1 ∧ intMatrixCast4 ℝ a * j = -hcLe2 τ * intMatrixCast4 ℝ a ∧ intMatrixCast4 ℝ b * -hcLe2 τ = j * intMatrixCast4 ℝ b
 def Over {h : ℕ} (k : ComplexSubfield) (τ : CoordinateFamily h) : Prop := τ ∈ siegelProof h ∧
-  ∀ σ, Siegel2.hErrorNonneg2.Invariant2 k σ → ∃ (τ' : CoordinateFamily h) (u : _) (γ : Siegel2.SubFamily h), GaloisCompatibleData σ τ τ' u ∧ Siegel2.act2 γ.1 τ' = τ
-def Core {h : ℕ} (τ : CoordinateFamily h) (X : ℕ) : Prop := Siegel2.IsReduced3 (1 / Siegel2.N.reduce2 h) τ ∧ ThetaMatrixArithmetic.Small2 (Siegel2.hErrorNonneg2.intStep (Siegel2.partner τ)) X
+  ∀ σ, Siegel2.ThetaAndLieBounds.Invariant2 k σ → ∃ (τ' : CoordinateFamily h) (u : _) (γ : Siegel2.SubFamily h), GaloisCompatibleData σ τ τ' u ∧ Siegel2.act2 γ.1 τ' = τ
+def Core {h : ℕ} (τ : CoordinateFamily h) (X : ℕ) : Prop := Siegel2.IsReduced3 (1 / Siegel2.N.reduce2 h) τ ∧ ThetaMatrixArithmetic.Small2 (Siegel2.ThetaAndLieBounds.intStep (Siegel2.partner τ)) X
 def IsComplexConjugation {k : ComplexSubfield} (c : FixingAutomorphisms k →* FixingAutomorphisms k) : Prop := ∀ σ z, (c σ).1 z = starRingEnd ℂ (σ.1 (starRingEnd ℂ z))
-def Sc (h R : ℕ) : Prop := ContainsSpecialLinear2 R ∧ ∀ h' ≤ h, GrowthBounds.ackermannBound2 (GrowthBounds.level2 h') ≤ R ∧ Siegel2.N.reduce2 h' ≤ R ∧ 4 * h' ≤ R
+def Sc (h R : ℕ) : Prop := ScaleAtLeast65536 R ∧ ∀ h' ≤ h, GrowthBounds.ackermannBound2 (GrowthBounds.level2 h') ≤ R ∧ Siegel2.N.reduce2 h' ≤ R ∧ 4 * h' ≤ R
 
-structure Good (k : ComplexSubfield) (r : FixingAutomorphisms k →* Γ) (χ : Γ → ProfiniteIntegers) (L : Scheme2 Γ ι) : Prop where
+structure Good (k : ComplexSubfield) (r : FixingAutomorphisms k →* Γ) (χ : Γ → ProfiniteIntegers) (L : LatticeRepresentationData Γ ι) : Prop where
   right_base_of_compatible_forms : ArithmeticCompatibleForms χ L
   left_combined_of_linear_input : TorsionMatrixCompatibility L L
   final_consequence_of_base : HasSiegelModel k (L.comap2 r)
@@ -120,10 +120,10 @@ structure PairBoundConclusions {k : ComplexSubfield} (r : FixingAutomorphisms k 
   commutant_bound_of_pow_sub : CommutantGeneratedBound L X
   tor : DiagonalTorsion (L.comap2 r) c X
 
-def One (P : ∀ {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι], Scheme2 Γ ι → Prop) : Prop :=
-  ∀ (Γ ι : Type) [Group Γ] [Fintype ι] [DecidableEq ι] (L : Scheme2 Γ ι), P L
+def One (P : ∀ {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι], LatticeRepresentationData Γ ι → Prop) : Prop :=
+  ∀ (Γ ι : Type) [Group Γ] [Fintype ι] [DecidableEq ι] (L : LatticeRepresentationData Γ ι), P L
 def ForallSchemePairs (P : ∀ {Γ ι κ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ],
-    Scheme2 Γ ι → Scheme2 Γ κ → Prop) : Prop :=
-  ∀ (Γ ι κ : Type) [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (L : Scheme2 Γ ι) (L' : Scheme2 Γ κ), P L L'
+    LatticeRepresentationData Γ ι → LatticeRepresentationData Γ κ → Prop) : Prop :=
+  ∀ (Γ ι κ : Type) [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (L : LatticeRepresentationData Γ ι) (L' : LatticeRepresentationData Γ κ), P L L'
 
 end TorsionPoints2

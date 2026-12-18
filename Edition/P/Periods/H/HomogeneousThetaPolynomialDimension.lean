@@ -61,19 +61,19 @@ private theorem scaled_pullback_lattice_translation (h : CellAssignment Ω) (hG 
   have shift (b : LayeredIndex (Fin g) N) : thetaCharacteristicPhase b * translateWitt 1 (point2 b) (thetaChar Ω) ((N : ℝ) • (a + localShiftPoint l)) =
       ex ((N ^ 2 * (l.1 ⬝ᵥ l.2) : ℤ) - N ^ 2 * (sym (localShiftPoint l) a : ℝ)) *
         (thetaCharacteristicPhase b * translateWitt 1 (point2 b) (thetaChar Ω) ((N : ℝ) • a)) := by
-    obtain ⟨u, hu⟩ := hBetaLe5.equivariant b
+    obtain ⟨u, hu⟩ := PiIExponential.equivariant b
     have e := translateTheta_add_lattice h (point2 b) ((N : ℝ) • a) ((N : ℤ) • l)
-    rw [hBetaLe5.latticePoint_zsmul, Int.cast_natCast, hBetaLe5.sym_smul_right (point2 b), ← hBetaLe5.sym_smul_left (point2 b), hu, hBetaLe5.sym_latticePoint,
-      ← hBetaLe5.ex_intCast] at e
-    rw [smul_add, e, ← hBetaLe5.ex_add, ← hBetaLe5.ex_add, mul_left_comm]
+    rw [PiIExponential.latticePoint_zsmul, Int.cast_natCast, PiIExponential.sym_smul_right (point2 b), ← PiIExponential.sym_smul_left (point2 b), hu, PiIExponential.sym_latticePoint,
+      ← PiIExponential.ex_intCast] at e
+    rw [smul_add, e, ← PiIExponential.ex_add, ← PiIExponential.ex_add, mul_left_comm]
     congr 1
-    refine hBetaLe5.ex_eq_of_sub_even (u.1 ⬝ᵥ l.2 - u.2 ⬝ᵥ l.1) ?_
-    simp only [Prod.smul_fst, Prod.smul_snd, smul_dotProduct, dotProduct_smul, smul_eq_mul, hBetaLe5.sym_smul_left,
-      hBetaLe5.sym_smul_right]
+    refine PiIExponential.ex_eq_of_sub_even (u.1 ⬝ᵥ l.2 - u.2 ⬝ᵥ l.1) ?_
+    simp only [Prod.smul_fst, Prod.smul_snd, smul_dotProduct, dotProduct_smul, smul_eq_mul, PiIExponential.sym_smul_left,
+      PiIExponential.sym_smul_right]
     push_cast
     ring
   rw [translateWitt, Pi.smul_apply, scaled_pullback_eq_translated_eval h hG, scaled_pullback_eq_translated_eval h hG, funext shift, eval_smul_of_isHomogeneous12 hG, ← mul_assoc,
-    ← hBetaLe5.ex_intCast, smul_eq_mul, ex, ex, ex, ← Complex.exp_nat_mul, ← Complex.exp_add]
+    ← PiIExponential.ex_intCast, smul_eq_mul, ex, ex, ex, ← Complex.exp_nat_mul, ← Complex.exp_add]
   congr 2
   push_cast
   ring

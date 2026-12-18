@@ -220,7 +220,7 @@ open Matrix PureShimura2.L
 open PureShimuraBounds2.FiniteGrowthAlgebra (HoldsAt AuxiliaryBounds Sc lie_dimension_and_power_scale_bounds exists_cartan_unit_bound exists_factorial_unit_bound exists_strong_unit_bound exists_control_unit_bound exists_integral_matched_pair closure_generation_bound)
 open Transfer4 (WeightedLieData)
 open IsLocalRing
-theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.exists_factorial_admissible_bound {n l : ℕ} {H : WeightedLieData n l} (σ : Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ContainsSpecialLinear2 R₀) (sz : Sc R₀ H.L) : ∃ c₀ ≤ 2 * AuxiliaryBounds R₀ 3, ∀ c : ℕ, c₀ ≤ c → ∀ (R : Type) [CommRing R] [IsLocalRing R],
+theorem _root_.PureShimuraBounds2.FiniteGrowthAlgebra.exists_factorial_admissible_bound {n l : ℕ} {H : WeightedLieData n l} (σ : Std H) {R₀ : ℕ} (hR : PureShimuraBounds2.ScaleAtLeast65536 R₀) (sz : Sc R₀ H.L) : ∃ c₀ ≤ 2 * AuxiliaryBounds R₀ 3, ∀ c : ℕ, c₀ ≤ c → ∀ (R : Type) [CommRing R] [IsLocalRing R],
     IsUnit (c.factorial : R) → AdmissibleRing H R ∧ ∀ Λ, leviDecompProperty H R Λ := by
   obtain ⟨c1, _, h1⟩ := exists_strong_unit_bound σ sz (PureShimuraBounds2.FiniteGrowthAlgebra.ninety_nine_le_of_large hR)
   obtain ⟨c2, _ : c2 ≤ AuxiliaryBounds R₀ 3, -, h2⟩ := PureShimuraBounds2.FiniteGrowthAlgebra.hundred_le_lam n l H σ R₀ hR sz

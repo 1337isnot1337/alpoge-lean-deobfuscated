@@ -123,11 +123,11 @@ theorem translated_pair_distance_reduction : translatedPairDistanceReduction := 
     (by linarith) (by linarith)).trans (hAuxProp dep S _ θ' hτ)
   have low := WeightedRegionComparison.region_mass_le_count_mul_dim h hτ θ'
   have high := paddedFlagCount dep C₀ S t h _ θ θ' hτ (by linarith)
-  have split : expandedGrowthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P = combinedError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P +
-      20 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * S.P.ε * S.X.relativeMass S.P + eightBTimesGrowth (o097893 dep) * S.P.ε * S.X.relativeMass S.P +
-      weightedGrowthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P + 2 * (2 * |C₀| * S.P.ε * S.X.relativeMass S.P) := by
-    simp only [expandedGrowthError, ArithmeticCore.E.UniformDimensionBounds.o097893]; ring
-  show _ ≤ expandedGrowthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P
+  have split : expandedGrowthError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P = combinedError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P +
+      20 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * S.P.ε * S.X.relativeMass S.P + eightBTimesGrowth (coordIndexCard dep) * S.P.ε * S.X.relativeMass S.P +
+      weightedGrowthError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P + 2 * (2 * |C₀| * S.P.ε * S.X.relativeMass S.P) := by
+    simp only [expandedGrowthError, ArithmeticCore.E.UniformDimensionBounds.coordIndexCard]; ring
+  show _ ≤ expandedGrowthError (coordIndexCard dep) C₀ * S.P.ε * S.X.relativeMass S.P
   rw [split]
   linarith
 

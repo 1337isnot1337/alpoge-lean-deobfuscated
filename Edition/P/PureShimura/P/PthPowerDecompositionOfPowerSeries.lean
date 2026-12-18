@@ -96,7 +96,7 @@ theorem sector_and_auxiliary_inputs {W Ω : Type} [CommRing W] [Field Ω] [IsAlg
   by_contra! c
   replace c : ∀ y ∈ L, ‖y‖ ≤ 1 → ‖h y - y‖ ≤ r := fun y hy hNormLe34 => by
     obtain ⟨f, f1, f2, hCombined3⟩ := pr y
-    obtain ⟨z, z0, hTraceBounds, topGram, hRatioBound⟩ := compare_of_coordinate_dependence e.range hR L (fun a ha => hSubsetL a (.inl (.inl (uniformBoundedModel ha)))) hy hNormLe34 f1 f2 hCombined3
+    obtain ⟨z, z0, hTraceBounds, topGram, hRatioBound⟩ := exists_norm_one_isIntegral_mul e.range hR L (fun a ha => hSubsetL a (.inl (.inl (uniformBoundedModel ha)))) hy hNormLe34 f1 f2 hCombined3
     have a : ‖h z‖ = 1 := by
       rw [← add_sub_cancel z (h z), norm_add_eq_of_lt3 (a := z) (b := h z - z) (((c z z0 topGram).trans_lt r1).trans_eq hTraceBounds.symm), hTraceBounds]
     rw [← mul_one ‖h y - y‖, ← a, ← norm_mul, show (h y - y) * h z = h (z * y) - z * y - (h z - z) * y by rw [map_mul]; ring]

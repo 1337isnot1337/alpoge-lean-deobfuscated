@@ -83,7 +83,7 @@ open scoped Matrix.Norms.Operator in
 theorem exp_two_mem_of_closed_cayley {n : ℕ} {C : Submonoid (SquareMatrix n ℝ)} (cl : IsClosed (C : Set (SquareMatrix n ℝ))) {A : SquareMatrix n ℝ}
     (m : ∀ᶠ t : ℝ in 𝓝 0, constantFamily2 (t • A) ∈ C) : exp (A + A) ∈ C := exp_two_mem_of_cayley_near_zero cl (by simpa only [constantFamily2, nonsing_inv_eq_ringInverse] using m)
 
-theorem exp_ad_mem_closure_of_cayley (gp : hPowDiv2.QuadraticFieldExtensionBound) {D : Datum2} (h : AdSandwichVanishing D.L ℂ) (S : Submonoid (SquareMatrix D.n ℝ)) (hS : ∀ x d, IsUnit (1 - ad D.L ℚ x).det →
+theorem exp_ad_mem_closure_of_cayley (gp : SubdataAndModularForms.QuadraticFieldExtensionBound) {D : Datum2} (h : AdSandwichVanishing D.L ℂ) (S : Submonoid (SquareMatrix D.n ℝ)) (hS : ∀ x d, IsUnit (1 - ad D.L ℚ x).det →
     normProduct.IsBoundedIsogeny D D d (constantFamily2 (ad D.L ℚ x)) → (constantFamily2 (ad D.L ℚ x)).map (Rat.castHom ℝ) ∈ S) (v : Vec2 D.n ℝ) :
     exp (ad D.L ℝ v) ∈ closure (S : Set (SquareMatrix D.n ℝ)) := by
   have hr := h.down2 Complex.ofRealHom Complex.ofReal_injective
@@ -118,7 +118,7 @@ theorem exp_ad_mem_closure_of_cayley (gp : hPowDiv2.QuadraticFieldExtensionBound
     exact ((continuous_id.smul continuous_const).tendsto' (0 : ℝ) 0 (zero_smul ℝ ((2 : ℝ)⁻¹ • v))).eventually hNearClosure)
   rwa [← ad_add, ← two_smul ℝ, smul_inv_smul₀ two_ne_zero] at this
 
-theorem centralizerOrbitVanishing_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (frameworkInput : F.SpecialPointCountabilityAndDensity) (inertia_of_inputs : F.InertiaFiniteness) (ch : N.BoundedFrobeniusPrime) (gp : hPowDiv2.QuadraticFieldExtensionBound) (progression2 : Lattice3.BoundedWeightEigenbasis) : CentralizerOrbitVanishing :=
+theorem centralizerOrbitVanishing_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (frameworkInput : F.SpecialPointCountabilityAndDensity) (inertia_of_inputs : F.InertiaFiniteness) (ch : N.BoundedFrobeniusPrime) (gp : SubdataAndModularForms.QuadraticFieldExtensionBound) (progression2 : Lattice3.BoundedWeightEigenbasis) : CentralizerOrbitVanishing :=
     fun D 𝔱 ρ C M T o m one M0 hInit is => by
   have hBaseMem : D.y₀ ∈ D.X := one.1.1.1
   obtain ⟨x, hx, rat⟩ : ∃ x, o.pr x = D.y₀ ∧ m.CoordinatesIn AlgNumbers x := by

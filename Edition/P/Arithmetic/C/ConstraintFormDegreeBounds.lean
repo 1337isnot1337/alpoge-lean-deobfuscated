@@ -52,7 +52,7 @@ theorem loss_weight_pos_le_certificate_weight_bound (t : ℕ) (q : Constraint (c
 theorem depth_scaled_weight_le_degree (t : ℕ) : depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) ≤ certificateWeightBound t :=
   (Nat.le_mul_of_pos_left _ (by have := (DegreeEstimates3 t).1; omega)).trans (DegreeEstimates3 t).2.2.2.2
 
-theorem exponent_le_certificate_weight_bound (t : ℕ) (f : RelationIndex3 (clippedFloor t)) : f.auxiliary_structure_of_components (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) ≤ certificateWeightBound t := by
+theorem exponent_le_certificate_weight_bound (t : ℕ) (f : RelationIndex3 (clippedFloor t)) : f.multiplicityExponent (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) ≤ certificateWeightBound t := by
   obtain ⟨-, h₁, h₂, -, h₃⟩ := DegreeEstimates3 t
   refine ((Nat.sub_le _ _).trans (Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans
     (Nat.mul_le_mul_right _ ((Nat.sub_le _ _).trans (exponent_le_sq f)))))).trans (le_trans ?_ h₃)
@@ -87,14 +87,14 @@ theorem is_form_relation_poly (t : ℕ) (f : RelationIndex3 (clippedFloor t)) :
     · show (i + 1 : ℕ) * 4 + (8 * (i + 1 : ℕ) + 9) = 12 * (i + 1 : ℕ) + 8 + 1
       omega
   have hrel : f.constraintPolynomial = monomial (Finsupp.single (.inr (f, 2)) 1 + Finsupp.single (.inl 1) 1) 1 +
-      monomial (Finsupp.single (.inr (f, 2)) 1 + Finsupp.single (.inl 0) 1) (-exists_root_of_pow_eq f.1) +
+      monomial (Finsupp.single (.inr (f, 2)) 1 + Finsupp.single (.inl 0) 1) (-periodSlopes f.1) +
       monomial (Finsupp.single (.inr (f, 0)) f.e + Finsupp.single (.inr (f, 1)) 1) (-1) := by
     simp only [RelationIndex3.constraintPolynomial, joinedRays, monomial_single_add, ← C_mul_X_pow_eq_monomial, map_neg, map_one, eq_intCast,
       Int.cast_one]
     ring
-  have hAbsLeOne : |-exists_root_of_pow_eq f.1| ≤ 1 := by
+  have hAbsLeOne : |-periodSlopes f.1| ≤ 1 := by
     generalize f.1 = j
-    fin_cases j <;> simp [exists_root_of_pow_eq]
+    fin_cases j <;> simp [periodSlopes]
   have hStep : ∀ (x y : Constraint (clippedFloor t)) (i : ℕ) (c : ℤ), i + 1 ≤ certificateWeightBound t →
       (monomial (Finsupp.single x i + Finsupp.single y 1) c).totalDegree ≤ certificateWeightBound t := fun x y i c h =>
     (totalDegree_monomial_le _ _).trans (by

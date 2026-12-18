@@ -60,7 +60,7 @@ theorem fibre_interp_decomposition {p : ℕ} [Fact p.Prime] {W : ResidueClosureM
   have hγ : isAdmissibleWeight p γ := hU.smul _
   have hcard : N.card = 3 := ImportedGap.card_zeroTwoThree hp
   set a : ℝ → ℝ≥0 := ImportedGap.hom (ImportedGap.base_proof N) γ with hAEq6
-  set b : OnePoint (ZMod p) → ℝ → ℝ≥0 := fun t => ImportedGap.hom (ImportedGap.importedHeightGapProof N sixPt t) γ with hBEq4
+  set b : OnePoint (ZMod p) → ℝ → ℝ≥0 := fun t => ImportedGap.hom (ImportedGap.fiberDensity N sixPt t) γ with hBEq4
   have ha : isAdmissibleWeight p a := (ImportedGap.zeroPreservingLipschitz_baseProof N).admissible_hom hγ
   have hb : ∀ t, isAdmissibleWeight p (b t) := fun t => (ImportedGap.zeroPreservingLipschitz_importedGapProof N sixPt t).admissible_hom hγ
   have hGammaLeL : ∀ μ, (γ μ : ℝ) ≤ l := by
@@ -71,15 +71,15 @@ theorem fibre_interp_decomposition {p : ℕ} [Fact p.Prime] {W : ResidueClosureM
     nlinarith
   have hsum : ∀ μ, 0 < μ → ∀ t, ((a + b t) μ : ℝ) =
       μ * ((3 * ((γ μ / μ.toNNReal : ℝ≥0) : ℝ) - uniformLimitDensity N (γ μ / μ.toNNReal)) / 2) +
-        μ * (ImportedGap.importedHeightGapProof N sixPt t (γ μ / μ.toNNReal) : ℝ) := by
+        μ * (ImportedGap.fiberDensity N sixPt t (γ μ / μ.toNNReal) : ℝ) := by
     intro μ hμ t
     simp only [Pi.add_apply, NNReal.coe_add, hAEq6, hBEq4, ImportedGap.coe_hom_of_nonneg hμ.le,
       ImportedGap.coe_baseCoeff, hcard]
     push_cast
     ring
-  have hDensityLeLimit : ∀ t ω, (ImportedGap.importedHeightGapProof N sixPt t ω : ℝ) ≤ uniformLimitDensity N ω := by
+  have hDensityLeLimit : ∀ t ω, (ImportedGap.fiberDensity N sixPt t ω : ℝ) ≤ uniformLimitDensity N ω := by
     intro t ω
-    unfold ImportedGap.importedHeightGapProof
+    unfold ImportedGap.fiberDensity
     split_ifs <;> simp
   have hLimitLeThreeOmega : ∀ ω : ℝ≥0, (uniformLimitDensity N ω : ℝ) ≤ 3 * ω := by
     intro ω
@@ -119,8 +119,8 @@ theorem fibre_interp_decomposition {p : ℕ} [Fact p.Prime] {W : ResidueClosureM
       have hMuMulOmegaEqL : μ * (ω : ℝ) = l := by rw [hMuMulOmegaEq, hGammaEqL]
       obtain ⟨hW, hWProp⟩ := weighted_average_eq_on_join hp hEtaPos9 hη hl hw hMuMulOmegaEqL
       rw [← hN] at hW hWProp
-      have hDensityEqLimit : (ImportedGap.importedHeightGapProof N sixPt sixPt ω : ℝ) = uniformLimitDensity N ω := by
-        unfold ImportedGap.importedHeightGapProof; rw [if_pos (hWProp sixPt)]
+      have hDensityEqLimit : (ImportedGap.fiberDensity N sixPt sixPt ω : ℝ) = uniformLimitDensity N ω := by
+        unfold ImportedGap.fiberDensity; rw [if_pos (hWProp sixPt)]
       have hSumEqMin : ((a + b sixPt) μ : ℝ) = min (3 * l - μ) (2 * μ) := by
         rw [hSumAtMu, hDensityEqLimit, ← hW]; ring
       obtain ⟨h1, h2⟩ := hw

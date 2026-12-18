@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.P
 open Siegel2 Matrix Complex Filter Topology
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule)
 variable {g : ℕ}
 
 theorem analytic_rank_distance_deriv {ν : Type} [Fintype ν] {φ : ν → Point3 g → ℂ} {b b' : ℕ} {X : Point3 g → Point3 g} {f : Point3 g → ℂ} (op : IsOpen (LevelFunction g))
@@ -62,7 +62,7 @@ theorem weight_bound_proof : ThetaSystemFromInputs := by
     have h3 := (tower_mono_height (show 2 ≤ 3 by norm_num) (g + 8)).trans (hWeightedBound.low.trans hWeightedBound.le.1)
     rw [pow_add, pow_add] at h2
     nlinarith
-  have hSmallLeE : ∀ {a}, a ≤ b * 9 → a ≤ E 2 b := fun h => up (cross_layer_cons_zero hHundredLeLam (((Le.pairSub le_rfl).mul Le.discriminant_estimates_le_bound).of_le2 h))
+  have hSmallLeE : ∀ {a}, a ≤ b * 9 → a ≤ E 2 b := fun h => up (le_E_one_of_Le hHundredLeLam (((Le.pairSub le_rfl).mul Le.discriminant_estimates_le_bound).of_le2 h))
   have hBLarge : 65536 ≤ b := hHundredLeLam
   let φ : Option (hPos13 g M) → Point3 g → ℂ := fun o => o.elim (fun v => (perturbedDerivativeMatrix M v).det⁻¹) (twistedBlock M)
   have hRankLift : ∀ {k f}, Place2 (twistedBlock M) k f → Place2 φ k f := fun h => h.rename some fun _ => rfl
@@ -77,12 +77,12 @@ theorem weight_bound_proof : ThetaSystemFromInputs := by
     simp only [δ, map_sum, map_smul, smul_eq_mul]
   have ad := (analytic_rank_distance_deriv (X := 0) (b' := 0) op hAnalytic2 (fun a => (Place2.const 0).congr fun _ _ => by simp) pd).1
   choose Ω hMapAux10 hPos22 using fun p => (d p).2.2
-  refine ⟨Option (hPos13 g M), inferInstance, φ, energy M, δ, periodDeterminant M, fun v => (ten_pow_eight_le_T M v)⁻¹, ?_, ?_, e1, fun k v hWitness => ?_,
+  refine ⟨Option (hPos13 g M), inferInstance, φ, energy M, δ, periodDeterminant M, fun v => (zeroCharTheta M v)⁻¹, ?_, ?_, e1, fun k v hWitness => ?_,
     fun a k => ?_, fun k => ⟨fun v => ∑ p, (perturbedDerivativeMatrix M v)⁻¹ k p • Ω p v, fun i j => ?_, fun v hWitness i j => ?_⟩, fun v hWitness => ?_,
     fun i j v hWitness => ?_, ?_, fun c => ⟨some (.inl c), fun v hWitness => ⟨inv_ne_zero (theta_char_ne_zero hNegS hM hWitness 0), ?_⟩⟩⟩
   · have hm : M ^ (g + g) ≤ b := by rw [← two_mul]; exact hWeightedBound.le.2
     simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin]
-    refine up (cross_layer_cons_zero hHundredLeLam ?_)
+    refine up (le_E_one_of_Le hHundredLeLam ?_)
     repeat' first | exact Le.pairSub hm | exact Le.pairSub gb | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul
   · rintro (_ | a)
     exacts [fun v hWitness => (ad v hWitness).fun_inv (hDetNe2 v hWitness), hAnalytic2 a]

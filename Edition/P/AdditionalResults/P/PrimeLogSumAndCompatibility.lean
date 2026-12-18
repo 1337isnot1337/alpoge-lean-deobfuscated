@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds q² using logarithms of primes up to q² outside an exceptional set and combines the
-stated auxiliary hypotheses to establish compatibility.
+Sum logarithms of primes up to q² outside an exceptional set. For a non-CM parameter with a
+traceless witness, bound q² in terms of field degree, root discriminant, j-height and bad reduction.
 -/
 
 module
@@ -34,7 +34,7 @@ theorem sq_le_sum_log_primes {p : ℕ} (hp : 37 ≤ p) {q : ℝ} (hQGeOne : 1 �
   nlinarith [log_two_gt_d9, mul_le_mul_of_nonneg_left a (zero_le_one.trans hQGeOne), mul_le_mul hQGeOne l1 zero_le_one (by positivity),
     mul_le_mul_of_nonneg_right hQGeOne (zero_le_one.trans l1)]
 
-theorem compatibility_of_hypotheses (hW : FinitePlaceFacts2) (hE : Ext) (hC : GaloisConjugateTorsion) (hI : GaloisTransportOfMatrices) (Φ : ModularPolynomialCongruence) (hR : IsRamanujanSystem) (hG : ComputableBound) : CMHeightBound := by
+theorem compatibility_of_hypotheses (hW : FinitePlaceFacts2) (hE : Ext) (hC : GaloisConjugateTorsion) (hI : GaloisTransportOfMatrices) (Φ : ModularPolynomialCongruence) (hR : IsRamanujanSystem) (hG : ComputableBound) : NonCMPrimeWeightBound := by
   intro p _ K _ _ ι τ φ j hp hj S ce
   obtain ⟨T, _, Q, U, hQ, hU, hRelation, hm⟩ := exists_subspace_cover_convolve_bound hE hC hI hp hj S ce
   obtain ⟨hQGeOne, hBaseBound, hPEqPower⟩ := plane_scale_power_identities φ
@@ -72,7 +72,7 @@ theorem compatibility_of_hypotheses (hW : FinitePlaceFacts2) (hE : Ext) (hC : Ga
   choose g hg using fun t => em ((σ t).toRingHom.comp ι)
   have hj' : ∀ t, inclL (g t j) = modularJ (Q t).τ := fun t => by rw [hg, ← hσ, ← hj]; rfl
   have hh : ∀ (f : K →+* L) x, ht (f x) = ht x := fun f x => let _ := f.toAlgebra; height_algebra_map_eq x
-  obtain ⟨e1, hRamificationBound, pl, -⟩ := hW L
+  obtain ⟨e1, hPrimeWeightedSumEq, pl, -⟩ := hW L
   have e0 : ∀ w : HeightOneSpectrum (𝓞 L), (0 : ℝ) ≤ hEvalSingle w := fun w => Int.cast_nonneg (by linarith [(e1 w).1])
   let _ := f.toAlgebra
   obtain ⟨hRelativeBound, hRelativeSpec⟩ := hR L K
@@ -141,7 +141,7 @@ theorem compatibility_of_hypotheses (hW : FinitePlaceFacts2) (hE : Ext) (hC : Ga
       obtain ⟨i, -, h⟩ := exists_ne_zero_of_sum_ne_zero ((Finset.sum_apply w univ b).symm.trans_ne h)
       exact Set.mem_iUnion.2 ⟨i, h⟩)
   · rw [weightedSum_finset_sum _ _ fb, weightedSum_finset_sum Ps _ fun l _ => (finite_projective_vanishing_support (l : L)).subset fun w h z => h (ite_eq_left z),
-      sum_congr rfl fun l h => hRamificationBound l (hPsSpec l h).1, Fin.sum_univ_five] at main
+      sum_congr rfl fun l h => hPrimeWeightedSumEq l (hPsSpec l h).1, Fin.sum_univ_five] at main
     simp only [b, Matrix.cons_val, weightedSum_finset_sum _ _ fun t _ => hSumSupportFinite t] at main
     have a1 := (positive_order_sum_le_height (f j)).trans_eq (hh f j)
     have a2 := ((positive_order_sum_le_height (f (j - 1728))).trans_eq (hh f _)).trans (height_sub_1728_le j)

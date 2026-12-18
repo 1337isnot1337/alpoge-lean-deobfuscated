@@ -38,7 +38,7 @@ end
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "A" => nuUnitBall K t
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 structure NormalForm2 (C : CurveData K t) (μ φ a δ : A) : Prop where
   hNormSpec4 : IsConstant μ
@@ -60,8 +60,8 @@ theorem CurveData.exists_eighth_power_relation (C : CurveData K t) {u d : A} (h 
   generalize a * (1 + T) + d * (T + μ * a) = q at hr ⊢
   linear_combination C.eq - 2 * hr - (C.x ^ 4 + 1 - T ^ 4 - C.z ^ 4 + μ ^ 4 * d ^ 4 + 2 * μ ^ 2 * r') * hr' -
     (μ ^ 4 * q ^ 4 + (2 + μ ^ 4 * u) * μ ^ 2 * (r + μ ^ 4 * d ^ 4 * r' + μ ^ 2 * r' ^ 2)) * h
-theorem CurveData.exists_normalization [IsAlgClosed K] (C : CurveData K t) (hNormSpec4 : IsConstant μ) (h : o153732 (2 : A) ≤ o153732 (μ ^ 4)) (hz : o153732 (C.z - 1) ≤ o153732 μ)
-    (hx : o153732 (C.x - T) ≤ o153732 μ) : ∃ φ a δ, NormalForm2 C μ φ a δ := by
+theorem CurveData.exists_normalization [IsAlgClosed K] (C : CurveData K t) (hNormSpec4 : IsConstant μ) (h : unitBallNu (2 : A) ≤ unitBallNu (μ ^ 4)) (hz : unitBallNu (C.z - 1) ≤ unitBallNu μ)
+    (hx : unitBallNu (C.x - T) ≤ unitBallNu μ) : ∃ φ a δ, NormalForm2 C μ φ a δ := by
   have xRenaming := C.xRenaming
   have zRenaming := C.zRenaming
   obtain ⟨u, hu, hPowRoot, -⟩ := (hNormSpec4.pow 4).exists_factor_of_le h
@@ -86,29 +86,29 @@ theorem fourth_pow_error_factorization : ∃ r, (δ ^ 2 - (a * (1 + T) + φ * δ
   have := mul_left_cancel₀ (pow_ne_zero 8 N.phi_ne_zero) hr
   exact ⟨r + μ ^ 2 * (-2 * δ ^ 6 * q + 3 * δ ^ 4 * q ^ 2 - 2 * δ ^ 2 * q ^ 3), by
     linear_combination this + (-2 * δ ^ 6 * q + 3 * δ ^ 4 * q ^ 2 - 2 * δ ^ 2 * q ^ 3) * N.two⟩
-theorem up (n : ℕ) {f g : A} (h : o153732 f < o153732 g) : o153732 (μ ^ n * f) < o153732 (μ ^ n * g) := by
+theorem up (n : ℕ) {f g : A} (h : unitBallNu f < unitBallNu g) : unitBallNu (μ ^ n * f) < unitBallNu (μ ^ n * g) := by
   rw [(N.hNormSpec4.pow n).size_mul3, (N.hNormSpec4.pow n).size_mul3]
   exact mul_lt_mul_of_pos_left h (size_pos_of_ne_zero (pow_ne_zero n N.hMuPos2))
 theorem exists_reduction_of_quartic_approx (L : List (ℕ × A)) {π s y₀ y₁ : A} (hL : L.Forall fun q => HasLevel q.1 q.2) (hPiCancels : IsConstant π)
-    (h1 : o153732 (φ ^ 8 * μ ^ 2) < o153732 π) (g₀ : HasLevel 3 y₀) (g₁ : HasLevel 3 y₁)
-    (h : o153732 ((a * (1 + T) + φ * δ * (T + μ * a)) ^ 4 * C.p - π * s - T ^ 7 * y₀ - y₁) < o153732 π) :
+    (h1 : unitBallNu (φ ^ 8 * μ ^ 2) < unitBallNu π) (g₀ : HasLevel 3 y₀) (g₁ : HasLevel 3 y₁)
+    (h : unitBallNu ((a * (1 + T) + φ * δ * (T + μ * a)) ^ 4 * C.p - π * s - T ^ 7 * y₀ - y₁) < unitBallNu π) :
     ∃ R : ReductionSystem K t, R.SupportsList L ∧ ∃ y y', R.Good 3 y ∧ R.Good 3 y' ∧ ∀ v, R.ρ v s = R.T v ^ 7 * y v + y' v := by
   have hNormSpec4 := N.hNormSpec4
   obtain ⟨r, hr⟩ := quartic_auxiliary_expansion μ _ a (φ * δ) T N.two
   rw [← N.hz, ← N.hx] at hr
   have e : 2 * μ ^ 2 = μ ^ 4 * (φ ^ 8 * μ ^ 2) := by linear_combination μ ^ 2 * N.two
-  refine C.list_bound L μ (μ ^ 4 * π) s (μ ^ 4 * y₀) (μ ^ 4 * y₁) hL (by cn) ((congrArg o153732 N.two).le.trans (size_mul_le_left _ _))
+  refine C.list_bound L μ (μ ^ 4 * π) s (μ ^ 4 * y₀) (μ ^ 4 * y₁) hL (by cn) ((congrArg unitBallNu N.two).le.trans (size_mul_le_left _ _))
     (by rw [N.hz, add_sub_cancel_left]; exact size_mul_le_left _ _) (by rw [N.hx, add_sub_cancel_left]; exact size_mul_le_left _ _)
-    ((congrArg o153732 e).trans_lt (N.up 4 h1)) (by gg) (by gg) ?_
-  exact (congrArg o153732 (by rw [quarticPolynomial, hr, e]; ring)).trans_lt (N.up 4 (size_add_lt h ((size_mul_le_left _ (r * C.p)).trans_lt h1)))
-theorem exists_cubic_residues_of_product_approx {π s y y' : A} (hPiCancels : IsConstant π) (h1 : o153732 (φ ^ 16 * μ ^ 2) < o153732 π) (hy : HasLevel 3 y) (hy' : HasLevel 3 y')
-    (h : o153732 ((a ^ 8 + φ ^ 8 * a ^ 4) * C.p - π * s - T ^ 7 * y - y') < o153732 π) :
+    ((congrArg unitBallNu e).trans_lt (N.up 4 h1)) (by gg) (by gg) ?_
+  exact (congrArg unitBallNu (by rw [quarticPolynomial, hr, e]; ring)).trans_lt (N.up 4 (size_add_lt h ((size_mul_le_left _ (r * C.p)).trans_lt h1)))
+theorem exists_cubic_residues_of_product_approx {π s y y' : A} (hPiCancels : IsConstant π) (h1 : unitBallNu (φ ^ 16 * μ ^ 2) < unitBallNu π) (hy : HasLevel 3 y) (hy' : HasLevel 3 y')
+    (h : unitBallNu ((a ^ 8 + φ ^ 8 * a ^ 4) * C.p - π * s - T ^ 7 * y - y') < unitBallNu π) :
     ∃ u u', HasLevel 3 u ∧ HasLevel 3 u' ∧ ∀ (R : ReductionSystem K t) v, R.ρ v s = R.T v ^ 7 * R.ρ v u + R.ρ v u' := by
   have hNormSpec4 := N.hNormSpec4
   obtain ⟨r, hr⟩ := one_add_eighth_scaled_expansion μ _ a N.two
   rw [← N.hz] at hr
   refine C.exists_cubic_residues_of_product_approx (π := μ ^ 8 * π) (y := μ ^ 8 * y) (y' := μ ^ 8 * y') (by cn) (by gg) (by gg) ?_
-  exact (congrArg o153732 (by rw [hr]; ring)).trans_lt (N.up 8 (size_add_lt h ((size_mul_le_left _ (r * C.p)).trans_lt h1)))
+  exact (congrArg unitBallNu (by rw [hr]; ring)).trans_lt (N.up 8 (size_add_lt h ((size_mul_le_left _ (r * C.p)).trans_lt h1)))
 end NormalForm2
 
 end ArithmeticCore.GaussNorm

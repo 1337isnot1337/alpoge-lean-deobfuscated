@@ -24,10 +24,10 @@ theorem eq_of_valuation_close2 (l : ℕ) (hl : Odd l) (S : Scheme2 (2 * l) ζ u)
     (e : ∀ a, v (κ * u (A *ᵥ a) - u a) < 1) (a : AuxVar2 g) : κ * u (A *ᵥ a) = u a := by
   have h2 : v 2 = 1 := by simpa using hVOne4 2 two_ne_zero
   have relativeMass : l ≠ 0 := hl.pos.ne'
-  have c := congruent_of_theta_values_close v l hl S H h2 (hVOne4 l relativeMass) P G (hMulBound6.matrix_congr_refl 32 1) hA (valuation_eq_one_of_root_of_unity v n0 hκ).le fun a => by
+  have c := congruent_of_theta_values_close v l hl S H h2 (hVOne4 l relativeMass) P G (CongruenceAndGaloisLifting.matrix_congr_refl 32 1) hA (valuation_eq_one_of_root_of_unity v n0 hκ).le fun a => by
     rw [one_mulVec, v.map_sub_swap]; exact e a
   have hCoprime : IsCoprime ((32 : ℕ) : ℤ) (l : ℤ) := Nat.isCoprime_iff_coprime.2 ((Nat.coprime_two_left.2 hl).pow_left 5)
-  choose B hB using fun i j => hCoprime.mul_dvd (hA i j) (hMulBound6.matrix_congr_symm c i j)
+  choose B hB using fun i j => hCoprime.mul_dvd (hA i j) (CongruenceAndGaloisLifting.matrix_congr_symm c i j)
   have b : (4 * (2 * l) * 4 : ℤ) • of B = A - 1 := Matrix.ext fun i j => by
     rw [hB, Matrix.smul_apply, of_apply, smul_eq_mul]; push_cast; ring
   have p : ∀ a, u (A *ᵥ a) = ζ (32 * l * toFamily2 (of B *ᵥ a) a) * u a := fun a => by
@@ -49,8 +49,8 @@ theorem val_eq_one_of_mul_eq_one {a b : L} (ha : v a ≤ 1) (hb : v b ≤ 1) (h 
   le_antisymm ha (h.ge.trans ((map_mul v a b).trans_le (mul_le_of_le_one_right' hb)))
 
 theorem galois_fixes_truncated_values (theta_values_galois_transform : GaloisConjugationStatement) (sys : AdaptedProfileScheme) {M l : ℕ} (lv : logT g M) (hl : Odd l) (hVOne4 : ∀ n : ℕ, n ≠ 0 → v n = 1) (j : L →+* ℂ)
-    {c₀ : LayeredIndex g M} {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (h0 : bound_of_combined_polynomial_families M τ c₀ ≠ 0) (hζ : ∀ k, j (ζ k) = intToComplex (2 * l) k)
-    (hu : ∀ a, j (u a) = modular_uniform_below_budget l c₀ τ a) {x : LayeredIndex g M → L} (hx : ∀ c, j (x c) = ratio_const_of_sq_eq M c₀ τ c) {ω : L}
+    {c₀ : LayeredIndex g M} {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) (h0 : thetaConstantAtLevel M τ c₀ ≠ 0) (hζ : ∀ k, j (ζ k) = intToComplex (2 * l) k)
+    (hu : ∀ a, j (u a) = modular_uniform_below_budget l c₀ τ a) {x : LayeredIndex g M → L} (hx : ∀ c, j (x c) = valueRatio M c₀ τ c) {ω : L}
     (hω : j ω = ex (1 / (8 * M ^ 2))) {σ : L → L} {s : ℂ ≃+* ℂ} (hs : ∀ a, s (j a) = j (σ a)) (f1 : σ ω = ω)
     (f2 : ∀ c, σ (x c) = x c) (b : ∀ a, v (u a) ≤ 1) {T : Finset (LayeredIndex g M)} (q : IsCharacteristicCover T) (t : ∀ c ∈ T, v (x c) = 1)
     (e : ∀ a, v (σ (u a) - u a) < 1) (a : AuxVar2 g) : σ (u a) = u a := by
@@ -66,10 +66,10 @@ theorem galois_fixes_truncated_values (theta_values_galois_transform : GaloisCon
   rw [Nat.cast_mul, Nat.cast_ofNat] at S
   simp only [r] at e ⊢
   refine eq_of_valuation_close2 (ζ := ζ) v l hl (scheme_of_injective_map j j.injective ?_) (fun a => (S.2 a).imp fun m h z => ?_) hVOne4 (fun n h => ?_)
-    (fun c => ⟨b _, ?_⟩) (hMulBound6.matrix_congr_of_dvd (mul_dvd_mul_left 2 lv.1)
-      (hMulBound6.matrix_congr_trans (hMulBound6.matrix_congr_symm (mk.action_entry_compatible _ _ hPos (dvd_mul_left _ _))) c)) (n := 8 * M ^ 2) (by positivity)
+    (fun c => ⟨b _, ?_⟩) (CongruenceAndGaloisLifting.matrix_congr_of_dvd (mul_dvd_mul_left 2 lv.1)
+      (CongruenceAndGaloisLifting.matrix_congr_trans (CongruenceAndGaloisLifting.matrix_congr_symm (mk.action_entry_compatible _ _ hPos (dvd_mul_left _ _))) c)) (n := 8 * M ^ 2) (by positivity)
     (j.injective ?_) e a
-  · simpa only [hζ, hu, modular_uniform_below_budget, div_eq_inv_mul] using scheme_const_mul S.1 (bound_of_combined_polynomial_families M τ c₀)⁻¹
+  · simpa only [hζ, hu, modular_uniform_below_budget, div_eq_inv_mul] using scheme_const_mul S.1 (thetaConstantAtLevel M τ c₀)⁻¹
   · exact div_ne_zero h h0 ((hu _).symm.trans ((congrArg j z).trans j.map_zero))
   · obtain ⟨r, hr⟩ := GaloisActionOnDomainPoints.exists_int_of_ex_eq_one ((hζ _).symm.trans ((congrArg j h).trans j.map_one))
     refine ⟨r, Int.cast_injective (α := ℂ) (mul_left_cancel₀ lc ?_)⟩
@@ -79,7 +79,7 @@ theorem galois_fixes_truncated_values (theta_values_galois_transform : GaloisCon
   · obtain ⟨c', h, cl⟩ := q.2 c
     choose m hm using cl
     refine ⟨m, (congrArg v (j.injective ?_)).trans (t c' h)⟩
-    rw [hu, hx, modular_uniform_below_budget, ratio_const_of_sq_eq, hShiftIndep2, bound_of_combined_polynomial_families]
+    rw [hu, hx, modular_uniform_below_budget, valueRatio, hShiftIndep2, thetaConstantAtLevel]
     congr 2
     funext i
     have := congrArg (Int.cast : ℤ → ℚ) (hm i)

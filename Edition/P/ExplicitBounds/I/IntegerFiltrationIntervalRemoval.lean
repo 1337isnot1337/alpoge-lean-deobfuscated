@@ -1,6 +1,6 @@
 /- Reading edition
-Splits step integrals into retained and removed terms to bound the adjusted degree change
-when deleting an interval from an integer filtration.
+Deleting (a, a+L] (0<L) splits step sums, keeps finiteness and integer steps, commutes
+with reduction, gives D ≤ D', contracts centered norm and bounds adjusted degree.
 -/
 
 import P.ExplicitBounds.L.LocalDegreeEstimateStatements
@@ -25,23 +25,23 @@ private theorem sum_Ioc_translate (f : ℤ → ℝ) (m n c : ℤ) :
   rfl
 
 private theorem step_remove_interval_int {A : ArithmeticModel} (y : A.M.F) (a i : ℤ) (L : ℕ) :
-    (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step (i : ℝ) =
+    (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y).step (i : ℝ) =
       if i ≤ a then y.step (i : ℝ) else y.step ((i + L : ℤ) : ℝ) := by
-  rw [EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer]
+  rw [GrowthScaleModels.UnitIntervalModel.step_outer]
   simp only [Int.cast_le, NNReal.coe_natCast, Int.cast_add, Int.cast_natCast]
 
 private theorem integral_step_remove_interval {A : ArithmeticModel} {y : A.M.F} {R : ℕ}
     (hy : LocalModels.IsIntegerStep y R) (a : ℤ) (L : ℕ) (χ : A.M.Sub Unit → ℝ) (h₀ : χ ⊥ = 0) (h₁ : χ ⊤ = 0) :
-    ∫ c, χ (y.step c) = (∫ c, χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step c)) +
+    ∫ c, χ (y.step c) = (∫ c, χ ((GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y).step c)) +
       ∑ i ∈ Finset.Ioc a (a + L), χ (y.step (i : ℝ)) := by
-  set z := EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y
+  set z := GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y
   set N := R + L + a.natAbs
   have hN : (N : ℤ) = R + L + |a| := by simp only [N, Nat.cast_add, Int.natCast_natAbs]
   have ha := abs_nonneg a
   have hNegAbsLe := neg_abs_le a
   have hau := le_abs_self a
   rw [(hy.of_le2 (by omega : R ≤ N)).integral_eq_sum χ h₀ h₁,
-    ((EffectiveMixedShimuraModelForm.UnitIntervalModel.isIntegerStep_combined a L hy).of_le2 (by omega :
+    ((GrowthScaleModels.UnitIntervalModel.isIntegerStep_outerFold a L hy).of_le2 (by omega :
         R + L ≤ N)).integral_eq_sum χ h₀ h₁, hN]
   set M : ℤ := R + L + |a|
   have high : ∑ j ∈ Finset.Ioc M (M + L), χ (y.step (j : ℝ)) = 0 :=
@@ -65,43 +65,43 @@ private theorem integral_step_remove_interval {A : ArithmeticModel} {y : A.M.F} 
   linarith
 
 private theorem remove_interval_const {A : ArithmeticModel} (a c : ℝ) (k : ℝ≥0) :
-    EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses a k (Filtration2.const c : A.M.F) =
+    GrowthScaleModels.UnitIntervalModel.outerFold a k (Filtration2.const c : A.M.F) =
         Filtration2.const (max (min c a) (c - k)) := by
   ext1
   funext t
-  simp only [EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer, Filtration2.step_const]
+  simp only [GrowthScaleModels.UnitIntervalModel.step_outer, Filtration2.step_const]
   have hk : (0 : ℝ) ≤ k := k.coe_nonneg
   split_ifs <;> grind
 
 theorem interval_removal_bounds : IntervalRemovalBounds := by
-  intro A d q n y R L a hn hfin hPointEq hL
-  have hDegStep := integral_step_remove_interval hPointEq a L d.deg d.deg_bot d.deg_top
-  have hStepAux := integral_step_remove_interval hPointEq a L (fun S => A.localHeight q S n)
+  intro A d q n y R L a hn hfin hIntStep hL
+  have hDegStep := integral_step_remove_interval hIntStep a L d.deg d.deg_bot d.deg_top
+  have hLocalHeightStep := integral_step_remove_interval hIntStep a L (fun S => A.localHeight q S n)
     (localHeight_bot q n) (localHeight_top_of_volume_zero q hn)
-  set z := EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y
-  have hz : A.isFiniteBasic z := hfin.of_step_range_subset EffectiveMixedShimuraModelForm.UnitIntervalModel.steps_from_outer
+  set z := GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0) y
+  have hz : A.isFiniteBasic z := hfin.of_step_range_subset GrowthScaleModels.UnitIntervalModel.steps_from_outer
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass
   have hSumDegNonpos : ∑ i ∈ Finset.Ioc a (a + L), d.deg (y.step (i : ℝ)) ≤ 0 :=
     Finset.sum_nonpos fun i _ => d.nonpos _ (hfin.2 _)
-  refine ⟨hz, EffectiveMixedShimuraModelForm.UnitIntervalModel.isIntegerStep_combined a L hPointEq, ?_, ?_, fun P => ?_, ?_⟩
+  refine ⟨hz, GrowthScaleModels.UnitIntervalModel.isIntegerStep_outerFold a L hIntStep, ?_, ?_, fun P => ?_, ?_⟩
   · simp only [DegreeTheory.D]
     linarith
-  · have center : dist y (Filtration2.const (Filtration2.mean2 y)) = norm2 y.center2 := by
-      have e := Filtration2.dist_const_sq hm y (Filtration2.mean2 y)
+  · have center : dist y (Filtration2.const (Filtration2.firstMoment y)) = norm2 y.centerByFirstMoment := by
+      have e := Filtration2.dist_const_sq hm y (Filtration2.firstMoment y)
       rw [sub_self, zero_pow two_ne_zero, add_zero] at e
       exact (pow_left_inj₀ dist_nonneg (normOf_nonneg _) two_ne_zero).1 e
-    calc norm2 z.center2
-        ≤ dist z (Filtration2.const (max (min (Filtration2.mean2 y) (a : ℝ)) (Filtration2.mean2 y - (L : ℝ≥0)))) :=
-          Filtration2.normOf_truncation_le_dist_const hm _ _
-      _ = dist z (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0)
-          (Filtration2.const (Filtration2.mean2 y) : A.M.F)) := by
+    calc norm2 z.centerByFirstMoment
+        ≤ dist z (Filtration2.const (max (min (Filtration2.firstMoment y) (a : ℝ)) (Filtration2.firstMoment y - (L : ℝ≥0)))) :=
+          Filtration2.normOf_centerByFirstMoment_le_dist_const hm _ _
+      _ = dist z (GrowthScaleModels.UnitIntervalModel.outerFold (a : ℝ) (L : ℝ≥0)
+          (Filtration2.const (Filtration2.firstMoment y) : A.M.F)) := by
           rw [remove_interval_const]
-      _ ≤ dist y (Filtration2.const (Filtration2.mean2 y)) := EffectiveMixedShimuraModelForm.UnitIntervalModel.dist_outer_le _ _
-      _ = norm2 y.center2 := center
+      _ ≤ dist y (Filtration2.const (Filtration2.firstMoment y)) := GrowthScaleModels.UnitIntervalModel.dist_outer_le _ _
+      _ = norm2 y.centerByFirstMoment := center
   · ext1
     funext c
-    rw [ArithmeticModel.step_reduce, EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer,
-        EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer]
+    rw [ArithmeticModel.step_reduce, GrowthScaleModels.UnitIntervalModel.step_outer,
+        GrowthScaleModels.UnitIntervalModel.step_outer]
     split_ifs <;> rfl
   · obtain ⟨c, hc, hCMax⟩ := (Finset.Ioc a (a + L)).exists_max_image
       (fun j : ℤ => adjustedDegree3 d q n (y.step (j : ℝ))) ⟨a + L, by simp [hL]⟩
@@ -110,7 +110,7 @@ theorem interval_removal_bounds : IntervalRemovalBounds := by
     rw [Int.card_Ioc, add_sub_cancel_left, Int.toNat_natCast, nsmul_eq_mul] at total
     simp only [adjustedDegree3, Finset.sum_add_distrib, ← Finset.mul_sum] at total
     simp only [adjustedFiltrationDegree, adjustedDegree3, DegreeTheory.D]
-    rw [b_eq_integral_localHeight q hz.1 hn, b_eq_integral_localHeight q hfin.1 hn, hStepAux, mul_add]
+    rw [b_eq_integral_localHeight q hz.1 hn, b_eq_integral_localHeight q hfin.1 hn, hLocalHeightStep, mul_add]
     linarith
 
 end ArithBounds.LocalDegreeBounds

@@ -12,21 +12,21 @@ import P.Siegel.C.CayleyChartsOnSiegelSpace
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2.U
-open Matrix Filter Topology W.Closure4 hLtMulDivSucc.A
+namespace PureShimura2.SubdataAndModularForms.U
+open Matrix Filter Topology W.Closure4 ModelValuationsAndHeights.A
 open MvPolynomial (eval X aeval)
-open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds bound_of_combined_polynomial_families Orthogonal2 LayeredIndex)
-open W (realSquareMatrix IsTrivialOn isIrreducibleDatum Int expTwoPiIDeriv AdmissibleExtension)
+open Siegel2 (CoordinateFamily MatrixFamily siegelProof periodGraphInclusion conjugateTauMatrix gram_bounds thetaConstantAtLevel NonzeroScalarProportional LayeredIndex)
+open W (realSquareMatrix IsTrivialOn isIrreducibleDatum Int domainComplexDimension AdmissibleExtension)
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
-open hLtMulDivSucc (point2 SampleDomain)
-open hLtMulDivSucc.K (complementDigitSum)
+open ModelValuationsAndHeights (point2 SampleDomain)
+open ModelValuationsAndHeights.K (complementDigitSum)
 open H (blockMinGram_pos)
-open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
+open ModularFunctionBounds.GradedRelations (mem_coefficientSpace_iff2 isAut_unipotent_real)
 variable {D : Datum2} {g B M N p b k Y d : ℕ} {q : ℚ} {r : Fin D.n → MatrixFamily g ℚ} {τ : Vec2 D.n ℝ → CoordinateFamily g} {x y : Vec2 D.n ℝ} {𝒥 f : Vec2 D.n ℝ → ℂ}
-  {Γ : Subgroup (IntGL D.n)} {γ : IntGL D.n} {β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (expTwoPiIDeriv D) → ℂ}
+  {Γ : Subgroup (IntGL D.n)} {γ : IntGL D.n} {β : Fin (domainComplexDimension D) → Vec2 D.n ℂ} {cd : Vec2 D.n ℝ → Fin (domainComplexDimension D) → ℂ}
 
 def up (n : 0 < N) (c : LayeredIndex g M) : LayeredIndex g (M * N) := fun i => ⟨c i * N, Nat.mul_lt_mul_of_pos_right (c i).2 n⟩
-theorem theta_up_level_eq (n : 0 < N) (σ : CoordinateFamily g) (c : LayeredIndex g M) : bound_of_combined_polynomial_families (M * N) σ (up n c) = bound_of_combined_polynomial_families M σ c := congrArg (Siegel2.exceptionRateNNReal σ) (funext fun i => by
+theorem theta_up_level_eq (n : 0 < N) (σ : CoordinateFamily g) (c : LayeredIndex g M) : thetaConstantAtLevel (M * N) σ (up n c) = thetaConstantAtLevel M σ c := congrArg (Siegel2.exceptionRateNNReal σ) (funext fun i => by
   simp only [up, Nat.cast_mul]
   exact mul_div_mul_right _ _ (Nat.cast_ne_zero.2 n.ne'))
 theorem lagrangeInterpolant {A κ κ' : Type} {S : Set A} {z : A → κ → ℂ} {j f : A → ℂ} (ε : κ' → κ) (n : ∀ y ∈ S, j y ≠ 0)
@@ -46,19 +46,19 @@ theorem lagrangeInterpolant {A κ κ' : Type} {S : Set A} {z : A → κ → ℂ}
   simp only [map_pow, MvPolynomial.eval_X]
   ring
 theorem thetaChar_pow (exceptionRateNNReal : thetaChar D 1 τ p b 𝒥) (j : ℕ) : thetaChar D 1 τ (p * j) (b * j) (𝒥 ^ j) :=
-  ⟨⟨(hLtMulDivSucc.K.first_height_le_second_height D).pow_mem exceptionRateNNReal.holomorphic.1 j, exceptionRateNNReal.holomorphic.2⟩, exceptionRateNNReal.norm2.elim fun C a => ⟨C ^ j, pow_pos a.1 j, fun y m => by
+  ⟨⟨(ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).pow_mem exceptionRateNNReal.holomorphic.1 j, exceptionRateNNReal.holomorphic.2⟩, exceptionRateNNReal.norm2.elim fun C a => ⟨C ^ j, pow_pos a.1 j, fun y m => by
     rw [Pi.pow_apply, norm_pow, pow_right_comm, pow_mul, pow_mul, ← mul_pow, ← mul_pow, a.2 y m]⟩, fun γ a δ c e h y m => by
     rw [Pi.pow_apply, Pi.pow_apply, pow_mul, pow_mul, ← mul_pow, ← mul_pow, exceptionRateNNReal.eqv γ a δ c e h y m]⟩
 variable (D τ p b 𝒥) in
-def SingleStepContraction (M : ℕ) (γ : IntGL D.n) : Prop := ∀ y ∈ D.X, ∃ s : ℂ, s ≠ 0 ∧ bound_of_combined_polynomial_families M (τ (act2 γ y)) = s • bound_of_combined_polynomial_families M (τ y) ∧
+def SingleStepContraction (M : ℕ) (γ : IntGL D.n) : Prop := ∀ y ∈ D.X, ∃ s : ℂ, s ≠ 0 ∧ thetaConstantAtLevel M (τ (act2 γ y)) = s • thetaConstantAtLevel M (τ y) ∧
   𝒥 (act2 γ y) * s ^ (2 * b) = D.idx5 (domainActionMatrix D γ) y ^ p * 𝒥 y
 
 variable (h : ApproximableFamily D 1 r τ B q)
 include h
 theorem holomorphic_local_chart (c : complementDigitSum D β cd) (ho : ∀ i j, D.IsHolomorphicAtIdentity (τ · i j)) (m : y ∈ D.X) : Siegel2.GaussianRayAgreement ((fun v => τ (point2 D β (cd y + v))) ''
-    ((cd y + ·) ⁻¹' SampleDomain D β)) (τ y) (expTwoPiIDeriv D) ((cd y + ·) ⁻¹' SampleDomain D β) fun v => τ (point2 D β (cd y + v)) := by
+    ((cd y + ·) ⁻¹' SampleDomain D β)) (τ y) (domainComplexDimension D) ((cd y + ·) ⁻¹' SampleDomain D β) fun v => τ (point2 D β (cd y + v)) := by
   have m0 := mem_trivialOn_one (EntrywiseAnalyticAt.P.base_point_mem_domain (D := D))
-  obtain ⟨L, hL⟩ : ∃ L : (Fin (expTwoPiIDeriv D) → ℂ) →ₗ[ℂ] CoordinateFamily g, ∀ x ∈ D.X, (τ x - conjugateTauMatrix (τ D.y₀)) * (1 + L (cd x)) = τ D.y₀ - conjugateTauMatrix (τ D.y₀) :=
+  obtain ⟨L, hL⟩ : ∃ L : (Fin (domainComplexDimension D) → ℂ) →ₗ[ℂ] CoordinateFamily g, ∀ x ∈ D.X, (τ x - conjugateTauMatrix (τ D.y₀)) * (1 + L (cd x)) = τ D.y₀ - conjugateTauMatrix (τ D.y₀) :=
     ⟨Fintype.linearCombination ℂ fun i => (R.coordinateLinearMap r (β i) * periodGraphInclusion (τ D.y₀)).toRows₂, fun x a => by
       obtain ⟨V, v1, v2⟩ := R.sigma_equivariant h (mem_trivialOn_one a) m0
       replace v1 := congrArg toRows₂ v1
@@ -108,21 +108,21 @@ variable (exceptionRateNNReal : thetaChar D 1 τ p b 𝒥)
 include exceptionRateNNReal
 theorem hJT (m : y ∈ D.X) : 𝒥 y ≠ 0 := exceptionRateNNReal.norm2.elim fun _ a => R.automorphyFactor_ne_zero h a.1 a.2 (mem_trivialOn_one m)
 theorem SingleStepContraction.contraction_scaling (v : SingleStepContraction D p b τ 𝒥 M γ) (L : Γ ≤ D.level2 3) (a : γ ∈ Γ) (hf : coefficientSpace D Γ 1 (p * k) f) (m : y ∈ D.X) : ∃ s : ℂ, s ≠ 0 ∧
-    bound_of_combined_polynomial_families M (τ (act2 γ y)) = s • bound_of_combined_polynomial_families M (τ y) ∧ f (act2 γ y) / 𝒥 (act2 γ y) ^ k = s ^ (2 * b * k) * (f y / 𝒥 y ^ k) :=
+    thetaConstantAtLevel M (τ (act2 γ y)) = s • thetaConstantAtLevel M (τ y) ∧ f (act2 γ y) / 𝒥 (act2 γ y) ^ k = s ^ (2 * b * k) * (f y / 𝒥 y ^ k) :=
   (v y m).imp fun s c => ⟨c.1, c.2.1, by
     rw [mul_div_assoc', div_eq_div_iff (pow_ne_zero _ (hJT h exceptionRateNNReal (EntrywiseAnalyticAt.P.arithmeticAction_mem_of_terms (isAut_unipotent_real (L a)) m))) (pow_ne_zero _ (hJT h exceptionRateNNReal m)),
       (mem_coefficientSpace_iff2.1 hf).2 γ a y m, mul_right_comm, pow_mul, ← mul_pow, ← c.2.2]
     ring⟩
 
 theorem exists_compact_reps_of_nu_le (bp : finiteCover) (pr : QuotientGrowthBound) (s : isIrreducibleDatum D) (c : complementDigitSum D β cd) (p0 : 0 < p) (L : GradingRep D Γ Y)
-    (hTransferInput3 : ∀ k f, D.hFLe3 3 (p * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖totalVariationDistance D τ M b 𝒥 y‖ ^ k) (ρ : ℝ) :
+    (hTransferInput3 : ∀ k f, D.IsAutomorphicForm 3 (p * k) f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * ‖totalVariationDistance D τ M b 𝒥 y‖ ^ k) (ρ : ℝ) :
     ∃ K ⊆ D.X, IsCompact K ∧ ∀ y ∈ D.X, nu2 M (τ y) ≤ ρ → ∃ y' ∈ K, ∃ γ ∈ Γ, y = act2 γ y' := by
   obtain ⟨_, bp⟩ := bp D.n
   obtain ⟨w, n, baseIndicator, -, ζ, hScaledLe, hTagCapacity⟩ := bp D _ le_rfl s (Int.natCast_natAbs _).ge 3 three_pos dvd_rfl
-  obtain ⟨ξ, hComponentsAdm, hNormLe⟩ : ∃ ξ : Vec2 D.n ℝ → Fin (n + 1) → ℂ, (∀ i, D.hFLe3 3 w (ξ · i)) ∧ ∀ y, ‖ζ y‖ ≤ ‖ξ y‖ := ⟨fun y => Fin.cons 0 (ζ y),
-    Fin.forall_fin_succ.2 ⟨hLtMulDivSucc.K.homogeneous_sum2 (ι := Unit) (F := 0) ∅ (by simp), hScaledLe⟩, fun y => (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2
+  obtain ⟨ξ, hComponentsAdm, hNormLe⟩ : ∃ ξ : Vec2 D.n ℝ → Fin (n + 1) → ℂ, (∀ i, D.IsAutomorphicForm 3 w (ξ · i)) ∧ ∀ y, ‖ζ y‖ ≤ ‖ξ y‖ := ⟨fun y => Fin.cons 0 (ζ y),
+    Fin.forall_fin_succ.2 ⟨ModelValuationsAndHeights.K.homogeneous_sum2 (ι := Unit) (F := 0) ∅ (by simp), hScaledLe⟩, fun y => (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2
       fun i => norm_le_pi_norm (Fin.cons 0 (ζ y) : Fin (n + 1) → ℂ) i.succ⟩
-  choose C hC using fun i => hTransferInput3 w _ (hLtMulDivSucc.K.homogeneous_pow3 (hComponentsAdm i) p)
+  choose C hC using fun i => hTransferInput3 w _ (ModelValuationsAndHeights.K.homogeneous_pow3 (hComponentsAdm i) p)
   obtain ⟨C₀, c0, e⟩ := exceptionRateNNReal.norm2
   obtain ⟨K, hAdjointPairs, hKAddTwo, hLower⟩ := (pr D 3 w _ ξ β 0 three_pos dvd_rfl hComponentsAdm c.bs).2.2 (‖C‖ ^ 2 * (C₀ * |ρ| ^ b) ^ w + 1) baseIndicator fun k f a =>
     (hTagCapacity k f a).elim fun A hA => ⟨|A|, fun y m => (hA y m).trans (mul_le_mul (le_abs_self A) (pow_le_pow_left₀ (norm_nonneg _) (hNormLe y) k)
@@ -131,7 +131,7 @@ theorem exists_compact_reps_of_nu_le (bp : finiteCover) (pr : QuotientGrowthBoun
   refine ⟨⋃ δ ∈ (S : Set (IntGL D.n)) ∩ (D.level2 3 : Set (IntGL D.n)), act2 δ '' K, Set.iUnion₂_subset fun δ a => Set.image_subset_iff.2 fun x m =>
     EntrywiseAnalyticAt.P.arithmeticAction_mem_of_terms (isAut_unipotent_real a.2) (hAdjointPairs m), (S.finite_toSet.inter_of_left _).isCompact_biUnion fun δ _ =>
       hKAddTwo.image (continuous_const.matrix_mulVec continuous_id), fun y m l => ?_⟩
-  obtain ⟨γ, g1, x, g2, rfl⟩ : y ∈ relfinrank_bounds_of_orbit_card (D.level2 3) K := by_contra fun o => by
+  obtain ⟨γ, g1, x, g2, rfl⟩ : y ∈ orbitSet (D.level2 3) K := by_contra fun o => by
     have hLowerAt := hLower y ⟨m, o⟩
     have hCAt := fun i => hC i y m
     generalize ξ y = v at hLowerAt hCAt
@@ -139,15 +139,15 @@ theorem exists_compact_reps_of_nu_le (bp : finiteCover) (pr : QuotientGrowthBoun
     simp only [norm_one, one_mul] at hNormBound
     have hAtM := blockMinGram_pos m
     have n0 := (periodPoint_mem_siegel h m).2.det_pos
-    have hNormPowLe : ‖v‖ ^ p ≤ ‖C‖ * (‖𝒥 y‖ * ‖bound_of_combined_polynomial_families M (τ y)‖ ^ (2 * b)) ^ w := (hNormBound.trans
+    have hNormPowLe : ‖v‖ ^ p ≤ ‖C‖ * (‖𝒥 y‖ * ‖thetaConstantAtLevel M (τ y)‖ ^ (2 * b)) ^ w := (hNormBound.trans
       ((pi_norm_le_iff_of_nonneg (by positivity)).2 fun i => ((hCAt i).trans (mul_le_mul
         ((le_abs_self _).trans (norm_le_pi_norm C i)) (pow_le_pow_left₀ (norm_nonneg _) ((pi_norm_le_iff_of_nonneg (by positivity)).2
           fun j => by rw [totalVariationDistance, norm_mul, norm_pow]; gcongr; exact norm_le_pi_norm _ j) w) (by positivity) (norm_nonneg _)))))
     refine (lt_add_one _).not_ge (hLowerAt.trans ((le_self_pow₀ (le_trans (le_add_of_nonneg_left (by positivity)) hLowerAt)
       (mul_pos two_pos p0).ne').trans ?_))
     calc _ = (‖v‖ ^ p) ^ 2 * (blockMinGram D y ^ p) ^ w := by rw [pow_mul, mul_pow, Real.sq_sqrt (by positivity)]; ring
-      _ ≤ (‖C‖ * (‖𝒥 y‖ * ‖bound_of_combined_polynomial_families M (τ y)‖ ^ (2 * b)) ^ w) ^ 2 * (blockMinGram D y ^ p) ^ w := by gcongr
-      _ = ‖C‖ ^ 2 * (‖𝒥 y‖ ^ 2 * blockMinGram D y ^ p * ‖bound_of_combined_polynomial_families M (τ y)‖ ^ (4 * b)) ^ w := by ring
+      _ ≤ (‖C‖ * (‖𝒥 y‖ * ‖thetaConstantAtLevel M (τ y)‖ ^ (2 * b)) ^ w) ^ 2 * (blockMinGram D y ^ p) ^ w := by gcongr
+      _ = ‖C‖ ^ 2 * (‖𝒥 y‖ ^ 2 * blockMinGram D y ^ p * ‖thetaConstantAtLevel M (τ y)‖ ^ (4 * b)) ^ w := by ring
       _ = ‖C‖ ^ 2 * (C₀ * nu2 M (τ y) ^ b) ^ w := by rw [e y (mem_trivialOn_one m), nu2]; ring
       _ ≤ _ := by
         have : 0 ≤ nu2 M (τ y) := by rw [nu2]; positivity
@@ -158,16 +158,16 @@ theorem exists_compact_reps_of_nu_le (bp : finiteCover) (pr : QuotientGrowthBoun
 
 variable {𝒯 : _} (L' : Siegel2.GradingRep g (M * N) 𝒯) (n0 : 0 < N) (hChoices : choices g M b)
 include L' n0 hChoices
-theorem transport_of_congruent_symplectic_lift (a : γ ∈ D.level2 3) {δ : Siegel2.SubFamily g} (s : ∀ σ ∈ siegelProof g, Orthogonal2 (bound_of_combined_polynomial_families (M * N) σ) (bound_of_combined_polynomial_families (M * N) (Siegel2.act2 δ.1 σ))) (c : Siegel2.CongruentMod 3 δ.1 1)
+theorem transport_of_congruent_symplectic_lift (a : γ ∈ D.level2 3) {δ : Siegel2.SubFamily g} (s : ∀ σ ∈ siegelProof g, NonzeroScalarProportional (thetaConstantAtLevel (M * N) σ) (thetaConstantAtLevel (M * N) (Siegel2.act2 δ.1 σ))) (c : Siegel2.CongruentMod 3 δ.1 1)
     (e : ∀ y ∈ IsTrivialOn D (realSquareMatrix 1), τ (act2 γ y) = Siegel2.act2 δ.1 (τ y)) : SingleStepContraction D p b τ 𝒥 (M * N) γ := fun y m => by
-  have down2 : ∀ σ (t : ℂ), bound_of_combined_polynomial_families (M * N) (Siegel2.act2 δ.1 σ) = t • bound_of_combined_polynomial_families (M * N) σ → bound_of_combined_polynomial_families M (Siegel2.act2 δ.1 σ) = (t : ℂ) • bound_of_combined_polynomial_families M σ := fun σ t e =>
+  have down2 : ∀ σ (t : ℂ), thetaConstantAtLevel (M * N) (Siegel2.act2 δ.1 σ) = t • thetaConstantAtLevel (M * N) σ → thetaConstantAtLevel M (Siegel2.act2 δ.1 σ) = (t : ℂ) • thetaConstantAtLevel M σ := fun σ t e =>
     funext fun i => by simpa only [Pi.smul_apply, theta_up_level_eq] using congrFun e (up n0 i)
   refine (s _ (periodPoint_mem_siegel h m)).imp fun t v => ⟨v.1, e y (mem_trivialOn_one m) ▸ v.2, ?_⟩
   rw [hChoices δ t _ (periodPoint_mem_siegel h m) (Subgroup.subset_closure fun σ o => (s σ o).imp fun t => And.imp_right (down2 σ t)) (down2 _ t v.2)]
   exact exceptionRateNNReal.eqv γ a δ c (by simp) e y (mem_trivialOn_one m)
 
 theorem exists_element_of_equal_values (L : Γ ≤ D.level2 3) (down2 : d * 3 ∣ N) (sp : SeparatedByPoints D 1 τ (fun _ => Γ) D.X d) (m : x ∈ D.X) (m' : y ∈ D.X)
-    (e : Orthogonal2 (bound_of_combined_polynomial_families (M * N) (τ x)) (bound_of_combined_polynomial_families (M * N) (τ y))) : ∃ γ ∈ Γ, act2 γ x = y ∧ SingleStepContraction D p b τ 𝒥 (M * N) γ := by
+    (e : NonzeroScalarProportional (thetaConstantAtLevel (M * N) (τ x)) (thetaConstantAtLevel (M * N) (τ y))) : ∃ γ ∈ Γ, act2 γ x = y ∧ SingleStepContraction D p b τ 𝒥 (M * N) γ := by
   obtain ⟨-, -, _, _, _, -, -, -, -, -, hSepData⟩ := id L'
   obtain ⟨δ, d1, d2⟩ := hSepData.sep _ (periodPoint_mem_siegel h m) _ (periodPoint_mem_siegel h m') e
   obtain ⟨δ', c, a⟩ : ∃ δ' : Siegel2.SubFamily g, Siegel2.CongruentMod (2 * (M * N)) δ'.1 1 ∧ ∀ σ ∈ siegelProof g, Siegel2.act2 δ'.1 σ = Siegel2.act2 δ.1 σ := by
@@ -186,16 +186,16 @@ theorem exists_element_of_equal_values (L : Γ ≤ D.level2 3) (down2 : d * 3 �
 omit h exceptionRateNNReal L' n0 hChoices
 theorem exists_dimension_bound_of_weighted_forms {κ : Type} {z : Vec2 D.n ℝ → κ → ℂ} (hCoordTransfer2 : coordinateDependenceTransfer) (s : isIrreducibleDatum D) (ir : D.IsAnalyticallyIrreducible D.X) (L : GradingRep D Γ Y) (exists_injective_family_of_distinct_fibers : 0 < b) (p0 : 0 < p)
     (hz : ∀ i, D.IsHolomorphicAtIdentity (z · i)) (nz : z D.y₀ ≠ 0) (hJT : ∀ y ∈ D.X, 𝒥 y ≠ 0) (isFormula_set_eq : ∀ j (P : MvPolynomial κ ℂ), P.IsHomogeneous (b * j) →
-      coefficientSpace D Γ 1 (p * j) fun y => 𝒥 y ^ j * eval (z y) P) : ∃ Δ, DegreeBound4 D.X 1 z (expTwoPiIDeriv D) Δ := by
+      coefficientSpace D Γ 1 (p * j) fun y => 𝒥 y ^ j * eval (z y) P) : ∃ Δ, DegreeBound4 D.X 1 z (domainComplexDimension D) Δ := by
   obtain ⟨c, hCoordTransfer2⟩ := hCoordTransfer2 D s D.n
   obtain ⟨i, hi⟩ := Function.ne_iff.1 nz
   obtain ⟨b, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero exists_injective_family_of_distinct_fibers.ne'
-  refine ⟨((killingMatrix2 D.L ℤ).det.natAbs + 2) ^ c * Y * p ^ expTwoPiIDeriv D, fun j n P u li => (hCoordTransfer2 D 1 ((killingMatrix2 D.L ℤ).det.natAbs) Γ Y _ n _ s le_rfl
+  refine ⟨((killingMatrix2 D.L ℤ).det.natAbs + 2) ^ c * Y * p ^ domainComplexDimension D, fun j n P u li => (hCoordTransfer2 D 1 ((killingMatrix2 D.L ℤ).det.natAbs) Γ Y _ n _ s le_rfl
     ⟨⟨1, one_pos, Int.natAbs_pos.2 ((Int.cast_ne_zero (α := ℝ)).1 (killing_det_ne_zero4 (D := D))), fun i j => by rw [one_apply]; split_ifs <;> simp⟩, by simp, by simp,
       fun y m => (reindex_one2 y).symm ▸ m, (Int.natCast_natAbs _).ge, fun v _ => Submodule.subset_span ⟨1, v, by simp, by simp⟩⟩ L
     (fun a => isFormula_set_eq j (X i ^ (b * j) * P a) (add_one_mul b j ▸ (MvPolynomial.isHomogeneous_X_pow i _).mul (u a)))
     (Fintype.linearIndependent_iff.2 fun t e => Fintype.linearIndependent_iff.1 li t (funext fun y => ?_))).trans ?_⟩
-  · have := (ir _ _ ((hLtMulDivSucc.K.first_height_le_second_height D).pow_mem (hz i) (b * j)) (hLtMulDivSucc.K.analytic_eval (RingHom.id ℂ) hz (∑ a, t a • P a)) fun y m =>
+  · have := (ir _ _ ((ModelValuationsAndHeights.K.holomorphicAtIdentitySubalgebra D).pow_mem (hz i) (b * j)) (ModelValuationsAndHeights.K.analytic_eval (RingHom.id ℂ) hz (∑ a, t a • P a)) fun y m =>
       mul_left_cancel₀ (pow_ne_zero j (hJT y m)) (by
         simpa [Finset.mul_sum, mul_left_comm] using congrFun e ⟨y, m⟩)).resolve_left (fun o => pow_ne_zero _ hi (o _ EntrywiseAnalyticAt.P.base_point_mem_domain)) y y.2
     simpa using this
@@ -204,4 +204,4 @@ theorem exists_dimension_bound_of_weighted_forms {κ : Type} {z : Vec2 D.n ℝ �
     rw [mul_add]
     omega
 
-end PureShimura2.hPowDiv2.U
+end PureShimura2.SubdataAndModularForms.U

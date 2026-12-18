@@ -112,8 +112,8 @@ private theorem exists_pointed_smooth_form_disk_base_change {g n : ℕ} {A : Sub
     [Field E] [Field E'] [Field L] [Algebra F E] [Algebra F E'] [Algebra F L] [Algebra E L] [Algebra E' L]
     [IsScalarTower F E L] [IsScalarTower F E' L] {χ : Fin n → A →ₐ[F] F} {χ' : Fin n → extend2 A E →ₐ[E] E}
     (hχ : SamePoints2 χ χ') {v : AbsoluteValue E' ℝ} {w : AbsoluteValue L ℝ}
-    (hvw : ∀ x, w (algebraMap E' L x) ≤ 1 ↔ v x ≤ 1) {ι : A →ₐ[F] E'⸨X⸩} {μ : E'} (hι : IsPointedSmoothFormDisk g χ v ι μ) :
-    ∃ ι' : extend2 A E →ₐ[E] L⸨X⸩, IsPointedSmoothFormDisk g χ' w ι' (algebraMap E' L μ) := by
+    (hvw : ∀ x, w (algebraMap E' L x) ≤ 1 ↔ v x ≤ 1) {ι : A →ₐ[F] E'⸨X⸩} {μ : E'} (hι : IsMarkedDisc2 g χ v ι μ) :
+    ∃ ι' : extend2 A E →ₐ[E] L⸨X⸩, IsMarkedDisc2 g χ' w ι' (algebraMap E' L μ) := by
   classical
   let ρ := mapRingHom3 (algebraMap E' L)
   let κ : A →ₐ[F] L⸨X⸩ := AlgHom.mk (ρ.comp (ι : A →+* E'⸨X⸩)) fun r => by

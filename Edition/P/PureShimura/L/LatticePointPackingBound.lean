@@ -8,7 +8,7 @@ import P.PureShimura.S.SymmetricDomainKernelAndMetricAxioms
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hPowDiv2
+namespace PureShimura2.SubdataAndModularForms
 open Matrix
 
 theorem exists_quadratic_factor {n : ℕ} (Q : SquareMatrix n ℝ) (hQ : Q.PosSemidef) :
@@ -98,4 +98,4 @@ theorem lattice_packing_bound2 : latticePointPackingBound := by
     rw [e1, e2]
     exact mul_le_mul_of_nonneg_right hmeas (by positivity)
 
-end PureShimura2.hPowDiv2
+end PureShimura2.SubdataAndModularForms

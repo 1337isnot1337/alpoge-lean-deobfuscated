@@ -43,23 +43,23 @@ def GlobalTruncatedHeightBound (G : ℕ → ℕ) (e : ℕ → ℕ → ℕ → �
         err g j (finrank ℚ F) (Real.log |(discr F : ℝ)|) / finrank k F +
           finrank ℚ k * (8 * Real.log (N : ℕ) + 2 * Real.log (R : ℕ))
 
-theorem bounded_fundamental_domain_modulus2 : ExistsWeilModulus := fun k _ _ V q s 𝒜 D f l M hl hf => by
-  obtain ⟨N, hN⟩ := AtlasMainInequalityReduction.uniform_atlas_weil_function_error rational_places_facts_hold (local_weil_bound_reduction rational_places_facts_hold
-    (adjoin_bounded_values_proof rational_places_facts_hold) affine_partition_of_unity) 𝒜 D l f hl hf M
+theorem exists_weil_modulus : ExistsWeilModulus := fun k _ _ V q s 𝒜 D f l M hl hf => by
+  obtain ⟨N, hN⟩ := AtlasMainInequalityReduction.uniform_atlas_weil_function_error product_formula_properties_hold (local_weil_bound_reduction product_formula_properties_hold
+    (adjoin_bounded_values_proof product_formula_properties_hold) affine_partition_of_unity) 𝒜 D l f hl hf M
   refine ⟨N, fun N' F _ _ _ P w i hU hD hb => (hN F P w i hU hD hb).trans ?_⟩
-  have B := (rational_places_facts_hold F).2.1 w
+  have B := (product_formula_properties_hold F).2.1 w
   have pos : 0 < w.bound N := one_pos.trans_le (B N N').1
   refine Real.log_le_log pos ?_
   rw [(B N N').2.1]
   exact le_mul_of_one_le_right pos.le (B N' N).1
 
-theorem transfer_truncated_sum_bound {α : Type} {b n kTrue dTrue totalVal lK2 onePlusLogAbsDiscriminant hLocPair8 : α → ℝ} {B C E ε : ℝ} (q : α → Prop)
+theorem transfer_truncated_sum_bound {α : Type} {b n kTrue dTrue aTrue lK2 onePlusLogAbsDiscriminant hLocPair8 : α → ℝ} {B C E ε : ℝ} (q : α → Prop)
     (controlled_approx_of_same_point : ∀ l f : α → ℝ, f.support.Finite → (∀ w, |l w - f w| ≤ b w) → |∑ᶠ w, l w - ∑ᶠ w, f w| ≤ B)
     (hn : ∀ w, 0 ≤ n w) (h₀ : 0 ≤ ε) (h₁ : ε ≤ 1) (hFilterSum : ∀ T : Finset α, (∀ w ∈ T, ¬ q w) → ∑ w ∈ T, n w ≤ C)
     (hK : kTrue.support.Finite ∧ ∀ w, |lK2 w - kTrue w| ≤ b w) (hD : dTrue.support.Finite ∧ ∀ w, |onePlusLogAbsDiscriminant w - dTrue w| ≤ b w)
-    (hA : totalVal.support.Finite ∧ ∀ w, |hLocPair8 w - totalVal w| ≤ b w)
+    (hA : aTrue.support.Finite ∧ ∀ w, |hLocPair8 w - aTrue w| ≤ b w)
     (H : ∀ T : Finset α, ∑ᶠ w, kTrue w + ∑ᶠ w, dTrue w ≤
-      (∑ᶠ (w : α) (_ : w ∉ T), min (dTrue w) (n w)) + ∑ w ∈ T, n w + ε * ∑ᶠ w, totalVal w + E) :
+      (∑ᶠ (w : α) (_ : w ∉ T), min (dTrue w) (n w)) + ∑ w ∈ T, n w + ε * ∑ᶠ w, aTrue w + E) :
     ∑ᶠ w, lK2 w + ∑ᶠ w, onePlusLogAbsDiscriminant w ≤ (∑ᶠ (w : α) (_ : q w), min (onePlusLogAbsDiscriminant w) (n w)) + ε * ∑ᶠ w, hLocPair8 w + E + (4 * B + C) := by
   classical
   have main := H (hD.1.toFinset.filter fun w => ¬ q w)
@@ -78,7 +78,7 @@ theorem transfer_truncated_sum_bound {α : Type} {b n kTrue dTrue totalVal lK2 o
   have D := abs_le.1 (controlled_approx_of_same_point _ _ hD.1 hD.2)
   have A := abs_le.1 (controlled_approx_of_same_point _ _ hA.1 hA.2)
   have T := hFilterSum (hD.1.toFinset.filter fun w => ¬ q w) fun w hw => (Finset.mem_filter.1 hw).2
-  have A' : ε * (∑ᶠ w, totalVal w - ∑ᶠ w, hLocPair8 w) ≤ B :=
+  have A' : ε * (∑ᶠ w, aTrue w - ∑ᶠ w, hLocPair8 w) ≤ B :=
     (mul_le_mul_of_nonneg_left (by linarith [A.1]) h₀).trans (mul_le_of_le_one_left (by linarith [A.1, A.2]) h₁)
   rw [hRestrictedFinsumEq] at main
   linarith [K.2, D.2, (abs_le.1 count).1]
@@ -88,8 +88,8 @@ theorem support_neg_log_norm_finite {F ι : Type} [Field F] [NumberField F] [Fin
   have one (y : F) : {w : IndexSet F | Real.log (w.norm y) ≠ 0}.Finite := by
     by_cases zero : y = 0
     · refine Set.finite_empty.subset fun w hw => hw ?_
-      rw [((rational_places_facts_hold F).1 w y y).2.2.2.1.2 zero, Real.log_zero]
-    · exact ((rational_places_facts_hold F).2.2.1 y zero).1.subset fun w hw e => hw (by rw [e, Real.log_one])
+      rw [((product_formula_properties_hold F).1 w y y).2.2.2.1.2 zero, Real.log_zero]
+    · exact ((product_formula_properties_hold F).2.2.1 y zero).1.subset fun w hw e => hw (by rw [e, Real.log_one])
   exact (Set.finite_iUnion fun i => one (x i)).subset fun w hw => Set.mem_iUnion.2 ⟨c w, neg_ne_zero.1 hw⟩
 
 theorem max_inv_ne_one {x : ℝ} (pos : 0 < x) (h : x < 1 ∨ x⁻¹ < 1) : max x x⁻¹ ≠ 1 := by
@@ -99,12 +99,12 @@ theorem max_inv_ne_one {x : ℝ} (pos : 0 < x) (h : x < 1 ∨ x⁻¹ < 1) : max 
 
 theorem bound_ne_one_of_liesOver {k F : Type} [Field k] [NumberField k] [Field F] [NumberField F] [Algebra k F] {w : IndexSet F}
     {v : IndexSet k} (above : w.IsCompatibleOver v) {R : ℕ+} (h : v.norm ((R : ℕ) : k) ≠ 1) : w.bound R ≠ 1 := by
-  obtain ⟨-, inv, nonneg, zero, -⟩ := (rational_places_facts_hold F).1 w ((R : ℕ) : F) 0
+  obtain ⟨-, inv, nonneg, zero, -⟩ := (product_formula_properties_hold F).1 w ((R : ℕ) : F) 0
   refine max_inv_ne_one (nonneg.lt_of_ne' fun e => Nat.cast_ne_zero.2 R.ne_zero (zero.1 e)) ?_
   refine (lt_or_gt_of_ne h).imp (fun lt => ?_) fun lt => ?_
   · simpa only [map_natCast] using (above _).2 lt
   · have small : v.norm ((R : ℕ) : k)⁻¹ < 1 := by
-      rw [((rational_places_facts_hold k).1 v _ 0).2.1]
+      rw [((product_formula_properties_hold k).1 v _ 0).2.1]
       exact inv_lt_one_of_one_lt₀ lt
     simpa only [map_inv₀, map_natCast, inv] using (above _).2 small
 
@@ -123,14 +123,14 @@ theorem global_height_bound_of_local_bounds {G : ℕ → ℕ} {e : ℕ → ℕ �
       exact hl F P w (c w) (all _) off (small w _ (hc w))⟩
   have main := transfer_truncated_sum_bound (b := fun w : IndexSet F => Real.log (w.bound N)) (n := fun w => w.logNorm2)
     (C := 2 * finrank ℚ F * Real.log (R : ℕ)) (ε := 1 / (j + 1)) (fun w => ∀ v ∈ S, ¬ w.IsCompatibleOver v)
-    (fun l f hf hl => (AtlasMainInequalityReduction.finite_support_and_finsum_error rational_places_facts_hold N l f hf hl).2)
-    (fun w => ((rational_places_facts_hold F).2.1 w N N).2.2.1) (by positivity)
+    (fun l f hf hl => (AtlasMainInequalityReduction.finite_support_and_finsum_error product_formula_properties_hold N l f hf hl).2)
+    (fun w => ((product_formula_properties_hold F).2.1 w N N).2.2.1) (by positivity)
     (div_le_one_of_le₀ (by simp) (by positivity))
     (fun T hT => (Finset.sum_le_sum fun w hw => by
       obtain ⟨v, hWitness, above⟩ : ∃ v ∈ S, w.IsCompatibleOver v :=
         by_contra fun no => hT w hw fun v hWitness above => no ⟨v, hWitness, above⟩
-      exact ((rational_places_facts_hold F).2.1 w R R).2.2.2 (bound_ne_one_of_liesOver above (unit v hWitness))).trans
-        (AtlasMainInequalityReduction.sum_log_bound_le rational_places_facts_hold R T))
+      exact ((product_formula_properties_hold F).2.1 w R R).2.2.2 (bound_ne_one_of_liesOver above (unit v hWitness))).trans
+        (AtlasMainInequalityReduction.sum_log_bound_le product_formula_properties_hold R T))
     (close hSCondition hPCondition) (close hNCondition hPBound) (close hRCondition hPSpec) fun T => H c T hc
   have pos : (0 : ℝ) < finrank k F := Nat.cast_pos.2 finrank_pos
   have hFinrankMul : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by

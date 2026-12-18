@@ -8,12 +8,12 @@ import P.PureShimura.T.ThetaPeriodMapFrameworkStatements
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe
+namespace PureShimura2.ModularFunctionBounds
 open Matrix Complex
 open W hiding forAllCoordinateEmbeddings hasBoundedRepresentationData positiveRepresentationTraceBounds ApproxStatement ModelProjectiveEmbeddingBounds pairReduction boundedQuotientFamily HasCompatibleGaloisLift existsGradedFamily modularFormSpanningBound boundedHeightBasis embeddingFactorizationBound boundedSectionSpan mainOfInputs boundedIntegralityClosure logDerivFinrankIntegral threeProjectionNormBound wellConditionedMonomialSampling LocalLogApproximationAndSeparation
 open EntrywiseAnalyticAt (Control domainActionMatrix hasFamilySizeWithAdvice blockMinGram tensor2)
-open hPowDiv2 hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
-open Siegel2 (CoordinateFamily MatrixFamily FrobeniusData)
+open SubdataAndModularForms hiding BoundedThetaSetupExists ModularApproximation existsGradedFamily boundedHeightBasis uniformFromCore boundedSubdatumTransfer
+open Siegel2 (CoordinateFamily MatrixFamily EventuallyOnPositiveMultiples)
 
 def IsPositiveDefiniteAt {D : Datum2} {m : ℕ} (ρ : Fin D.n → SquareMatrix m ℚ) (ψ : SquareMatrix m ℚ) (z : SquareMatrix m ℝ) (y : Vec2 D.n ℝ) : Prop :=
   (realSquareMatrix ψ * NormedSpace.exp ((Real.pi / 2) • ((2 : ℝ) • ∑ k, y k • realSquareMatrix (ρ k) + z))).PosDef
@@ -22,7 +22,7 @@ def BoundedThetaSetupExists : Prop := ∀ (D : Datum2) (α : SquareMatrix D.n �
   IsIntegral ℤ (((q : ℚ) / 3) • (α - 1)) → realSquareMatrix α ∈ FrameworkConditions D
 def MainReduction3 : Prop := ∀ D, isIrreducibleDatum D → ∃ (J : _) (m : ℕ) (A : SquareMatrix m ℤ) (e f : _), BoundedRepresentation D J A e f
 def ReductionToMain : Prop := Lie.boundedFullFrameExists → MainReduction3
-def ThetaSetupFromQuantitativeBounds : Prop := MainReduction3 → CongruenceZariskiDensity → boundedRepresentatives → BoundedThetaSetupExists ∧ hPowDiv2.BoundedThetaSetupExists
+def ThetaSetupFromQuantitativeBounds : Prop := MainReduction3 → CongruenceZariskiDensity → boundedRepresentatives → BoundedThetaSetupExists ∧ SubdataAndModularForms.BoundedThetaSetupExists
 
 section
 variable (D : Datum2) (y₀ : Vec2 D.n ℝ) (t : Fin 2 → SquareMatrix D.n ℚ) (η : ℝ) (Γ : Subgroup (IntGL D.n)) (B T k : ℕ)
@@ -91,7 +91,7 @@ def boundedFieldConstruction : Prop := ∀ D₀ y₀ t₀, CoordStepRel D₀ y�
         FixedLocusEmbedding D l H φ (reindexRat (α i l * ι) (W.c i)) → hasBoundedDenominator 1 φ → φ * ι' = α i l * ι * W.φ i → AdmissibleExtension (W.H i) H ι' B' B' → ExponentVector H ι' (W.s i) s →
         HasCompatibleGaloisLift H B' (s j) l' → ∃ d ≤ (X + B + B' + 2) ^ c,
           SeparatedByPoints D l (τ i l) D.level2 ((fun x => reindexRat φ x + reindexRat (α i l * ι) (W.c i)) '' IsTrivialOn H (realSquareMatrix l')) d
-def thetaRatioHeightBound : Prop := ∀ g, FrobeniusData fun M => ∀ n q p b c₁, ∃ c : ℕ, ∀ (D : Datum2) l l' r r' τ τ' B B₀ 𝒥 scale22 γ φ y, D.n ≤ n → isIrreducibleDatum D →
+def thetaRatioHeightBound : Prop := ∀ g, EventuallyOnPositiveMultiples fun M => ∀ n q p b c₁, ∃ c : ℕ, ∀ (D : Datum2) l l' r r' τ τ' B B₀ 𝒥 scale22 γ φ y, D.n ≤ n → isIrreducibleDatum D →
   |(killingMatrix2 D.L ℤ).det| ≤ (B : ℕ) → IsAdaptedFrame2 D.L D.y₀ D.y₀ B₀ → ApproximableFamily (g := g) D l r τ B q → ApproximableFamily D l' r' τ' B q → γ ∈ D.level2 3 → reindexRat l y = y →
   reindexRat l' (act2 γ y) = act2 γ y → SubFamily D B y → IsBoundedIsogeny2 B (τ y) (τ' (act2 γ y)) φ → 𝒥 y ≠ 0 → scale22 (act2 γ y) ≠ 0 → (∀ T ≥ (B + 2) ^ c₁,
     JointCoefficientBound D τ B₀ p b 𝒥 y T ((T + 2) ^ c₁) ∧ JointCoefficientBound D τ' B₀ p b scale22 (act2 γ y) T ((T + 2) ^ c₁)) →
@@ -120,15 +120,15 @@ def existsGradedFamily : Prop := ForAllLatticeBases CoordStepRel (fun τ : ℕ �
   ∃ F, StructuralData D y₀ t τ.2 (D.level2 M) B T (τ.1 * k) ((X + M + k + B + T + 2) ^ c) F
 def gradedFamilyOfInputs : Prop := Siegel2.ThetaBaseExistence → FrobeniusChoiceStatement → BoundedThetaSetupExists → boundedFieldConstruction → jacobianIdentity → jacobianPowerRepresentation2 → BoxColumnHeightBound → thetaHeightFromCommutingMatrices → PeriodMapProperties → thetaRatioHeightBound → subdatumConstruction → automorphyFactorPullback → approximableRestriction → existsAdmissibleThetaChoice → ThetaSpanInductionStep → existsGradedFamily
 def boundedHeightBasis : Prop := ForAllLatticeBases CoordStepRel (fun w₀ : ℕ => 0 < w₀) fun c w₀ D X _ t => ∀ M w B, 0 < M → 3 ∣ M → w₀ ∣ w →
-  ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ) (w' : ℕ) (v : _), LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.hFLe3 M w) z ∧
+  ∃ (r : ℕ) (z : Vec2 D.n ℝ → Fin r → ℂ) (w' : ℕ) (v : _), LinearIndependent ℂ (fun i (y : D.X) => z y i) ∧ Span D D.X (D.IsAutomorphicForm M w) z ∧
     w' ≤ (X + M + w + 2) ^ c ∧ IsNonvanishingForm2 D (D.level2 M) w' v ∧ ∀ l y, HasCompatibleGaloisLift D B (t 0) l → reindexRat l y = y → SubFamily D B y → v y ≠ 0 → z y ≠ 0 →
       HasBoundedRepresentative ((X + M + w + B + 2) ^ c) (z y)
 def boundedHeightBasisOfInputs : Prop := existsGradedFamily → boundedProjectiveInversePolynomials → boundedHeightBasis
 def nonvanishingAtTranslate : Prop := forAllGenerators fun c D X y₀ _ => ∀ Γ Y k v, GradingRep D Γ Y → IsNonvanishingForm2 D Γ k v → ∃ α, neatCompatibleMonoid D ((X + Y + k + 2) ^ c) α ∧ v (reindexRat α y₀) ≠ 0
 def ExistsBoundedModularForm : Prop := ∀ n, ∃ c : ℕ, ∀ (D D' : Datum2) p (N : ℕ), D.n ≤ n → isIrreducibleDatum D → isIrreducibleDatum D' → AdmissibleExtension D' D p N N → |(killingMatrix2 D'.L ℤ).det| ≤ N →
-  ∃ (q : ℕ) (j : Vec2 D'.n ℝ → ℂ), 0 < q ∧ q ≤ (N + 2) ^ c ∧ D'.IsHolomorphicAtIdentity j ∧ (∀ y ∈ D'.X, j y ≠ 0) ∧ (∀ M w f, D.hFLe3 M w f →
-    D'.hFLe3 (M * q) (D.n / D'.n * w) fun y => j y ^ w * f (reindexRat p y)) ∧ ∀ M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ M' k f, CoordinateRankEmbedding D M w z Δ →
-      0 < M' → D'.hFLe3 M' (D.n / D'.n * w * k) f → Int D'.X Set.univ k f fun y => j y ^ w • z (reindexRat p y)
-def uniformFromCore : Prop := ∀ S, hPowDiv2.boundedSectionSpan → boundedPointVanishingCriterion → boundedHeightBasis → thetaFrameFromSpanningSections S → RationalImageAndCanonicalHeightBound S → hPowDiv2.boundedIntegralityClosure → existsGoodWronskianScalar → heightBound24 → crossIntegralityBound → uniformDimensionWitnessBound → hPowDiv2.embeddingFactorizationBound → nonvanishingAtTranslate → ExistsBoundedModularForm → hPowDiv2.ModelProjectiveEmbeddingBounds S
+  ∃ (q : ℕ) (j : Vec2 D'.n ℝ → ℂ), 0 < q ∧ q ≤ (N + 2) ^ c ∧ D'.IsHolomorphicAtIdentity j ∧ (∀ y ∈ D'.X, j y ≠ 0) ∧ (∀ M w f, D.IsAutomorphicForm M w f →
+    D'.IsAutomorphicForm (M * q) (D.n / D'.n * w) fun y => j y ^ w * f (reindexRat p y)) ∧ ∀ M w r (z : Vec2 D.n ℝ → Fin r → ℂ) Δ M' k f, CoordinateRankEmbedding D M w z Δ →
+      0 < M' → D'.IsAutomorphicForm M' (D.n / D'.n * w * k) f → Int D'.X Set.univ k f fun y => j y ^ w • z (reindexRat p y)
+def uniformFromCore : Prop := ∀ S, SubdataAndModularForms.boundedSectionSpan → boundedPointVanishingCriterion → boundedHeightBasis → thetaFrameFromSpanningSections S → RationalImageAndCanonicalHeightBound S → SubdataAndModularForms.boundedIntegralityClosure → existsGoodWronskianScalar → heightBound24 → crossIntegralityBound → uniformDimensionWitnessBound → SubdataAndModularForms.embeddingFactorizationBound → nonvanishingAtTranslate → ExistsBoundedModularForm → SubdataAndModularForms.ModelProjectiveEmbeddingBounds S
 
-end PureShimura2.hDivMulLe
+end PureShimura2.ModularFunctionBounds

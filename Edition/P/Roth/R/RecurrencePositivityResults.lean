@@ -1,7 +1,9 @@
 /- Reading edition
-Assembles class forms, their degree count and sign control. Supplies global and eventual
-nonnegativity tests for the stated class conditions and for valid recurrence lists of
-order at most five.
+Combines imported class form, threshold, window, stability, and multiplicity results into
+a seven part conjunction. The remaining theorems project out its parts. Nothing new is
+proved here beyond that assembly. The name `classFormCountProof` states a multiplicity
+bound, not a count. The name `dominantDegreeZeroNonnegativityDeciders` states dominant degree zero
+decisions.
 -/
 
 import P.Roth.M.MainClassificationFromInputs
@@ -30,7 +32,7 @@ theorem effectiveSignThresholdProof : ComputableSignAgreementThreshold := class_
 
 theorem stableOrOscillatingPositivityProof : PositivityStableOrOscillating2 := class_forms_and_positivity.2.2.2.1
 
-theorem simpleDominantPositivityProof : DominantDegreeZeroDecisions := class_forms_and_positivity.2.2.2.2.1
+theorem dominantDegreeZeroNonnegativityDeciders : DominantDegreeZeroDecisions := class_forms_and_positivity.2.2.2.2.1
 
 theorem tamePositivityProof : PositivityTame2 := class_forms_and_positivity.2.2.2.2.2.1
 

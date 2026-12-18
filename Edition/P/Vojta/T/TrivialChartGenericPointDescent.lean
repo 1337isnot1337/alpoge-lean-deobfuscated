@@ -14,7 +14,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 variable {p : ℕ} [Fact p.Prime]
 
-private theorem truncate_eq_iff_coeff_eq4 {S : Type} [CommRing S] {n : ℕ} {a b : WittVector p S} :
+private theorem truncate_eq_iff_coeff_eq {S : Type} [CommRing S] {n : ℕ} {a b : WittVector p S} :
     WittVector.truncate n a = WittVector.truncate n b ↔ ∀ j < n, a.coeff j = b.coeff j := by
   constructor
   · intro h j hj
@@ -58,7 +58,7 @@ private theorem truncate_eq_of_mul_eq_of_coeff_zero_ne_zero {S : Type} [Field S]
   apply hu.mul_left_cancel
   rw [← map_mul, h, hb, ← h', map_mul, hTruncD]
 
-private theorem witt_map_algebra_map2 {K B C : Type} [CommRing K] [CommRing B] [CommRing C] [Algebra K B] [Algebra K C]
+private theorem witt_map_algebra_map {K B C : Type} [CommRing K] [CommRing B] [CommRing C] [Algebra K B] [Algebra K C]
     (f : B →ₐ[K] C) (w : WittVector p K) :
     WittVector.map (f : B →+* C) (WittVector.map (algebraMap K B) w) = WittVector.map (algebraMap K C) w := by
   apply WittVector.ext
@@ -70,19 +70,19 @@ private theorem witt_map_eval_params_vars_algebra {γ ι K B C : Type} [CommRing
     WittVector.map (f : B →+* C) (evaluationHom2 (fun g => WittVector.map (algebraMap K B) (c g)) x P) =
       evaluationHom2 (fun g => WittVector.map (algebraMap K C) (c g)) (fun l => WittVector.map (f : B →+* C) (x l)) P := by
   rw [witt_map_eval_params_vars]
-  simp only [witt_map_algebra_map2]
+  simp only [witt_map_algebra_map]
 
 private theorem eval_coeff_poly_zero {γ ι S : Type} [CommRing S] (c : γ → S) (x : ι → S)
     (a : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)) : evalCoeffPoly c x 0 a = evaluationHom2 c x (a.coeff 0) := by
   rw [evalCoeffPoly, Polynomial.eval₂_at_zero]
 
-private theorem ev_congr_of_coeff_eq3 {ι K S : Type} [CommRing K] [CommRing S] [Algebra K S] (dep : ι → ℕ) {z z' : CoordinateFamily p ι S}
+private theorem ev_congr_of_coeff_eq {ι K S : Type} [CommRing K] [CommRing S] [Algebra K S] (dep : ι → ℕ) {z z' : CoordinateFamily p ι S}
     (h : ∀ l, ∀ j < dep l, (z l).coeff j = (z' l).coeff j) (Q : CoordPolynomial K dep) : ev K dep z Q = ev K dep z' Q := by
   have e : (fun v : CoordIndex dep => (z v.1.1).coeff v.1.2) = fun v => (z' v.1.1).coeff v.1.2 :=
     funext fun v => h v.1.1 v.1.2 v.2
   simp only [ev, e]
 
-private theorem ev_map_witt_family2 {ι K B C : Type} [CommRing K] [CommRing B] [CommRing C] [Algebra K B] [Algebra K C]
+private theorem ev_map_witt_family {ι K B C : Type} [CommRing K] [CommRing B] [CommRing C] [Algebra K B] [Algebra K C]
     (dep : ι → ℕ) (f : B →ₐ[K] C) (z : CoordinateFamily p ι B) (Q : CoordPolynomial K dep) :
     ev K dep (CoordinateFamily.map (f : B →+* C) z) Q = f (ev K dep z Q) := by
   induction Q using MvPolynomial.induction_on with
@@ -112,7 +112,7 @@ private theorem truncate_eval_params_vars_eq_map_universal {γ ι : Type} (n : �
   rw [witt_map_eval_params_vars_algebra]
   apply truncate_eval_params_vars_congr
   intro l
-  rw [truncate_eq_iff_coeff_eq4]
+  rw [truncate_eq_iff_coeff_eq]
   intro j hj
   simp [WittVector.map_coeff, wittVariables, hj]
   exact (ev_coord_variable (K := PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) x ⟨(l, j), hj⟩).symm
@@ -127,7 +127,7 @@ theorem coord_dual_of_trivial_polynomial : CoordinateExistence := by
       (evaluationHom2 (fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S) (c g)) x 𝒜.D).coeff 0 =
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : σ ⊕ ν => n) x witnessD := by
     intro S _ _ x
-    rw [truncate_eq_iff_coeff_eq4.1 (truncate_eval_params_vars_eq_map_universal n c x 𝒜.D) 0 hn, WittVector.map_coeff, hdU]
+    rw [truncate_eq_iff_coeff_eq.1 (truncate_eval_params_vars_eq_map_universal n c x 𝒜.D) 0 hn, WittVector.map_coeff, hdU]
     rfl
   have hΘ : ∀ (S : Type) [CommRing S] (c' : γ → WittVector p S) (x : CoordinateFamily p (σ ⊕ ν) S) (Θ : WittVector p S),
       evalCoeffPoly c' x Θ 𝒜.W = 0 → Θ = 0 := by
@@ -177,18 +177,18 @@ theorem coord_dual_of_trivial_polynomial : CoordinateExistence := by
     fun P => (witt_map_eval_params_vars_algebra j₀ c x₀ P).symm
   have hEvCompat : ∀ Q, ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : σ ⊕ ν => n) (CoordinateFamily.map (j₀ : _ →+* Ω₀) x₀) Q = j₀ (i₀ Q) := by
     intro Q
-    rw [ev_map_witt_family2]
+    rw [ev_map_witt_family]
     show j₀ (ev _ _ (CoordinateFamily.map (i₀ : _ →+* _) (wittVariables p (fun _ : σ ⊕ ν => n) (PrimeCoordinates.PrimeFieldClosure p))) Q) = _
-    rw [ev_map_witt_family2, ev_witt_variables]
+    rw [ev_map_witt_family, ev_witt_variables]
   have hinj : Function.Injective (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : σ ⊕ ν => n) (CoordinateFamily.map (j₀ : _ →+* Ω₀) x₀)) :=
     fun a b hab => hi₀ (hJInj ((hEvCompat a).symm.trans (hab.trans (hEvCompat b))))
-  have hEvalEq : (evaluationHom2 (fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) Ω₀) (c g)) (CoordinateFamily.map (j₀ : _ →+* Ω₀) x₀)
+  have hEvalCoeffZeroNe : (evaluationHom2 (fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) Ω₀) (c g)) (CoordinateFamily.map (j₀ : _ →+* Ω₀) x₀)
       𝒜.D).coeff 0 ≠ 0 := by
     rw [hEvalMap, WittVector.map_coeff, hConstCoeff]
     intro h
     exact hu.ne_zero (hJInj (h.trans (map_zero j₀).symm))
   obtain ⟨y, hy, hQ⟩ := @H Ω₀ _ _ alg (CoordinateFamily.map (j₀ : _ →+* Ω₀) x₀) (WittVector.map (j₀ : _ →+* Ω₀) β₀)
-    (CoordinateFamily.map (j₀ : _ →+* Ω₀) Z₀) hinj hEvalEq
+    (CoordinateFamily.map (j₀ : _ →+* Ω₀) Z₀) hinj hEvalCoeffZeroNe
     (fun i => by (rw [eval_coeff_poly_zero, hEvalMap, hEvalMap, ← hMulCoeffZero i, map_mul]) <;> rfl)
     (by (rw [eval_coeff_poly_zero, hEvalMap, hEvalMap, ← hβ₀, ← map_mul]) <;> rfl)
   unfold evalSpace at hy
@@ -196,8 +196,8 @@ theorem coord_dual_of_trivial_polynomial : CoordinateExistence := by
   have hE : ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x₀ (.inl l)) Q₀ =
       β₀.coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ζ => n) Z₀ R := by
     apply hJInj
-    have e₁ := ev_map_witt_family2 (fun _ : σ => n) j₀ (fun l => x₀ (.inl l)) Q₀
-    have e₂ := ev_map_witt_family2 (fun _ : ζ => n) j₀ Z₀ R
+    have e₁ := ev_map_witt_family (fun _ : σ => n) j₀ (fun l => x₀ (.inl l)) Q₀
+    have e₂ := ev_map_witt_family (fun _ : ζ => n) j₀ Z₀ R
     rw [map_mul, map_pow, ← e₁, ← e₂]
     exact hQ
   refine ⟨R, hR, ?_⟩
@@ -221,7 +221,7 @@ theorem coord_dual_of_trivial_polynomial : CoordinateExistence := by
   let localizationMap : Localization.Away witnessD →ₐ[PrimeCoordinates.PrimeFieldClosure p] S := { ψ with commutes' := hPsiAlgebraMap }
   have hx : ∀ l, WittVector.truncate n (x l) = WittVector.truncate n (CoordinateFamily.map (localizationMap : _ →+* S) x₀ l) := by
     intro l
-    rw [truncate_eq_iff_coeff_eq4]
+    rw [truncate_eq_iff_coeff_eq]
     intro j hj
     have hu : (wittVariables p (fun _ : σ ⊕ ν => n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff j = MvPolynomial.X ⟨(l, j), hj⟩ := by
       simp [wittVariables, hj]
@@ -249,10 +249,10 @@ theorem coord_dual_of_trivial_polynomial : CoordinateExistence := by
       rw [← map_mul, hβ₀]
     exact truncate_eq_of_mul_eq_of_coeff_zero_ne_zero n hD (hTruncEval 𝒜.D) (hTruncEval _) (hβ.trans (eval_coeff_poly_zero _ _ _)) h'
   have e := congrArg localizationMap hE
-  rw [map_mul, map_pow, ← ev_map_witt_family2 (fun _ : σ => n) localizationMap, ← ev_map_witt_family2 (fun _ : ζ => n) localizationMap] at e
-  rw [truncate_eq_iff_coeff_eq4.1 hTruncEq 0 hn,
-    ev_congr_of_coeff_eq3 (K := PrimeCoordinates.PrimeFieldClosure p) _ (fun l j hj => truncate_eq_iff_coeff_eq4.1 (hx (.inl l)) j hj),
-    ev_congr_of_coeff_eq3 (K := PrimeCoordinates.PrimeFieldClosure p) _ (fun i j hj => truncate_eq_iff_coeff_eq4.1 (hZS i) j hj)]
+  rw [map_mul, map_pow, ← ev_map_witt_family (fun _ : σ => n) localizationMap, ← ev_map_witt_family (fun _ : ζ => n) localizationMap] at e
+  rw [truncate_eq_iff_coeff_eq.1 hTruncEq 0 hn,
+    ev_congr_of_coeff_eq (K := PrimeCoordinates.PrimeFieldClosure p) _ (fun l j hj => truncate_eq_iff_coeff_eq.1 (hx (.inl l)) j hj),
+    ev_congr_of_coeff_eq (K := PrimeCoordinates.PrimeFieldClosure p) _ (fun i j hj => truncate_eq_iff_coeff_eq.1 (hZS i) j hj)]
   exact e
 
 end ArithmeticCore.V.PeriodRepresentation

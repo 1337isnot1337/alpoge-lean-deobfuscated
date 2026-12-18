@@ -8,7 +8,7 @@ import Mathlib.AlgebraicGeometry.Group.Affine
 import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open CategoryTheory AlgebraicGeometry Limits MonObj CartesianMonoidalCategory NumberField IsDedekindDomain
 open Neron2 ArithmeticCore.AbelianHeights2.Dual Module
 
@@ -49,7 +49,7 @@ def stableHeight2 [NumberField k] (m : ImportedTopFormModel k A.functionField2 A
 def UniqueCompatibleGroupLaw : Prop := ∀ (k R : Type) [Field k] [CommRing R] [Algebra R k] (A : AbelianVariety2 k)
   (𝒩 : ImportedSmoothModel A R), 𝒩.IsNeron2 → ∃! law, IsLaw2 𝒩 law
 
-def SemistableModelBound : Prop := ∀ (K : Type) [Field K] [NumberField K] (A : AbelianVariety2 K) (𝒩 : ImportedSmoothModel A (𝓞 K)),
+def SemistableOfSemiabelianReduction : Prop := ∀ (K : Type) [Field K] [NumberField K] (A : AbelianVariety2 K) (𝒩 : ImportedSmoothModel A (𝓞 K)),
   HasSemiabelianReduction2 𝒩 → Semistable2.IsSemistable2 𝒩
 
 def DegreeIsStable2 : Prop := ∀ (K L : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K] [NumberField L]
@@ -67,10 +67,10 @@ def SlopeSharp2 : Prop := ∀ (K : IntermediateField ℚ (AlgebraicClosure ℚ))
     (m : ImportedTopFormModel K A.functionField2 A.dim), A.dim = g ∧ (∀ w ∉ S, A.HasGoodReductionAt2 w) ∧ m.Regular2 ∧
       a * ((∑ w ∈ S, Real.log (Ideal.absNorm w.asIdeal) + Real.log |(discr K : ℝ)|) / finrank ℚ K) + C < stableHeight2 m
 
-def CMFieldProperties2 : Prop := ∀ (k : Type) [Field k], (∀ r, IsSemiabelian2 (splitTorus2 k r)) ∧
+def SplitToriAndAbelianVarietiesAreSemiabelian : Prop := ∀ (k : Type) [Field k], (∀ r, IsSemiabelian2 (splitTorus2 k r)) ∧
   ∀ B : AbelianVariety2 k, IsSemiabelian2 (.mk B.toOver)
 
-def PointedCurveExistence : Prop := ∀ g, ∃ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (_ : NumberField K) (A : AbelianVariety2 K)
+def SemistableNeronModelsInEveryDimension : Prop := ∀ g, ∃ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (_ : NumberField K) (A : AbelianVariety2 K)
   (𝒩 : ImportedSmoothModel A (𝓞 K)), A.dim = g ∧ 𝒩.IsNeron2 ∧ HasSemiabelianReduction2 𝒩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

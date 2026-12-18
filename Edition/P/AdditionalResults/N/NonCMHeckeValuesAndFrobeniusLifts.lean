@@ -21,7 +21,7 @@ noncomputable section
 variable {p : ℕ} [Fact p.Prime] {φ : ModMatrix p}
 
 theorem exists_subspace_cover_convolve_bound (hE : Ext) (hC : GaloisConjugateTorsion) (hI : GaloisTransportOfMatrices) (hp : 37 ≤ p) {K : Type} [Field K] [NumberField K] {ι : K →+* ℂ}
-    {τ : ℍ} {j : K} (hj : ι j = modularJ τ) (S : TracelessCMWitness ι τ φ) (ce : IsogenyDegreeCompatible p τ) : ∃ (T : Type) (_ : Fintype T) (Q : T → SixthRootPoint)
+    {τ : ℍ} {j : K} (hj : ι j = modularJ τ) (S : TracelessNonCMWitness ι τ φ) (ce : IsogenyDegreeCompatible p τ) : ∃ (T : Type) (_ : Fintype T) (Q : T → SixthRootPoint)
     (U : T → Sub p), Fintype.card T ≤ 2 * finrank ℚ K ∧
     (∀ t, IsAdmissibleSubspace (if φ.det = 0 then 3 else 2) (U t) ∧ ∃ σ : ℂ ≃+* ℂ, σ (modularJ τ) = modularJ (Q t).τ) ∧
     (∀ ρ : ℂ ≃+* ℂ, ∃ t N, N ∈ U t ∧ ρ (modularJ τ) = modularJ (Q t).τ ∧ (∀ a, a ≠ 0 → ρ (frickeTorsionValue p a τ) = frickeTorsionValue p (N *ᵥ a) (Q t).τ) ∧

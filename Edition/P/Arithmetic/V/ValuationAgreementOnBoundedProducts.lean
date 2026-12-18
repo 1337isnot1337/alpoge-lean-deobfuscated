@@ -210,19 +210,19 @@ lemma ContainsComparisonValues.swapPairs3 {v : Fin 4 → F} (hWitness : Contains
 variable (hA : AgreeOnBoundedProducts L w w') {v : Fin 4 → F} (hWitness : ContainsComparisonValues D δ L v)
 include hA hWitness
 
-lemma related_coordinate_sup : R L w w' 1 (n746359 w v) (n746359 w' v) := by
-  unfold n746359; exact related_finite_sup hA (by norm_num) _ _ fun i => related_of_mem_list (hWitness i i i).1
+lemma related_coordinate_sup : R L w w' 1 (supCoordValuation w v) (supCoordValuation w' v) := by
+  unfold supCoordValuation; exact related_finite_sup hA (by norm_num) _ _ fun i => related_of_mem_list (hWitness i i i).1
 
 lemma related_normalized_minor (i j : Fin 4) : R L w w' 11 (pp D w v i j) (pp D w' v i j) := by
   unfold pp; simp only [map_mul, map_pow]
   exact related_mono (by norm_num) (related_div (related_mul2 (related_mul2 (related_of_mem_list (hWitness i j i).1) (related_of_mem_list (hWitness j i i).1))
     (related_pow 7 (related_of_mem_list (hWitness i j i).2.2.1))) (related_pow 2 (related_coordinate_sup hA hWitness)))
 
-lemma related_normalized_minor_sup : R L w w' 11 (f670928 D w v) (f670928 D w' v) := by
-  unfold f670928; exact related_finite_sup hA (by norm_num) _ _ fun c => related_normalized_minor hA hWitness c.1 c.2
+lemma related_normalized_minor_sup : R L w w' 11 (pairValuationSup D w v) (pairValuationSup D w' v) := by
+  unfold pairValuationSup; exact related_finite_sup hA (by norm_num) _ _ fun c => related_normalized_minor hA hWitness c.1 c.2
 
-lemma related_pairing_max : R L w w' 11 (o153732 D w v) (o153732 D w' v) := by
-  unfold o153732; exact related_max hA (by norm_num) (related_normalized_minor hA hWitness 0 1) (related_normalized_minor hA hWitness 2 3)
+lemma related_pairing_max : R L w w' 11 (pairValuationMax D w v) (pairValuationMax D w' v) := by
+  unfold pairValuationMax; exact related_max hA (by norm_num) (related_normalized_minor hA hWitness 0 1) (related_normalized_minor hA hWitness 2 3)
 
 lemma related_normalized_half_symbol : R L w w' 15 (normalizedRankWeight D w δ v) (normalizedRankWeight D w' δ v) := by
   unfold normalizedRankWeight; simp only [map_mul, map_pow, map_prod]
@@ -378,15 +378,15 @@ section Final
 
 variable {K : Type} [Field K] [Algebra K F] {D : Derivation K F F} {δ q : F → F}
 
-lemma coord_max_ne_zero (w : Valuation F Γ) {v : Fin 4 → F} (hNonzero77 : ∀ i, v i ≠ 0) : n746359 w v ≠ 0 := by
+lemma coord_max_ne_zero (w : Valuation F Γ) {v : Fin 4 → F} (hNonzero77 : ∀ i, v i ≠ 0) : supCoordValuation w v ≠ 0 := by
   intro h
   have := Finset.le_sup (f := fun i => w (v i)) (Finset.mem_univ 0)
-  change w (v 0) ≤ n746359 w v at this
+  change w (v 0) ≤ supCoordValuation w v at this
   rw [h] at this
   exact (Valuation.ne_zero_iff w).mpr (hNonzero77 0) (le_zero_iff.mp this)
 
 lemma pair_max_ne_zero_of_deriv_ne_zero (w : Valuation F Γ) {v : Fin 4 → F} (hNonzero77 : ∀ i, v i ≠ 0)
-    (hm : ∃ i j, D (v i / v j) ≠ 0) : f670928 D w v ≠ 0 := by
+    (hm : ∃ i j, D (v i / v j) ≠ 0) : pairValuationSup D w v ≠ 0 := by
   obtain ⟨i, j, hij⟩ := hm
   have hpp : pp D w v i j ≠ 0 := by
     unfold pp
@@ -416,8 +416,8 @@ lemma total_radius_ne_zero (w : Valuation F Γ) {u : Fin 4 → F} (hu : Nondegen
       unfold pairMaxRatio
       exact div_ne_zero (lt_min (lt_of_lt_of_le (p 0) (le_max_left _ _))
         (lt_of_lt_of_le (p 2) (le_max_left _ _))).ne' (coord_max_ne_zero w hNonzero77)
-    have hX : ((w (permutePairing h.choose u 0 + permutePairing h.choose u 1) / n746359 w (permutePairing h.choose u)) ^ 7 *
-        f670928 D w (permutePairing h.choose u) ^ 2 / pairMaxRatio w (permutePairing h.choose u) ^ 5) ^ 7 ≠ 0 :=
+    have hX : ((w (permutePairing h.choose u 0 + permutePairing h.choose u 1) / supCoordValuation w (permutePairing h.choose u)) ^ 7 *
+        pairValuationSup D w (permutePairing h.choose u) ^ 2 / pairMaxRatio w (permutePairing h.choose u) ^ 5) ^ 7 ≠ 0 :=
       pow_ne_zero _ (div_ne_zero (mul_ne_zero (pow_ne_zero _ (div_ne_zero
         ((Valuation.ne_zero_iff w).mpr hCoordSumNe) (coord_max_ne_zero w hNonzero77))) (pow_ne_zero _ (pair_max_ne_zero_of_deriv_ne_zero w hNonzero77 hm)))
         (pow_ne_zero _ hS))

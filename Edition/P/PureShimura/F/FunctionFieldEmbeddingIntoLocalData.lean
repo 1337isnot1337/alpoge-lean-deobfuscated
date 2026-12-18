@@ -473,10 +473,10 @@ theorem exists_span_denominator_of_invariant {C : D.ThetaFamilyData} {m : T.term
     have fa := hinv g hg π hp
     have m1 : π a ∈ μ.O x' := ((hp a).2 x' hx').1.2 (e ▸ h2)
     rw [← e, ← ((hp a).2 x' hx').2 m1, fa]
-  obtain ⟨j, f, g, hf, hg, gy, hQuotient2⟩ := μ.left_supplement_of_base 3 T.k (by norm_num) (by norm_num) T.kpos _ hy a ha hfix
+  obtain ⟨j, f, g, hf, hg, gy, hQuotient2⟩ := μ.exists_ratio_of_level_invariant 3 T.k (by norm_num) (by norm_num) T.kpos _ hy a ha hfix
   obtain ⟨l, c, F, hF, hfRep⟩ := (o.coordForm 3 j f (by norm_num)).1 hf
   obtain ⟨l', c', G, hG, hCoordRep⟩ := (o.coordForm 3 j g (by norm_num)).1 hg
-  have eq_on_invariants_of_eq_coords : ∀ {H : T.R}, (∀ a', ∀ γ ∈ D.level2 3, o.mat a' = normProduct.queryKey γ.1 → T.ρ a' H = H) → H ∈ T.perm_apply_eq_of_fixes_torsion m.Γ :=
+  have eq_on_invariants_of_eq_coords : ∀ {H : T.R}, (∀ a', ∀ γ ∈ D.level2 3, o.mat a' = normProduct.queryKey γ.1 → T.ρ a' H = H) → H ∈ T.fixedPoints m.Γ :=
     fun h g' hg' => by
       obtain ⟨γ, hγ, e⟩ := (hm.level2 g').1 hg'
       exact h g' γ hγ (by rw [one_mul, mul_one] at e; exact e)
@@ -490,11 +490,11 @@ theorem exists_span_denominator_of_invariant {C : D.ThetaFamilyData} {m : T.term
     obtain ⟨i, hi⟩ := Finsupp.support_nonempty_iff.2 hcZeroNe
     exact ⟨i, hsupp i hi⟩
   have hDataZ : T.extendedDegree j (m.z idx25 ^ j) := by simpa using homogeneous_pow6 (m.hOneLeZ2 idx25) j
-  have hZMem : m.z idx25 ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := (m.full _).2 (Algebra.subset_adjoin ⟨idx25, rfl⟩)
-  have hPowMem10 : m.z idx25 ^ j ∈ T.perm_apply_eq_of_fixes_torsion m.Γ := fun g' hg' => by rw [map_pow, hZMem g' hg']
+  have hZMem : m.z idx25 ∈ T.fixedPoints m.Γ := (m.full _).2 (Algebra.subset_adjoin ⟨idx25, rfl⟩)
+  have hPowMem10 : m.z idx25 ^ j ∈ T.fixedPoints m.Γ := fun g' hg' => by rw [map_pow, hZMem g' hg']
   have hEvPowNe2 : T.ev x (m.z idx25 ^ j) ≠ 0 := by rw [map_pow]; exact pow_ne_zero _ hEvNe
   have hPowNe7 : m.z idx25 ^ j ≠ 0 := fun h => hEvPowNe2 (by rw [h, map_zero])
-  have hLift7 : ∀ H, T.extendedDegree j H → H ∈ T.perm_apply_eq_of_fixes_torsion m.Γ → ∃ b : T.F,
+  have hLift7 : ∀ H, T.extendedDegree j H → H ∈ T.fixedPoints m.Γ → ∃ b : T.F,
       Val m.Γ x b (T.ev x H / T.ev x (m.z idx25 ^ j)) ∧ homogeneousFractionRep b j H (m.z idx25 ^ j) := fun H hH hHVal => by
     obtain ⟨b, hb⟩ := (T.mem_const_range_iff _).2 ⟨j, H, m.z idx25 ^ j, hH, hDataZ, rfl⟩
     exact ⟨b, ⟨j, H, hHVal, m.z idx25 ^ j, hPowMem10, hH, hDataZ, hEvPowNe2, by rw [hb]; exact div_mul_cancel₀ _ (fractionMap_ne_zero hPowNe7),
@@ -610,7 +610,7 @@ theorem val_of_hasValueAt_embedding {C : D.ThetaFamilyData} {m : T.termModel} (h
   classical
   have hy := pr_mem_domain2 o x
   obtain ⟨N, hN, h3, hfix⟩ := exists_level_preserving_values o μ a
-  obtain ⟨j, f, g, hf, hg, gy, hQuotient2⟩ := μ.left_supplement_of_base N T.k hN h3 T.kpos _ hy _ h.1 hfix
+  obtain ⟨j, f, g, hf, hg, gy, hQuotient2⟩ := μ.exists_ratio_of_level_invariant N T.k hN h3 T.kpos _ hy _ h.1 hfix
   obtain ⟨l, c, F, hF, hfRep⟩ := (o.coordForm N j f hN).1 hf
   obtain ⟨l', c', G, hG, hCoordRep⟩ := (o.coordForm N j g hN).1 hg
   obtain ⟨idx25, hEvNe⟩ : ∃ i, T.ev x (m.z i) ≠ 0 := by

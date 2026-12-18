@@ -12,7 +12,7 @@ open Matrix Complex MvPolynomial
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g : ℕ}
 
-namespace hMulBound6
+namespace CongruenceAndGaloisLifting
 
 theorem slotLabels (h2 : GramDeterminantBounds) (h12 : LieDomainTransportByIsomorphism) (hLocalFinite : LocalFinitenessAndTranslateLifting) (a2 : SecondAuxIndex) (h4 : GaloisCompositionAndLevelFourAction) (t0 : ThetaTranslationAndLevelMonotonicity) (alg : LieDomainAlgebraicityAndIrreducibility) (c1 : PointMorphisms)
     (tr : F.HasPairedFlagTransfer) : DiagonalAbsoluteValueEstimates := by
@@ -23,7 +23,7 @@ theorem slotLabels (h2 : GramDeterminantBounds) (h12 : LieDomainTransportByIsomo
   have p0 : 0 < 2 * M ^ 2 := by positivity
   have hTransfer2 := tr _ _ _ _ (tr _ _ _ _ (c1 g ρ x' x u M _ mk p0 dvd_rfl)).1
   have hAlgAux := (hTransfer2.2 _ ((alg g M 𝒯 l).1 𝔩 τ₀ hn).1.1).2.1
-  have hExistsTranslate : ∀ n, 0 < n → ∃ Y ∈ {Y | ∃ γ ∈ diagonal_equalizer_stable g M, Y = act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀ ∧ x ∈ Y},
+  have hExistsTranslate : ∀ n, 0 < n → ∃ Y ∈ {Y | ∃ γ ∈ diagonal_equalizer_stable g M, Y = act2 γ.1 '' lieLocus 𝔩 τ₀ ∧ x ∈ Y},
       ∀ τ' ∈ B, ∃ τ ∈ Y, IsConjugateAtLevel ρ u n τ' τ := by
     intro n hnPos
     have hM' : 0 < M * n := Nat.mul_pos hM hnPos
@@ -31,14 +31,14 @@ theorem slotLabels (h2 : GramDeterminantBounds) (h12 : LieDomainTransportByIsomo
     have p1 : 0 < 2 * (M * n) ^ 2 := by positivity
     have co := c1 g ρ x' x u (M * n) _ mk p1 dvd_rfl
     have hTransfer := tr _ _ _ _ (tr _ _ _ _ co).1
-    have cl : ∀ γ : SubFamily g, Closed2 (thetaForms (M * n)) (relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g (M * n)) (act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) := fun γ => by
+    have cl : ∀ γ : SubFamily g, Closed2 (thetaForms (M * n)) (orbitSet (diagonal_equalizer_stable g (M * n)) (act2 γ.1 '' lieLocus 𝔩 τ₀)) := fun γ => by
       obtain ⟨liePrime, -, -, h⟩ := move h2 h12 γ 𝔩
       rw [(h τ₀ hn.1).2.2.1]
       exact ((alg g _ hLevelCondition l').1 liePrime _ ((h τ₀ hn.1).1 hn)).1.1
-    have fin : {Z | ∃ γ ∈ diagonal_equalizer_stable g M, Z = relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g (M * n)) (act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀)}.Finite :=
+    have fin : {Z | ∃ γ ∈ diagonal_equalizer_stable g M, Z = orbitSet (diagonal_equalizer_stable g (M * n)) (act2 γ.1 '' lieLocus 𝔩 τ₀)}.Finite :=
       (finite_translate_orbits h2 _ (a2 g _ hLevelCondition l').2.2.1 hX).subset fun Z ⟨γ, _, e⟩ => ⟨γ, e⟩
     obtain ⟨_, ⟨_, ⟨γ, hγ, rfl⟩, rfl⟩, hsub⟩ := subset_member_of_finite_closed_cover hBs ⟨x', hx'⟩ (exists_torsion_mul_eval_ne_zero _ hM' (Dvd.intro n rfl))
-      (fin.image (F.commutant_bound_of_pow_sub (flip (IsConjugateAtLevel ρ u (2 * (M * n) ^ 2)))))
+      (fin.image (F.relImage (flip (IsConjugateAtLevel ρ u (2 * (M * n) ^ 2)))))
       (by rintro _ ⟨_, ⟨γ, -, rfl⟩, rfl⟩; exact (hTransfer.2 _ (cl γ)).1)
       (by
         intro τ' hτ'
@@ -63,7 +63,7 @@ theorem slotLabels (h2 : GramDeterminantBounds) (h12 : LieDomainTransportByIsomo
       refine ⟨τ, hτ, _, m₃, ?_⟩
       have := congrMod_mul (matrix_congr_of_dvd (N := n) ⟨2 * M, by ring⟩ e1) c₃
       rwa [one_mul] at this
-  have fin : {Y | ∃ γ ∈ diagonal_equalizer_stable g M, Y = act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀ ∧ x ∈ Y}.Finite :=
+  have fin : {Y | ∃ γ ∈ diagonal_equalizer_stable g M, Y = act2 γ.1 '' lieLocus 𝔩 τ₀ ∧ x ∈ Y}.Finite :=
     ((hLocalFinite g 𝔩 τ₀ hn).1 {x} (Set.singleton_subset_iff.2 mk.tgt) isCompact_singleton).subset
       fun Y ⟨γ, _, e, h⟩ => ⟨⟨γ, e⟩, x, h, rfl⟩
   obtain ⟨_, ⟨γ, hγ, rfl, hx⟩, h⟩ := exists_uniform_witness_of_dvd_mono fin (fun Y n => ∀ τ' ∈ B, ∃ τ ∈ Y, IsConjugateAtLevel ρ u n τ' τ)
@@ -84,7 +84,7 @@ theorem hPowerLower2 (h2 : GramDeterminantBounds) (hEnergy6 : SubvarietyBasicPro
   have st := (a2 g M 𝒯 l).2.2.2.2.2.1
   obtain ⟨_, ⟨γ, hγ, z, hz, rfl⟩, r⟩ := hw
   have hfzNeZero : f z ≠ 0 := fun h0 => hw0 ((e _ _ r).2 (by
-    have : act2 γ.1 z ∈ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) {τ ∈ siegelProof g | f τ = 0} := ⟨γ, hγ, z, ⟨hX hz, h0⟩, rfl⟩
+    have : act2 γ.1 z ∈ orbitSet (diagonal_equalizer_stable g M) {τ ∈ siegelProof g | f τ = 0} := ⟨γ, hγ, z, ⟨hX hz, h0⟩, rfl⟩
     rw [st _ (closed_zero_locus_of_mem hf)] at this
     exact this.2))
   have hfContinuousOn : ContinuousOn f (siegelProof g) := by
@@ -94,7 +94,7 @@ theorem hPowerLower2 (h2 : GramDeterminantBounds) (hEnergy6 : SubvarietyBasicPro
   have hfNeZeroIffMem : ∀ τ ∈ siegelProof g, (f τ ≠ 0 ↔ τ ∈ O) := fun τ hτ =>
     ⟨fun a => (hPreimageEq.subset ⟨a, hτ⟩).1, fun a => (hPreimageEq.symm.subset ⟨a, hτ⟩).1⟩
   obtain ⟨O', hOpenPrime, -, ⟨x, hx⟩, gen⟩ := hDensity5 g 𝔩 τ₀ O ht.1 hO ⟨z, (hfNeZeroIffMem z (hX hz)).1 hfzNeZero, hz⟩
-  have hg : GeneralPosition2 (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) x := ⟨hx.2, gen x hx⟩
+  have hg : GeneralPosition2 (lieLocus 𝔩 τ₀) x := ⟨hx.2, gen x hx⟩
   obtain ⟨x'', r''⟩ := co.right x (hX hx.2)
   obtain ⟨ε, hε, x', hx', rfl⟩ := hBAux x'' ((hTransferAux x x'' r'').1 (subset_arithmetic_saturation h2 _ _ hx.2))
     fun h0 => (hfNeZeroIffMem x (hX hx.2)).2 (hOpenPrime hx.1) ((e _ _ r'').1 h0)
@@ -102,16 +102,16 @@ theorem hPowerLower2 (h2 : GramDeterminantBounds) (hEnergy6 : SubvarietyBasicPro
   have hBs : B ⊆ siegelProof g := hBCondition.trans (subset_of_closed7 hTransferCondition)
   have m := galois_transport_precompose h4 (hBs hx') ε (theta_group_congr_sign_four l hε) m₁
   obtain ⟨δ, -, hδ, hDeltaSpec⟩ := slotLabels g M ρ x' x _ 𝔩 τ₀ B slotDegree m ht.1 hx' (fun M' _ _ => exists_torsion_mul_eval_ne_zero M') fun τ' hτ' => by
-    have : act2 ε.1 τ' ∈ relfinrank_bounds_of_orbit_card (diagonal_equalizer_stable g M) _ := ⟨ε, hε, τ', hBCondition hτ', rfl⟩
+    have : act2 ε.1 τ' ∈ orbitSet (diagonal_equalizer_stable g M) _ := ⟨ε, hε, τ', hBCondition hτ', rfl⟩
     rw [st _ hTransferCondition] at this
     obtain ⟨τ, hτ, secondSeq, m₂, c₂⟩ := this
     exact ⟨τ, hτ, _, galois_transport_precompose h4 (hBs hτ') ε (theta_group_congr_sign_four l hε) m₂,
       congrMod_mul (matrix_congr_trans c₂ (matrix_congr_symm c₁)) (matrix_congr_refl _ _)⟩
-  have hDeltaImageEq : act2 δ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 τ₀ = scheme_bound_of_auxiliary_inputs 𝔩 τ₀ := by
+  have hDeltaImageEq : act2 δ.1 '' lieLocus 𝔩 τ₀ = lieLocus 𝔩 τ₀ := by
     obtain ⟨t, ht', hDeltaActionEq⟩ := hδ
     have := image_eq_of_inv_image h2 hX (hg.2 δ⁻¹ (by rw [← hDeltaActionEq, action_inv_action3 h2 _ (hX ht')]; exact ht'))
     rwa [inv_inv] at this
-  have ex : scheme_bound_of_auxiliary_inputs 𝔩 x = scheme_bound_of_auxiliary_inputs 𝔩 τ₀ := ((hEnergy6 g 𝔩 τ₀ ht.1).2.1 x hx.2).2.1
+  have ex : lieLocus 𝔩 x = lieLocus 𝔩 τ₀ := ((hEnergy6 g 𝔩 τ₀ ht.1).2.1 x hx.2).2.1
   refine ⟨liePrime, x', x, _, (hBSpec x' hx').1, hg, m, ?_, ?_⟩
   · exact widthFactor g M 𝒯 ρ x' x _ 𝔩 liePrime B l m (((hMinimalDomain g 𝔩 τ₀).2 ht).1 x hx.2) (ex ▸ hg) hx' (by rw [ex, ← hDeltaImageEq]; exact hDeltaSpec)
       (hBSpec x' hx').1 mono
@@ -121,5 +121,5 @@ theorem hPowerLower2 (h2 : GramDeterminantBounds) (hEnergy6 : SubvarietyBasicPro
     · exact Or.inr ⟨subset_of_closed7 hTransferCondition hτ, h0⟩
     · exact Or.inl (orbit_hull_mono _ (hBSpec x' hx').2 (hBAux τ hτ h0))
 
-end hMulBound6
+end CongruenceAndGaloisLifting
 end Siegel2

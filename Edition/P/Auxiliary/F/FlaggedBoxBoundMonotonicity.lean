@@ -43,11 +43,11 @@ lemma pow_two_clog_le_double {a : ℕ} (h : 0 < a) : 2 ^ Nat.clog 2 a ≤ 2 * a 
 
 variable [V : Val] {Frame2 : Frame} {T h i : ℕ} {p q : BoxBudget} {W N τ u W' N' τ' u' k b η m : ℕ}
 
-lemma flagged_box_budget_mono (H : FlaggedBoxBound Frame2 T h i p W N τ u) (e : p.Le q) (hF : Frame2.Flat i (i + q.f670928) h) : FlaggedBoxBound Frame2 T h i q W N τ u := by
+lemma flagged_box_budget_mono (H : FlaggedBoxBound Frame2 T h i p W N τ u) (e : p.Le q) (hF : Frame2.Flat i (i + q.span) h) : FlaggedBoxBound Frame2 T h i q W N τ u := by
   intro Q J CodeBit Kv _ _ _ _ a b c d
   exact (H Q J CodeBit Kv a b c d).mono e hF
 
-lemma global_flagged_box_budget_mono (H : GlobalFlaggedBoxBound Frame2 T h i p N τ u) (e : p.Le q) (hF : Frame2.Flat i (i + q.f670928) h) : GlobalFlaggedBoxBound Frame2 T h i q N τ u := by
+lemma global_flagged_box_budget_mono (H : GlobalFlaggedBoxBound Frame2 T h i p N τ u) (e : p.Le q) (hF : Frame2.Flat i (i + q.span) h) : GlobalFlaggedBoxBound Frame2 T h i q N τ u := by
   intro J CodeBit Kv _ _ _ a b c
   exact (H J CodeBit Kv a b c).mono e hF
 
@@ -61,7 +61,7 @@ lemma flagged_box_direct_bound (hN : N ≤ 2 ^ k) (hb : τ + u + 2 * k + 4 ≤ b
   intro Q J CodeBit Kv _ _ _ _ hQ hIndexJ hCardLeTau hLogBound6
   refine Box.of_dist_le2 ?_ fun x => IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _
   let := Val.empty2
-  exact hasFamilySizeWithAdvice.compare_of_coordinate_dependence (of_size_le (prod_uniform fun q => reindex_vars (flagged_consistency_cost_bound (CodeBit := CodeBit) (Kv := Kv) hIndexJ hN (by omega)) fun p => (q, p))
+  exact hasFamilySizeWithAdvice.prod_of_hasSizeBound (of_size_le (prod_uniform fun q => reindex_vars (flagged_consistency_cost_bound (CodeBit := CodeBit) (Kv := Kv) hIndexJ hN (by omega)) fun p => (q, p))
     (Nat.mul_le_mul_right _ hQ))
 
 lemma flagged_box_double_exponent (hN : N ≤ 2 ^ (2 * η)) (hu : (τ + η + 1) ^ 5 ≤ u) (hm : W * 2 ^ (2 * η) * u ≤ m)

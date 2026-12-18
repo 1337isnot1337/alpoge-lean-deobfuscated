@@ -15,9 +15,9 @@ open Metric Set Module
 
 noncomputable section
 
-namespace hLambdaBounds
+namespace ModularStripCharts
 
-theorem intermediate_bounds_of_final_bound (h0 : hJ8) {z : ℂ} (h1 : 7 / 10 ≤ z.im) (h2 : z.im ≤ 21) :
+theorem intermediate_bounds_of_final_bound (h0 : ModularDifferentialIdentities) {z : ℂ} (h1 : 7 / 10 ≤ z.im) (h2 : z.im ≤ 21) :
     1 / 10 ^ 11 ≤ ‖widthBound z‖ ∧ ‖widthBound z‖ ≤ 2 ∧ ‖hParam3 z‖ ≤ 7 ∧ ‖complex_rho_grade_two_blocks z‖ ≤ 10 ^ 24 ∧ ‖hComp10 z‖ ≤ 10 ^ 36 ∧
       ‖taggedConsistencyRows z‖ ≤ 10 ^ 12 := by
   obtain ⟨a1, a2, a3, hLastBound⟩ := h0.2 z h1
@@ -107,7 +107,7 @@ theorem local_bilipschitz_of_deriv_bounds {x x' : ℂ → ℂ} {z₀ : ℂ} (hx 
     have := mul_le_mul_of_nonneg_right hm (norm_nonneg (z - w))
     linarith [norm_nonneg (z - w)]
 
-theorem exists_domain_containing (h0 : hJ8) (hd : ChartClosureRules) {z₀ : ℂ} (h1 : 3 / 4 ≤ z₀.im) (h2 : z₀.im ≤ 20) {x x' : ℂ → ℂ}
+theorem exists_domain_containing (h0 : ModularDifferentialIdentities) (hd : ChartClosureRules) {z₀ : ℂ} (h1 : 3 / 4 ≤ z₀.im) (h2 : z₀.im ≤ 20) {x x' : ℂ → ℂ}
     (hx : ∀ z ∈ ModularUnlikelyIntersections.upperHalf, HasDerivAt x (x' z) z ∧ DifferentiableAt ℂ x' z)
     (hM : ∀ z : ℂ, 7 / 10 ≤ z.im → z.im ≤ 21 → ‖x' z‖ ≤ 10 ^ 49) (hm : 1 / 10 ^ 11 ≤ ‖x' z₀‖)
     (hp : ∀ U, IsPolyMap (modularChart U) 1 x)
@@ -216,10 +216,10 @@ theorem exists_domain_containing (h0 : hJ8) (hd : ChartClosureRules) {z₀ : ℂ
   rw [hh, nu]
   linarith
 
-end hLambdaBounds
+end ModularStripCharts
 
-open hLambdaBounds in
-theorem local_charts_exist_in_strip : hJ8 → AdjointPairs → ChartClosureRules → hLambdaBounds := by
+open ModularStripCharts in
+theorem local_charts_exist_in_strip : ModularDifferentialIdentities → AdjointPairs → ChartClosureRules → CompactStripChartCover := by
   intro h0 _ hd z₀ h1 h2
   obtain ⟨s1, -⟩ := intermediate_bounds_of_final_bound h0 (z := z₀) (by linarith) (by linarith)
   have hNormProductLower : 6 * (1 / 10 ^ 11) ≤ ‖twoPiI‖ * ‖widthBound z₀‖ := mul_le_mul six_le_norm_twoPiI s1 (by norm_num) (norm_nonneg _)

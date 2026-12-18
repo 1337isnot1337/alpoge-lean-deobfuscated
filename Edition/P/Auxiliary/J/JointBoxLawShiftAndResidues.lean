@@ -14,7 +14,7 @@ public import P.Auxiliary.M.ModularEquidistributionTools
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 
 namespace GrowthScale
 open ModularEquidistribution
@@ -58,7 +58,7 @@ theorem box_indep_of_quotient_remainder {Z₁ Z₀ : IntegerProcess} {z} {V : τ
     (l₀ : ∀ i, Loc (Z₀ i)) (l : ∀ β i, Loc (V β i)) (hz : R.AdmissibleLogWidth z) (u : ℕ → ℕ)
     (hu : ∀ᶠ i in (R.U : Filter ℕ), 1 ≤ u i ∧ R.J i * u i ≤ Real.exp (z i))
     (h : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => ((Z₁ i ω, Z₀ i ω), fun β => V β i ω))
-      (((box_estimate_of_components (z i - Real.log (u i))).prod
+      (((uniformExpIntervalMeasure (z i - Real.log (u i))).prod
         (ProbabilityTheory.uniformOn (Set.Ico (0 : ℤ) (u i)))).prod (pairConsistencyIndicator.map fun ω β => V β i ω))) :
     R.BoxLaw (constantLift u • Z₁ + Z₀) z ∧ R.ApproxIndependent (constantLift u • Z₁ + Z₀) V := by
   have l₂ : ∀ i, Loc fun ω => (Z₁ i ω, Z₀ i ω) := fun i => (l₁ i).pair2 (l₀ i)
@@ -66,13 +66,13 @@ theorem box_indep_of_quotient_remainder {Z₁ Z₀ : IntegerProcess} {z} {V : τ
     (fun _ => total_variation_nonneg _ _) ?_) (fun i => (l₂ i).comp fun c => (u i : ℤ) * c.1 + c.2) l hz
   filter_upwards [hu] with i hi
   have := isProbabilityMeasure_quotRemModel (z i) hi.1
-  exact (tv_map_fst_le (l₂ i) (PrimeCoordinates.Loc.stack fun β => l β i) (quotRemModel (z i) (u i)) (box_estimate_of_components (z i))
+  exact (tv_map_fst_le (l₂ i) (PrimeCoordinates.Loc.stack fun β => l β i) (quotRemModel (z i) (u i)) (uniformExpIntervalMeasure (z i))
     fun c => (u i : ℤ) * c.1 + c.2).trans (add_le_add le_rfl (tvDist_quotRemModel_reconstruct_le (z i) hi.1))
 
 theorem JointBoxLaw.modular_uniform_below_budget {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) : R.UniformResiduesBelowDepth Z fun α => R.budget (z α) := by
   intro Q h1 hE hQ
   have hα : ∀ α, R.IsInverseScaleError fun i =>
-      totalVariationDistance ((box_estimate_of_components (z α i)).map fun x => x % (Q α i : ℤ)) (uniformMod (Q α i)) := fun α => by
+      totalVariationDistance ((uniformExpIntervalMeasure (z α i)).map fun x => x % (Q α i : ℤ)) (uniformMod (Q α i)) := fun α => by
     rcases hQ α with e | e
     · exact zero_is_small.congr' (Eventually.of_forall fun i => by
       simp only [e, Pi.one_apply, Nat.cast_one, map_mod_one_eq_uniformMod_one, total_variation_self])
@@ -237,4 +237,4 @@ theorem UniformPrimePowerResidues.shearMatrix [DecidableEq σ] {Z : σ → Integ
 
 end GrowthScale
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

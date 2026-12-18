@@ -13,7 +13,7 @@ open PureShimuraBounds2.X
 set_option autoImplicit false
 set_option linter.all false
 noncomputable section
-namespace PureShimura2.hEAux7.Bounds22
+namespace PureShimura2.PadicLevelBounds.Bounds22
 open Matrix Finset
 variable {n : ℕ} {A B J V G θ P : Matrix (Fin n) (Fin n) ℝ} {m η : ℝ}
 open scoped Matrix.Norms.Frobenius
@@ -63,4 +63,4 @@ theorem exists_int_log_weights_derivation [PureShimuraBounds2.T.Sc] (n : ℕ) : 
       Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul] using this
   simpa only [sum_mul, sum_mulVec, smul_mulVec, map_sum, map_smul, mul_sum, smul_mul_assoc, mul_smul_comm, pow_zero, mul_one, one_mulVec,
     Matrix.sum_apply, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul] using this.symm
-end PureShimura2.hEAux7.Bounds22
+end PureShimura2.PadicLevelBounds.Bounds22

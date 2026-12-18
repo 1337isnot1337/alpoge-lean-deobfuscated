@@ -43,7 +43,7 @@ theorem isFormula_lambda_bounds {y : ∀ a, Fin (n a) → ℂ} {u v : ∀ a, Fin
     have t₂ := is_index_comp K μ ye
     have u₁ := flattenMatrix K μ hu
     have v₁ := flattenMatrix K μ hWitness
-    have b := isFormula_and2 K (is_formula_eq_zero K (isScalar_eval K t₂ hP u₁)) (o153732 K (is_formula_eq_zero K (isScalar_eval K t₂ hP v₁)))
+    have b := isFormula_and2 K (is_formula_eq_zero K (isScalar_eval K t₂ hP u₁)) (isFormula_negation K (is_formula_eq_zero K (isScalar_eval K t₂ hP v₁)))
     exact b
   have a := isFormula_and2 K a1 (isFormula_or K a2 a3)
   exact a
@@ -60,7 +60,7 @@ theorem isFormula_index_escape (hi : bigN Γ i) : IsFormula Γ fun a => HasPoint
   have y := prefix_definable K (n := n) he
   have u := isMatrix_row K hη hi
   have g := isMatrix_row K hf hi
-  have a0 := o153732 K (point_count_hypotheses_is_formula K hm hC hN hs hr (admissible_map_vector K he hi) hξ u g)
+  have a0 := isFormula_negation K (point_count_hypotheses_is_formula K hm hC hN hs hr (admissible_map_vector K he hi) hξ u g)
   have a1 := normalized_relation_is_formula K t hn y hr g
   have a2 := exists_coordinate_test_is_formula K t hn y hm hs hr u g
   have a3 := is_formula_exists_nat_le K hn (Φ := fun a j => j ≠ i a ∧ BoundedRationalPair (n a) (pre (e a) (n a)) (η a (i a)) (η a j)) fun Δ σ μ j hj => by
@@ -69,7 +69,7 @@ theorem isFormula_index_escape (hi : bigN Γ i) : IsFormula Γ fun a => HasPoint
     have u₁ := flattenMatrix K μ u
     have η₁ := isMatrix_comp K μ hη
     have v₁ := isMatrix_row K η₁ hj
-    have hAnalytic50 := o153732 K (isFormula_index_eq K hj i₁)
+    have hAnalytic50 := isFormula_negation K (isFormula_index_eq K hj i₁)
     have hFormula10 := isFormula_lambda_bounds K (is_nat_comp K μ hn) (is_nat_comp K μ hs) (is_nat_comp K μ hr) y₁ u₁ v₁
     have b := isFormula_and2 K hAnalytic50 hFormula10
     exact b

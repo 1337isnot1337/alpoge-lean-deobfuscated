@@ -82,7 +82,7 @@ def LocalChartUnitExists : Prop := ∀ (N n a b e d : ℕ) (A O J : Type) [CommR
   (φ : A →+* O) (G : J → Poly2 N A) (γ : ChartPolynomialFamily N n a A) (l : Fin N) (x : Fin N → O), (∀ j, (G j).IsHomogeneous d) →
   DeterminantChartData n a b e (gen G) γ → x l = 1 → (∀ j, eval₂ φ x (G j) = 0) →
     ∃ (S : Fin n → Fin N) (ι : Fin (N - (n + 1)) → J) (κ : Fin (N - (n + 1)) → Fin N), IsUnit (eval₂ φ x (diagonalChartPolynomial γ l S)) ∧
-      IsUnit (eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ)) ∧ ∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S
+      IsUnit (eval₂ φ x (jacobianMinor G ι κ)) ∧ ∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S
 
 def SmoothImpliesNormal : Prop := ∀ (k B : Type) [Field k] [CharZero k] [CommRing B] [IsDomain B] [Algebra k B]
   [Algebra.Smooth k B],

@@ -45,7 +45,7 @@ lemma card_level_place_mul_pow (h : J ≤ M) (j : Fin (J + 1)) :
     Nat.sub_add_cancel ((Nat.le_of_lt_succ j.2).trans h)]
 
 lemma unique_block_placement_of_capacity (hγ : 1 ≤ γ) (hM : J ≤ M) (h1 : card (C ⊕ Λ) ≤ 2 ^ J)
-    (h : 2 * ∑ v, (γ * (1 + dist_sq_le_of_segment (activePort st op v true)) + dist_sq_le_of_segment (activePort st op v false)) ≤
+    (h : 2 * ∑ v, (γ * (1 + predCount (activePort st op v true)) + predCount (activePort st op v false)) ≤
       card GateIndex * (2 ^ M * γ)) :
     UniqueBlockPlacement γ st op GateIndex J M := by
   intro v
@@ -54,7 +54,7 @@ lemma unique_block_placement_of_capacity (hγ : 1 ≤ γ) (hM : J ≤ M) (h1 : c
   exact ⟨⟨w, j, q⟩, hTripleWitness, fun ⟨w', j', q'⟩ h' => by cases hu ⟨j', w', q'⟩ h'; rfl⟩
 
 lemma active_count_le_of_block_vertex {j : GateIndex} {p : DyadicBlock J M} {v : X} (h : blockVertex γ st op j p = some v) (b : Bool) :
-    dist_sq_le_of_segment (activePort st op v b) ≤ 2 ^ p.1.1 * cond b 1 γ :=
+    predCount (activePort st op v b) ≤ 2 ^ p.1.1 * cond b 1 γ :=
   active_count_le_of_vertex_at_place h b
 
 lemma block_output_eq_some_iff {j : GateIndex} {s : DyadicOutputIndex J M} {t : T} :
@@ -148,15 +148,15 @@ lemma prod_dyadic_eq_prod_vertex_sums (h : UniqueBlockPlacement γ st op GateInd
   rw [← Fintype.prod_prod_type']
   exact prod_option_elim_of_unique_fibers _ _ fun v _ => h v
 
-lemma sum_active_input_count : ∑ v, dist_sq_le_of_segment (activePort st op v false) =
+lemma sum_active_input_count : ∑ v, predCount (activePort st op v false) =
     #{p : X × Λ | st p.1 p.2 ≠ none} + #{p : X × C | op p.1 p.2 ≠ 1} := by
-  simp only [dist_sq_le_of_segment, card_filter, Fintype.sum_sum_type, sum_add_distrib, Fintype.sum_prod_type]
+  simp only [predCount, card_filter, Fintype.sum_sum_type, sum_add_distrib, Fintype.sum_prod_type]
   rw [add_comm]
   congr! 4 <;> rfl
 
 lemma sum_active_output_count :
-    ∑ v, dist_sq_le_of_segment (activePort st op v true) = #{p : X × Λ | ∃ t, st p.1 p.2 = some (some t)} := by
-  simp only [dist_sq_le_of_segment, card_filter, Fintype.sum_sum_type, Fintype.sum_prod_type]
+    ∑ v, predCount (activePort st op v true) = #{p : X × Λ | ∃ t, st p.1 p.2 = some (some t)} := by
+  simp only [predCount, card_filter, Fintype.sum_sum_type, Fintype.sum_prod_type]
   refine sum_congr rfl fun v _ => ?_
   rw [sum_eq_zero fun c _ => if_neg (by simp [activePort, act2, portOutput]), zero_add]
   congr! with i
@@ -173,10 +173,10 @@ lemma output_count_le_of_unique_left {ExtraInput ExtraIndex : Type} [Fintype Ext
   · exact mem_union_right _ (mem_filter.2 ⟨mem_univ _, t, ht⟩)
 
 lemma total_weighted_port_count_le {Z : ℕ} (hγ : 1 ≤ γ) (hDataZ : 1 ≤ Z) (h : card (C ⊕ Λ) ≤ 2 * Z) :
-    ∑ v, (γ * (1 + dist_sq_le_of_segment (activePort st op v true)) + dist_sq_le_of_segment (activePort st op v false)) ≤
+    ∑ v, (γ * (1 + predCount (activePort st op v true)) + predCount (activePort st op v false)) ≤
       card X * (5 * Z * γ) := by
   refine (sum_le_card_nsmul _ _ (5 * Z * γ) fun v _ => ?_).trans (by simp)
-  have c (b) : dist_sq_le_of_segment (activePort st op v b) ≤ 2 * Z := (card_filter_le _ _).trans (card_univ.trans_le h)
+  have c (b) : predCount (activePort st op v b) ≤ 2 * Z := (card_filter_le _ _).trans (card_univ.trans_le h)
   nlinarith [c true, c false]
 
 end

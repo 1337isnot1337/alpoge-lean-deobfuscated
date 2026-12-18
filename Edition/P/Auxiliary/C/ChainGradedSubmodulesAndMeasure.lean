@@ -21,9 +21,9 @@ namespace FiniteRankModel
 variable {R : Type} [CommRing R] {M : FiniteRankModel.{u} R} {ι κ : Type} [Fintype ι] [Fintype κ]
 
 theorem measure_stack {J : Type} [Fintype J] (X : J → M.Sub ι) :
-    size2 (M := M) (SubmoduleModel.Sub.stack X) = ∑ j, size2 (X j) := by
+    relativeDimension (M := M) (SubmoduleModel.Sub.stack X) = ∑ j, relativeDimension (X j) := by
   classical
-  have key : ∀ s : Finset J, size2 (M := M) (SubmoduleModel.Sub.stack fun j => if j ∈ s then X j else ⊥) = ∑ j ∈ s, size2 (X j) := by
+  have key : ∀ s : Finset J, relativeDimension (M := M) (SubmoduleModel.Sub.stack fun j => if j ∈ s then X j else ⊥) = ∑ j ∈ s, relativeDimension (X j) := by
     intro s
     induction s using Finset.induction_on with
     | empty => simp [dim_bot]
@@ -59,7 +59,7 @@ theorem measure_stack {J : Type} [Fintype J] (X : J → M.Sub ι) :
           · simpa [hk] using hx k
   simpa using key Finset.univ
 
-theorem measure_comap_equiv (e : κ ≃ ι) (X : M.Sub κ) : size2 (M := M) (X.comap2 (selectionMatrix R e)) = size2 X := by
+theorem measure_comap_equiv (e : κ ≃ ι) (X : M.Sub κ) : relativeDimension (M := M) (X.comap2 (selectionMatrix R e)) = relativeDimension X := by
   rw [dim_eq_map_add_ker (selectionMatrix R e)]
   have h₁ : (X.comap2 (selectionMatrix R e)).map (selectionMatrix R e) = X := ext2 fun y => by
     simp only [mem_map_reindex, mem_comap_reindex]
@@ -79,30 +79,30 @@ abbrev up (ι : Type) [Fintype ι] (j : Fin C.n) : M.Sub ι := SubmoduleModel.Su
 abbrev low (ι : Type) [Fintype ι] (j : Fin C.n) : M.Sub ι := SubmoduleModel.Sub.pow ι (C.c j.succ)
 theorem low_le_up (j : Fin C.n) : C.low ι j ≤ C.up ι j := pow_mono (C.anti j.castSucc_lt_succ.le)
 
-def leadingCoefficientSpace (j : Fin C.n) (S : M.Sub ι) : M.Sub ι := S ⊓ C.up ι j ⊔ C.low ι j
-theorem low_le_interval_projection (j : Fin C.n) (S : M.Sub ι) : C.low ι j ≤ C.leadingCoefficientSpace j S := le_sup_right
-theorem interval_projection_le_up (j : Fin C.n) (S : M.Sub ι) : C.leadingCoefficientSpace j S ≤ C.up ι j :=
+def intervalProjection (j : Fin C.n) (S : M.Sub ι) : M.Sub ι := S ⊓ C.up ι j ⊔ C.low ι j
+theorem low_le_interval_projection (j : Fin C.n) (S : M.Sub ι) : C.low ι j ≤ C.intervalProjection j S := le_sup_right
+theorem interval_projection_le_up (j : Fin C.n) (S : M.Sub ι) : C.intervalProjection j S ≤ C.up ι j :=
     sup_le inf_le_right (C.low_le_up j)
-theorem cell_mono_ae (j : Fin C.n) {S S' : M.Sub ι} (h : S ≤ S') : C.leadingCoefficientSpace j S ≤ C.leadingCoefficientSpace j S' :=
+theorem interval_projection_mono (j : Fin C.n) {S S' : M.Sub ι} (h : S ≤ S') : C.intervalProjection j S ≤ C.intervalProjection j S' :=
   sup_le_sup_right (inf_le_inf_right _ h) _
 theorem interval_projection_eq_self {j : Fin C.n} {S : M.Sub ι} (h : C.low ι j ≤ S) (h' : S ≤ C.up ι j) :
-    C.leadingCoefficientSpace j S = S := by
-  rw [leadingCoefficientSpace, inf_eq_left.2 h', sup_eq_left.2 h]
-theorem interval_projection_idempotent (j : Fin C.n) (S : M.Sub ι) : C.leadingCoefficientSpace j
-    (C.leadingCoefficientSpace j S) = C.leadingCoefficientSpace j S :=
+    C.intervalProjection j S = S := by
+  rw [intervalProjection, inf_eq_left.2 h', sup_eq_left.2 h]
+theorem interval_projection_idempotent (j : Fin C.n) (S : M.Sub ι) : C.intervalProjection j
+    (C.intervalProjection j S) = C.intervalProjection j S :=
   C.interval_projection_eq_self (C.low_le_interval_projection j S) (C.interval_projection_le_up j S)
-theorem interval_projection_eq_up {j : Fin C.n} {S : M.Sub ι} (h : C.up ι j ≤ S) : C.leadingCoefficientSpace j S = C.up ι j := by
-  rw [leadingCoefficientSpace, inf_eq_right.2 h, sup_eq_left.2 (C.low_le_up j)]
-theorem interval_projection_eq_low {j : Fin C.n} {S : M.Sub ι} (h : S ≤ C.low ι j) : C.leadingCoefficientSpace j S = C.low ι j :=
+theorem interval_projection_eq_up {j : Fin C.n} {S : M.Sub ι} (h : C.up ι j ≤ S) : C.intervalProjection j S = C.up ι j := by
+  rw [intervalProjection, inf_eq_right.2 h, sup_eq_left.2 (C.low_le_up j)]
+theorem interval_projection_eq_low {j : Fin C.n} {S : M.Sub ι} (h : S ≤ C.low ι j) : C.intervalProjection j S = C.low ι j :=
   sup_eq_right.2 (inf_le_left.trans h)
 theorem measure_interval_projection_sub_low (j : Fin C.n) (S : M.Sub ι) :
-    size2 (C.leadingCoefficientSpace j S) - size2 (C.low ι j) = size2 (S ⊓ C.up ι j) - size2 (S ⊓ C.low ι j) := by
+    relativeDimension (C.intervalProjection j S) - relativeDimension (C.low ι j) = relativeDimension (S ⊓ C.up ι j) - relativeDimension (S ⊓ C.low ι j) := by
   have := dim_sup_add_dim_inf (S ⊓ C.up ι j) (C.low ι j)
   rw [inf_assoc, inf_eq_right.2 (C.low_le_up j)] at this
-  rw [leadingCoefficientSpace]; linarith
+  rw [intervalProjection]; linarith
 
 abbrev UpperStack : Type u := (SubmoduleModel.Sub.stack fun j : Fin C.n => C.c j.castSucc).1
-def weightLevelSet (ι : Type) : (ι → C.UpperStack) →ₗ[R] (ι → C.inducedMap.W) :=
+def quotientMap (ι : Type) : (ι → C.UpperStack) →ₗ[R] (ι → C.gradedModel.W) :=
   LinearMap.compLeft ((SubmoduleModel.Sub.stack fun j : Fin C.n => C.c j.succ).1.comap (Submodule.subtype _)).mkQ ι
 def matrixBlock (ι : Type) (j : Fin C.n) : (ι → C.UpperStack) →ₗ[R] (ι → M.W) where
   toFun x i := (x i).1 ((), j)
@@ -110,35 +110,35 @@ def matrixBlock (ι : Type) (j : Fin C.n) : (ι → C.UpperStack) →ₗ[R] (ι 
   map_smul' _ _ := rfl
 
 omit [Fintype ι] in
-theorem quotient_map_surjective2 : Function.Surjective (C.weightLevelSet ι) := fun z => by
+theorem quotient_map_surjective2 : Function.Surjective (C.quotientMap ι) := fun z => by
   choose x hx using fun i => Submodule.mkQ_surjective _ (z i)
   exact ⟨x, funext hx⟩
 theorem matrix_block_mem_up (x : ι → C.UpperStack) (j : Fin C.n) : C.matrixBlock ι j x ∈ (C.up ι j).1 :=
-  mem_step_iff_fixed.2 fun i => mem_pi2.1 (x i).2 j
+  mem_pow.2 fun i => mem_pi2.1 (x i).2 j
 theorem exists_representative_of_blocks (y : Fin C.n → ι → M.W) (hy : ∀ j, y j ∈ (C.up ι j).1) : ∃ x, ∀ j, C.matrixBlock ι j x = y j :=
-  ⟨fun i => ⟨fun p => y p.2 i, mem_pi2.2 fun j => mem_step_iff_fixed.1 (hy j) i⟩, fun _ => rfl⟩
+  ⟨fun i => ⟨fun p => y p.2 i, mem_pi2.2 fun j => mem_pow.1 (hy j) i⟩, fun _ => rfl⟩
 theorem quotient_eq_iff_block_sub_mem_low (x x' : ι → C.UpperStack) :
-    C.weightLevelSet ι x = C.weightLevelSet ι x' ↔ ∀ j, C.matrixBlock ι j x - C.matrixBlock ι j x' ∈ (C.low ι j).1 := by
-  simp only [funext_iff, mem_step_iff_fixed]
+    C.quotientMap ι x = C.quotientMap ι x' ↔ ∀ j, C.matrixBlock ι j x - C.matrixBlock ι j x' ∈ (C.low ι j).1 := by
+  simp only [funext_iff, mem_pow]
   rw [forall_comm]
   refine forall_congr' fun i => (Submodule.Quotient.eq _).trans ?_
   exact mem_pi2
 omit [Fintype κ] in
-theorem quotient_matrix_action (t : Matrix κ ι R) (x : ι → C.UpperStack) : C.weightLevelSet κ (act2 C.UpperStack t x) =
-    act2 C.inducedMap.W t (C.weightLevelSet ι x) := by
+theorem quotient_matrix_action (t : Matrix κ ι R) (x : ι → C.UpperStack) : C.quotientMap κ (matrixAction C.UpperStack t x) =
+    matrixAction C.gradedModel.W t (C.quotientMap ι x) := by
   funext k
-  simp only [arithmeticAction_apply]
+  simp only [matrixAction_apply]
   exact (map_sum (Submodule.mkQ _) _ _).trans (Finset.sum_congr rfl fun i _ => map_smul (Submodule.mkQ _) _ _)
 omit [Fintype κ] in
 theorem matrix_block_action (t : Matrix κ ι R) (j : Fin C.n) (x : ι → C.UpperStack) :
-    C.matrixBlock κ j (act2 C.UpperStack t x) = act2 M.W t (C.matrixBlock ι j x) := by
+    C.matrixBlock κ j (matrixAction C.UpperStack t x) = matrixAction M.W t (C.matrixBlock ι j x) := by
   funext k
-  simp [matrixBlock, arithmeticAction_apply]
+  simp [matrixBlock, matrixAction_apply]
 
-def gradedSubmodule (S : Fin C.n → M.Sub ι) : Submodule R (ι → C.inducedMap.W) :=
-  (⨅ j, (C.leadingCoefficientSpace j (S j)).1.comap (C.matrixBlock ι j)).map (C.weightLevelSet ι)
+def gradedSubmodule (S : Fin C.n → M.Sub ι) : Submodule R (ι → C.gradedModel.W) :=
+  (⨅ j, (C.intervalProjection j (S j)).1.comap (C.matrixBlock ι j)).map (C.quotientMap ι)
 theorem quotient_mem_graded_submodule_iff (S : Fin C.n → M.Sub ι) (x : ι → C.UpperStack) :
-    C.weightLevelSet ι x ∈ C.gradedSubmodule S ↔ ∀ j, C.matrixBlock ι j x ∈ (C.leadingCoefficientSpace j (S j)).1 := by
+    C.quotientMap ι x ∈ C.gradedSubmodule S ↔ ∀ j, C.matrixBlock ι j x ∈ (C.intervalProjection j (S j)).1 := by
   simp only [gradedSubmodule, Submodule.mem_map, Submodule.mem_iInf, Submodule.mem_comap]
   refine ⟨fun ⟨x', hx', e⟩ j => ?_, fun h => ⟨x, h, rfl⟩⟩
   simpa using Submodule.sub_mem _ (hx' j) (C.low_le_interval_projection j (S j) ((C.quotient_eq_iff_block_sub_mem_low x' x).1 e j))
@@ -146,7 +146,7 @@ def stepIndex (ι : Type) : ι × Fin C.n ≃ ι × Unit × Fin C.n where
   toFun p := (p.1, (), p.2)
   invFun p := (p.1, p.2.2)
 theorem lift_graded_submodule_eq_stack_comap (S : Fin C.n → M.Sub ι) : SubmoduleModel.quotientLift _ _ (C.gradedSubmodule S) =
-    ((SubmoduleModel.Sub.stack fun j => C.leadingCoefficientSpace j (S j)).comap2 (selectionMatrix R (C.stepIndex ι))).1 := by
+    ((SubmoduleModel.Sub.stack fun j => C.intervalProjection j (S j)).comap2 (selectionMatrix R (C.stepIndex ι))).1 := by
   ext x
   rw [mem_comap_reindex, mem_pi2]
   constructor
@@ -154,32 +154,32 @@ theorem lift_graded_submodule_eq_stack_comap (S : Fin C.n → M.Sub ι) : Submod
     exact (C.quotient_mem_graded_submodule_iff S fun i => ⟨_, h i⟩).1 hx
   · intro hx
     have h : ∀ i, (fun k => x (i, k)) ∈ (SubmoduleModel.Sub.stack fun j : Fin C.n => C.c j.castSucc).1 := fun i =>
-      mem_pi2.2 fun j => mem_step_iff_fixed.1 (C.interval_projection_le_up j _ (hx j)) i
+      mem_pi2.2 fun j => mem_pow.1 (C.interval_projection_le_up j _ (hx j)) i
     exact ⟨h, (C.quotient_mem_graded_submodule_iff S fun i => ⟨_, h i⟩).2 hx⟩
-theorem graded_submodule_mem (S : Fin C.n → M.Sub ι) : C.gradedSubmodule S ∈ C.inducedMap.D ι := by
+theorem graded_submodule_mem (S : Fin C.n → M.Sub ι) : C.gradedSubmodule S ∈ C.gradedModel.D ι := by
   change SubmoduleModel.quotientLift _ _ (C.gradedSubmodule S) ∈ M.D _
   rw [lift_graded_submodule_eq_stack_comap]
   exact Subtype.property _
-def gradedFamily (S : Fin C.n → M.Sub ι) : C.inducedMap.Sub ι := ⟨C.gradedSubmodule S, C.graded_submodule_mem S⟩
+def gradedFamily (S : Fin C.n → M.Sub ι) : C.gradedModel.Sub ι := ⟨C.gradedSubmodule S, C.graded_submodule_mem S⟩
 theorem quotient_mem_graded_family_iff {S : Fin C.n → M.Sub ι} {x : ι → C.UpperStack} :
-    C.weightLevelSet ι x ∈ (C.gradedFamily S).1 ↔ ∀ j, C.matrixBlock ι j x ∈ (C.leadingCoefficientSpace j (S j)).1 :=
+    C.quotientMap ι x ∈ (C.gradedFamily S).1 ↔ ∀ j, C.matrixBlock ι j x ∈ (C.intervalProjection j (S j)).1 :=
         C.quotient_mem_graded_submodule_iff S x
-theorem le_of_quotient_mem {A B : C.inducedMap.Sub ι} (h : ∀ x, C.weightLevelSet ι x ∈ A.1 →
-    C.weightLevelSet ι x ∈ B.1) : A ≤ B := fun z hz => by
+theorem le_of_quotient_mem {A B : C.gradedModel.Sub ι} (h : ∀ x, C.quotientMap ι x ∈ A.1 →
+    C.quotientMap ι x ∈ B.1) : A ≤ B := fun z hz => by
   obtain ⟨x, rfl⟩ := C.quotient_map_surjective2 z
   exact h x hz
-theorem ext_of_quotient_mem_iff {A B : C.inducedMap.Sub ι} (h : ∀ x, C.weightLevelSet ι x ∈ A.1 ↔ C.weightLevelSet ι x ∈ B.1) : A = B :=
+theorem ext_of_quotient_mem_iff {A B : C.gradedModel.Sub ι} (h : ∀ x, C.quotientMap ι x ∈ A.1 ↔ C.quotientMap ι x ∈ B.1) : A = B :=
   le_antisymm (C.le_of_quotient_mem fun x => (h x).1) (C.le_of_quotient_mem fun x => (h x).2)
 
-theorem graded_family_le_of_projection_le {S S' : Fin C.n → M.Sub ι} (h : ∀ j, C.leadingCoefficientSpace j (S j) ≤
-    C.leadingCoefficientSpace j (S' j)) :
+theorem graded_family_le_of_projection_le {S S' : Fin C.n → M.Sub ι} (h : ∀ j, C.intervalProjection j (S j) ≤
+    C.intervalProjection j (S' j)) :
     C.gradedFamily S ≤ C.gradedFamily S' := C.le_of_quotient_mem fun _ hx => C.quotient_mem_graded_family_iff.2 fun j =>
         h j (C.quotient_mem_graded_family_iff.1 hx j)
-theorem graded_family_eq_of_projection_eq {S S' : Fin C.n → M.Sub ι} (h : ∀ j, C.leadingCoefficientSpace j (S j) =
-    C.leadingCoefficientSpace j (S' j)) :
+theorem graded_family_eq_of_projection_eq {S S' : Fin C.n → M.Sub ι} (h : ∀ j, C.intervalProjection j (S j) =
+    C.intervalProjection j (S' j)) :
     C.gradedFamily S = C.gradedFamily S' := le_antisymm (C.graded_family_le_of_projection_le fun j =>
         (h j).le) (C.graded_family_le_of_projection_le fun j => (h j).ge)
-theorem graded_family_projection (S : Fin C.n → M.Sub ι) : C.gradedFamily (fun j => C.leadingCoefficientSpace j (S j)) =
+theorem graded_family_projection (S : Fin C.n → M.Sub ι) : C.gradedFamily (fun j => C.intervalProjection j (S j)) =
     C.gradedFamily S :=
   C.graded_family_eq_of_projection_eq fun j => C.interval_projection_idempotent j _
 theorem graded_family_eq_top {S : Fin C.n → M.Sub ι} (h : ∀ j, C.up ι j ≤ S j) : C.gradedFamily S = ⊤ :=
@@ -187,7 +187,7 @@ theorem graded_family_eq_top {S : Fin C.n → M.Sub ι} (h : ∀ j, C.up ι j �
       C.interval_projection_eq_up (h j) ▸ C.matrix_block_mem_up x j)
 theorem graded_family_eq_bot {S : Fin C.n → M.Sub ι} (h : ∀ j, S j ≤ C.low ι j) : C.gradedFamily S = ⊥ :=
   bot_unique (C.le_of_quotient_mem fun x hx => mem_bot2.2 <| by
-    rw [← (C.weightLevelSet ι).map_zero, quotient_eq_iff_block_sub_mem_low]
+    rw [← (C.quotientMap ι).map_zero, quotient_eq_iff_block_sub_mem_low]
     intro j
     simpa [C.interval_projection_eq_low (h j)] using C.quotient_mem_graded_family_iff.1 hx j)
 
@@ -198,12 +198,12 @@ theorem graded_eq_constant_family (S : M.Sub ι) : C.gradedMap ι S = C.gradedFa
   exact ⟨fun hx => ⟨fun i => (x i).2, hx⟩, fun ⟨_, hx⟩ => hx⟩
 
 theorem measure_graded_family (S : Fin C.n → M.Sub ι) :
-    size2 (M := C.inducedMap) (C.gradedFamily S) = ∑ j, (size2 (C.leadingCoefficientSpace j (S j)) - size2 (C.low ι j)) := by
+    relativeDimension (M := C.gradedModel) (C.gradedFamily S) = ∑ j, (relativeDimension (C.intervalProjection j (S j)) - relativeDimension (C.low ι j)) := by
   have e : ∀ T : Fin C.n → M.Sub ι, (⟨SubmoduleModel.quotientLift _ _ (C.gradedFamily T).1, (C.gradedFamily T).2⟩ :
       M.Sub (ι × Unit × Fin C.n)) =
-      (SubmoduleModel.Sub.stack fun j => C.leadingCoefficientSpace j (T j)).comap2 (selectionMatrix R (C.stepIndex ι)) :=
+      (SubmoduleModel.Sub.stack fun j => C.intervalProjection j (T j)).comap2 (selectionMatrix R (C.stepIndex ι)) :=
           fun T => Subtype.ext (C.lift_graded_submodule_eq_stack_comap T)
-  rw [size2, ← C.graded_family_eq_bot (S := C.low ι) fun _ => le_rfl]
+  rw [relativeDimension, ← C.graded_family_eq_bot (S := C.low ι) fun _ => le_rfl]
   change (M.rel ⟨SubmoduleModel.quotientLift _ _ (C.gradedFamily S).1, (C.gradedFamily S).2⟩
     ⟨SubmoduleModel.quotientLift _ _ (C.gradedFamily (C.low ι)).1, (C.gradedFamily (C.low ι)).2⟩).toReal = _
   simp only [e, C.interval_projection_eq_low le_rfl]
@@ -212,19 +212,19 @@ theorem measure_graded_family (S : Fin C.n → M.Sub ι) :
     measure_stack, measure_stack, Finset.sum_sub_distrib]
 
 theorem graded_family_inf (S S' : Fin C.n → M.Sub ι) :
-    C.gradedFamily S ⊓ C.gradedFamily S' = C.gradedFamily fun j => C.leadingCoefficientSpace j (S j) ⊓
-        C.leadingCoefficientSpace j (S' j) := C.ext_of_quotient_mem_iff fun x => by
-  have e : ∀ j, C.leadingCoefficientSpace j (C.leadingCoefficientSpace j (S j) ⊓ C.leadingCoefficientSpace j (S' j)) =
-      C.leadingCoefficientSpace j (S j) ⊓ C.leadingCoefficientSpace j (S' j) := fun j =>
+    C.gradedFamily S ⊓ C.gradedFamily S' = C.gradedFamily fun j => C.intervalProjection j (S j) ⊓
+        C.intervalProjection j (S' j) := C.ext_of_quotient_mem_iff fun x => by
+  have e : ∀ j, C.intervalProjection j (C.intervalProjection j (S j) ⊓ C.intervalProjection j (S' j)) =
+      C.intervalProjection j (S j) ⊓ C.intervalProjection j (S' j) := fun j =>
     C.interval_projection_eq_self (le_inf (C.low_le_interval_projection _ _) (C.low_le_interval_projection _ _))
         (inf_le_left.trans (C.interval_projection_le_up _ _))
   simp only [mem_inf2, quotient_mem_graded_family_iff, e, forall_and]
 
 theorem graded_family_sup (S S' : Fin C.n → M.Sub ι) :
-    C.gradedFamily S ⊔ C.gradedFamily S' = C.gradedFamily fun j => C.leadingCoefficientSpace j (S j) ⊔
-        C.leadingCoefficientSpace j (S' j) := by
-  have e : ∀ j, C.leadingCoefficientSpace j (C.leadingCoefficientSpace j (S j) ⊔ C.leadingCoefficientSpace j (S' j)) =
-      C.leadingCoefficientSpace j (S j) ⊔ C.leadingCoefficientSpace j (S' j) := fun j =>
+    C.gradedFamily S ⊔ C.gradedFamily S' = C.gradedFamily fun j => C.intervalProjection j (S j) ⊔
+        C.intervalProjection j (S' j) := by
+  have e : ∀ j, C.intervalProjection j (C.intervalProjection j (S j) ⊔ C.intervalProjection j (S' j)) =
+      C.intervalProjection j (S j) ⊔ C.intervalProjection j (S' j) := fun j =>
     C.interval_projection_eq_self ((C.low_le_interval_projection _ _).trans le_sup_left)
         (sup_le (C.interval_projection_le_up _ _) (C.interval_projection_le_up _ _))
   refine le_antisymm (sup_le (C.graded_family_le_of_projection_le fun j => (e j).symm ▸ le_sup_left)
@@ -232,21 +232,21 @@ theorem graded_family_sup (S S' : Fin C.n → M.Sub ι) :
   simp only [quotient_mem_graded_family_iff, e, mem_sup2] at hx
   choose y hy z hz h using hx
   obtain ⟨y', hy'⟩ := C.exists_representative_of_blocks y fun j => C.interval_projection_le_up j _ (hy j)
-  refine mem_sup2.2 ⟨C.weightLevelSet ι y', C.quotient_mem_graded_family_iff.2 fun j => hy' j ▸ hy j,
-      C.weightLevelSet ι (x - y'), C.quotient_mem_graded_family_iff.2 fun j => ?_,
+  refine mem_sup2.2 ⟨C.quotientMap ι y', C.quotient_mem_graded_family_iff.2 fun j => hy' j ▸ hy j,
+      C.quotientMap ι (x - y'), C.quotient_mem_graded_family_iff.2 fun j => ?_,
     by rw [← map_add, add_sub_cancel]⟩
   rw [map_sub, hy', ← h, add_sub_cancel_left]
   exact hz j
 
 theorem map_graded_family (t : Matrix κ ι R) (S : Fin C.n → M.Sub ι) :
     (C.gradedFamily S).map t = C.gradedFamily fun j => (S j ⊓ C.up ι j).map t := by
-  have e : ∀ j, C.leadingCoefficientSpace j ((S j ⊓ C.up ι j).map t) = (S j ⊓ C.up ι j).map t ⊔ C.low κ j := fun j => by
-    rw [leadingCoefficientSpace, inf_eq_left.2 ((map_mono2 t inf_le_right).trans (map_pow_le t _))]
+  have e : ∀ j, C.intervalProjection j ((S j ⊓ C.up ι j).map t) = (S j ⊓ C.up ι j).map t ⊔ C.low κ j := fun j => by
+    rw [intervalProjection, inf_eq_left.2 ((map_mono2 t inf_le_right).trans (map_pow_le t _))]
   refine le_antisymm (map_le_iff_le_comap2.2 (C.le_of_quotient_mem fun x hx => ?_)) (C.le_of_quotient_mem fun x hx => ?_)
   · rw [mem_comap2, ← quotient_matrix_action, quotient_mem_graded_family_iff]
     intro j
-    have : (C.leadingCoefficientSpace j (S j)).map t ≤ (S j ⊓ C.up ι j).map t ⊔ C.low κ j := by
-      rw [leadingCoefficientSpace, SubmoduleModel.Sub.map_sup2]
+    have : (C.intervalProjection j (S j)).map t ≤ (S j ⊓ C.up ι j).map t ⊔ C.low κ j := by
+      rw [intervalProjection, SubmoduleModel.Sub.map_sup2]
       exact sup_le_sup_left (map_pow_le t _) _
     rw [matrix_block_action, e]
     exact this ⟨_, C.quotient_mem_graded_family_iff.1 hx j, rfl⟩
@@ -254,37 +254,37 @@ theorem map_graded_family (t : Matrix κ ι R) (S : Fin C.n → M.Sub ι) :
     choose y hy z hz h using hx
     choose w hw hy using hy
     obtain ⟨w', hw'⟩ := C.exists_representative_of_blocks w fun j => (hw j).2
-    refine ⟨C.weightLevelSet ι w', C.quotient_mem_graded_family_iff.2 fun j => hw' j ▸ (le_sup_left :
-        _ ≤ C.leadingCoefficientSpace j (S j)) (hw j), ?_⟩
+    refine ⟨C.quotientMap ι w', C.quotient_mem_graded_family_iff.2 fun j => hw' j ▸ (le_sup_left :
+        _ ≤ C.intervalProjection j (S j)) (hw j), ?_⟩
     rw [← quotient_matrix_action, eq_comm, quotient_eq_iff_block_sub_mem_low]
     intro j
     rw [matrix_block_action, hw', hy, ← h, add_sub_cancel_left]
     exact hz j
 
 theorem comap_graded_family (t : Matrix κ ι R) (S : Fin C.n → M.Sub κ) :
-    (C.gradedFamily S).comap2 t = C.gradedFamily fun j => (C.leadingCoefficientSpace j (S j)).comap2 t :=
+    (C.gradedFamily S).comap2 t = C.gradedFamily fun j => (C.intervalProjection j (S j)).comap2 t :=
         C.ext_of_quotient_mem_iff fun x => by
   rw [mem_comap2, ← quotient_matrix_action, quotient_mem_graded_family_iff, quotient_mem_graded_family_iff]
   refine forall_congr' fun j => ?_
-  have low : C.low ι j ≤ (C.leadingCoefficientSpace j (S j)).comap2 t :=
+  have low : C.low ι j ≤ (C.intervalProjection j (S j)).comap2 t :=
       map_le_iff_le_comap2.1 ((map_pow_le t _).trans (C.low_le_interval_projection j _))
-  have e : C.leadingCoefficientSpace j ((C.leadingCoefficientSpace j (S j)).comap2 t) =
-      (C.leadingCoefficientSpace j (S j)).comap2 t ⊓ C.up ι j :=
+  have e : C.intervalProjection j ((C.intervalProjection j (S j)).comap2 t) =
+      (C.intervalProjection j (S j)).comap2 t ⊓ C.up ι j :=
     sup_eq_left.2 (le_inf low (C.low_le_up j))
   rw [matrix_block_action, e]
   exact ⟨fun h => ⟨h, C.matrix_block_mem_up x j⟩, fun h => h.1⟩
 
 theorem interval_projection_block_sum (j : Fin C.n) (S : M.Sub ι) (T : M.Sub κ) :
-    C.leadingCoefficientSpace j (S.blockSum T) = (C.leadingCoefficientSpace j S).blockSum (C.leadingCoefficientSpace j T) := by
-  simp only [leadingCoefficientSpace, up, low, pow_sum_eq_block_sum, prod_inf_prod, prod_sup]
+    C.intervalProjection j (S.blockSum T) = (C.intervalProjection j S).blockSum (C.intervalProjection j T) := by
+  simp only [intervalProjection, up, low, pow_sum_eq_block_sum, prod_inf_prod, prod_sup]
 
-def gradedTransformation : DimensionPreservingMap M C.inducedMap where
+def gradedTransformation : DimensionPreservingMap M C.gradedModel where
   inducedMap ι _ := C.gradedMap ι
   rank_split_eq ι _ := (C.exists_graded_map ι).choose_spec.1
   split_top ι _ := (C.exists_graded_map ι).choose_spec.2.1
   map_le t A := by
     rw [graded_eq_constant_family, graded_eq_constant_family, map_graded_family]
-    exact C.graded_family_le_of_projection_le fun j => C.cell_mono_ae j (map_mono2 t inf_le_left)
+    exact C.graded_family_le_of_projection_le fun j => C.interval_projection_mono j (map_mono2 t inf_le_left)
   le_comap t B := by
     rw [graded_eq_constant_family, graded_eq_constant_family, comap_graded_family]
     refine C.graded_family_le_of_projection_le fun j => ?_
@@ -297,10 +297,10 @@ def gradedTransformation : DimensionPreservingMap M C.inducedMap where
     exact and_congr (C.quotient_mem_graded_family_iff (x := fun i => x (.inl i))).symm (C.quotient_mem_graded_family_iff (x :=
         fun i => x (.inr i))).symm
 
-theorem measure_graded (S : M.Sub ι) : size2 (M := C.inducedMap) (C.gradedMap ι S) = size2 S := (C.exists_graded_map ι).choose_spec.1 S
+theorem measure_graded (S : M.Sub ι) : relativeDimension (M := C.gradedModel) (C.gradedMap ι S) = relativeDimension S := (C.exists_graded_map ι).choose_spec.1 S
 theorem graded_top : C.gradedMap ι ⊤ = ⊤ := (C.exists_graded_map ι).choose_spec.2.1
 theorem graded_bot : C.gradedMap ι ⊥ = ⊥ := by rw [graded_eq_constant_family]; exact C.graded_family_eq_bot fun _ => bot_le
-theorem graded_mass_eq : C.inducedMap.mass2 = M.mass2 := by rw [mass2, ← graded_top, measure_graded, mass2]
+theorem graded_mass_eq : C.gradedModel.mass2 = M.mass2 := by rw [mass2, ← graded_top, measure_graded, mass2]
 
 end DescendingFlag
 end FiniteRankModel

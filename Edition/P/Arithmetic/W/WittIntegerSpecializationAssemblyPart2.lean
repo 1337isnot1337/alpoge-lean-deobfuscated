@@ -15,7 +15,7 @@ namespace ArithmeticCore.UniformSelection.HasSmallRelation3
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.SplitGadget
 
 def TaylorSpanEstimate : Prop := QuantitativeInputs → ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ) (α β : Type) [Fintype α] [Fintype β]
-  (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K)) (c e θ b : ℕ) (A C Y : JetCoeffIndex K n (α ⊕ β))
+  (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K)) (c e θ b : ℕ) (A C Y : UniformCoordPolynomial K n (α ⊕ β))
   (I : WittMultiIndex fun _ : α ⊕ β => n), 0 < n → den.totalDegree ≤ c → (∀ l, (num l).totalDegree ≤ c) → C ∈ weightAtMost p _ K 1 b →
   denominatorFrobeniusPower p K n den ^ e * A - C * Y ∈ squareThickening p K n (θ + 1 : ℕ) b (rel p K n den num) * weightAtMost p _ K 1 b → indexWeight p 1 I ≤ θ →
   denominatorFrobeniusPower p K n den ^ (e * (θ + 1)) * D p K I A ∈
@@ -27,8 +27,8 @@ def slot_optional_label_card_le {φ R : Type} [One R] (v : R) (u : φ → R) : �
   | 1, some f => u f
   | _, none => v
   | _, some _ => 1
-def WittFamilyDegreeEstimate : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (ι κ φ : Type) (n k k' : ℕ) (r : CoordinateFamily p κ (JetCoeffIndex K n ι))
-  (τ : ι → ℝ) (γ : ℕ → ℝ) (v a g h t w ℓ : JetCoeffIndex K n ι) (u : φ → JetCoeffIndex K n ι) (𝒳 : Submodule K (JetCoeffIndex K n ι)), 2 * k + 2 ≤ k' → 1 ≤ k →
+def WittFamilyDegreeEstimate : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (ι κ φ : Type) (n k k' : ℕ) (r : CoordinateFamily p κ (UniformCoordPolynomial K n ι))
+  (τ : ι → ℝ) (γ : ℕ → ℝ) (v a g h t w ℓ : UniformCoordPolynomial K n ι) (u : φ → UniformCoordPolynomial K n ι) (𝒳 : Submodule K (UniformCoordPolynomial K n ι)), 2 * k + 2 ≤ k' → 1 ≤ k →
   v - (1 + a * g) ∈ relationSpace p K n k r * weightAtMost p _ K 1 k → a ∈ weightAtMost p _ K 1 1 → g ∈ weightAtMost p _ K 1 k → t ∈ weightAtMost p _ K 1 1 →
   w ∈ weightAtMost p _ K 1 1 → h ∈ weightAtMost p _ K 1 k → ℓ ∈ weightAtMost p _ K 1 1 → ℓ ∈ weightAtMost p _ K τ (γ 2) → 𝒳 ≤ weightAtMost p _ K 1 k → 𝒳 ≤ weightAtMost p _ K τ (γ 1) →
   (∀ f, ∀ X ∈ 𝒳, ∃ B ∈ weightAtMost p _ K 1 k, X - u f * B ∈ weightAtMost p _ K 1 k ∧ X - u f * B ∈ weightAtMost p _ K τ (γ 0) ∧
@@ -38,7 +38,7 @@ def WittFamilyDegreeEstimate : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [
 def FrobeniusLiftProperties : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (ι : Type) [Fintype ι] (n : ℕ), 0 < n →
   (∀ F : MvPolynomial ι ℤ, wittFrobeniusSubstitution p (fun _ : ι => n) K (MvPolynomial.map (Int.castRingHom K) F) =
     (aeval (wittVariables p (fun _ : ι => n) K) F).coeff 0 ^ p ^ (n - 1)) ∧
-  (∀ (κ : Type) (r : CoordinateFamily p κ (JetCoeffIndex K n ι)) (k : ℕ) (i : κ), 1 ≤ k → (r i).coeff 0 ^ p ^ (n - 1) ∈ relationSpace p K n k r) ∧
+  (∀ (κ : Type) (r : CoordinateFamily p κ (UniformCoordPolynomial K n ι)) (k : ℕ) (i : κ), 1 ≤ k → (r i).coeff 0 ^ p ^ (n - 1) ∈ relationSpace p K n k r) ∧
   (∀ (F : MvPolynomial ι K) (τ : ι → ℝ) (t₀ : ℝ), 0 ≤ t₀ → (∀ l ∈ F.vars, τ l ≤ t₀) →
     wittFrobeniusSubstitution p (fun _ : ι => n) K F ∈ weightAtMost p _ K τ (t₀ * F.totalDegree)) ∧
   ∀ (F : MvPolynomial ι K) (z : ι → ℤ), ev K _ (integerWittPoint p K z) (wittFrobeniusSubstitution p (fun _ : ι => n) K F) = eval (fun l => (z l : K)) F
@@ -68,7 +68,7 @@ def WittSubspaceExistence (s n k t a κ E k' : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], κ < p →
   ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (α β σ φ : Type) [Fintype α] [Fintype β] [Fintype σ] [Nonempty σ]
     (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K)) (e : σ → α) (u : φ → α)
-    (P : JetCoeffIndex K n (α ⊕ β)), Fintype.card σ ≤ s → Function.Injective e → den.totalDegree ≤ k → (∀ l, (num l).totalDegree ≤ k) →
+    (P : UniformCoordPolynomial K n (α ⊕ β)), Fintype.card σ ≤ s → Function.Injective e → den.totalDegree ≤ k → (∀ l, (num l).totalDegree ≤ k) →
     denominatorFrobeniusPower p K n (β := β) den ≠ 0 → WittPolynomialConditions p K n den num e u k P → ∃ 𝒳, WittSubspaceConditions p K n den num e u a t κ E k' P 𝒳
 
 def SmallDeterminantLatticeAt (σ : Type) [Fintype σ] (κ m k J₀ C : ℕ) [Fintype (DegreeExponent2 σ κ)] [DecidableEq (DegreeExponent2 σ κ)] : Prop :=
@@ -120,20 +120,20 @@ abbrev DependsOnAtMost (ζ φ : Type) : Type := Option φ × ζ ⊕ φ × Fin 2
 section
 variable {σ ν ζ φ : Type} [Fintype φ] [DecidableEq φ] (k a : ℕ) (D : MvPolynomial (σ ⊕ ν) ℤ)
   (b : Option φ → ζ → MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν)
-def degree_le_of_bounded_shear (σ ν : Type) (T : Finset φ) : MvPolynomial (GridBoundary σ ν φ) ℤ :=
+def monomialFactor (σ ν : Type) (T : Finset φ) : MvPolynomial (GridBoundary σ ν φ) ℤ :=
   X (.inl none) * (∏ f : Option φ, X (.inr (.inl f))) * ∏ f ∈ T, X (.inr (.inr (f, 0)))
-def o097893 (σ : Type) (f : Option φ) : MvPolynomial (GridBoundary σ ν φ) ℤ := X (.inl (some (.inr (bi f))))
-def gadgetDenominator : MvPolynomial (GridBoundary σ ν φ) ℤ := rename .inl (hom k D) * (o097893 bi σ none * degree_le_of_bounded_shear σ ν Finset.univ)
+def boundaryIndexVar (σ : Type) (f : Option φ) : MvPolynomial (GridBoundary σ ν φ) ℤ := X (.inl (some (.inr (bi f))))
+def gadgetDenominator : MvPolynomial (GridBoundary σ ν φ) ℤ := rename .inl (hom k D) * (boundaryIndexVar bi σ none * monomialFactor σ ν Finset.univ)
 def gadgetRelation : DependsOnAtMost ζ φ → MvPolynomial (GridBoundary σ ν φ) ℤ
-  | .inl (f, w) => rename .inl (hom k (b f w)) * (X (.inr (.inl f)) * o097893 bi σ none * degree_le_of_bounded_shear σ ν Finset.univ)
-  | .inr (f, i) => rename .inl (hom k D) * (degree_le_of_bounded_shear σ ν (Finset.univ.erase f) *
-      if i = 0 then X (.inr (.inr (f, 1))) * o097893 bi σ (some f) * X (.inr (.inl none)) ^ a
-      else o097893 bi σ none * (1 - X (.inr (.inr (f, 2))) * X (.inr (.inr (f, 1))) * X (.inr (.inl (some f))) ^ a))
+  | .inl (f, w) => rename .inl (hom k (b f w)) * (X (.inr (.inl f)) * boundaryIndexVar bi σ none * monomialFactor σ ν Finset.univ)
+  | .inr (f, i) => rename .inl (hom k D) * (monomialFactor σ ν (Finset.univ.erase f) *
+      if i = 0 then X (.inr (.inr (f, 1))) * boundaryIndexVar bi σ (some f) * X (.inr (.inl none)) ^ a
+      else boundaryIndexVar bi σ none * (1 - X (.inr (.inr (f, 2))) * X (.inr (.inr (f, 1))) * X (.inr (.inl (some f))) ^ a))
 end
 def GadgetPolynomialExists : Prop := QuantitativeInputs → HomogenizationProperties → ∀ (σ ν ζ φ : Type) [Fintype σ] [Fintype ν] [Fintype ζ] [Fintype φ] [DecidableEq φ]
   (n k : ℕ), 0 < n → 0 < k → ∃ k', ∀ (p : ℕ) [Fact p.Prime] (D : MvPolynomial (σ ⊕ ν) ℤ)
-    (b : Option φ → ζ → MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν) (Q₀ : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n σ)
-    (R : Option φ → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n ζ), D.totalDegree ≤ k → (∀ f w, (b f w).totalDegree ≤ k) → Q₀ ≠ 0 →
+    (b : Option φ → ζ → MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν) (Q₀ : UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n σ)
+    (R : Option φ → UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n ζ), D.totalDegree ≤ k → (∀ f w, (b f w).totalDegree ≤ k) → Q₀ ≠ 0 →
     Q₀ ∈ weightAtMost p _ _ 1 k → (∀ f, R f ∈ weightAtMost p _ _ 1 k ∧ wittCertificateIdentity p n D (b f) (bi f) Q₀ (R f)) →
     ∃ P, WittPolynomialConditions p (PrimeCoordinates.PrimeFieldClosure p) n (up p (gadgetDenominator k D bi)) (fun l => up p (gadgetRelation k (n * k) D b bi l))
         (fun s : Option σ => .inl (s.map .inl)) (fun f => .inr (.inr (f, 0))) k' P ∧
@@ -141,8 +141,8 @@ def GadgetPolynomialExists : Prop := QuantitativeInputs → HomogenizationProper
         P ∈ weightAtMost p _ _ τ (t₀ * (n * k : ℕ))
 def GadgetPolynomialAt (σ ν ζ φ : Type) [Fintype σ] [Fintype ν] [Fintype ζ] [Fintype φ] [DecidableEq φ] (n k k' : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (D : MvPolynomial (σ ⊕ ν) ℤ)
-    (b : Option φ → ζ → MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν) (Q₀ : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n σ)
-    (R : Option φ → JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n ζ), D.totalDegree ≤ k → (∀ f w, (b f w).totalDegree ≤ k) → Q₀ ≠ 0 →
+    (b : Option φ → ζ → MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν) (Q₀ : UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n σ)
+    (R : Option φ → UniformCoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) n ζ), D.totalDegree ≤ k → (∀ f w, (b f w).totalDegree ≤ k) → Q₀ ≠ 0 →
     Q₀ ∈ weightAtMost p _ _ 1 k → (∀ f, R f ∈ weightAtMost p _ _ 1 k ∧ wittCertificateIdentity p n D (b f) (bi f) Q₀ (R f)) →
     ∃ P, WittPolynomialConditions p (PrimeCoordinates.PrimeFieldClosure p) n (up p (gadgetDenominator k D bi)) (fun l => up p (gadgetRelation k (n * k) D b bi l))
         (fun s : Option σ => .inl (s.map .inl)) (fun f => .inr (.inr (f, 0))) k' P ∧

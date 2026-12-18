@@ -50,7 +50,7 @@ theorem deriv_eq_zero_of_values_eq_zero (h0 : T.FieldInequalityAt (0 : T.Coordin
   have h3 := chart_coords_unique T (T.mapsTo3 (derivationDualHom D) hP) h4
   simpa [derivation_dual_hom_apply] using congrArg TrivSqZeroExt.snd (congrFun h3 l)
 
-theorem exists_pow_eval_lower_bound (hρ : Homogeneous2 ρ) (hT : ∀ j, T.degreeBound30 j) (hContained : T.DescribesInfinitesimalDifference o e c)
+theorem normalized_sum_eq_on_overlap (hρ : Homogeneous2 ρ) (hT : ∀ j, T.IsChartIndex j) (hContained : T.DescribesInfinitesimalDifference o e c)
     {x y : Fin (r + 1) → L} (hxy : ArithmeticCore.Specialization16.IsTangentData ρ x y) {b b' : Fin (r + 1)} (hb : x b ≠ 0)
     (hb' : x b' ≠ 0) (a : Fin (r + 1)) :
     ∑ l, aeval ((x b)⁻¹ • x) (c a b l) * ((y l * x b - x l * y b) / x b ^ 2) =

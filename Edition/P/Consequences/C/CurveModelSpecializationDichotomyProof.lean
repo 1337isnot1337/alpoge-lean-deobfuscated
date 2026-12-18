@@ -13,7 +13,7 @@ public import P.Arithmetic.A.AlgebraicWitnessOnModelCharts
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open Polynomial IntermediateField ArithmeticCore.hData34 ArithmeticCore.V
+open Polynomial IntermediateField ArithmeticCore.HankelDeterminantsAndCurves ArithmeticCore.V
 
 namespace ModelDichotomyOfBaseChange
 

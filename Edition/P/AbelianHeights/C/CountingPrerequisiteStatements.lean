@@ -155,7 +155,7 @@ def ForallDescentForms (P : ∀ [Algebra AlgebraicNumbers3 ℂ] (K : Ground2) [N
 def DerivativeValueLowerBound : Prop := ForallDescentForms fun _ _ _ _ _ _ _ _ _ G _ n g 𝒞 φ x s t => ∀ (w : Valuation ℂ ℝ≥0) b χ
   (E : Fin G → Derivation AlgebraicNumbers3 ℂ ℂ), 𝒞.p b (𝒞.f none) ≠ 0 → AlgebraicIndependent AlgebraicNumbers3 (coordinateRatio5 𝒞.p 𝒞.f b) →
   RepresentsGenericPoint (𝒞.down b) χ → (∀ c, w (algebraMap AlgebraicNumbers3 ℂ c) = s.v c) →
-  (∀ y, IsAlgebraicOver (coordinateRatio5 𝒞.p 𝒞.f b) y → ∃ c, w y = s.v c) → (∀ i, s.v n * w (ratio_const_of_sq_eq 𝒞.p 𝒞.f b i) ≤ 1) →
+  (∀ y, IsAlgebraicOver (coordinateRatio5 𝒞.p 𝒞.f b) y → ∃ c, w y = s.v c) → (∀ i, s.v n * w (chartRatio 𝒞.p 𝒞.f b i) ≤ 1) →
   (∀ i j, E i (coordinateRatio5 𝒞.p 𝒞.f b j) = if i = j then 1 else 0) →
     s.v n ^ (4 * g) * t ≤ (Finset.univ.sup fun I : Fin g → Fin G => w (value2 φ x χ (E ∘ I)) : ℝ≥0)
 

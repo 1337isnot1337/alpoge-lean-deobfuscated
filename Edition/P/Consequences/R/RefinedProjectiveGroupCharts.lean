@@ -25,13 +25,13 @@ theorem exists_refined_coords_iff_isUnit {T : ProjectiveGroupFunctor ρ} {R : Ty
   · rintro ⟨x, hx, hu⟩
     exact ⟨fun d => ↑hu.unit⁻¹ * aeval x (F.Φ d), hu.val_inv_mul, x, _, hx, fun d => rfl⟩
 
-def group (hρ : Homogeneous2 ρ) (T : ProjectiveGroupFunctor ρ) (hT : ∀ j, T.degreeBound30 j) : ProjectiveGroupFunctor F.indexedChartEquation where
+def group (hρ : Homogeneous2 ρ) (T : ProjectiveGroupFunctor ρ) (hT : ∀ j, T.IsChartIndex j) : ProjectiveGroupFunctor F.indexedChartEquation where
   CoordinateFamily := T.CoordinateFamily
   group := T.group
   map := T.map
   map_id := T.map_id
   map_map := T.map_map
-  degreeBound30 _ := True
+  IsChartIndex _ := True
   FieldInequalityAt P c z := F.FieldInequalityAt T P c z
   pointLift h := ⟨h.1, F.relations_vanish_on_chart hρ h⟩
   chartOf2 _ := trivial

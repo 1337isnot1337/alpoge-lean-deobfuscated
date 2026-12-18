@@ -1,6 +1,7 @@
 /- Reading edition
 Bounds finite families of integer vectors by their coordinate image sizes and controls a
-power by an exponential under a factorial inequality.
+power by an exponential under a factorial inequality. The hypothesis `hIndexJ` is that
+factorial inequality, not an index fact.
 -/
 
 import Mathlib.Analysis.Complex.Exponential

@@ -15,19 +15,19 @@ namespace AuxiliaryTheory.PrimeCoordinates.FrameGeometry
 section SpanningPairInvariance
 variable {k V X : Type*} [Field k] [AddCommGroup V] [Module k V] {P : Submodule k V} {B : V → V → X}
   (symm : ∀ u v, B u v = B v u) (scale : ∀ (c : k) u v, c ≠ 0 → B (c • u) v = B u v)
-  (shearMatrix : ∀ u ∈ P, ∀ v ∈ P, LinearIndependent k ![u, v] → B (u + v) v = B u v)
-include symm scale shearMatrix
+  (shear : ∀ u ∈ P, ∀ v ∈ P, LinearIndependent k ![u, v] → B (u + v) v = B u v)
+include symm scale shear
 
-theorem pair_eq_of_left_linear_combination {u v : V} (hu : u ∈ P) (hWitness : v ∈ P) (h : LinearIndependent k ![u,
+theorem pair_eq_of_left_linear_combination {u v : V} (hu : u ∈ P) (hvMem : v ∈ P) (h : LinearIndependent k ![u,
     v]) {a : k} (ha : a ≠ 0)
     (b : k) : B (a • u + b • v) v = B u v := by
   obtain rfl | hb := eq_or_ne b 0
   · rw [zero_smul, add_zero, scale a u v ha]
   have h' : LinearIndependent k ![a • u, b • v] := (LinearIndependent.pair_smul_smul_iff ha.isUnit hb.isUnit).2 h
-  have := shearMatrix _ (P.smul_mem a hu) _ (P.smul_mem b hWitness) h'
+  have := shear _ (P.smul_mem a hu) _ (P.smul_mem b hvMem) h'
   rwa [symm _ (b • v), scale b v _ hb, symm _ (b • v), scale b v _ hb, symm v, symm v, scale a u v ha] at this
 
-theorem pair_eq_of_invertible_change_ne_zero {u v : V} (hu : u ∈ P) (hWitness : v ∈ P) (h : LinearIndependent k ![u, v]) {a b c d : k}
+theorem pair_eq_of_invertible_change_ne_zero {u v : V} (hu : u ∈ P) (hvMem : v ∈ P) (h : LinearIndependent k ![u, v]) {a b c d : k}
     (ha : a ≠ 0) (det : a * d ≠ b * c) : B (a • u + b • v) (c • u + d • v) = B u v := by
   have h' : LinearIndependent k ![v, a • u + b • v] := by
     have := LinearIndependent.pair_add_smul_add_smul_iff (a := 0) (b := 1) (c := a) (d := b) |>.2
@@ -35,11 +35,11 @@ theorem pair_eq_of_invertible_change_ne_zero {u v : V} (hu : u ∈ P) (hWitness 
     simpa using this
   have e : c • u + d • v = ((a * d - b * c) / a) • v + (c / a) • (a • u + b • v) := by
     match_scalars <;> (field_simp; try ring)
-  rw [← pair_eq_of_left_linear_combination symm scale shearMatrix hu hWitness h ha b, symm _ v, symm, e]
-  exact pair_eq_of_left_linear_combination symm scale shearMatrix hWitness (P.add_mem (P.smul_mem a hu) (P.smul_mem b hWitness)) h'
+  rw [← pair_eq_of_left_linear_combination symm scale shear hu hvMem h ha b, symm _ v, symm, e]
+  exact pair_eq_of_left_linear_combination symm scale shear hvMem (P.add_mem (P.smul_mem a hu) (P.smul_mem b hvMem)) h'
     (div_ne_zero (sub_ne_zero.2 det) ha) _
 
-theorem pair_eq_of_span_eq {u v u' v' : V} (hu : u ∈ P) (hWitness : v ∈ P) (h : LinearIndependent k ![u, v])
+theorem pair_eq_of_span_eq {u v u' v' : V} (hu : u ∈ P) (hvMem : v ∈ P) (h : LinearIndependent k ![u, v])
     (hs : Submodule.span k {u, v} = Submodule.span k {u', v'}) : B u v = B u' v' := by
   obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.1 (hs.ge (Submodule.subset_span (Set.mem_insert u' _)))
   obtain ⟨c, d, rfl⟩ := Submodule.mem_span_pair.1 (hs.ge (Submodule.subset_span (Set.mem_insert_of_mem _ rfl)))
@@ -54,27 +54,27 @@ theorem pair_eq_of_span_eq {u v u' v' : V} (hu : u ∈ P) (hWitness : v ∈ P) (
   obtain rfl | ha := eq_or_ne a 0
   · have hb : b ≠ 0 := fun e => det (by simp [e])
     rw [add_comm _ (b • v), add_comm _ (d • v), symm u v,
-      pair_eq_of_invertible_change_ne_zero symm scale shearMatrix hWitness hu (LinearIndependent.pair_symm_iff.1 h) hb det.symm]
-  · rw [pair_eq_of_invertible_change_ne_zero symm scale shearMatrix hu hWitness h ha det]
+      pair_eq_of_invertible_change_ne_zero symm scale shear hvMem hu (LinearIndependent.pair_symm_iff.1 h) hb det.symm]
+  · rw [pair_eq_of_invertible_change_ne_zero symm scale shear hu hvMem h ha det]
 end SpanningPairInvariance
 
 variable {p : ℕ} [Fact p.Prime] {u v : CoordSpace p} {φ ψ : CoordDual p}
 
 structure Frame2 (u v : CoordSpace p) (φ ψ : CoordDual p) : Prop where
-  integrableShift : IsAdmissibleForm p φ
-  integrablePt : IsAdmissibleForm p ψ
+  admissiblePhi : IsAdmissibleForm p φ
+  admissiblePsi : IsAdmissibleForm p ψ
   hPhiUNeZero : φ u ≠ 0
   hPsiVNeZero : ψ v ≠ 0
   eq₁ : φ v = 0
   eq₂ : ψ u = 0
 
-theorem Frame2.symm (h : Frame2 u v φ ψ) : Frame2 v u ψ φ := ⟨h.integrablePt, h.integrableShift, h.hPsiVNeZero,
+theorem Frame2.symm (h : Frame2 u v φ ψ) : Frame2 v u ψ φ := ⟨h.admissiblePsi, h.admissiblePhi, h.hPsiVNeZero,
     h.hPhiUNeZero, h.eq₂, h.eq₁⟩
 
-theorem frameMatrix_coord {i j : ℕ} (h : i ≠ j) : Frame2 (e p i) (e p j) (coordForm2 p i) (coordForm2 p j) :=
+theorem frame_coord {i j : ℕ} (h : i ≠ j) : Frame2 (e p i) (e p j) (coordForm2 p i) (coordForm2 p j) :=
   ⟨admissible_coordForm i, admissible_coordForm j, by simp, by simp, by simp [h], by simp [h.symm]⟩
 
-theorem frameMatrix_projective {s t : OnePoint (ZMod p)} (h : s ≠ t) : Frame2 (projectiveVector s)
+theorem frame_projective {s t : OnePoint (ZMod p)} (h : s ≠ t) : Frame2 (projectiveVector s)
     (projectiveVector t) (projectiveForm2 t) (projectiveForm2 s) :=
   ⟨admissible_projectiveForm t, admissible_projectiveForm s, mt projectiveForm_vector_eq_zero_iff.1 h.symm,
       mt projectiveForm_vector_eq_zero_iff.1 h, projectiveForm_vector_eq_zero_iff.2 rfl,
@@ -102,8 +102,8 @@ theorem span_projectiveForm_infty (c : ZMod p) :
 
 theorem Frame2.exists_finitaryGL_of_normalized (h : Frame2 u v φ ψ) (h₁ : φ u = 1) (h₂ : ψ v = 1) : ∃ g : finitaryGL p, g.1 (e p 0) = u ∧
     g.1 (e p 1) = v ∧ dualAction g (coordForm2 p 0) = φ ∧ dualAction g (coordForm2 p 1) = ψ := by
-  obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates ![u, v] ![φ, ψ] (Fin.forall_fin_two.2
-      ⟨h.integrableShift, h.integrablePt⟩)
+  obtain ⟨g, hg⟩ := finitaryGL.exists_map_dual_frame ![u, v] ![φ, ψ] (Fin.forall_fin_two.2
+      ⟨h.admissiblePhi, h.admissiblePsi⟩)
     (by simp [Fin.forall_fin_two, h₁, h₂, h.eq₁, h.eq₂])
   exact ⟨g, (hg 0).1, (hg 1).1, (hg 0).2, (hg 1).2⟩
 
@@ -126,15 +126,15 @@ theorem linearIndependent_of_separating_form {k V : Type*} [Field k] [AddCommGro
   have hs : s = 0 := by simpa [h, hx] using congrArg l e
   exact ⟨hs, by simpa [hs, hy] using e⟩
 
-theorem Frame2.linear_independent_of_cover (h : Frame2 u v φ ψ) : LinearIndependent (ZMod p) ![u, v] :=
+theorem Frame2.linearIndependent_pair (h : Frame2 u v φ ψ) : LinearIndependent (ZMod p) ![u, v] :=
   linearIndependent_of_separating_form φ h.hPhiUNeZero (fun e => h.hPsiVNeZero (by simp [e])) h.eq₁
 
 theorem Frame2.indep' (h : Frame2 u v φ ψ) : LinearIndependent (ZMod p) ![φ, ψ] :=
-  linearIndependent_of_separating_form (LinearMap.applyₗ u) h.hPhiUNeZero h.integrablePt.1 h.eq₂
+  linearIndependent_of_separating_form (LinearMap.applyₗ u) h.hPhiUNeZero h.admissiblePsi.1 h.eq₂
 
-theorem exists_frame_second_form (hφ : IsAdmissibleForm p φ) (hu : φ u ≠ 0) (hWitness : v ≠ 0) (h : φ v = 0) : ∃ ψ, Frame2 u v φ ψ := by
-  obtain ⟨_, ψ, fr, -⟩ := exists_normalized_frame_forms (linearIndependent_of_separating_form φ hu hWitness h)
-  exact ⟨ψ, hφ, fr.integrablePt, hu, fr.hPsiVNeZero, h, fr.eq₂⟩
+theorem exists_frame_second_form (hφ : IsAdmissibleForm p φ) (hu : φ u ≠ 0) (hvNeZero : v ≠ 0) (h : φ v = 0) : ∃ ψ, Frame2 u v φ ψ := by
+  obtain ⟨_, ψ, fr, -⟩ := exists_normalized_frame_forms (linearIndependent_of_separating_form φ hu hvNeZero h)
+  exact ⟨ψ, hφ, fr.admissiblePsi, hu, fr.hPsiVNeZero, h, fr.eq₂⟩
 
 theorem exists_frame_second_vector (hφ : IsAdmissibleForm p φ) (hu : φ u ≠ 0) (hψ : IsAdmissibleForm p ψ) (h : ψ u = 0) :
     ∃ v, Frame2 u v φ ψ := by
@@ -155,8 +155,8 @@ theorem exists_frame_of_vector_ne_zero (hu : u ≠ 0) : ∃ v φ ψ, Frame2 u v 
 theorem exists_frame_of_admissible_form (hφ : IsAdmissibleForm p φ) : ∃ u v ψ, Frame2 u v φ ψ :=
   (exists_eval_ne_zero_of_admissible hφ).imp fun _ hu => exists_frame_of_eval_ne_zero hφ hu
 
-theorem exists_frame_of_mem_ker (hφ : IsAdmissibleForm p φ) (hWitness : v ≠ 0) (h : φ v = 0) : ∃ u ψ, Frame2 u v φ ψ :=
-  (exists_eval_ne_zero_of_admissible hφ).imp fun _ hu => exists_frame_second_form hφ hu hWitness h
+theorem exists_frame_of_mem_ker (hφ : IsAdmissibleForm p φ) (hvNeZero : v ≠ 0) (h : φ v = 0) : ∃ u ψ, Frame2 u v φ ψ :=
+  (exists_eval_ne_zero_of_admissible hφ).imp fun _ hu => exists_frame_second_form hφ hu hvNeZero h
 
 def finitelySupportedDual (p : ℕ) [Fact p.Prime] : Submodule (ZMod p) (CoordDual p) where
   carrier := {φ | ∀ᶠ n in atTop, φ (e p n) = 0}
@@ -164,16 +164,16 @@ def finitelySupportedDual (p : ℕ) [Fact p.Prime] : Submodule (ZMod p) (CoordDu
   zero_mem' := .of_forall fun _ => rfl
   smul_mem' c _ hφ := hφ.mono fun n h => by rw [LinearMap.smul_apply, h, smul_zero]
 
-theorem exists_doubling_element {χ : CoordDual p} (hχ : χ = 0 ∨ IsAdmissibleForm p χ) (hψ : IsAdmissibleForm p ψ) (h : ψ v ≠ 0) :
+theorem exists_tail_admissible_form {χ : CoordDual p} (hχ : χ = 0 ∨ IsAdmissibleForm p χ) (hψ : IsAdmissibleForm p ψ) (h : ψ v ≠ 0) :
     ∃ N, ∀ n ≥ N, χ (e p n) = 0 ∧ ∃ ψ', IsAdmissibleForm p ψ' ∧ ψ' v ≠ 0 ∧ ψ' (e p n) ≠ 0 := by
   have h₁ : ∀ᶠ n in atTop, χ (e p n) = 0 := hχ.elim (fun e => e ▸ .of_forall fun _ => rfl) And.right
   have h₂ : ∀ᶠ n in atTop, v n = 0 := by
     simpa only [Nat.cofinite_eq_atTop, Finsupp.mem_support_iff, not_not, Finset.mem_coe] using
       v.support.finite_toSet.eventually_cofinite_notMem
   refine eventually_atTop.1 ?_
-  filter_upwards [h₁, h₂, hψ.2] with n hn hWitness hNormPres
-  have ne : (ψ + coordForm2 p n) v ≠ 0 := by rwa [LinearMap.add_apply, coordForm2, Finsupp.lapply_apply, hWitness, add_zero]
+  filter_upwards [h₁, h₂, hψ.2] with n hn hvCoordZero hPsiBasisZero
+  have ne : (ψ + coordForm2 p n) v ≠ 0 := by rwa [LinearMap.add_apply, coordForm2, Finsupp.lapply_apply, hvCoordZero, add_zero]
   exact ⟨hn, ψ + coordForm2 p n, ⟨fun e => ne (by simp [e]), (finitelySupportedDual p).add_mem hψ.2 (admissible_coordForm n).2⟩, ne,
-    by simp [hNormPres]⟩
+    by simp [hPsiBasisZero]⟩
 
 end AuxiliaryTheory.PrimeCoordinates.FrameGeometry

@@ -70,7 +70,7 @@ theorem interpolation_entry_eq_theta_coeff (hM : M ≠ 0) (hζ : ζ ^ (2 * M ^ 2
   simp only [map_sum, MvPowerSeries.prod_monomial, MvPowerSeries.coeff_monomial, ← sum_filter]
   refine sum_congr ?_ fun v _ => ?_
   · ext v
-    simp only [box, mem_filter, Fintype.mem_piFinset, sym2_exponents_eq_iff, pairSquareFinsupp_apply, h, hBetaLe5.up,
+    simp only [box, mem_filter, Fintype.mem_piFinset, sym2_exponents_eq_iff, pairSquareFinsupp_apply, h, PiIExponential.up,
       Finsupp.finsetSum_apply, forall_and, and_assoc, eq_comm]
   · rw [← Nat.cast_pow, prod_pow_mod_eq_pow_sum_mod (pow_ne_zero 2 hM) ((pow_mul ζ 2 _).symm.trans hζ), ← pow_mul]
     rfl

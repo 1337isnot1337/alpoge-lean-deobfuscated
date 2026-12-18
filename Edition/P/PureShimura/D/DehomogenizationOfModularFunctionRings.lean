@@ -10,7 +10,7 @@ import P.PureShimura.G.GoodReductionDehomogenization
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.extendLie.hTwoLeX2
+namespace PureShimura2.extendLie.DegreeProjectionAndEtale
 open PureShimura2.normProduct CompatibleTransport Subring
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is)
 open MatrixGroup.AuxiliaryBounds (iota_injective ext_iota ev_rho rho_mul_apply rho_rho_inv degree_mul4 extended_degree_pow homogeneous_rho homogeneous_algebraMap coeff_torusCoaction_homogeneous torusCoaction_homogeneous torusCoaction_eval_one eq_zero_of_ev eq_of_agree_on_eigenvectors IsTrivialOn)
@@ -31,7 +31,7 @@ theorem extendedDegree_of_mul (n : f' ≠ 0) (h' : T.extendedDegree j' f') (h : 
   rwa [e, Polynomial.coeff_monomial_same] at this
 theorem iota_ne_zero (n : f ≠ 0) : T.ι f ≠ 0 := (map_ne_zero_iff _ iota_injective).2 n
 theorem ne_zero_of_ev_ne_zero (n : T.ev x f ≠ 0) : f ≠ 0 := fun e => n (by rw [e, map_zero])
-theorem mem_fixed_bot2 (f : T.R) : f ∈ T.perm_apply_eq_of_fixes_torsion ⊥ := fun g m => by rw [Subgroup.mem_bot.1 m, map_one]; rfl
+theorem mem_fixed_bot2 (f : T.R) : f ∈ T.fixedPoints ⊥ := fun g m => by rw [Subgroup.mem_bot.1 m, map_one]; rfl
 theorem rescaleUnit (a : T.F) : ∃ j p q, T.extendedDegree j p ∧ T.extendedDegree j q ∧ q ≠ 0 ∧ T.φ a * T.ι q = T.ι p := by
   obtain ⟨j, p, q, u, v, w⟩ := (T.mem_const_range_iff _).1 ⟨a, rfl⟩
   by_cases c : q = 0
@@ -53,9 +53,9 @@ theorem exists_mem_eq_cast (L : GradingRep (D' := D) o 1 M A) {γ : IntGL D.n} (
   let ⟨g, u⟩ := exists_group_elem_of_commensurator o (rationalAut_of_mem_congruenceSubgroup h); ⟨g, (mem_level_group_iff L).2 ⟨γ, h, u⟩, u⟩
 theorem mem_logT_iff_forall (L : GradingRep (D' := D) o 1 M A) : a ∈ W.logT M ↔ ∀ g ∈ A, W.π (o.mat g) a = a := mem_invariantSubring_iff.trans
   ⟨fun h _ k => let ⟨γ, u, v⟩ := (mem_level_group_iff L).1 k; v ▸ h γ u, fun h _ k => let ⟨g, u, v⟩ := exists_mem_eq_cast L k; v ▸ h g u⟩
-theorem le_gamma (h : Is o 1 C 3 m) (v : FrobeniusData M) (L : GradingRep (D' := D) o 1 M A) : A ≤ m.Γ := fun _ k =>
+theorem le_gamma (h : Is o 1 C 3 m) (v : IsPositiveMultipleOfThree M) (L : GradingRep (D' := D) o 1 M A) : A ≤ m.Γ := fun _ k =>
   let ⟨γ, u, w⟩ := (mem_level_group_iff L).1 k; (mem_level_group_iff h.level2).2 ⟨γ, roundedWeight_le_scaled v.2 u, w⟩
-theorem level_group_properties (h : Is o 1 C 3 m) (v : FrobeniusData M) (L : GradingRep (D' := D) o 1 M A) : m.logT A :=
+theorem level_group_properties (h : Is o 1 C 3 m) (v : IsPositiveMultipleOfThree M) (L : GradingRep (D' := D) o 1 M A) : m.logT A :=
   ⟨(o.op A).2 ⟨M, v.1, fun _ γ u w => (mem_level_group_iff L).2 ⟨γ, u, w⟩⟩, le_gamma h v L, ⟨fun g k c => by
     obtain ⟨γ, u, w⟩ := (mem_level_group_iff L).1 k
     obtain ⟨δ, u', w'⟩ := (mem_level_group_iff h.level2).1 c.2
@@ -112,7 +112,7 @@ theorem pi_ev_eq_rho (k : g ∈ m.Γ) (f : T.R) : W.π (o.mat g) (e f) = e (T.ρ
   refine Finset.sum_congr rfl fun j _ => ((h.iff (homogeneous_rho (u j))).1 ?_).symm
   have := action_transport_identity t ((congrArg _ (map_pow T.ι _ j)).trans ((h.iff (u j)).2 rfl)) g
   rwa [map_pow, m.z_mem_invariants _ _ (inv_mem k), map_pow] at this
-theorem dehomog_mem_B (v : FrobeniusData M) (L : GradingRep (D' := D) o 1 M A) : ∀ f ∈ m.B V A, e f ∈ W.B V.toSubring M i := fun f u =>
+theorem dehomog_mem_B (v : IsPositiveMultipleOfThree M) (L : GradingRep (D' := D) o 1 M A) : ∀ f ∈ m.B V A, e f ∈ W.B V.toSubring M i := fun f u =>
   ⟨(mem_logT_iff_forall L).2 fun g k => by rw [pi_ev_eq_rho t h (le_gamma t.is.1 v L k), (m.mem_integral_iff.1 u).1 _ (inv_mem k)], dehomog_integral_mem t h (m.mem_integral_iff.1 u).2⟩
 theorem exists_homogeneous_preimage_Z (u : a ∈ W.Z V.toSubring i) : ∃ j, ∃ f ∈ m.A V ⊤, T.extendedDegree j f ∧ e f = a := by
   obtain ⟨f, k, rfl⟩ := chartSubring_le (S := (m.A V ⊤).map e) (lift_le2 fun c v => ⟨_, m.algebraMap_mem5 v, dehomog_algebraMap t h c⟩) (fun l => ⟨_, m.z_mem2 V _, dehomog_coord_eq t h l⟩) u
@@ -131,7 +131,7 @@ theorem exists_homogeneous_preimage_integral (u : a ∈ W.normalization4 (W.Z V.
     rw [show f * q = m.z (ε.symm i) ^ n * p from iota_injective (by rw [map_mul, map_mul, r, mul_assoc, w, map_pow])]
     exact degree_mul4 (homogeneous_pow4 (m.hOneLeZ2 _) n) dp)
   exact ⟨n, f, isIntegral_algebraMap_iff.1 (r.symm ▸ v'), d, (h.iff d).1 ((mul_comm _ _).trans r.symm)⟩
-theorem exists_homogeneous_preimage_B (v : FrobeniusData M) (L : GradingRep (D' := D) o 1 M A) (u : a ∈ W.B V.toSubring M i) : ∃ j, ∃ f ∈ m.B V A, T.extendedDegree j f ∧ e f = a := by
+theorem exists_homogeneous_preimage_B (v : IsPositiveMultipleOfThree M) (L : GradingRep (D' := D) o 1 M A) (u : a ∈ W.B V.toSubring M i) : ∃ j, ∃ f ∈ m.B V A, T.extendedDegree j f ∧ e f = a := by
   obtain ⟨j, f, p, q, rfl⟩ := exists_homogeneous_preimage_integral t h u.2
   refine ⟨j, f, m.mem_integral_iff.2 ⟨fun g k => iota_injective (((h.iff (homogeneous_rho q)).2 ?_).symm.trans ((h.iff q).2 rfl)), p⟩, q, rfl⟩
   rw [← (mem_logT_iff_forall L).1 u.1 _ (inv_mem k), pi_ev_eq_rho t h (le_gamma t.is.1 v L (inv_mem k)), inv_inv]
@@ -143,4 +143,4 @@ theorem heights_statement_holds : FormCharacterization := fun _ _ _ _ _ _ m _ _ 
       fun ⟨_, _, p, q, r⟩ => (h.iff q).1 r ▸ dehomog_integral_mem t h (m.mem_integral_iff.1 p).2⟩, fun _ _ v L =>
     ⟨fun u => let ⟨j, f, p, q, r⟩ := exists_homogeneous_preimage_B t h v L u; ⟨j, f, p, q, (h.iff q).2 r⟩, fun ⟨_, f, p, q, r⟩ => (h.iff q).1 r ▸ dehomog_mem_B t h v L f p⟩⟩
 
-end PureShimura2.extendLie.hTwoLeX2
+end PureShimura2.extendLie.DegreeProjectionAndEtale

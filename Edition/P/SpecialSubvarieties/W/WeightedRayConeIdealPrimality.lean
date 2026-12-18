@@ -35,8 +35,8 @@ private lemma modularForm_add {k : ℕ} {u v : CoordinateFamily g → ℂ} (hu :
   · rw [hu.inv τ hτ τ' hτ' s h, hWitness.inv τ hτ τ' hτ' s h]
     ring
   · calc ‖u τ + v τ‖ ≤ ‖u τ‖ + ‖v τ‖ := norm_add_le _ _
-      _ ≤ C₁ * ‖bound_of_combined_polynomial_families M τ‖ ^ k + C₂ * ‖bound_of_combined_polynomial_families M τ‖ ^ k := add_le_add (hC₁ τ hτ) (hC₂ τ hτ)
-      _ = (C₁ + C₂) * ‖bound_of_combined_polynomial_families M τ‖ ^ k := by ring
+      _ ≤ C₁ * ‖thetaConstantAtLevel M τ‖ ^ k + C₂ * ‖thetaConstantAtLevel M τ‖ ^ k := add_le_add (hC₁ τ hτ) (hC₂ τ hτ)
+      _ = (C₁ + C₂) * ‖thetaConstantAtLevel M τ‖ ^ k := by ring
 
 private lemma modularForm_mul {a b : ℕ} {u v : CoordinateFamily g → ℂ} (hu : IsRestrictedBoundedForm W Δ M a u) (hWitness : IsRestrictedBoundedForm W Δ M b v) :
     IsRestrictedBoundedForm W Δ M (a + b) fun τ => u τ * v τ := by
@@ -46,9 +46,9 @@ private lemma modularForm_mul {a b : ℕ} {u v : CoordinateFamily g → ℂ} (hu
   · rw [hu.inv τ hτ τ' hτ' s h, hWitness.inv τ hτ τ' hτ' s h]
     ring
   · calc ‖u τ * v τ‖ = ‖u τ‖ * ‖v τ‖ := norm_mul _ _
-      _ ≤ (C₁ * ‖bound_of_combined_polynomial_families M τ‖ ^ a) * (C₂ * ‖bound_of_combined_polynomial_families M τ‖ ^ b) :=
+      _ ≤ (C₁ * ‖thetaConstantAtLevel M τ‖ ^ a) * (C₂ * ‖thetaConstantAtLevel M τ‖ ^ b) :=
         mul_le_mul (hC₁ τ hτ) (hC₂ τ hτ) (norm_nonneg _) ((norm_nonneg _).trans (hC₁ τ hτ))
-      _ = C₁ * C₂ * ‖bound_of_combined_polynomial_families M τ‖ ^ (a + b) := by ring
+      _ = C₁ * C₂ * ‖thetaConstantAtLevel M τ‖ ^ (a + b) := by ring
 
 end AuxLemmas8
 
@@ -290,10 +290,10 @@ private lemma vanishingIdeal_isPrime {κ : Type} {b : κ → ℕ} {u : κ → Co
     · exact Or.inr (key Q h)
 
 theorem exists_algebraic_relation {M : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))} (hL : GradingRep g M 𝒯) {𝔩 : Lie g} {τ₀ : CoordinateFamily g} (hN : TorsionMatrixCompatibility 𝔩 τ₀)
-    (hΔ : AdmissibleSubgroup M (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) Δ) {κ : Type} [Fintype κ] (b : κ → ℕ) (u : κ → CoordinateFamily g → ℂ)
-    (hu : ∀ i, IsRestrictedBoundedForm (scheme_bound_of_auxiliary_inputs 𝔩 τ₀) Δ M (b i) (u i)) : (vanishingIdeal ℂ (cone2 b u (scheme_bound_of_auxiliary_inputs 𝔩 τ₀))).IsPrime ∧
+    (hΔ : AdmissibleSubgroup M (lieLocus 𝔩 τ₀) Δ) {κ : Type} [Fintype κ] (b : κ → ℕ) (u : κ → CoordinateFamily g → ℂ)
+    (hu : ∀ i, IsRestrictedBoundedForm (lieLocus 𝔩 τ₀) Δ M (b i) (u i)) : (vanishingIdeal ℂ (cone2 b u (lieLocus 𝔩 τ₀))).IsPrime ∧
     ∀ q : Fin (hFinMod 𝔩 τ₀ + 1 + 1) → MvPolynomial κ ℂ, ∃ R : MvPolynomial (Fin (hFinMod 𝔩 τ₀ + 1 + 1)) ℂ,
-      R ≠ 0 ∧ aeval q R ∈ vanishingIdeal ℂ (cone2 b u (scheme_bound_of_auxiliary_inputs 𝔩 τ₀)) := by
+      R ≠ 0 ∧ aeval q R ∈ vanishingIdeal ℂ (cone2 b u (lieLocus 𝔩 τ₀)) := by
   obtain ⟨D, Φ, hΦ⟩ := exists_holomorphic_locus_chart g 𝔩 τ₀ hN
   refine ⟨vanishingIdeal_isPrime hΦ transcendence_derivations fun i => differentiableOn_comp_chart hΦ (hu i).holomorphic, fun q => ?_⟩
   obtain ⟨C, hC⟩ := exists_interpolation_set hL hN hΔ

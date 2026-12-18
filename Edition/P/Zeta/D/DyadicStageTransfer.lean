@@ -89,19 +89,19 @@ private theorem dyadic_stage_transfer_bound_nonneg {σ Pl Rest : Type} [Fintype 
     (hSizeBound29 : ∀ π j, f (e.lo π) j ≤ f (e.up π) j) (hη : 0 < η) (hh : 0 ≤ h) (hΘ : 0 ≤ Θ) (hLamLowerBound : 0 ≤ lam)
     (hε : 0 ≤ ε) (hT : 0 ≤ sc.T) : 0 ≤ stageTransferBound sc h η m k₀ k₁ e f A 2 k c Θ lam ε ϖ t := by
   unfold stageTransferBound
-  have hwt : 0 ≤ ∑ π, ((WeightSystem.exists_weights_halve_of_truncate (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.exists_weights_halve_of_truncate (f (e.lo π))).wt η m k₀ k₁) := by
+  have hwt : 0 ≤ ∑ π, ((WeightSystem.indicatorBelow (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.indicatorBelow (f (e.lo π))).wt η m k₀ k₁) := by
     refine Finset.sum_nonneg fun π _ => sub_nonneg.2 ?_
     unfold WeightSystem.wt
     refine Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun i _ => ?_
     have hExpDiffNonneg : 0 ≤ Real.exp ((i + 1) * η) - Real.exp (i * η) :=
       sub_nonneg.2 (Real.exp_le_exp.2 (by nlinarith))
     refine mul_le_mul_of_nonneg_right ?_ hExpDiffNonneg
-    unfold WeightSystem.exists_weights_halve_of_truncate
+    unfold WeightSystem.indicatorBelow
     have := hSizeBound29 π i
     split_ifs with h1 h2 <;> first | (exfalso; omega) | norm_num
   have hLogTwoNonneg : 0 ≤ Real.log ((2 : ℕ) : ℝ) := Real.log_nonneg (by norm_num)
-  have h1 : 0 ≤ (A : ℝ) * h * (∑ π, ((WeightSystem.exists_weights_halve_of_truncate (f (e.up π))).wt η m k₀ k₁ -
-      (WeightSystem.exists_weights_halve_of_truncate (f (e.lo π))).wt η m k₀ k₁)) * Real.log ((2 : ℕ) : ℝ) :=
+  have h1 : 0 ≤ (A : ℝ) * h * (∑ π, ((WeightSystem.indicatorBelow (f (e.up π))).wt η m k₀ k₁ -
+      (WeightSystem.indicatorBelow (f (e.lo π))).wt η m k₀ k₁)) * Real.log ((2 : ℕ) : ℝ) :=
     mul_nonneg (mul_nonneg (mul_nonneg A.coe_nonneg hh) hwt) hLogTwoNonneg
   have hb : 0 ≤ lam * (ε + Real.sqrt ϖ + η ^ (1 / 4 : ℝ) + Real.sqrt (o₁ sc)) + (t : ℝ) +
       Real.sqrt (k * lam * h * ϖ) + (lam + h) * sc.T ^ (-(1 / 300 : ℝ)) := by
@@ -252,7 +252,7 @@ theorem move_dyadic_transfer (hS : ZeroEstimates.BandApproximantExists) : ∃ c 
       stageTransferBound sc h η m k₀ k₁ e f A 2 k (c₄ + constFive + c₆ + 1) Θ lam ε ϖ t :=
     stage_transfer_bound_mono_exponent hC6LeSum hOneLeTheta hLamNonneg hε0 hHnFact hHNonneg
   have hErrorTermNonneg : 0 ≤ stageTransferBound sc h η m k₀ k₁ e f A 2 k (c₄ + constFive + c₆ + 1) Θ lam ε ϖ t :=
-    dyadic_stage_transfer_bound_nonneg (fun π j => (hH.importedPlaneHeightTheorem π j).1) hH.etaPos hHNonneg (by linarith) hLamNonneg hε0 hTPos4.le
+    dyadic_stage_transfer_bound_nonneg (fun π j => (hH.pairStepBounds π j).1) hH.etaPos hHNonneg (by linarith) hLamNonneg hε0 hTPos4.le
   have hProdNonneg : 0 ≤ 100 * S₁ ^ 6 * Real.log S := mul_nonneg (by positivity) hLogSNonneg
   have hDLeS : D ≤ S / 10 ^ 10 := by linarith
   have hRS : R ≤ S₁ / 2 := by linarith

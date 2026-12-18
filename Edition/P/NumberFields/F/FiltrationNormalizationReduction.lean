@@ -11,8 +11,8 @@ open Filter Topology MeasureTheory Set
 open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
-open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore.NumberFields
+open AuxiliaryTheory.CoordinateModels (IsCenteredGaussian ControlledApprox mapFilt)
 
 namespace GaussianLimitsOfFrameTransport
 
@@ -35,11 +35,11 @@ private theorem tendsto_measure_real_ici_sub_inv_succ (μ : Measure ℝ) [IsFini
   exact (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp lim
 
 private theorem measure_eq_of_controlled_approx {L : Type} [CompleteValuedLattice L] {y : Filtration2 L} {G : Measure ℝ} [IsFiniteMeasure G]
-    (h : ∀ δ > 0, ∃ x : Filtration2 L, x.extendedGroupLaw = G ∧ ControlledApprox x y δ) : y.extendedGroupLaw = G := by
+    (h : ∀ δ > 0, ∃ x : Filtration2 L, x.marginalMeasure = G ∧ ControlledApprox x y δ) : y.marginalMeasure = G := by
   have pos : ∀ k : ℕ, (0 : ℝ) < 1 / ((k : ℝ) + 1) := fun k => by positivity
-  refine Filtration2.extendedGroupLaw_eq_of_tail y fun a => le_antisymm ?_ ?_
+  refine Filtration2.filtrationLaw_eq_of_tail y fun a => le_antisymm ?_ ?_
   · rw [← Filtration2.distribution_Ici]
-    refine ge_of_tendsto' (tendsto_measure_real_ici_sub_inv_succ y.extendedGroupLaw a) fun k => ?_
+    refine ge_of_tendsto' (tendsto_measure_real_ici_sub_inv_succ y.marginalMeasure a) fun k => ?_
     obtain ⟨x, hx, controlled_approx_of_same_point⟩ := h _ (pos k)
     rw [← hx, Filtration2.distribution_Ici, Filtration2.distribution_Ici]
     exact Filtration2.val_mono (controlled_approx_of_same_point.1 a)
@@ -80,14 +80,14 @@ theorem gaussian_limits_of_frame_transport : GaussianLimitsOfFrameTransport := b
   obtain ⟨E, hE, hErrorProperty⟩ := hStepError (I := Unit) (τ := fun _ => σ) Z w (fun _ => 1) (fun _ => a) hFibreInterp hw
     fun _ => is_frame_one2
   have base := hStepAux.base E a hE
-  have controlled_approx_of_same_point : ∀ δ > 0, ∃ x : W.M.F, (x.extendedGroupLaw = (ζ E a).extendedGroupLaw ∧ norm2 x = norm2 (ζ E a)) ∧
+  have controlled_approx_of_same_point : ∀ δ > 0, ∃ x : W.M.F, (x.marginalMeasure = (ζ E a).marginalMeasure ∧ norm2 x = norm2 (ζ E a)) ∧
       ControlledApprox x (ξ Z w a) δ := by
     intro δ hδ
     obtain ⟨Φ, Ψ, hΦ, hΨ, -, h⟩ := hErrorProperty δ hδ
-    refine ⟨mapFilt hΦ (ζ E a), ⟨FiniteRankModel.isoTransfer_preserves_total _ _ _, CoordinateModels.norm_map_filtration _ _ _⟩, ?_⟩
+    refine ⟨mapFilt hΦ (ζ E a), ⟨FiniteRankModel.marginalMeasure_mapFiltration _ _ _, CoordinateModels.norm_map_filtration _ _ _⟩, ?_⟩
     simpa only [base, Matrix.one_mul] using h ()
   have hn := hex.normal E a hE
-  unfold CoordinateModels.MatchedGenerated at hn ⊢
+  unfold CoordinateModels.IsCenteredGaussian at hn ⊢
   rw [measure_eq_of_controlled_approx fun δ hδ => (controlled_approx_of_same_point δ hδ).imp fun _ h => ⟨h.1.1, h.2⟩,
     norm_eq_of_controlled_approx fun δ hδ => (controlled_approx_of_same_point δ hδ).imp fun _ h => ⟨h.1.2, h.2⟩]
   exact hn

@@ -26,12 +26,12 @@ theorem fixedByStabilizer_interp {Z : SampleDomain → Γ} {C : Finset (OnePoint
     (hy : ∀ v ∈ C, Invariant2 Z (y v)) (s) : Invariant2 Z (fibreInterp p C y s) :=
   (is_fibre_closed_subcone_fixed_by_stabilizer Z).fib C y s hy
 
-def importedPlaneHeightTheorem (x y : DigitFamily W n) (s : OnePoint (ZMod p)) (E : SampleDomain → ZMod (p ^ n) × ZMod (p ^ n)) : W.M.F :=
+def pairComponent (x y : DigitFamily W n) (s : OnePoint (ZMod p)) (E : SampleDomain → ZMod (p ^ n) × ZMod (p ^ n)) : W.M.F :=
   component2 x y (fun ω => (E ω).1) (fun ω => (E ω).2) s
 
 theorem exists_model_for_weighted_support (n : ℕ) (s : OnePoint (ZMod p)) :
     ∃ e : ZMod (p ^ n) × ZMod (p ^ n) ≃+ ZMod (p ^ n) × ZMod (p ^ n),
-      ∀ x y : DigitFamily W n, importedPlaneHeightTheorem x y s = fun E => eq_zero_of_zsmul_eq_zero x y (e ∘ E) := by
+      ∀ x y : DigitFamily W n, pairComponent x y s = fun E => pairSum x y (e ∘ E) := by
   cases s with
   | infty => exact ⟨AddEquiv.prodComm, fun _ _ => rfl⟩
   | coe t =>
@@ -41,25 +41,25 @@ theorem exists_model_for_weighted_support (n : ℕ) (s : OnePoint (ZMod p)) :
       fun _ _ => rfl⟩
 
 variable {x y x' y' : DigitFamily W n}
-theorem eqv_importedPlaneHeight (hx : Eqv x) (hy : Eqv y) (s) : Eqv (importedPlaneHeightTheorem x y s) := fun g E hE => by
+theorem eqv_importedPlaneHeight (hx : Eqv x) (hy : Eqv y) (s) : Eqv (pairComponent x y s) := fun g E hE => by
   obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
   rw [he]
   exact eqv_pairSum hx hy g _ (hE.comp (uniform_fibers_equiv e.toEquiv))
 
 variable [W.IsDense]
-theorem inFixedPolar_importedPlaneHeight (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (s) {E} (hE : Uniform2 E) : InFixedPolar (importedPlaneHeightTheorem x y s E) := by
+theorem inFixedPolar_importedPlaneHeight (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (s) {E} (hE : Uniform2 E) : InFixedPolar (pairComponent x y s E) := by
   obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
   rw [he]
   exact (pairSum_polarFamily hx hy).outputNode _ (hE.comp (uniform_fibers_equiv e.toEquiv))
 
-theorem importedPlaneHeight_mono (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : Eqv y') (h₁ : Le x x')
-    (h₂ : Le y y') (s) : Le (importedPlaneHeightTheorem x y s) (importedPlaneHeightTheorem x' y' s) := by
+theorem pairComponent_mono (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : Eqv y') (h₁ : Le x x')
+    (h₂ : Le y y') (s) : Le (pairComponent x y s) (pairComponent x' y' s) := by
   obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
   rw [he, he]
   exact le_comp_equiv e (pairSum_le_pairSum hx hy hx' hy' h₁ h₂)
 
 theorem le_of_importedPlaneHeight_le (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : EquivariantPolarFamily y') {s}
-    (h : Le (importedPlaneHeightTheorem x y s) (importedPlaneHeightTheorem x' y' s)) : Le x x' := by
+    (h : Le (pairComponent x y s) (pairComponent x' y' s)) : Le x x' := by
   obtain ⟨e, he⟩ := exists_model_for_weighted_support (W := W) n s
   rw [he, he] at h
   exact le_of_pairSum_le hx hy hx' hy' (le_of_le_comp_equiv e h)

@@ -27,7 +27,7 @@ theorem map_tensor_coeff (φ : R →+* S) (x y z : R) (w : ℕ → R) (k : ℕ) 
   rw [← coeff_map]
   simp [auxiliaryPolynomial, Polynomial.map_prod]
 
-theorem tensor_expand_eq_zero_mod_prime (hl : l.Prime) (Y : PowerSeries (ZMod l)) :
+theorem auxiliaryPolynomial_expand_eq_zero_mod_prime (hl : l.Prime) (Y : PowerSeries (ZMod l)) :
     auxiliaryPolynomial l PowerSeries.X (PowerSeries.expand l hl.ne_zero Y)
       (PowerSeries.expand l hl.ne_zero (PowerSeries.expand l hl.ne_zero Y)) (fun _ ↦ Y) = 0 := by
   have := Fact.mk hl
@@ -68,7 +68,7 @@ theorem correction_coeff_mem_one_sub_zeta (hl : l.Prime) (c : ℕ → ℤ) {ζ :
   have : CharP (integralClosure ℤ ℂ ⧸ I) l := (CharP.charP_iff_prime_eq_zero hl).mpr hlZero
   let ι : ZMod l →+* integralClosure ℤ ℂ ⧸ I := ZMod.castHom (dvd_refl l) _
   have h0 : heckeCorrectionSeries hl c (1 : ZMod l) k = 0 := by
-    simp only [heckeCorrectionSeries, twistedCoeffSeries_one, tensor_expand_eq_zero_mod_prime hl, coeff_zero]
+    simp only [heckeCorrectionSeries, twistedCoeffSeries_one, auxiliaryPolynomial_expand_eq_zero_mod_prime hl, coeff_zero]
   rw [map_heckeCorrectionSeries, hPiZeta, ← map_one ι, ← map_heckeCorrectionSeries, h0, map_zero, map_zero]
 
 theorem correction_constant_coeff_eq_zero (hl : l.Prime) {c : ℕ → ℤ} (h0 : c 0 = 1) {ζ : ℂ} (hζ : IsPrimitiveRoot ζ l) (k : ℕ) :
@@ -110,12 +110,12 @@ theorem hasSum_heckeCorrectionSeries (hl : l.Prime) {c : ℕ → ℤ}
   have hW (b : ℕ) : twistedCoeffSeries c ζ l b ∈ unitDiskSeries :=
     mem_unitDiskSeries_of_coeff_le hIndexJ fun n ↦ by
       simp [twistedCoeffSeries, intCoeffSeries, hprim.norm'_eq_one hlNe]
-  let localField : unitDiskSeries := (auxiliaryPolynomial l ⟨_, X_mem_unitDiskSeries⟩ ⟨_, hE⟩ ⟨_, hPowMem⟩
+  let correctionSeriesInUnitDisk : unitDiskSeries := (auxiliaryPolynomial l ⟨_, X_mem_unitDiskSeries⟩ ⟨_, hE⟩ ⟨_, hPowMem⟩
     fun b ↦ ⟨_, hW b⟩).coeff k
   have hSubtype := map_tensor_coeff (l := l) unitDiskSeries.subtype ⟨_, X_mem_unitDiskSeries⟩
     ⟨_, hE⟩ ⟨_, hPowMem⟩ (fun b ↦ ⟨_, hW b⟩) k
   simp only [Subring.subtype_apply] at hSubtype
-  refine ⟨unitDiskEval T hT localField, by rw [heckeCorrectionSeries, ← hSubtype]; exact hasSum_unitDiskEval hT localField, ?_⟩
+  refine ⟨unitDiskEval T hT correctionSeriesInUnitDisk, by rw [heckeCorrectionSeries, ← hSubtype]; exact hasSum_unitDiskEval hT correctionSeriesInUnitDisk, ?_⟩
   have hTopMem : ((l, 0, 1) : ℕ × ℕ × ℕ) ∈ heckeReps l :=
     mem_heckeReps_iff.mpr ⟨mul_one l, hlNe, zero_lt_one⟩
   have hBottomMem {b : ℕ} (hb : b < l) : ((1, b, l) : ℕ × ℕ × ℕ) ∈ heckeReps l :=
@@ -205,20 +205,20 @@ theorem exists_coeff_modularPolyError (hl : l.Prime) {k : ℕ} (hk : k ≤ l) : 
       rw [mul_right_cancel₀ (pow_ne_zero k hT) h2]
       field_simp
       ring
-  obtain ⟨P, hPMem, hPRoot, hPInv⟩ := exists_polynomial_in_j_of_invariant (Ideal.span {1 - ζ}) hl.pos
+  obtain ⟨P, hPDegLe, hPCoeffMem, hPInv⟩ := exists_polynomial_in_j_of_invariant (Ideal.span {1 - ζ}) hl.pos
     (fun γ τ ↦ by simp only [hD, jInvariant_smul]) (fun n ↦ correction_coeff_mem_one_sub_zeta hl c rfl k _) hE
   have hP : D.map (Int.castRingHom ℂ) = P.map (algebraMap _ ℂ) :=
     eq_of_eval_j_eq fun τ ↦ by rw [← hD, hPInv, eval_map_algebraMap]
   have hc' (i : ℕ) : ((D.coeff i : ℤ) : integralClosure ℤ ℂ) = P.coeff i := Subtype.ext <| by
     simpa using congrArg (coeff · i) hP
-  have hdvd (i : ℕ) : (l : ℤ) ∣ D.coeff i := prime_dvd_of_mem_span_one_sub_zeta hl (ζ := ζ) rfl (hc' i ▸ hPRoot i)
+  have hdvd (i : ℕ) : (l : ℤ) ∣ D.coeff i := prime_dvd_of_mem_span_one_sub_zeta hl (ζ := ζ) rfl (hc' i ▸ hPCoeffMem i)
   choose e he using hdvd
   refine ⟨e, fun h ↦ ?_, fun τ ↦ ?_⟩
-  · have : P.natDegree < l := hPMem.trans_lt (Nat.div_lt_of_lt_mul (by omega))
+  · have : P.natDegree < l := hPDegLe.trans_lt (Nat.div_lt_of_lt_mul (by omega))
     have h1 := hc' l
     rw [coeff_eq_zero_of_natDegree_lt this, he, Int.cast_eq_zero] at h1
     simpa [hl.ne_zero] using h1
-  · have : P.natDegree < l + 1 := hPMem.trans_lt (Nat.div_lt_of_lt_mul (by rw [mul_add]; omega))
+  · have : P.natDegree < l + 1 := hPDegLe.trans_lt (Nat.div_lt_of_lt_mul (by rw [mul_add]; omega))
     rw [hPInv, aeval_eq_sum_range' this, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [← hc', he, Algebra.smul_def]
@@ -246,7 +246,7 @@ theorem heckeCorrection_natDegree_lt (hl : l.Prime) (τ : ℍ) : (modularPolyErr
   · simp [h]
   · exact (natDegree_lt_iff_degree_lt h).2 this
 
-theorem constrainedValue_holds : ModularPolynomialCongruence := by
+theorem modularPolynomialCongruence : ModularPolynomialCongruence := by
   intro l hl
   choose! e e1 e2 using fun k (hk : k ≤ l) ↦ exists_coeff_modularPolyError hl hk
   let Ψ : MvPolynomial (Fin 2) ℤ := ∑ k ∈ Finset.range (l + 1), ∑ i ∈ Finset.range (l + 1),

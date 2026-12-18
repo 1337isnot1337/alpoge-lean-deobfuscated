@@ -72,9 +72,9 @@ theorem UniformizationData.exists_bounded_field_of_torsion_fixed [NumberField K]
     ∃ (L : ComplexSubfield) (_ : NumberField L), finrank ℚ L ≤ D ∧
       (discr L).natAbs ≤ 3 ^ (selfPowerBound D * (n * n.factorial + n + 1)) ∧ ∀ σ : AbelianVarietyGalois.Invariant2 (e '' K),
         (∀ x : L, σ.1 (e x) = e x) → ∀ y, N • y = 0 → X.action σ y = y := by
-  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.convolveMatrix (model5 A) N₀
+  have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion (model5 A) N₀
   obtain ⟨L, _, -, deg, fix⟩ := exists_torsion_field_degree_bound (DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 (model5 A))) fin
-    ((Torsion5.convolveMatrix _ (model5 A) _ N₀).2.le.trans (Nat.pow_le_pow_right N₀.bot_lt
+    ((Torsion5.geometric_divisibility_and_torsion _ (model5 A) _ N₀).2.le.trans (Nat.pow_le_pow_right N₀.bot_lt
       (Nat.mul_le_mul_left 2 (F.dim_eq.trans_le hg)))) (GeometricPointStabilizers.exists_common_finite_support fin)
   replace deg := (deg.trans (Nat.mul_le_mul_left _ hb)).trans (le_self_add.trans hD)
   obtain ⟨S, out, size⟩ := exists_effective_form K n
@@ -88,9 +88,9 @@ theorem UniformizationData.exists_bounded_field_of_torsion_fixed [NumberField K]
     (fix _).1 (fun z m => e.injective ((hγ z).trans (h ⟨z, m⟩))) P hP
   refine AbelianVarietyGalois.CoordinateFamily.ext ((c.2 σ _).trans ?_)
   conv_rhs => rw [← q]
-  change CategoryTheory.CategoryStruct.comp _ (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 e) P.exists_morphism_of_point_map) =
+  change CategoryTheory.CategoryStruct.comp _ (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 e) P.schemeHom) =
     CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 e)
-      (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 (γ : AlgNumbers →+* AlgNumbers)) P.exists_morphism_of_point_map)
+      (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 (γ : AlgNumbers →+* AlgNumbers)) P.schemeHom)
   simp only [← AlgebraicGeometry.Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
   rw [show e.comp (γ : AlgNumbers →+* AlgNumbers) = (σ.1 : ℂ →+* ℂ).comp e from RingHom.ext hγ]
 
@@ -98,8 +98,8 @@ theorem ThetaCoverData.translate_eq_zero_or_thetaNull_mul {C : Type} [AddCommGro
     {x} (hx : X.map (M • x) = 0) :
     X.val_translate b x = 0 ∨ ∃ (n : ℤ) (r : LayeredIndex (Fin g) M), X.val_translate b x = ex (1 / M ^ 2) ^ n * thetaNullValue M X.Ω r := by
   obtain ⟨l, hl⟩ := X.integral _ hx
-  obtain rfl : x = torsion_of_smooth_case M l := by
-    rw [torsion_of_smooth_case, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, inv_smul_smul₀ (Nat.cast_ne_zero.2 M₀)]
+  obtain rfl : x = scaledShiftPoint M l := by
+    rw [scaledShiftPoint, ← hl, ← Nat.cast_smul_eq_nsmul ℝ, inv_smul_smul₀ (Nat.cast_ne_zero.2 M₀)]
   unfold ThetaCoverData.val_translate
   split_ifs
   · exact .inr (theta_const_eq_translate X.siegelProof _ b ▸ theta_division_eq_phase_mul_value X.siegelProof M₀ d l b)
@@ -116,7 +116,7 @@ theorem ThetaCoverData.exists_normalized_translate_height_le {C : Type} [AddComm
   have one : ζ ^ (2 * M ^ 2) = 1 := z.i.injective (by
     have : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 M₀
     rw [map_pow, hζ, map_one, ← zpow_natCast, ← ex_int_mul,
-      hBetaLe5.ex_eq_of_sub_even (t := 0) 1 (by push_cast; field_simp; ring), hBetaLe5.ex_zero])
+      PiIExponential.ex_eq_of_sub_even (t := 0) 1 (by push_cast; field_simp; ring), PiIExponential.ex_zero])
   have zero : logHeight₁ ζ = 0 := (mul_eq_zero.1 ((logHeight₁_pow ζ (2 * M ^ 2)).symm.trans
     (by rw [one, logHeight₁_one]))).resolve_left (by positivity)
   refine ⟨ζ ^ m * (z.y r / z.y b₀), ?_, (logHeight₁_mul_le _ _).trans ?_⟩

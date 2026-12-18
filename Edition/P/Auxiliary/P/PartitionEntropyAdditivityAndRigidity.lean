@@ -1,6 +1,6 @@
 /- Reading edition
-Derives entropy additivity for partitions with disjoint supports and shows that comparable
-supported partitions with equal entropy coincide.
+Reduces partitionEntropy to quotient FiniteEntropy.H for disjoint-support additivity
+of Y ⊓ Y', superset invariance, and Y = Y' for I-supported Y ≤ Y' of equal entropy.
 -/
 
 module
@@ -72,12 +72,12 @@ theorem determined_of_entropy_le {f : A → α} {g : A → β} (h : ∀ a a', f 
 end Finite
 
 set_option linter.unusedSectionVars false
-variable {N : Type} [SizedIndex N] [DecidableEq N] {I I' : Finset N} {Y Y' : CoordIndex N}
+variable {N : Type} [SizedIndex N] [DecidableEq N] {I I' : Finset N} {Y Y' : ConfigPartition N}
 
 theorem agree_on_extend (I : Finset N) (ω : Config N) : agreeOn I (extend2 I fun n => ω n) ω :=
   agree_on_iff.2 fun n hn => by simp [extend2, hn]
 
-theorem entropy_eq_quotient_entropy (I : Finset N) (Y : CoordIndex N) :
+theorem entropy_eq_quotient_entropy (I : Finset N) (Y : ConfigPartition N) :
     partitionEntropy I Y = FiniteEntropy.H fun a : (n : I) → Fin (SizedIndex.size (n : N)) => Quotient.mk Y (extend2 I a) := by
   rw [partitionEntropy, FiniteEntropy.entropy_eq_average_neg_log, Finset.expect_eq_sum_div_card, Finset.card_univ]
   congr 1
@@ -92,11 +92,11 @@ theorem entropy_antitone (I : Finset N) (h : Y ≤ Y') : partitionEntropy I Y' �
   rw [entropy_eq_quotient_entropy, entropy_eq_quotient_entropy]
   exact FiniteEntropy.entropy_le_of_determined fun _ _ e => Quotient.sound (h (Quotient.exact e))
 
-theorem entropy_top (I : Finset N) : partitionEntropy I (⊤ : CoordIndex N) = 0 := by
+theorem entropy_top (I : Finset N) : partitionEntropy I (⊤ : ConfigPartition N) = 0 := by
   rw [partitionEntropy]
   exact Finset.expect_eq_zero fun a _ => by simp
 
-theorem eq_of_le_of_entropy_le (hY : Y.On2 I) (h : Y ≤ Y') (e : partitionEntropy I Y ≤ partitionEntropy I Y') : Y = Y' := by
+theorem eq_of_le_of_entropy_le (hY : Y.DependsOnlyOn I) (h : Y ≤ Y') (e : partitionEntropy I Y ≤ partitionEntropy I Y') : Y = Y' := by
   rw [entropy_eq_quotient_entropy, entropy_eq_quotient_entropy] at e
   refine le_antisymm h fun a b hab => ?_
   have ha := hY (agree_on_extend I a)
@@ -105,7 +105,7 @@ theorem eq_of_le_of_entropy_le (hY : Y.On2 I) (h : Y ≤ Y') (e : partitionEntro
     (a := fun n => a n) (a' := fun n => b n) (Quotient.sound (Y'.trans (h ha) (Y'.trans hab (Y'.symm (h hb)))))
   exact Y.trans (Y.symm ha) (Y.trans (Quotient.exact key) hb)
 
-theorem entropy_inf_of_disjoint_support (hd : Disjoint I I') (hY : Y.On2 I) (hY' : Y'.On2 I') :
+theorem entropy_inf_of_disjoint_support (hd : Disjoint I I') (hY : Y.DependsOnlyOn I) (hY' : Y'.DependsOnlyOn I') :
     partitionEntropy (I ∪ I') (Y ⊓ Y') = partitionEntropy I Y + partitionEntropy I' Y' := by
   let e := Equiv.piFinsetUnion (fun n : N => Fin (SizedIndex.size n)) hd
   have left : ∀ z, Y (extend2 (I ∪ I') (e z)) (extend2 I z.1) := fun z => hY (agree_on_iff.2 fun n hn => by
@@ -125,7 +125,7 @@ theorem entropy_inf_of_disjoint_support (hd : Disjoint I I') (hY : Y.On2 I) (hY'
     fun h => ⟨Y.trans (Y.symm (left z)) (Y.trans h.1 (left z')),
       Y'.trans (Y'.symm (right z)) (Y'.trans h.2 (right z'))⟩⟩
 
-theorem entropy_eq_of_support_subset (h : I ⊆ I') (hY : Y.On2 I) : partitionEntropy I' Y = partitionEntropy I Y := by
+theorem entropy_eq_of_support_subset (h : I ⊆ I') (hY : Y.DependsOnlyOn I) : partitionEntropy I' Y = partitionEntropy I Y := by
   have := entropy_inf_of_disjoint_support (I' := I' \ I) (Y' := ⊤) Finset.disjoint_sdiff hY le_top
   rwa [Finset.union_sdiff_of_subset h, inf_top_eq, entropy_top, add_zero] at this
 

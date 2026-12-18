@@ -13,10 +13,10 @@ namespace PureShimura2.scaleFactor5.K
 open Matrix Complex Filter Topology Metric Submodule Set Module
 open MvPolynomial (eval C X)
 open EntrywiseAnalyticAt.P (relMatrix)
-open Siegel2 (Orthogonal2 ex)
+open Siegel2 (NonzeroScalarProportional ex)
 variable {D : Datum2} {r k M : ℕ} {θ : Vec2 D.n ℝ → Fin r → ℂ}
 
-theorem eventual_base_mem {S : Type} (θ : S → Fin r → ℂ) (W : Submodule ℂ (Fin r → ℂ))
+theorem exists_normalized_adapted_linearEquiv {S : Type} (θ : S → Fin r → ℂ) (W : Submodule ℂ (Fin r → ℂ))
     (h : ∀ f : Fin r → Dual ℂ (Fin r → ℂ), (∀ i, f i ≠ 0) → ∃ p, ∀ i, f i (θ p) ≠ 0) :
     ∃ (B : (Fin r → ℂ) ≃ₗ[ℂ] Fin r → ℂ) (J : Set (Fin r)) (p : Fin r → S) (p₀ : S), (∀ z, z ∈ W ↔ ∀ i ∈ J, B z i = 0) ∧
       (∀ j, B (θ (p j)) j ≠ 0 ∧ ∀ i, i ≠ j → j ∈ J ∨ i ∉ J → B (θ (p j)) i = 0) ∧ B (θ p₀) = 1 := by
@@ -77,7 +77,7 @@ theorem exists_homogeneous_comp_linear (B : (Fin r → ℂ) →ₗ[ℂ] Fin r �
 
 variable (θ) in
 def rowSchedule : Set (Fin r → ℂ) := {z | (∀ j (P : MvPolynomial (Fin r) ℂ), P.IsHomogeneous j → (∀ y ∈ D.X, eval (θ y) P = 0) →
-  eval z P = 0) ∧ ∀ y ∈ D.X, ¬Orthogonal2 (θ y) z}
+  eval z P = 0) ∧ ∀ y ∈ D.X, ¬NonzeroScalarProportional (θ y) z}
 
 theorem linearEquiv_mem_schedule (B : (Fin r → ℂ) ≃ₗ[ℂ] Fin r → ℂ) {z} (h : z ∈ rowSchedule θ) : B z ∈ rowSchedule (B ∘ θ) :=
   ⟨fun _ _ p a => (exists_homogeneous_comp_linear B.toLinearMap p).elim fun Q q => (q.2 z).symm.trans (h.1 _ Q q.1 fun y m => (q.2 _).trans (a y m)),
@@ -124,9 +124,9 @@ theorem expansion_index_comp_linearEquiv (M0 : 0 < M) (b : ExpansionTermIndex M 
       ∃ P : MvPolynomial (Fin r) ℂ, P.IsHomogeneous j ∧ ∀ y ∈ D.X, f y = eval (B (θ y)) P := fun f j =>
     ⟨fun ⟨_, p, a⟩ => (exists_homogeneous_comp_linear B.symm.toLinearMap p).imp fun _ q => ⟨q.1, fun y m => by simp [q.2, a y m]⟩,
       fun ⟨_, p, a⟩ => (exists_homogeneous_comp_linear B.toLinearMap p).imp fun _ q => ⟨q.1, fun y m => (a y m).trans (q.2 _).symm⟩⟩
-  have f1 : ∀ i, D.hFLe3 M k fun y => B (θ y) i := fun i => (exists_homogeneous_comp_linear B.toLinearMap (MvPolynomial.isHomogeneous_X ℂ i)).elim
+  have f1 : ∀ i, D.IsAutomorphicForm M k fun y => B (θ y) i := fun i => (exists_homogeneous_comp_linear B.toLinearMap (MvPolynomial.isHomogeneous_X ℂ i)).elim
     fun _ q => by simpa [q.2] using homogeneousCoefficients_eval hTripleSpec q.1
-  have pa : ∀ u v, Orthogonal2 (B u) (B v) ↔ Orthogonal2 u v := fun u v => by simp only [Orthogonal2, ← map_smul, B.injective.eq_iff]
+  have pa : ∀ u v, NonzeroScalarProportional (B u) (B v) ↔ NonzeroScalarProportional u v := fun u v => by simp only [NonzeroScalarProportional, ← map_smul, B.injective.eq_iff]
   have ex : ∀ {a : D.NilpotentConeData} {Θ}, a.Ext M θ 𝒯 Θ → a.Ext M (B ∘ θ) (J.toFinset.image ({·})) (B ∘ Θ) := fun e =>
     ⟨fun p m => (FunctionalTranscendence.MatrixAnalyticity.ratio_scalar_descends B.toLinearMap _).comp (e.1 p m), fun p m => Finset.forall_mem_image.2 fun i a z =>
       (Finset.prod_singleton _ _).trans ((h _).1 (subset_span (ext_boundary_mem_closureSet M0 b e m z)) i (mem_toFinset.1 a)),
@@ -214,7 +214,7 @@ theorem norm2 (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinat
   have := hermitianDomain2 (D := D) overflow_le_bucket_capacity
   have up : ∀ {M k r} {θ : Vec2 D.n ℝ → Fin r → ℂ}, 0 < M → ExpansionTermIndex M k θ → ∃ η : Vec2 D.n ℝ → Fin r → ℂ, ExpansionTermIndex M k η ∧ ProjectiveRigidity η :=
     fun {M k r θ} M0 b => by
-    obtain ⟨B, J, p, p₀, h, p1, p2⟩ := eventual_base_mem (fun y : {y | D.IsSpecialPoint y} => θ y) (span ℂ (rowSchedule θ)) fun f hAtZero3 => by_contra fun n => by
+    obtain ⟨B, J, p, p₀, h, p1, p2⟩ := exists_normalized_adapted_linearEquiv (fun y : {y | D.IsSpecialPoint y} => θ y) (span ℂ (rowSchedule θ)) fun f hAtZero3 => by_contra fun n => by
       have e : ∀ i y, f i (θ y) = (∑ l, f i (Pi.basisFun ℂ _ l) • fun y => θ y l) y := fun i y => by
         conv_lhs => rw [pi_eq_sum_univ' (θ y), map_sum]
         simp [mul_comm]

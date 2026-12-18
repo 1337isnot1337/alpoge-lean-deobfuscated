@@ -13,9 +13,9 @@ namespace MixedShimura3
 open PureShimura2 PureShimura2.L Matrix Module
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 section
-variable {D : Datum2} {U V : ShiftedBaseIndex D.n} {y y' : Vec2 D.n ℝ} {γ : IntGL D.n}
+variable {D : Datum2} {U V : RationalSubspace D.n} {y y' : Vec2 D.n ℝ} {γ : IntGL D.n}
 theorem partner_preserves_subspace (h : D.TorsionMatrixCompatibility U y) : ∀ a ∈ D.partner y, ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ U := by
-  let N : ShiftedBaseIndex D.n :=
+  let N : RationalSubspace D.n :=
     { carrier := {a | ∀ x ∈ U, ad D.L ℚ a *ᵥ x ∈ U}
       add_mem' := fun a b x u => by rw [ad_add, add_mulVec]; exact add_mem (a x u) (b x u)
       zero_mem' := fun x _ => by rw [ad_zero, zero_mulVec]; exact zero_mem _
@@ -27,19 +27,19 @@ theorem partner_preserves_subspace (h : D.TorsionMatrixCompatibility U y) : ∀ 
 theorem real_cast_mulVec_eq_arithmetic_action (γ : IntGL D.n) (y : Vec2 D.n ℝ) : realMatrix (castMap2 γ) *ᵥ y = act2 γ y := by
   have : realMatrix (castMap2 γ) = γ.1.map (Int.cast : ℤ → ℝ) := by ext i j; simp [realMatrix, castMap2]
   rw [this]; rfl
-theorem locus_mono2 (h : U ≤ V) : D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs V y := fun _ a => ⟨a.1, realSpan_le_realSpan_iff.2 h a.2⟩
+theorem locus_mono2 (h : U ≤ V) : D.subspaceSlice U y ⊆ D.subspaceSlice V y := fun _ a => ⟨a.1, realSpan_le_realSpan_iff.2 h a.2⟩
 variable (x : LieAndAnalyticInputs)
 include x
-theorem dim_le_inf_dim_of_locus_subset (h : D.TorsionMatrixCompatibility U y) (h' : D.TorsionMatrixCompatibility V y) (s : D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs V y) : D.hFinMod U y ≤ D.hFinMod (U ⊓ V) y :=
+theorem dim_le_inf_dim_of_locus_subset (h : D.TorsionMatrixCompatibility U y) (h' : D.TorsionMatrixCompatibility V y) (s : D.subspaceSlice U y ⊆ D.subspaceSlice V y) : D.hFinMod U y ≤ D.hFinMod (U ⊓ V) y :=
   ((x.energyBounds D U y h).2.1 _ (compatible_inf h h') fun _ a => ⟨a.1, by rw [realSpan_inf]; exact ⟨a.2, (s a).2⟩⟩).1
-theorem locus_subset_of_dim_le_inf_dim (h : D.TorsionMatrixCompatibility U y) (h' : D.TorsionMatrixCompatibility V y) (s : D.hFinMod U y ≤ D.hFinMod (U ⊓ V) y) : D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs V y :=
+theorem locus_subset_of_dim_le_inf_dim (h : D.TorsionMatrixCompatibility U y) (h' : D.TorsionMatrixCompatibility V y) (s : D.hFinMod U y ≤ D.hFinMod (U ⊓ V) y) : D.subspaceSlice U y ⊆ D.subspaceSlice V y :=
   (((x.energyBounds D _ y (compatible_inf h h')).2.1 U h (locus_mono2 inf_le_left)).2 s).ge.trans (locus_mono2 inf_le_right)
 omit x in
 theorem real_inf_pp_le_of_dim_le_inf_dim (h : D.TorsionMatrixCompatibility U y) (h' : D.TorsionMatrixCompatibility V y) (s : D.hFinMod U y ≤ D.hFinMod (U ⊓ V) y) : project2 U ⊓ D.pp y ≤ project2 V :=
   (Submodule.eq_of_le_of_finrank_le (inf_le_inf_right _ (realSpan_le_realSpan_iff.2 inf_le_left))
     (by rw [finrank_inf_pp_eq_two_mul h, finrank_inf_pp_eq_two_mul (compatible_inf h h')]; omega)).ge.trans (inf_le_left.trans (realSpan_le_realSpan_iff.2 inf_le_right))
 theorem arithmetic_action_preserves_geometry (g : PureShimura2.IsAut2 D.L D.y₀ γ) (h : D.TorsionMatrixCompatibility U y) : D.TorsionMatrixCompatibility (U.map (castMap2 γ).mulVecLin) (act2 γ y) ∧
-    act2 γ '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs (U.map (castMap2 γ).mulVecLin) (act2 γ y) ∧ D.hFinMod (U.map (castMap2 γ).mulVecLin) (act2 γ y) = D.hFinMod U y ∧
+    act2 γ '' D.subspaceSlice U y = D.subspaceSlice (U.map (castMap2 γ).mulVecLin) (act2 γ y) ∧ D.hFinMod (U.map (castMap2 γ).mulVecLin) (act2 γ y) = D.hFinMod U y ∧
     D.partner (act2 γ y) = (D.partner y).map (castMap2 γ).mulVecLin ∧ (D.IsMinimalLie U y → D.IsMinimalLie (U.map (castMap2 γ).mulVecLin) (act2 γ y)) := by
   have := x.map_arithmeticAction2 D D _ U y ((x.lv D 1).2 γ g) h
   rwa [show (realMatrix (castMap2 γ)).mulVec = act2 γ from funext (real_cast_mulVec_eq_arithmetic_action γ)] at this
@@ -47,7 +47,7 @@ theorem sd_arithmetic_action (g : PureShimura2.IsAut2 D.L D.y₀ γ) (h : y ∈ 
   obtain ⟨-, -, a, b, -⟩ := arithmetic_action_preserves_geometry x g (compatible_of_admissible (admissible_minimal_subspace h))
   rw [Datum2.sd, b, a]; rfl
 omit x in
-theorem map_inverse_map_eq_self (γ : IntGL D.n) (U : ShiftedBaseIndex D.n) : (U.map (castMap2 γ).mulVecLin).map (castMap2 γ⁻¹).mulVecLin = U := by
+theorem map_inverse_map_eq_self (γ : IntGL D.n) (U : RationalSubspace D.n) : (U.map (castMap2 γ).mulVecLin).map (castMap2 γ⁻¹).mulVecLin = U := by
   rw [← Submodule.map_comp, ← mulVecLin_mul, show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products (R := ℚ) γ).2, mulVecLin_one, Submodule.map_id]
 theorem size_preserved_level_three (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (g : γ ∈ D.level2 3) (h : D.TorsionMatrixCompatibility U y) {n : ℕ} (d : D.PrimePowerOrbitLocalSpec U n) : D.PrimePowerOrbitLocalSpec (U.map (castMap2 γ).mulVecLin) n := by
   obtain ⟨v, hv⟩ := ((x.overflow_le_bucket_capacity D U y h).2.1 n).1 d
@@ -56,7 +56,7 @@ theorem small_preserved_level_three (consequence_of_common_and_shared : Finitene
   obtain ⟨U, X, a1, a2, a3, hUSpec, hRest⟩ := h
   obtain ⟨-, -, -, b1, b2⟩ := arithmetic_action_preserves_geometry x (((x.lv D 3).1 γ).1 g).1 a2.1
   exact ⟨_, X, fun e => a1 (by rw [← map_inverse_map_eq_self γ U, e, Submodule.map_bot]), b2 a2, b1 ▸ Submodule.map_mono a3, size_preserved_level_three x consequence_of_common_and_shared g a2.1 hUSpec, hRest⟩
-theorem exists_uniform_sup_size_bound (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (D : Datum2) (N : ℕ) : ∃ N', ∀ (U V : ShiftedBaseIndex D.n) y, D.TorsionMatrixCompatibility U y → D.TorsionMatrixCompatibility V y → D.TorsionMatrixCompatibility (U ⊔ V) y →
+theorem exists_uniform_sup_size_bound (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (D : Datum2) (N : ℕ) : ∃ N', ∀ (U V : RationalSubspace D.n) y, D.TorsionMatrixCompatibility U y → D.TorsionMatrixCompatibility V y → D.TorsionMatrixCompatibility (U ⊔ V) y →
     (∃ n ≤ N, D.PrimePowerOrbitLocalSpec U n) → (∃ n ≤ N, D.PrimePowerOrbitLocalSpec V n) → ∃ n ≤ N', D.PrimePowerOrbitLocalSpec (U ⊔ V) n := by
   classical
   obtain ⟨c, PP, c0, hr⟩ := x.red D
@@ -72,9 +72,9 @@ theorem exists_uniform_sup_size_bound (consequence_of_common_and_shared : Finite
   refine ⟨_, hN ⟨(U.map (castMap2 γ).mulVecLin, V.map (castMap2 γ).mulVecLin), ⟨Set.mem_biUnion p (Set.mem_biUnion n1 ⟨size_preserved_level_three x consequence_of_common_and_shared g a neg_one_zpow_mul_self3, _, r, (arithmetic_action_preserves_geometry x g' a).1⟩),
     Set.mem_biUnion p (Set.mem_biUnion m1 ⟨size_preserved_level_three x consequence_of_common_and_shared g b rho_inv_mul_rho, _, r, (arithmetic_action_preserves_geometry x g' b).1⟩)⟩, ?_⟩, d⟩
   simp only [← Submodule.map_sup, dif_pos e]
-theorem exists_bounded_larger_dimension (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) (D : Datum2) (N c : ℕ) : ∃ N', ∀ (U : ShiftedBaseIndex D.n) y y' t, D.TorsionMatrixCompatibility U y →
-    D.scheme_bound_of_auxiliary_inputs U y ⊆ D.scheme_bound_of_auxiliary_inputs (D.partner y) y → y' ∈ D.scheme_bound_of_auxiliary_inputs U y → LinearGroup.RationalSlTwoFrame D U t y' → (∃ n ≤ N, D.PrimePowerOrbitLocalSpec U n) → H.Small2 D y' c →
-      ∃ V, D.TorsionMatrixCompatibility V y ∧ D.scheme_bound_of_auxiliary_inputs V y ⊆ D.scheme_bound_of_auxiliary_inputs (D.partner y) y ∧ D.hFinMod U y < D.hFinMod V y ∧ ∃ n ≤ N', D.PrimePowerOrbitLocalSpec V n := by
+theorem exists_bounded_larger_dimension (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (exists_iterated_contraction : LinearGroup.BoundedSymplecticDiagonalization) (D : Datum2) (N c : ℕ) : ∃ N', ∀ (U : RationalSubspace D.n) y y' t, D.TorsionMatrixCompatibility U y →
+    D.subspaceSlice U y ⊆ D.subspaceSlice (D.partner y) y → y' ∈ D.subspaceSlice U y → LinearGroup.RationalSlTwoFrame D U t y' → (∃ n ≤ N, D.PrimePowerOrbitLocalSpec U n) → H.Small2 D y' c →
+      ∃ V, D.TorsionMatrixCompatibility V y ∧ D.subspaceSlice V y ⊆ D.subspaceSlice (D.partner y) y ∧ D.hFinMod U y < D.hFinMod V y ∧ ∃ n ≤ N', D.PrimePowerOrbitLocalSpec V n := by
   obtain ⟨N', hN⟩ := exists_uniform_sup_size_bound x consequence_of_common_and_shared D (max N c)
   refine ⟨N', fun U y y' t h s w p ⟨n, n1, neg_one_zpow_mul_self3⟩ ⟨V, m, v0, v1, v2, v3, hV⟩ => ?_⟩
   have h' := compatible_of_mem_slice h w
@@ -116,20 +116,20 @@ theorem le_normalizer_of_block_condition (l : auxiliaryForms) (𝔲 : Sub r) (h 
   refine (LieSubalgebra.mem_normalizer_iff _ _).2 fun B hB => ?_
   obtain ⟨S', b2, rfl⟩ := (a3 𝔲 B).1 hB
   exact (a3 𝔲 _).2 ⟨_, 𝔲.smul_mem (2 * c) b2, ((a1 ℚ (-c) 0 0 a 0 v 0 S S').2.2.2.2 b1 (by simp [IsInfinitesimallySymplectic])).trans (by simp [scaledBoxBudget])⟩
-theorem tangent_span_mono (h : 𝔩 ≤ 𝔨) (T : CoordinateFamily (g + r)) : eval_smul_of_homogeneous 𝔩 T ≤ eval_smul_of_homogeneous 𝔨 T := Submodule.span_mono (Set.image_mono h)
+theorem tangent_span_mono (h : 𝔩 ≤ 𝔨) (T : CoordinateFamily (g + r)) : lieTangentSubspace 𝔩 T ≤ lieTangentSubspace 𝔨 T := Submodule.span_mono (Set.image_mono h)
 include a
-theorem locus_subset_iff_tangent_span_le (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (h' : MixedShimura2.TorsionMatrixCompatibility 𝔨 T) : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔨 T ↔ eval_smul_of_homogeneous 𝔩 T ≤ eval_smul_of_homogeneous 𝔨 T := by
+theorem locus_subset_iff_tangent_span_le (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (h' : MixedShimura2.TorsionMatrixCompatibility 𝔨 T) : MixedShimura2.lieLocus 𝔩 T ⊆ MixedShimura2.lieLocus 𝔨 T ↔ lieTangentSubspace 𝔩 T ≤ lieTangentSubspace 𝔨 T := by
   obtain ⟨-, -, e, i, -⟩ := (a.l.hPartitionInput g r 𝔩 T h).2.2.2.1 𝔨 h'
   rw [i]
-  show finrank ℂ (eval_smul_of_homogeneous 𝔩 T) ≤ finrank ℂ (eval_smul_of_homogeneous (𝔩 ⊓ 𝔨) T) ↔ _
+  show finrank ℂ (lieTangentSubspace 𝔩 T) ≤ finrank ℂ (lieTangentSubspace (𝔩 ⊓ 𝔨) T) ↔ _
   rw [e]
   exact ⟨fun u => (Submodule.eq_of_le_of_finrank_le inf_le_left u).ge.trans inf_le_right, fun u => by rw [inf_eq_left.2 u]⟩
-theorem sup_locus_subset_of_normalizer (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (h' : MixedShimura2.TorsionMatrixCompatibility 𝔨 T) (n : 𝔨 ≤ 𝔩.normalizer) (m : MixedShimura2.TorsionMatrixCompatibility 𝔪 T) (s : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔪 T)
-    (s' : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔨 T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔪 T) : MixedShimura2.scheme_bound_of_auxiliary_inputs (𝔩 ⊔ 𝔨) T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔪 T := by
+theorem sup_locus_subset_of_normalizer (h : MixedShimura2.TorsionMatrixCompatibility 𝔩 T) (h' : MixedShimura2.TorsionMatrixCompatibility 𝔨 T) (n : 𝔨 ≤ 𝔩.normalizer) (m : MixedShimura2.TorsionMatrixCompatibility 𝔪 T) (s : MixedShimura2.lieLocus 𝔩 T ⊆ MixedShimura2.lieLocus 𝔪 T)
+    (s' : MixedShimura2.lieLocus 𝔨 T ⊆ MixedShimura2.lieLocus 𝔪 T) : MixedShimura2.lieLocus (𝔩 ⊔ 𝔨) T ⊆ MixedShimura2.lieLocus 𝔪 T := by
   obtain ⟨-, -, e, -, i⟩ := (a.l.hPartitionInput g r 𝔩 T h).2.2.2.1 𝔨 h'
   obtain ⟨hFirst, hFinrankEq⟩ := i n
-  have hFinrankSupInf : finrank ℂ (eval_smul_of_homogeneous (𝔩 ⊔ 𝔨) T) + finrank ℂ (eval_smul_of_homogeneous (𝔩 ⊓ 𝔨) T) = finrank ℂ (eval_smul_of_homogeneous 𝔩 T) + finrank ℂ (eval_smul_of_homogeneous 𝔨 T) := hFinrankEq
-  have hDimFormula := Submodule.finrank_sup_add_finrank_inf_eq (eval_smul_of_homogeneous 𝔩 T) (eval_smul_of_homogeneous 𝔨 T)
+  have hFinrankSupInf : finrank ℂ (lieTangentSubspace (𝔩 ⊔ 𝔨) T) + finrank ℂ (lieTangentSubspace (𝔩 ⊓ 𝔨) T) = finrank ℂ (lieTangentSubspace 𝔩 T) + finrank ℂ (lieTangentSubspace 𝔨 T) := hFinrankEq
+  have hDimFormula := Submodule.finrank_sup_add_finrank_inf_eq (lieTangentSubspace 𝔩 T) (lieTangentSubspace 𝔨 T)
   rw [e] at hFinrankSupInf
   exact (locus_subset_iff_tangent_span_le a hFirst m).2 ((Submodule.eq_of_le_of_finrank_le (sup_le (tangent_span_mono le_sup_left T) (tangent_span_mono le_sup_right T)) (by omega)).ge.trans
     (sup_le ((locus_subset_iff_tangent_span_le a h m).1 s) ((locus_subset_iff_tangent_span_le a h' m).1 s')))
@@ -144,8 +144,8 @@ theorem bounded_witness_arithmetic_action {𝔲 : Sub r} (hyPolar : Special2.dep
   obtain ⟨Z', hOneLeZ2, dvd_of_hat_eq_zero⟩ := hTSpec.ge (u (zilber_pink_of_orthogonal_to_both.le ⟨Z, z, rfl⟩))
   rwa [← arithmetic_action_inv_apply2 a.G a.l i z.1, ← dvd_of_hat_eq_zero, arithmetic_action_inv_apply2 a.G a.l i hOneLeZ2.1]
 theorem exists_bounded_lie_enlargement (g r N c : ℕ) : ∃ N', ∀ (𝔮 𝔫 ambientLie : Lie (g + r)) (𝔲 uPrime2 : Sub r) T T', Special2.depth4 𝔲 → Special2.depth4 uPrime2 → AdmissibleLieDecomposition 𝔮 𝔫 ambientLie uPrime2 → modular_uniform_below_budget g 𝔲 ≤ 𝔫 → MixedShimura2.IsAdmissibleExtension 𝔮 T →
-    MixedShimura2.TorsionMatrixCompatibility 𝔫 T → T' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔫 T → MixedShimura2.IsAdmissibleExtension ambientLie T' → MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔫 T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T → SizeAtMost2 𝔫 N → Special2.hasSmallSubSpecial uPrime2 c T' →
-      ∃ 𝔪, MixedShimura2.TorsionMatrixCompatibility 𝔪 T ∧ modular_uniform_below_budget g 𝔲 ≤ 𝔪 ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔪 T ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T ∧ MixedShimura2.hFinMod 𝔫 T < MixedShimura2.hFinMod 𝔪 T ∧ SizeAtMost2 𝔪 N' := by
+    MixedShimura2.TorsionMatrixCompatibility 𝔫 T → T' ∈ MixedShimura2.lieLocus 𝔫 T → MixedShimura2.IsAdmissibleExtension ambientLie T' → MixedShimura2.lieLocus 𝔫 T ⊆ MixedShimura2.lieLocus (specialHull 𝔲 T) T → SizeAtMost2 𝔫 N → Special2.hasSmallSubSpecial uPrime2 c T' →
+      ∃ 𝔪, MixedShimura2.TorsionMatrixCompatibility 𝔪 T ∧ modular_uniform_below_budget g 𝔲 ≤ 𝔪 ∧ MixedShimura2.lieLocus 𝔪 T ⊆ MixedShimura2.lieLocus (specialHull 𝔲 T) T ∧ MixedShimura2.hFinMod 𝔫 T < MixedShimura2.hFinMod 𝔪 T ∧ SizeAtMost2 𝔪 N' := by
   obtain ⟨c₀, c0, red⟩ := a.G.red g
   obtain ⟨𝒩, f, hN⟩ := (a.l.closureProp g r).2.1 c₀ (max N c) c0
   choose z hz using (a.l.closureProp g r).1
@@ -157,7 +157,7 @@ theorem exists_bounded_lie_enlargement (g r N c : ℕ) : ∃ N', ∀ (𝔮 𝔫 
   obtain ⟨γ, i, hr⟩ := (a.l.hSymmetricInput g r).2.2.2.2.2.2 c₀ red T' w.1
   have i' := fixes_low_inv a.l i
   have back : ∀ 𝔩, MixedShimura2.TorsionMatrixCompatibility 𝔩 T' → SizeAtMost2 𝔩 (max N c) → ∃ liftedLie ∈ 𝒩, ∃ liftWitness, HasBoundedDuplicationModel (intToRat γ⁻¹.1) liftedLie liftWitness ∧ MixedShimura2.TorsionMatrixCompatibility liftedLie (Siegel2.act2 γ.1 T') ∧
-      MixedShimura2.scheme_bound_of_auxiliary_inputs liftedLie (Siegel2.act2 γ.1 T') = Siegel2.act2 γ.1 '' MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T' ∧ ∀ 𝔲, modular_uniform_below_budget g 𝔲 ≤ 𝔩 → modular_uniform_below_budget g 𝔲 ≤ liftedLie := fun 𝔩 h z => by
+      MixedShimura2.lieLocus liftedLie (Siegel2.act2 γ.1 T') = Siegel2.act2 γ.1 '' MixedShimura2.lieLocus 𝔩 T' ∧ ∀ 𝔲, modular_uniform_below_budget g 𝔲 ≤ 𝔩 → modular_uniform_below_budget g 𝔲 ≤ liftedLie := fun 𝔩 h z => by
     obtain ⟨hCaseL, c1⟩ := exists_conjugate_lie2 a.G γ 𝔩
     obtain ⟨t1, t2, hEstimate13⟩ := eq_zero_of_posDef_adjoint_trace a.G a.l i c1
     obtain ⟨liftedLie, m, -, x1, scaled_C_zero_add_beta_le_C_zero_aux, cubic_constant_bound_le_n⟩ := (hN _ _ hr (t1 _ z)).2 ((hEstimate13 T' w.1).1 h)
@@ -168,11 +168,11 @@ theorem exists_bounded_lie_enlargement (g r N c : ℕ) : ∃ N', ∀ (𝔮 𝔫 
   have am := (hEnergyRest T n.1).2.2.2.2.2 𝔲 hyPolar |>.1
   have am' := am.mem_lie_domain_iff_admissible.1 (hWeightedBound w)
   have hWeight := ((hEnergy _ T (am.left_combined_of_linear_input a.l)).2.1 T' (hWeightedBound w)).2.1
-  have km : MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔨 T' ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (specialHull 𝔲 T) T' := hkAddTwo.trans (by
+  have km : MixedShimura2.lieLocus 𝔨 T' ⊆ MixedShimura2.lieLocus (specialHull 𝔲 T) T' := hkAddTwo.trans (by
     rw [specialHull, sup_comm]
     exact sup_locus_subset_of_normalizer a ((hEnergyRest T' w.1).2.2.2.2.2 uPrime2 hSOneSpec).2.1 ((hEnergyRest T' w.1).1.left_combined_of_linear_input a.l) (le_normalizer_of_block_condition a.l uPrime2 (hEnergyRest T' w.1).1.2.1) (am'.left_combined_of_linear_input a.l)
       ((locus_mono u1 _).trans (by rw [hWidthBound, hWeight]; exact hWeightedBound)) (locus_mono (am'.partner_le a.l) _))
-  have hOptimal : MixedShimura2.TorsionMatrixCompatibility (liePart ⊓ liePart2.normalizer) (Siegel2.act2 γ.1 T') ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs liePart (Siegel2.act2 γ.1 T') ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (liePart ⊓ liePart2.normalizer) (Siegel2.act2 γ.1 T') := by
+  have hOptimal : MixedShimura2.TorsionMatrixCompatibility (liePart ⊓ liePart2.normalizer) (Siegel2.act2 γ.1 T') ∧ MixedShimura2.lieLocus liePart (Siegel2.act2 γ.1 T') ⊆ MixedShimura2.lieLocus (liePart ⊓ liePart2.normalizer) (Siegel2.act2 γ.1 T') := by
     obtain ⟨𝔭, p1, p2⟩ := (a.l.hMatrixInput g r).2.1
     have ap := (p2 _ x1.1).1.admissible_inf_normalizer a.l x1
     obtain ⟨e1, e2, -⟩ := (hEnergy liePart _ hPart).2.2.2.1 _ (ap.left_combined_of_linear_input a.l)
@@ -186,7 +186,7 @@ theorem exists_bounded_lie_enlargement (g r N c : ℕ) : ∃ N', ∀ (𝔮 𝔫 
   obtain ⟨t1, t2, hEstimate13⟩ := eq_zero_of_posDef_adjoint_trace a.G a.l i' c1
   obtain ⟨zilber_pink_of_orthogonal_to_both, -, all_statements_of_orthogonal_to_both, -⟩ := hEstimate13 _ x1.1
   rw [arithmetic_action_inv_apply2 a.G a.l i w.1] at zilber_pink_of_orthogonal_to_both all_statements_of_orthogonal_to_both
-  have up : ∀ 𝔩, Siegel2.act2 γ.1 '' MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T' ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs (liePart2 ⊔ liePart ⊓ liePart2.normalizer) (Siegel2.act2 γ.1 T') → MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔩 T' ⊆ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔪 T' :=
+  have up : ∀ 𝔩, Siegel2.act2 γ.1 '' MixedShimura2.lieLocus 𝔩 T' ⊆ MixedShimura2.lieLocus (liePart2 ⊔ liePart ⊓ liePart2.normalizer) (Siegel2.act2 γ.1 T') → MixedShimura2.lieLocus 𝔩 T' ⊆ MixedShimura2.lieLocus 𝔪 T' :=
     fun 𝔩 h Z z => all_statements_of_orthogonal_to_both.le ⟨_, h ⟨Z, z, rfl⟩, arithmetic_action_inv_apply2 a.G a.l i z.1⟩
   have s1 := up 𝔫 (scaled_C_zero_add_beta_le_C_zero_aux.ge.trans (locus_mono le_sup_left _))
   have s2 := up 𝔨 (y2.ge.trans (hOptimal.2.trans (locus_mono le_sup_right _)))

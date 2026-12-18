@@ -23,7 +23,7 @@ theorem center_selection_property : GluedIdealStep := by
   have n1 := (hE _ e.2).1
   have hNodeMem := (hs.nodes.1 _).mpr n1
   obtain ⟨-, -, hAevalClosure, hJSurj, hCubic, -⟩ := hI L Ω F t₀ hB X b _ _ hM' (S.includeDirections C e.1)
-  have op : I.toSkeleton.other4 (S.includeDirections C e.1) = S.gadget_inputs_of_ingredients C e none := I.head e
+  have op : I.toSkeleton.other4 (S.includeDirections C e.1) = S.insertedLinePlace C e none := I.head e
   have hbPos := (hc e).lower_bound.2 n1
   have hbNe : b.1 (c e.1) ≠ 0 := (zero_le.trans_lt hbPos).ne'
   have c0 : c e.1 ≠ 0 := (map_ne_zero _).mp hbNe

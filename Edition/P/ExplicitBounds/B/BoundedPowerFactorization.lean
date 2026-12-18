@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs a factorization of an integer multiple of a nonzero algebraic integer with
-controlled partial products and a radical-dependent lower bound for the reduced product
-norm.
+For r ≥ 2 and y ≠ 0 in 𝓞 F, lifts ideal power divisors to small ⟨u_j⟩ = U_j m_j,
+giving n*y = (∏ u_j^(ex r j)) y₂ (n ≠ 0) with bounded log|n| and subproduct logHouse,
+and logNorm2(∏ u_j^(ex r j - 1)) ≥ (1-2/r) logNorm2 y - idealLogRadical ⟨y⟩.
 -/
 
 import P.ExplicitBounds.N.NumberFieldReductionParameters
@@ -61,7 +61,7 @@ private theorem exists_small_principal_multiple (U : Ideal (𝓞 F)) (hU : U ≠
   have htd : t ^ finrank ℚ F = Ideal.absNorm U := by
     rw [htDef, ← Real.rpow_natCast, ← Real.rpow_mul hN.le, one_div_mul_cancel hd.ne',
       Real.rpow_one]
-  obtain ⟨u, auxIdeals, hu0, hw⟩ := exists_ideal_element_place_bounds U hU (fun _ => t)
+  obtain ⟨u, huMem, hu0, hw⟩ := exists_ideal_element_place_bounds U hU (fun _ => t)
     (fun _ => htDef ▸ Real.rpow_pos_of_pos hN _)
     (by rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, htd])
   have hlh : ArithmeticCore.HeightElimination.logHouse u ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F +
@@ -70,7 +70,7 @@ private theorem exists_small_principal_multiple (U : Ideal (𝓞 F)) (hU : U ≠
       (add_nonneg lD_nonneg (div_nonneg (Real.log_nonneg (Nat.one_le_cast.2 ?_)) hd.le))
       fun w => (hw w).trans_eq (by rw [ht, Real.exp_add])
     exact_mod_cast hN
-  obtain ⟨m, hm⟩ := Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem _).2 auxIdeals)
+  obtain ⟨m, hm⟩ := Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem _).2 huMem)
   have hm0 : 0 < Ideal.absNorm m := by
     refine Nat.pos_of_ne_zero fun h => hu0 ?_
     rw [← Ideal.span_singleton_eq_bot, hm, Ideal.absNorm_eq_zero_iff.1 h, Ideal.mul_bot]
@@ -92,7 +92,7 @@ private theorem exists_small_principal_multiple (U : Ideal (𝓞 F)) (hU : U ≠
 
 end Helpers
 
-theorem exists_splitting_of_ker_le_range {F : Type} [Field F] [NumberField F] (r : ℕ) (hr : 2 ≤ r) (y : 𝓞 F)
+theorem exists_bounded_power_factorization {F : Type} [Field F] [NumberField F] (r : ℕ) (hr : 2 ≤ r) (y : 𝓞 F)
     (hy : y ≠ 0) :
     ∃ (u : Fin (r ^ 2 + 1) → 𝓞 F) (n : ℤ) (y₂ : 𝓞 F), n ≠ 0 ∧
       Real.log |(n : ℝ)| ≤ (r : ℝ) ^ 4 * finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
@@ -113,7 +113,7 @@ theorem exists_splitting_of_ker_le_range {F : Type} [Field F] [NumberField F] (r
       zero_pow (by have := hex j; omega)])]
   have hAbsNormPos : ∀ j, 0 < Ideal.absNorm (U j) := fun j =>
     Nat.pos_of_ne_zero (by rw [ne_eq, Ideal.absNorm_eq_zero_iff]; exact hU j)
-  choose u m hu0 hum hlh hLevelParam hm0 hNormBound22 using fun j => exists_small_principal_multiple (U j) (hU j)
+  choose u m hu0 hum hlh hLogNormSplit hm0 hNormBound22 using fun j => exists_small_principal_multiple (U j) (hU j)
   obtain ⟨n, hn⟩ : ∃ n : ℤ, n = ∏ j, (Ideal.absNorm (m j) : ℤ) ^ ex r j := ⟨_, rfl⟩
   have hSpanProdEq : Ideal.span {∏ j, u j ^ ex r j} = (∏ j, U j ^ ex r j) * ∏ j, m j ^ ex r j := by
     rw [← Ideal.prod_span_singleton]
@@ -187,7 +187,7 @@ theorem exists_splitting_of_ker_le_range {F : Type} [Field F] [NumberField F] (r
           ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := add_comm _ _
   · rw [logAbsNorm_prod_pow u (fun j => ex r j - 1) hu0, logAbsNorm_eq_log_span_norm y]
     refine hineq.trans (Finset.sum_le_sum fun j _ => ?_)
-    rw [Nat.cast_sub (hex j), Nat.cast_one, hLevelParam j]
+    rw [Nat.cast_sub (hex j), Nat.cast_one, hLogNormSplit j]
     have hm1 : 0 ≤ Real.log (Ideal.absNorm (m j) : ℝ) :=
       Real.log_nonneg (Nat.one_le_cast.2 (hm0 j))
     exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hm1)

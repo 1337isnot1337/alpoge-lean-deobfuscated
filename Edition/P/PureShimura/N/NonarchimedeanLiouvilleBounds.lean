@@ -28,10 +28,10 @@ theorem isIntegral_of_forall_mem_valuationSubring (h : ∀ O : ValuationSubring 
     (R := (integralClosure ℤ ℂ).toSubring) n
   exact hV (h V)
 theorem isBoundedAlgebraic_map_equiv (h : IsBoundedAlgebraic B a) (σ : ℂ ≃+* ℂ) : IsBoundedAlgebraic B (σ a) := ⟨h.1.map σ.toRingHom.toIntAlgHom, fun φ => h.2 (σ.trans φ)⟩
-theorem isBoundedAlgebraic_root (w0 : 0 < w) (importedConstantZero : 0 ≤ B) (h : IsBoundedAlgebraic B (a ^ w)) : IsBoundedAlgebraic B a := ⟨h.1.of_pow w0, fun σ => by
+theorem isBoundedAlgebraic_root (w0 : 0 < w) (hBNonneg : 0 ≤ B) (h : IsBoundedAlgebraic B (a ^ w)) : IsBoundedAlgebraic B a := ⟨h.1.of_pow w0, fun σ => by
   have := h.2 σ
   rw [map_pow, norm_pow] at this
-  exact le_of_pow_le_pow_left₀ w0.ne' (Real.exp_pos _).le (this.trans (le_self_pow₀ (Real.one_le_exp importedConstantZero) w0.ne'))⟩
+  exact le_of_pow_le_pow_left₀ w0.ne' (Real.exp_pos _).le (this.trans (le_self_pow₀ (Real.one_le_exp hBNonneg) w0.ne'))⟩
 def closedUnitBallSubring2 (v : RulePiece p) : ValuationSubring ℂ where
   carrier := {z | v.ν z ≤ 1}
   mul_mem' x y := (map_mul _ _ _).trans_le (mul_le_one₀ x (v.ν.nonneg _) y)
@@ -145,7 +145,7 @@ theorem valuation_le_sup_pow (v : RulePiece p) (h : Le B w a b) (exists_injectiv
   rw [map_mul, map_pow, map_inv₀, inv_pow, inv_mul_le_iff₀ (pow_pos hNuPos _), mul_one] at this
   exact this.trans (pow_le_pow_left₀ hNuPos.le (le_ciSup (f := fun i => v.ν (b i)) (Finite.bddAbove_range _) j) w)
 
-theorem orbitPoint (aut : Siegel2.F.domainAutomorphismProperties) : ValuationLowerBound2 := by
+theorem orbitPoint (aut : Siegel2.F.domainAutomorphismProperties) : ValuationDecayExponentBound := by
   intro p v k ι κ _ t a b w B H T _ importedConstantZero H0 h l
   choose! s s0 hs using fun i q => (h i q).2.2.2
   have z := fun i q => isBoundedAlgebraic_mul_of_le (h i q).2.1 (hs i q)

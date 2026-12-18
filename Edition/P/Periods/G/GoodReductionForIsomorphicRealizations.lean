@@ -9,7 +9,7 @@ import P.Periods.A.AbelianVarietyIsomorphismFromCharts
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix AbelianVarietyGalois
+open Transcendence.K Transcendence.K.PiIExponential Matrix AbelianVarietyGalois
 
 variable {g k m n : ℕ} {K : ComplexSubfield}
 
@@ -28,7 +28,7 @@ theorem ThetaCertificate.IsValidCertificate2.exists_realization [NumberField K] 
   have := NeZero.mk (show 16 * k * certificateDenominator g k ≠ 0 by positivity)
   have := NeZero.mk (show 4 * k ≠ 0 by positivity)
   obtain ⟨origin, null⟩ := v.zero 0 rfl
-  have t₀ : torsion_of_smooth_case (certificateDenominator g k) (up (0 : LayeredIndex (Fin g) (16 * k * certificateDenominator g k))) = 0 :=
+  have t₀ : scaledShiftPoint (certificateDenominator g k) (up (0 : LayeredIndex (Fin g) (16 * k * certificateDenominator g k))) = 0 :=
     (congrArg _ latticePoint_zero).trans (smul_zero _)
   have hy (b) : PeriodLatticeRealization.thetaNullValue 8 Ω b = κ * e (c.thetaNullValue b) := by
     obtain ⟨b', q⟩ := exists_rescaled_characteristic (s := 2 * k) (t := 16 * k) (by positivity) (by ring) b
@@ -51,7 +51,7 @@ theorem ThetaCertificate.IsValidCertificate2.exists_realization [NumberField K] 
   have cone := @h.span_relations_iff _ _ _ _ e _ _ _ _ _ _ s M₀ dvd_rfl _ val _ v.kernel
   have tor := h.tor (e := e) alg
   obtain ⟨P, hP⟩ := hOmegaPos.exists_differential_equiv_rat
-  have hValueUp (l) {a} (q : 16 • a = torsion_of_smooth_case (certificateDenominator g k) (up l)) : LatticeDescription e (c.value · l) (f (P a)) :=
+  have hValueUp (l) {a} (q : 16 • a = scaledShiftPoint (certificateDenominator g k) (up l)) : LatticeDescription e (c.value · l) (f (P a)) :=
     (h.value a).imp fun _ r => ⟨r.1, hP ▸ r.2.trans (congrArg _ (funext fun i => q ▸ val i l))⟩
   have hOrigin : LatticeDescription e c.origin (f 0) := by
     simpa only [origin, map_zero] using hValueUp 0 ((smul_zero _).trans t₀.symm)
@@ -73,7 +73,7 @@ theorem ThetaCertificate.IsValidCertificate2.exists_realization [NumberField K] 
         ∀ i j, γ.1 (c.value i l / c.value j l) = c.value i l / c.value j l := by
     have M₁ : (certificateDenominator g k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 M₀
     have y := hValueUp l (a := (4 : ℝ)⁻¹ • latticeHom g x) (by
-      rw [torsion_of_smooth_case, hl, show localShiftPoint (_ • x) = _ • latticeHom g x from map_nsmul (latticeHom g) _ _]
+      rw [scaledShiftPoint, hl, show localShiftPoint (_ • x) = _ • latticeHom g x from map_nsmul (latticeHom g) _ _]
       match_scalars
       field_simp
       norm_num)

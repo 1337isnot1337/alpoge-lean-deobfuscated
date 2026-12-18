@@ -1,6 +1,6 @@
 /- Reading edition
-Combines bounds on shifted pairs of monotone lattice paths with a finite merging estimate
-to find a nonnegative parameter where the relative measure is arbitrarily small.
+From InterpolationData on a bounded modular lattice and ε > 0, merges and averages
+pair2 chains for a ≥ 0 with M.rel ((P₀ a ⊔ B) ⊓ (P₁ a ⊔ B)) (P a ⊔ Q (a + 1)) ≤ ε.
 -/
 
 module
@@ -25,7 +25,7 @@ structure InterpolationData (M : RelativeMeasure L) (s t v C : ℝ) (P₀ P₁ P
   hs : 0 < s
   ht : 0 < t
   hst : s + t = 1
-  hWitness : 0 ≤ v
+  hVNonneg : 0 ≤ v
   hC : 0 ≤ C
   monoPLeft : Monotone P₀
   monoPRight : Monotone P₁
@@ -86,7 +86,7 @@ theorem pair_snd_le {y a Λ b : ℝ} (hy : 0 ≤ y) (ha : 0 ≤ a) (hb : a + t *
 theorem rel_pair_le_exp {y a Λ : ℝ} (hy : 0 ≤ y) (h0 : 0 ≤ a) (ha : a ≤ Λ) :
     M.rel (pair2 P₀ P₁ Q₀ Q₁ B (P₀ Λ ⊔ P₁ Λ ⊔ B) y a).1 (pair2 P₀ P₁ Q₀ Q₁ B (P₀ Λ ⊔ P₁ Λ ⊔ B) y a).2 ≤
       .ofReal (v + (v + 2 * C) * Real.exp (-y)) := by
-  have hWitness := h.hWitness
+  have hVNonneg := h.hVNonneg
   have hC := h.hC
   have hB : B ≤ Q₀ a ⊓ Q₁ (a + y) := le_inf (h.botLeft.trans (h.monoQLeft h0)) (h.botRight.trans (h.monoQRight (by linarith)))
   simp only [pair2]
@@ -195,7 +195,7 @@ theorem exists_nonneg_rel_add_exp_le {η : ℝ} (hη : 0 ≤ η) (k N : ℕ) (hN
       .ofReal ((N + 2 * k + 3) / N * (v + (v + 2 * C) * Real.exp (-(k * η)))) := by
   have hs := h.hs
   have ht := h.ht
-  have hWitness := h.hWitness
+  have hVNonneg := h.hVNonneg
   have hC := h.hC
   set n := N + 2 * k + 1 with hn
   set p := ⌈s * n⌉₊
@@ -240,7 +240,7 @@ theorem exists_nonneg_rel_add_exp_le {η : ℝ} (hη : 0 ≤ η) (k N : ℕ) (hN
 
 theorem exists_small_rel {ε : ℝ} (hε : 0 < ε) [BoundedOrder L] :
     ∃ a ≥ 0, M.rel ((P₀ a ⊔ B) ⊓ (P₁ a ⊔ B)) (P a ⊔ Q (a + 1)) ≤ .ofReal ε := by
-  have hWitness := h.hWitness
+  have hVNonneg := h.hVNonneg
   have hC := h.hC
   obtain ⟨η, hη, hη₁, hVEtaLeThird⟩ : ∃ η : ℝ, 0 < η ∧ η ≤ 1 ∧ v * η ≤ ε / 3 := by
     refine ⟨min 1 (ε / 3 / (v + 1)), by positivity, min_le_left _ _, ?_⟩

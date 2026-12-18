@@ -33,7 +33,7 @@ private theorem sigma_ones_eq_sup {ι : Type} [Fintype ι] {M : SubmoduleModel.{
   simp only [span2, SubmoduleModel.Sub.mapVector, Matrix.of_apply, ones_unit_matrix_eq_one, SubmoduleModel.Sub.map_one2]
 
 private theorem interpolation_ones_eq_inf {κ : Type} [Fintype κ] {M : SubmoduleModel.{0} ℚ} (K : κ → M.Sub Unit) :
-    importedIteratedJumpAckermannBound (Matrix.of fun _ (_ : Unit) => (1 : ℚ)) K = univ.inf K :=
+    matrixComapInf (Matrix.of fun _ (_ : Unit) => (1 : ℚ)) K = univ.inf K :=
   Finset.inf_congr rfl fun k _ =>
     (congrArg (fun t : Matrix Unit Unit ℚ => (K k).comap2 t) ones_unit_matrix_eq_one).trans (SubmoduleModel.Sub.comap_one _)
 

@@ -7,7 +7,7 @@ import P.NumberFields.S.ScaledWittComparisonAndGradeExposurePart2
 
 open scoped NNReal
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 open ArithmeticCore.E.scaleParams (etaOfScale ceilLogPow)
 
 private theorem twenty_le_scale {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : scaleParams.Setup2 d n) :
@@ -22,10 +22,10 @@ private theorem scale_pow_le_J_of_le_five_hundred {A : ArithmeticModel} {d : Deg
 private theorem prime_union_card_upper_bound {n : ℕ} {t J : ℝ} (ht : 0 < t) (hIndexJ : 0 < J)
     (htJ : t ^ 3 ≤ J) {𝔖 : Finset ℝ} (hc : 100 * (n : ℝ) * 𝔖.card ≤ t ^ 3)
     (B : ℝ → Fin n → Finset Nat.Primes)
-    (hB : ∀ z ∈ 𝔖, ∀ j, ((B z j).card : ℝ) ≤ 2 * t⁻¹ ^ 3 * ScaleAssembly.primeDivisors J + 2 * J ^ 4) :
+    (hB : ∀ z ∈ 𝔖, ∀ j, ((B z j).card : ℝ) ≤ 2 * t⁻¹ ^ 3 * ScaleAssembly.primeCountDyadicTen J + 2 * J ^ 4) :
     ((𝔖.biUnion fun z => Finset.univ.biUnion (B z)).card : ℝ) ≤
-      (ScaleAssembly.primeDivisors J : ℝ) / 50 + J ^ 5 := by
-  set bound : ℝ := 2 * t⁻¹ ^ 3 * ScaleAssembly.primeDivisors J + 2 * J ^ 4 with hbound
+      (ScaleAssembly.primeCountDyadicTen J : ℝ) / 50 + J ^ 5 := by
+  set bound : ℝ := 2 * t⁻¹ ^ 3 * ScaleAssembly.primeCountDyadicTen J + 2 * J ^ 4 with hbound
   have hsum : (𝔖.biUnion fun z => Finset.univ.biUnion (B z)).card ≤
       ∑ z ∈ 𝔖, ∑ j : Fin n, (B z j).card :=
     Finset.card_biUnion_le.trans (Finset.sum_le_sum fun z _ => Finset.card_biUnion_le)
@@ -42,15 +42,15 @@ private theorem prime_union_card_upper_bound {n : ℕ} {t J : ℝ} (ht : 0 < t) 
           mul_le_mul_of_nonneg_right (by linarith) (by positivity)
       _ = (t ^ 3 * t⁻¹ ^ 3) / 100 := by ring
       _ = 1 / 100 := by rw [hTCubeInv]
-  have hprimes := mul_le_mul_of_nonneg_right hinv (Nat.cast_nonneg (α := ℝ) (ScaleAssembly.primeDivisors J))
+  have hprimes := mul_le_mul_of_nonneg_right hinv (Nat.cast_nonneg (α := ℝ) (ScaleAssembly.primeCountDyadicTen J))
   have hScaledLe : (n : ℝ) * 𝔖.card * (2 * J ^ 4) ≤ J / 100 * (2 * J ^ 4) :=
     mul_le_mul_of_nonneg_right (by linarith) (by positivity)
   have hJPowNonneg : 0 ≤ J ^ 5 := by positivity
   calc ((𝔖.biUnion fun z => Finset.univ.biUnion (B z)).card : ℝ) ≤ 𝔖.card * n * bound :=
         le_trans (by exact_mod_cast hsum) hCardSum
-    _ = 2 * ((n : ℝ) * 𝔖.card * t⁻¹ ^ 3 * ScaleAssembly.primeDivisors J) + (n : ℝ) * 𝔖.card * (2 * J ^ 4) := by
+    _ = 2 * ((n : ℝ) * 𝔖.card * t⁻¹ ^ 3 * ScaleAssembly.primeCountDyadicTen J) + (n : ℝ) * 𝔖.card * (2 * J ^ 4) := by
         rw [hbound]; ring
-    _ ≤ (ScaleAssembly.primeDivisors J : ℝ) / 50 + J ^ 5 := by linarith
+    _ ≤ (ScaleAssembly.primeCountDyadicTen J : ℝ) / 50 + J ^ 5 := by linarith
 
 private theorem additive_degree_error_bounds {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : scaleParams.Setup2 d n) :
     0 ≤ W.certificateErrorBound ∧ W.certificateErrorBound ≤ ((ceilLogPow W.b W.t : ℕ) : ℝ) ^ 2 * W.J / W.t ^ 17 := by
@@ -81,7 +81,7 @@ theorem exists_frobenius_data_with_sizes (hPrimeSel : primeIntervalSelection) (h
     (hDataZ : scaleParams.PrimeIntervalZetaLaws) (hK : scaleParams.AckermannAndIntervalFirstMomentBounds)
     {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : scaleParams.Setup2 d n) (𝔖 : Finset ℝ)
     (h𝔖 : ∀ z ∈ 𝔖, W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J) (hc : 100 * (n : ℝ) * 𝔖.card ≤ W.t ^ 3) :
-    ∃ S : FrobeniusData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ' ∧
+    ∃ S : PrimePowerApproximationData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ' ∧
       S.W ⊆ primeInterval W.J ∧ S.κ' = CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ∧ S.lam = (ceilLogPow W.b W.t : ℝ≥0) := by
   have hB := W.special_linear
   have hb := hB.twenty_le_b
@@ -101,10 +101,10 @@ theorem exists_frobenius_data_with_sizes (hPrimeSel : primeIntervalSelection) (h
       W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J →
       A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y W.integerStepBound ∧
         d.D y ≤ (1 + W.sqrtSlack) * ((j : ℕ) + 1) * scaleParams.ackermannBound2 W.t W.Λ * z + W.certificateErrorBound ∧
-        (B.card : ℝ) ≤ 2 * W.t⁻¹ ^ 3 * ScaleAssembly.primeDivisors W.J + 2 * W.J ^ 4 ∧
+        (B.card : ℝ) ≤ 2 * W.t⁻¹ ^ 3 * ScaleAssembly.primeCountDyadicTen W.J + 2 * W.J ^ 4 ∧
         ∀ P ∈ primeInterval W.J, P ∉ B → ∃ E,
           ModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E (W.J⁻¹ ^ 4) ∧
-            dist (A.restrictValue P y) (W.ζ P E (Pi.single ((), j) 1)) ≤ W.approxErrorBound := by
+            dist (A.reduceFiltration P y) (W.ζ P E (Pi.single ((), j) 1)) ≤ W.approxErrorBound := by
     intro z j
     by_cases hz : W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J
     · obtain ⟨y, B, h⟩ := hCentered2 W j z hz.1 hz.2
@@ -113,7 +113,7 @@ theorem exists_frobenius_data_with_sizes (hPrimeSel : primeIntervalSelection) (h
       exact ⟨y, B, fun h => absurd h hz⟩
   choose y B hProps4 using hlift
   set primeUnion : Finset Nat.Primes := 𝔖.biUnion fun z => Finset.univ.biUnion fun j : Fin n => B z j
-  have hUnionCard : (primeUnion.card : ℝ) ≤ (ScaleAssembly.primeDivisors W.J : ℝ) / 50 + W.J ^ 5 :=
+  have hUnionCard : (primeUnion.card : ℝ) ≤ (ScaleAssembly.primeCountDyadicTen W.J : ℝ) / 50 + W.J ^ 5 :=
     prime_union_card_upper_bound hTPos hJPos hTCubeLe hc B fun z hz j => by
       obtain ⟨-, -, -, hcard, -⟩ := hProps4 z j (h𝔖 z hz)
       exact hcard

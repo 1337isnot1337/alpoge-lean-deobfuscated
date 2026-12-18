@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 set_option linter.unusedSectionVars false
 
 namespace SupplementaryConditions.TailControl
-open MvPolynomial IntermediateField E291425 Matrix SupplementaryConditions.TraceForms
+open MvPolynomial IntermediateField ArithmeticBackground Matrix SupplementaryConditions.TraceForms
 noncomputable section
 variable {κ K : Type} [Field κ] [Field K] [Algebra κ K]
 

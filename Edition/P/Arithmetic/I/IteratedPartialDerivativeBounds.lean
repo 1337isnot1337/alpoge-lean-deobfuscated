@@ -112,7 +112,7 @@ end DerivativeBounds
 open DerivativeBounds in
 theorem jacobian_implies_deriv_bounds : JacobianImpliesDerivBounds := by
   intro hIndexJ f ε hε
-  choose H0 C0 hZeroNe hNonneg6 using exists_pderiv_zero_val_bound_off_curve hIndexJ ε hε
+  choose H0 C0 hZeroNe hPderiv0Bound using exists_pderiv_zero_val_bound_off_curve hIndexJ ε hε
   choose H1 C1 hOneNe2 hb1 using exists_pderiv_one_val_bound_off_curve hIndexJ ε hε
   set n := degreeOf 0 f + degreeOf 1 f + 1 with hn
   set G : ℕ → ℕ → BinaryPolynomial2 := fun a b => (pderiv 0)^[a] ((pderiv 1)^[b] f) with hG
@@ -191,7 +191,7 @@ theorem jacobian_implies_deriv_bounds : JacobianImpliesDerivBounds := by
       · have hGSucc : G (a + 1) b = pderiv 0 (G a b) := Function.iterate_succ_apply' _ _ _
         rw [hGSucc]
         calc _ ≤ C0 (G a b) * s * (|(z.2 : ℝ)| * |(val (G a b) z : ℝ)|) :=
-              hNonneg6 _ z (hValNe a b hab.1 hab.2)
+              hPderiv0Bound _ z (hValNe a b hab.1 hab.2)
           _ ≤ C * s * ((1 + |(z.2 : ℝ)|) * |(val (G a b) z : ℝ)|) := by
             gcongr
             · exact hC0Bound a b hab.1 hab.2

@@ -95,23 +95,23 @@ theorem assemble_auxiliary_estimate2 : ArithmeticDataAssembly := by
     | zero =>
       have hz : arithmeticAssignment (t := t) B (indexedPlaceChoice num fI) y ε θ finWitness y' A a' cc gg s₀ t₀
           (distinguishedVariable 0) =
-          (∑ ρ, ε ρ) ^ hDEq2 N q d t * θ * ∏ g, finWitness g ^ hRenameD N q t := rfl
+          (∑ ρ, ε ρ) ^ weightDenominator N q d t * θ * ∏ g, finWitness g ^ complementProductExponent N q t := rfl
       rw [hz]
-      have hφ : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ * ∏ g, finWitness g ^ hRenameD N q t) ≤
+      have hφ : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ * ∏ g, finWitness g ^ complementProductExponent N q t) ≤
           (defaultVariableWeight N q d t : ℝ) * J :=
         hsize (PresentationVariable.squareInterp)
-      have hNormProdNeZero : Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) ≠ 0 :=
+      have hNormProdNeZero : Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) ≠ 0 :=
           Algebra.norm_ne_zero_iff.2 hI.hPowNeZero
       have hu0 : ∀ g, Algebra.norm ℤ (finWitness g) ≠ 0 := fun g => Algebra.norm_ne_zero_iff.2 (hF.uNeZero g)
-      have hnorm : (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ * ∏ g, finWitness g ^ hRenameD N q t) : ℝ) =
-          (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) : ℝ) *
-            ∏ g, ((Algebra.norm ℤ (finWitness g) : ℤ) : ℝ) ^ hRenameD N q t := by
+      have hnorm : (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ * ∏ g, finWitness g ^ complementProductExponent N q t) : ℝ) =
+          (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) : ℝ) *
+            ∏ g, ((Algebra.norm ℤ (finWitness g) : ℤ) : ℝ) ^ complementProductExponent N q t := by
         simp only [map_mul, map_prod, map_pow]
         push_cast
         ring
-      have hsum : Real.log |(Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) : ℝ)| +
-          ∑ g, (hRenameD N q t : ℝ) * Real.log |(Algebra.norm ℤ (finWitness g) : ℝ)| ≤
-          ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ * ∏ g, finWitness g ^ hRenameD N q t)) := by
+      have hsum : Real.log |(Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) : ℝ)| +
+          ∑ g, (complementProductExponent N q t : ℝ) * Real.log |(Algebra.norm ℤ (finWitness g) : ℝ)| ≤
+          ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ * ∏ g, finWitness g ^ complementProductExponent N q t)) := by
         refine le_trans (le_of_eq ?_) (log_abs_le_integer_log_height _)
         rw [hnorm]
         simp only [Real.log_abs]
@@ -121,8 +121,8 @@ theorem assemble_auxiliary_estimate2 : ArithmeticDataAssembly := by
         simp only [Real.log_pow]
       refine ⟨?_, hPairingBound N q d t u _ _ _ _ _ J hN hOneLeD (by linarith) hvol hI.coefficientBound3
           hF.auxiliary_structure_of_components hsum⟩
-      calc ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ * ∏ g, finWitness g ^ hRenameD N q t))
-          ≤ d * HeightElimination.logHouse ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ * ∏ g, finWitness g ^ hRenameD N q t) :=
+      calc ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ * ∏ g, finWitness g ^ complementProductExponent N q t))
+          ≤ d * HeightElimination.logHouse ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ * ∏ g, finWitness g ^ complementProductExponent N q t) :=
               (hIndexBound d F hd _).1
         _ ≤ d * ((defaultVariableWeight N q d t : ℝ) * J) := mul_le_mul_of_nonneg_left hφ (Nat.cast_nonneg _)
         _ = ((d * defaultVariableWeight N q d t : ℕ) : ℝ) * J := by push_cast; ring
@@ -142,7 +142,7 @@ theorem assemble_auxiliary_estimate2 : ArithmeticDataAssembly := by
         _ ≤ d * (2 * N * J) := mul_le_mul_of_nonneg_left (hP.ccHeightLe.trans hcc) (Nat.cast_nonneg _)
         _ = ((2 * d * N : ℕ) : ℝ) * J := by push_cast; ring
         _ ≤ _ := hMulJLe _ hTwoDNLe
-  · show Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) * Algebra.norm ℤ gg * Algebra.norm ℤ
+  · show Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) * Algebra.norm ℤ gg * Algebra.norm ℤ
         cc * M * M₀ *
       ∏ f, Algebra.norm ℤ (B f).det ≠ 0
     refine mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero ?_ ?_) ?_) hF.hMNeZero)
@@ -151,28 +151,28 @@ theorem assemble_auxiliary_estimate2 : ArithmeticDataAssembly := by
     · exact Algebra.norm_ne_zero_iff.2 hP.hgNeZero2
     · exact Algebra.norm_ne_zero_iff.2 hP.ccNeZero
     · exact Finset.prod_ne_zero_iff.2 fun f _ => Algebra.norm_ne_zero_iff.2 (hB f)
-  · show ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) * Algebra.norm ℤ gg * Algebra.norm ℤ
+  · show ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) * Algebra.norm ℤ gg * Algebra.norm ℤ
         cc * M * M₀ *
       ∏ f, Algebra.norm ℤ (B f).det) ≤ complexityBound N q d t u * J
     have h1 := SubspaceTheorem2.WeightBudget.integer_log_height_mul_le2
-        (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) * Algebra.norm ℤ gg *
+        (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) * Algebra.norm ℤ gg *
       Algebra.norm ℤ cc * M * M₀) (∏ f, Algebra.norm ℤ (B f).det)
     have h2 := SubspaceTheorem2.WeightBudget.integer_log_height_mul_le2
-        (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) * Algebra.norm ℤ gg *
+        (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) * Algebra.norm ℤ gg *
       Algebra.norm ℤ cc * M) M₀
     have h3 := SubspaceTheorem2.WeightBudget.integer_log_height_mul_le2
-        (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) * Algebra.norm ℤ gg *
+        (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) * Algebra.norm ℤ gg *
       Algebra.norm ℤ cc) M
     have h4 := SubspaceTheorem2.WeightBudget.integer_log_height_mul_le2
-        (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ) * Algebra.norm ℤ gg) (Algebra.norm ℤ cc)
-    have h5 := SubspaceTheorem2.WeightBudget.integer_log_height_mul_le2 (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ))
+        (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ) * Algebra.norm ℤ gg) (Algebra.norm ℤ cc)
+    have h5 := SubspaceTheorem2.WeightBudget.integer_log_height_mul_le2 (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ))
         (Algebra.norm ℤ gg)
     have hDetNormBound := SubspaceTheorem2.WeightBudget.integer_log_height_prod_le_sum Finset.univ (fun f => Algebra.norm ℤ (B f).det)
     have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
     have hdOne : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
     obtain ⟨-, -, t2⟩ := half_reciprocal_exponent_bounds N q d t
-    have hHeightNormProdLe : ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ hDEq2 N q d t * θ)) ≤
-        d * ((2 * importedKappa11 N q d t * hDEq2 N q d t + 1 + 2 * importedKappa11 N q d t) * J) := by
+    have hHeightNormProdLe : ArithmeticCore.integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ weightDenominator N q d t * θ)) ≤
+        d * ((2 * importedKappa11 N q d t * weightDenominator N q d t + 1 + 2 * importedKappa11 N q d t) * J) := by
       refine (hIndexBound d F hd _).1.trans (mul_le_mul_of_nonneg_left (hI.scaledThetaHeightLe.trans ?_) hdNonneg)
       refine mul_le_mul_of_nonneg_right ?_ hJNonneg
       nlinarith
@@ -193,12 +193,12 @@ theorem assemble_auxiliary_estimate2 : ArithmeticDataAssembly := by
                 have := mul_le_mul_of_nonneg_left hLogBLeJ (Nat.cast_nonneg (α := ℝ) N)
                 linarith only [this])) hdNonneg)
         _ = _ := by simp
-    have hCoeffSumLe : (d : ℝ) * (2 * importedKappa11 N q d t * hDEq2 N q d t + 1 + 2 * importedKappa11 N q d t) + 3 * d * N + 2 +
+    have hCoeffSumLe : (d : ℝ) * (2 * importedKappa11 N q d t * weightDenominator N q d t + 1 + 2 * importedKappa11 N q d t) + 3 * d * N + 2 +
         q * d * (N * N + N) ≤ complexityBound N q d t u := by
       have h := (Nat.cast_le (α := ℝ)).2 (aggregate_exponent_le_budget N q d t u)
-      have e : ((d * (2 * importedKappa11 N q d t * hDEq2 N q d t + 1 + 2 * importedKappa11 N q d t) + 3 * d * N + 2 +
+      have e : ((d * (2 * importedKappa11 N q d t * weightDenominator N q d t + 1 + 2 * importedKappa11 N q d t) + 3 * d * N + 2 +
           q * d * (N * N + N) : ℕ) : ℝ) = (d :
-              ℝ) * (2 * importedKappa11 N q d t * hDEq2 N q d t + 1 + 2 * importedKappa11 N q d t) +
+              ℝ) * (2 * importedKappa11 N q d t * weightDenominator N q d t + 1 + 2 * importedKappa11 N q d t) +
           3 * d * N + 2 + q * d * (N * N + N) := by push_cast; ring
       rw [e] at h
       exact h

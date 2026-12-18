@@ -31,7 +31,7 @@ lemma weighted_sum_single_witness {A : Type} [Fintype A] {p : A → Prop} {q : P
 lemma exists_signed_consistency_reduction {k : ℕ} (hIndexJ : card J ≤ 2 ^ k) : ∃ (A : Type) (_ : Fintype A) (L : (_ ⊕ A → F) → LaurentPoly)
     (r : J × ((Unit ⊕ CodeBit) ⊕ Kv ⊕ Bool × Fin (k + 1)) → _ ⊕ A), card A ≤ card J * (card Kv + 2 * k + 2) ∧
     hasSizeBound (card J * (card Kv + 2 * k + 3)) L ∧ (∀ x, IsSign (L x)) ∧ ∀ x : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F,
-      pairConsistencyIndicator x = ∑ a, L (Sum.elim x a) * Deduction2 fun i => Sum.elim x a (r i) := by
+      pairConsistencyIndicator x = ∑ a, L (Sum.elim x a) * keyValueConsistencyIndicator fun i => Sum.elim x a (r i) := by
   obtain ⟨e, e0⟩ : ∃ e : J ↪ (Fin (k + 1) → F), ∀ j, e j 0 = 0 := by
     obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := J) (β := Fin k → F) (by simpa using hIndexJ)
     exact ⟨⟨fun j => Fin.cons 0 (e j), (Fin.cons_right_injective _).comp e.injective⟩, fun _ => rfl⟩
@@ -41,8 +41,8 @@ lemma exists_signed_consistency_reduction {k : ℕ} (hIndexJ : card J ≤ 2 ^ k)
       (.coord3 (.inl (j, .inl (.inl true)))) (.coord3 (.inl (j, .inr t))) fun u a v => u = a * v) (indicator_forall fun t : Bool × _ =>
       atom_relation (.coord3 (.inr (j, .inr t))) (.coord3 (.inl (j, .inl (.inl true)))) (.coord3 (.inl (j, .inl (.inl false)))) fun u a r =>
       (a = 0 → u = 0) ∧ (a = 1 → decide (r = 1) = t.1 → u = e j t.2)))) (by simp; linarith),
-    fun _ => (IsSign.abelianProd fun _ => by unfold signedBitFactor; solve_witt_identities).mul (IsSign.indicator2 _), fun x => ?_⟩
-  simp only [Sum.elim_inl, Sum.elim_inr, Deduction2, mul_assoc, indicator_mul, pairConsistencyIndicator, Sum.forall, Sum.map_inl, Sum.map_inr, id, forall_const, Prod.forall]
+    fun _ => (IsSign.prod fun _ => by unfold signedBitFactor; solve_isSign).mul (IsSign.indicator2 _), fun x => ?_⟩
+  simp only [Sum.elim_inl, Sum.elim_inr, keyValueConsistencyIndicator, mul_assoc, indicator_mul, pairConsistencyIndicator, Sum.forall, Sum.map_inl, Sum.map_inr, id, forall_const, Prod.forall]
   generalize hc : (fun j k => x (j, .inl k)) = c
   simp only [congrFun₂ hc]
   have hDecideEqIff : ∀ i j, decide (c i (.inl false) = 1) = decide (c j (.inl false) = 1) ↔ c i (.inl false) = c j (.inl false) :=
@@ -106,21 +106,21 @@ lemma exists_signed_consistency_reduction {k : ℕ} (hIndexJ : card J ≤ 2 ^ k)
 lemma exists_consistency_reduction {k : ℕ} (hIndexJ : card J ≤ 2 ^ k) : ∃ (A : Type) (_ : Fintype A) (L : (_ ⊕ A → F) → LaurentPoly)
     (r : J × ((Unit ⊕ CodeBit) ⊕ Kv ⊕ Bool × Fin (k + 1)) → _ ⊕ A), card A ≤ card J * (card Kv + 2 * k + 2) ∧
     hasSizeBound (card J * (card Kv + 2 * k + 3)) L ∧ ∀ x : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F,
-      pairConsistencyIndicator x = ∑ a, L (Sum.elim x a) * Deduction2 fun i => Sum.elim x a (r i) :=
+      pairConsistencyIndicator x = ∑ a, L (Sum.elim x a) * keyValueConsistencyIndicator fun i => Sum.elim x a (r i) :=
   let ⟨A, i, L, r, h1, h2, _, h3⟩ := exists_signed_consistency_reduction hIndexJ
   ⟨A, i, L, r, h1, h2, h3⟩
 
 lemma deduction_cost_bound {σ : ℕ} (h : card J ≤ 2 ^ σ) :
-    hasSizeBound (1000 * card J * (card CodeBit + card Kv + 1) * (σ + 1) ^ 2) (Deduction2 (J := J) (CodeBit := CodeBit) (Kv := Kv)) :=
-  congr_fun2 (consistency_rule _ J CodeBit Kv σ (fun x j k => x (j, .inl k)) (fun x j k => x (j, .inr k)) h (fun _ _ => .coord3 _)
-    fun _ _ => .coord3 _) fun x => by simp only [Deduction2, funext_iff]
+    hasSizeBound (1000 * card J * (card CodeBit + card Kv + 1) * (σ + 1) ^ 2) (keyValueConsistencyIndicator (J := J) (CodeBit := CodeBit) (Kv := Kv)) :=
+  hasSizeBound_of_pointwise_eq (consistency_rule _ J CodeBit Kv σ (fun x j k => x (j, .inl k)) (fun x j k => x (j, .inr k)) h (fun _ _ => .coord3 _)
+    fun _ _ => .coord3 _) fun x => by simp only [keyValueConsistencyIndicator, funext_iff]
 variable {N k τ v b : ℕ}
 lemma flagged_consistency_cost_bound (hIndexJ : card J ≤ N) (hN : N ≤ 2 ^ k) (hb : card CodeBit + card Kv + 2 * k + 4 ≤ b) :
     hasSizeBound (1002 * (N * b * (k + 1) ^ 2)) (pairConsistencyIndicator (J := J) (CodeBit := CodeBit) (Kv := Kv)) := by
   obtain ⟨A, _, L, ρ, a1, a2, a3⟩ := exists_consistency_reduction (J := J) (CodeBit := CodeBit) (Kv := Kv) (k := k) (by omega)
   have := (card J).zero_le
   have := (Nat.mul_le_mul hIndexJ (show card Kv + 2 * k + 3 ≤ b by omega)).trans (Nat.le_mul_of_pos_right _ (pow_pos k.succ_pos 2))
-  refine congr_fun2 (of_size_le (sum_aux_vars (a2.mul (of_size_le (s' := 1000 * N * b * (k + 1) ^ 2) (reindex_vars (deduction_cost_bound (hIndexJ.trans hN)) ρ)
+  refine hasSizeBound_of_pointwise_eq (of_size_le (sum_aux_vars (a2.mul (of_size_le (s' := 1000 * N * b * (k + 1) ^ 2) (reindex_vars (deduction_cost_bound (hIndexJ.trans hN)) ρ)
     (by gcongr; simp; omega)))) (by linarith)) a3
 
 def sortedRowsIndicator {n h : ℕ} (keySeq : Fin h → Kv) (z : Bool × Fin n × Kv → F) : LaurentPoly :=
@@ -149,11 +149,11 @@ lemma exists_signed_sort_reduction {n h : ℕ} (keySeq : Fin h → Kv) (hn : n +
     · simp [o.ne', o.not_gt]; nlinarith
   simp only [sortedRowsIndicator, pairConsistencyIndicator, indicator_mul, Sum.elim_inl, Sum.elim_inr, hasOppositePairs, sameActiveKey, Bool.true_or, Bool.false_or, cond_true, true_and,
     forall_const]
-  refine (SignedSumProduct.Carry2.sum_indicator_eq_mul (fun y => binaryDecode τ (Tuple.sort (fun q => binaryEncode fun b => z (false, q, keySeq b)) y.1) y.2) fun a =>
+  refine (SignedSumProduct.Carry2.sum_indicator_of_unique (fun y => binaryDecode τ (Tuple.sort (fun q => binaryEncode fun b => z (false, q, keySeq b)) y.1) y.2) fun a =>
     ⟨fun ⟨h1, h2, h3⟩ => ?_, fun ⟨h1, h2⟩ => ?_⟩).symm
   · choose σ s1 s2 using fun p => show ∃ q : Fin (n + 1), (∀ t, a (p, t) = binaryDecode τ q t) ∧ ∀ p', (∀ t, a (p, t) = a (p', t)) → p' = p from by
-      obtain ⟨⟨_ | _, q⟩, one_le_I_one, three_le_two_pow_I_one, one_le_Co⟩ := h2 (true, p)
-      exacts [⟨q, one_le_I_one, fun p' e => by simpa using one_le_Co (true, p') e⟩, absurd rfl three_le_two_pow_I_one]
+      obtain ⟨⟨_ | _, q⟩, hKeyEq, hFlagNe, hPairUniq⟩ := h2 (true, p)
+      exacts [⟨q, hKeyEq, fun p' e => by simpa using hPairUniq (true, p') e⟩, absurd rfl hFlagNe]
     have e := fun p => h3 (true, p) (false, σ p) (s1 p)
     rw [← (lex _ (.ofBijective σ (Finite.injective_iff_bijective.1 fun p q o => s2 q p fun t => by rw [s1, s1, o]))).2
       (by simpa only [s1, e, hDecodeInverse, Equiv.ofBijective_apply] using h1)]

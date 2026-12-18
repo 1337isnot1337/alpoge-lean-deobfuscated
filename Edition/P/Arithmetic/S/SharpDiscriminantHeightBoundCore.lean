@@ -68,7 +68,7 @@ theorem exceptional_or_sharp_height_bound {G G' : ℕ → ℕ}
     rcases Finset.mem_union.mp ha with ha | ha
     · exact alg_of_size_mono2 (by omega) (hnAux.2 a ha)
     · exact alg_of_size_mono2 (by omega) (hSecondAux.2 a ha)
-  obtain ⟨h, hSizeBound, formHeight, hHSpec2⟩ := hSpecDomain E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily) hEProp P.auxProof hUnionProp
+  obtain ⟨h, hSizeBound, formHeight, hHSpec2⟩ := hSpecDomain E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily) hEProp P.coordinatesGenerateField hUnionProp
   by_cases hyh : aeval y h = 0
   · have hgLeG : g ≤ G (G g + G (G g + d)) :=
       (hg₁.trans (Nat.le_add_right _ _)).trans ((Nat.le_add_right _ 2).trans (add_two_le_growth hG _))
@@ -103,7 +103,7 @@ theorem exceptional_or_sharp_height_bound {G G' : ℕ → ℕ}
     have hi := aeval_mem_and_val_eq5 z P.x hxA (p i)
     have hj := aeval_mem_and_val_eq5 z P.x hxA (p j)
     rw [hzEval] at hi hj
-    rw [← hi.2, ← hj.2, ← mem_and_val_mul z hi.1 (hmem j), ← mem_and_val_mul z hj.1 (hmem i), hK]
+    rw [← hi.2, ← hj.2, ← val_mul_of_mem z hi.1 (hmem j), ← val_mul_of_mem z hj.1 (hmem i), hK]
   have hSumEq : ∑ l : Fin m, placeLogSum (fun a => z.val (P.logJacobian2 (u a)))
       (fun a i => z.val (u a i)) (poleSupportedFunction l) (hLoc l) ≤
         m * ((1 / ((G g + d : ℕ) + 1) : ℝ) * logHeight y + Real.log |(discr F : ℝ)| +

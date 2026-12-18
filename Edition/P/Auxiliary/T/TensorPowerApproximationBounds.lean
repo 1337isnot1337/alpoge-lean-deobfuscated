@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds tensor power entries and index cardinalities, then transfers controlled
-approximations through tensor products, regrouped powers, and signed dyadic
-approximations.
+Bounds tensor power entries and log sizes. Transfers controlled approximation to products
+with bounded integral factors and regrouped powers. Given a signed dyadic approximation and
+uniform control of the source for all scalar parameters, derives control of the target.
 -/
 
 module
@@ -21,8 +21,8 @@ namespace TensorPowerBounds
 
 omit [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] in
 theorem abs_tensorPow_le {x : (∀ v, X v) → ℚ} {M : ℝ} (hM : ∀ z, |(x z : ℝ)| ≤ M) (n : ℕ) (z : ∀ v, Fin n → X v) :
-    |(scale2 n x z : ℝ)| ≤ M ^ n := by
-  rw [scale2, Rat.cast_prod, abs_prod]
+    |(tensorPow n x z : ℝ)| ≤ M ^ n := by
+  rw [tensorPow, Rat.cast_prod, abs_prod]
   exact (prod_le_prod₀ (fun _ _ => abs_nonneg _) fun _ _ => hM _).trans_eq (by simp)
 
 theorem exists_exp_entry_bound (x : (∀ v, X v) → ℚ) : ∃ A : ℝ, 0 ≤ A ∧ ∀ z, |(x z : ℝ)| ≤ Real.exp A := by
@@ -59,21 +59,21 @@ namespace TensorValuation.ControlledApprox
 
 variable {F : TensorValuation P} {x : (∀ v, X v) → ℚ} {y : V → P} {θ δ h s : ℝ}
 
-theorem tensorPow_tensor {l : ℕ} (H : F.ControlledApprox (scale2 l x) y θ δ h s) {b : (∀ v, Y v) → ℚ} (hb : Integral b) {β : ℝ}
+theorem tensorPow_tensor {l : ℕ} (H : F.ControlledApprox (tensorPow l x) y θ δ h s) {b : (∀ v, Y v) → ℚ} (hb : Integral b) {β : ℝ}
     (hβ : ∀ z, |(b z : ℝ)| ≤ β) :
-    F.ControlledApprox (scale2 l (AuxiliaryTheory.tensor2 x b)) y θ (δ * β ^ l) (h * β ^ l) (s + l * F.val (mkLabeled b y)) := by
+    F.ControlledApprox (tensorPow l (AuxiliaryTheory.tensor2 x b)) y θ (δ * β ^ l) (h * β ^ l) (s + l * F.val (mkLabeled b y)) := by
   rw [← F.pow]
-  exact (H.tensor2 (hb.scale2 l) (TensorPowerBounds.abs_tensorPow_le hβ l)).sub2 (fun _ w => (fun i => (w i).1, fun i => (w i).2))
+  exact (H.tensor2 (hb.tensorPow l) (TensorPowerBounds.abs_tensorPow_le hβ l)).pullback (fun _ w => (fun i => (w i).1, fun i => (w i).2))
     fun _ => prod_mul_distrib
 
-theorem tensorPow_regroup {m r l ϱ : ℕ} (H : F.ControlledApprox (scale2 m x) y θ δ h s) (hx : Integral x) {M :
+theorem tensorPow_regroup {m r l ϱ : ℕ} (H : F.ControlledApprox (tensorPow m x) y θ δ h s) (hx : Integral x) {M :
     ℝ} (hM : ∀ z, |(x z : ℝ)| ≤ M)
-    (hm : m + r = l * ϱ) : F.ControlledApprox (scale2 l (scale2 ϱ x)) y θ (δ * M ^ r) (h * M ^ r) (s + r * F.val (mkLabeled x y)) := by
+    (hm : m + r = l * ϱ) : F.ControlledApprox (tensorPow l (tensorPow ϱ x)) y θ (δ * M ^ r) (h * M ^ r) (s + r * F.val (mkLabeled x y)) := by
   let e : Fin m ⊕ Fin r ≃ Fin l × Fin ϱ := Fintype.equivOfCardEq (by simpa using hm)
   rw [← F.pow]
-  refine (H.tensor2 (hx.scale2 r) (TensorPowerBounds.abs_tensorPow_le hM r)).sub2
+  refine (H.tensor2 (hx.tensorPow r) (TensorPowerBounds.abs_tensorPow_le hM r)).pullback
     (fun _ w => (fun i => w (e (.inl i)).1 (e (.inl i)).2, fun i => w (e (.inr i)).1 (e (.inr i)).2)) fun z => ?_
-  simp only [scale2, AuxiliaryTheory.tensor2]
+  simp only [tensorPow, AuxiliaryTheory.tensor2]
   rw [← Fintype.prod_prod_type', ← e.prod_comp, Fintype.prod_sum_type]
 
 theorem of_signedDyadicApprox {S : (∀ v, U v) → ℚ} {acc : ℝ} {J : ℕ} (hS : SignedDyadicApprox θ acc J S x)

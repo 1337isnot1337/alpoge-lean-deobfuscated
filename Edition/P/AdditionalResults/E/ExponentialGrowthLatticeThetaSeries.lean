@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GrowthBounds.P.M
 open Siegel2 Matrix Complex Filter Topology Siegel2.AnalyticUniformization.ThetaSummability Siegel2.AnalyticUniformization.SymCoords
-open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym projective_chart_result_of_embedding heightSubmodule thetaGradient thetaTerm7 ExpSeriesAnalyticity)
+open Siegel2.AnalyticUniformization (Point3 archimedeanSum sym upperTriangularCoords heightSubmodule thetaGradient thetaTerm7 ExpSeriesAnalyticity)
 variable {g : ℕ}
 
 abbrev ofRealVec (u : Fin g → ℝ) : sameValueAt g := fun i => u i
@@ -177,7 +177,7 @@ theorem dotProduct_im_sym_eq_sum (v : Point3 g) (m : Fin g → ℝ) : m ⬝ᵥ (
 
 theorem exp_growth_properties_hold (h0 : ExpSeriesAnalyticity) : ThetaAnalyticFoundations := by
   intro g
-  have n0 : (0 : ℝ) < o153732 g := by unfold o153732; positivity
+  have n0 : (0 : ℝ) < levelBoundConstant g := by unfold levelBoundConstant; positivity
   refine ⟨exp_growth_const, fun w => ⟨dotProduct_right w, exp_growth_exp_of_le_dot w fun _ => le_rfl⟩, fun F F' h h' => ⟨add3 h h', exp_growth_mul h h'⟩, ?_, ?_, ?_,
     fun Λ a b h => scaleChain_linear a b h h0, fun M c v => ⟨linear_functional_const_mul (scaleChain_linear _ _ one_pos h0) _, ?_, fun j => shifted_theta_sum_eq M c _ v⟩⟩
   · rintro v ⟨h1, -, h3, -⟩
@@ -189,14 +189,14 @@ theorem exp_growth_properties_hold (h0 : ExpSeriesAnalyticity) : ThetaAnalyticFo
   · have c := continuous_coord_function (g := g)
     refine isOpen_iff_mem_nhds.2 fun v ⟨h1, h2, h3, h4⟩ => ?_
     have k : ∀ᶠ u in 𝓝 v, ∀ m ∈ Metric.sphere (0 : Fin g → ℝ) 1,
-        ∑ i, coordFunction u i i * m i ^ 2 < o153732 g * ∑ i, ∑ j, m i * m j * coordFunction u i j :=
+        ∑ i, coordFunction u i i * m i ^ 2 < levelBoundConstant g * ∑ i, ∑ j, m i * m j * coordFunction u i j :=
       (isCompact_sphere _ _).eventually_forall_of_forall_eventually fun m hm =>
         ContinuousAt.eventually_lt (by fun_prop) (by fun_prop) (by
           rw [← dotProduct_im_sym_eq_sum]; exact h3 m (ne_zero_of_mem_unit_sphere ⟨m, hm⟩))
     filter_upwards [k, eventually_all.2 fun i => ContinuousAt.eventually_lt (f := fun _ => (1 : ℝ))
-        (g := fun u => o153732 g * coordFunction u i i) (by fun_prop) (by fun_prop) (h1 i),
+        (g := fun u => levelBoundConstant g * coordFunction u i i) (by fun_prop) (by fun_prop) (h1 i),
       eventually_all.2 fun i => eventually_all.2 fun j => ContinuousAt.eventually_lt (f := fun u => |coordFunction u i j|)
-        (g := fun u => o153732 g * coordFunction u i i) (by fun_prop) (by fun_prop) (h2 i j),
+        (g := fun u => levelBoundConstant g * coordFunction u i i) (by fun_prop) (by fun_prop) (h2 i j),
       eventually_all.2 fun p => ContinuousAt.eventually_lt (f := fun u : Point3 g => |(u p).re|) (g := fun _ => (2 : ℝ))
         (Continuous.continuousAt (by fun_prop)) (by fun_prop) (h4 p)] with u k k1_2 k2 hPowEq19
     refine ⟨k1_2, k2, fun m hm => ?_, hPowEq19⟩
@@ -222,7 +222,7 @@ theorem exp_growth_properties_hold (h0 : ExpSeriesAnalyticity) : ThetaAnalyticFo
     · have := k (hDeltaBound p) (hTripleLeQuadruple p)
       simp only [Pi.add_apply, Pi.smul_apply, add_re, smul_re, smul_eq_mul]
       linarith [t (x p).re (y p).re]
-  · rw [shifted_theta_sum_eq, bound_of_combined_polynomial_families, exceptionRateNNReal]
+  · rw [shifted_theta_sum_eq, thetaConstantAtLevel, exceptionRateNNReal]
     refine tsum_congr fun n => ?_
     simp only [thetaTerm7, Pi.one_apply, one_mul, sub_eq_add_neg]
     congr 1

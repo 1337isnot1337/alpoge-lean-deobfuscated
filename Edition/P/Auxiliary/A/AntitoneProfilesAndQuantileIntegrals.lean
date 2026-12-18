@@ -1,7 +1,7 @@
 /- Reading edition
-Defines quantiles of antitone profiles with constant tails and uses their joint
-distribution to establish integral additivity, a vanishing criterion and the
-Cauchy–Schwarz inequality.
+The joint measure of two quantiles sends upper rectangles to the minimum of the
+two tail profiles. This yields additivity under min-additivity. Proves
+Cauchy–Schwarz and identifies the profile when the square integral vanishes.
 -/
 
 module
@@ -45,9 +45,9 @@ theorem le_quantile_iff (p : IsTailProfile E e) {h : ℝ} (hh : h ∈ Ioc 0 E) (
     hh.1.not_ge (le_of_le_of_eq hs (hb s hbs.le))⟩
   have ne : {t | h ≤ e t}.Nonempty := ⟨a, hh.2.trans_eq (ha a le_rfl).symm⟩
   refine ⟨fun ht => ?_, fun ht => le_csSup bdd ht⟩
-  obtain ⟨ε, hε, controlled_approx_of_same_point⟩ := p.left (quantile e h)
+  obtain ⟨ε, hε, hLeftConst⟩ := p.left (quantile e h)
   obtain ⟨s, hs, lt⟩ := exists_lt_of_lt_csSup ne (sub_lt_self (quantile e h) hε)
-  exact (le_of_le_of_eq hs (controlled_approx_of_same_point s ⟨lt, le_csSup bdd hs⟩)).trans (p.anti ht)
+  exact (le_of_le_of_eq hs (hLeftConst s ⟨lt, le_csSup bdd hs⟩)).trans (p.anti ht)
 
 theorem quantile_antitone_on (p : IsTailProfile E e) : AntitoneOn (quantile e) (Ioc 0 E) := fun _ h₁ _ h₂ le =>
   (p.le_quantile_iff h₁ _).2 (le.trans ((p.le_quantile_iff h₂ _).1 le_rfl))
@@ -55,7 +55,7 @@ theorem quantile_antitone_on (p : IsTailProfile E e) : AntitoneOn (quantile e) (
 theorem quantile_aemeasurable (p : IsTailProfile E e) : AEMeasurable (quantile e) (volume.restrict (Ioc 0 E)) :=
   aemeasurable_restrict_of_antitoneOn measurableSet_Ioc p.quantile_antitone_on
 
-theorem finite_bddAbove (p : IsTailProfile E e) : ∃ C, ∀ h ∈ Ioc 0 E, |quantile e h| ≤ C := by
+theorem exists_abs_quantile_le (p : IsTailProfile E e) : ∃ C, ∀ h ∈ Ioc 0 E, |quantile e h| ≤ C := by
   obtain ⟨a, ha⟩ := p.low
   obtain ⟨b, hb⟩ := p.high
   refine ⟨max |a| |b|, fun h hh => abs_le_max_abs_abs ?_ ?_⟩
@@ -64,8 +64,8 @@ theorem finite_bddAbove (p : IsTailProfile E e) : ∃ C, ∀ h ∈ Ioc 0 E, |qua
 
 theorem integrable_on_quantile_mul (p : IsTailProfile E e) (p' : IsTailProfile E e') :
     IntegrableOn (fun h => quantile e h * quantile e' h) (Ioc 0 E) := by
-  obtain ⟨C, hC⟩ := p.finite_bddAbove
-  obtain ⟨C', hC'⟩ := p'.finite_bddAbove
+  obtain ⟨C, hC⟩ := p.exists_abs_quantile_le
+  obtain ⟨C', hC'⟩ := p'.exists_abs_quantile_le
   refine (integrable_const (C * C')).mono' (p.quantile_aemeasurable.mul p'.quantile_aemeasurable).aestronglyMeasurable
     (ae_restrict_of_forall_mem measurableSet_Ioc fun h hh => ?_)
   rw [Real.norm_eq_abs, abs_mul]
@@ -75,13 +75,13 @@ theorem interval_integrable_quantile_mul (p : IsTailProfile E e) (p' : IsTailPro
     IntervalIntegrable (fun h => quantile e h * quantile e' h) volume 0 E :=
   (intervalIntegrable_iff_integrableOn_Ioc_of_le p.total_nonneg2).2 (p.integrable_on_quantile_mul p')
 
-def extendedGroupLaw (E : ℝ) (e e' : ℝ → ℝ) : Measure (ℝ × ℝ) :=
+def jointMeasure (E : ℝ) (e e' : ℝ → ℝ) : Measure (ℝ × ℝ) :=
   (volume.restrict (Ioc 0 E)).map fun h => (quantile e h, quantile e' h)
 
-instance : IsFiniteMeasure (extendedGroupLaw E e e') := by unfold extendedGroupLaw; infer_instance
+instance : IsFiniteMeasure (jointMeasure E e e') := by unfold jointMeasure; infer_instance
 
 theorem joint_measure_upper_rectangle (p : IsTailProfile E e) (p' : IsTailProfile E e') (s t : ℝ) :
-    (extendedGroupLaw E e e').real (Ici s ×ˢ Ici t) = min (e s) (e' t) := by
+    (jointMeasure E e e').real (Ici s ×ˢ Ici t) = min (e s) (e' t) := by
   have hMeasurableIciProd : MeasurableSet (Ici s ×ˢ Ici t) := measurableSet_Ici.prod measurableSet_Ici
   have pre : (fun h => (quantile e h, quantile e' h)) ⁻¹' (Ici s ×ˢ Ici t) ∩ Ioc 0 E = Ioc 0 (min (e s) (e' t)) := by
     ext h
@@ -92,18 +92,18 @@ theorem joint_measure_upper_rectangle (p : IsTailProfile E e) (p' : IsTailProfil
     · rintro ⟨h₀, h₁, h₂⟩
       have hh : h ∈ Ioc 0 E := ⟨h₀, h₁.trans (p.le s)⟩
       exact ⟨⟨(p.le_quantile_iff hh s).2 h₁, (p'.le_quantile_iff hh t).2 h₂⟩, hh⟩
-  rw [measureReal_def, extendedGroupLaw, Measure.map_apply_of_aemeasurable (p.quantile_aemeasurable.prodMk
+  rw [measureReal_def, jointMeasure, Measure.map_apply_of_aemeasurable (p.quantile_aemeasurable.prodMk
       p'.quantile_aemeasurable) hMeasurableIciProd,
     Measure.restrict_apply' measurableSet_Ioc, pre, Real.volume_Ioc, sub_zero,
     ENNReal.toReal_ofReal (le_min (p.nonneg2 s) (p'.nonneg2 t))]
 
-theorem integrable_law_iff (p : IsTailProfile E e) (p' : IsTailProfile E e') :
-    Integrable (fun z : ℝ × ℝ => z.1 * z.2) (extendedGroupLaw E e e') :=
+theorem integrable_mul_jointMeasure (p : IsTailProfile E e) (p' : IsTailProfile E e') :
+    Integrable (fun z : ℝ × ℝ => z.1 * z.2) (jointMeasure E e e') :=
   (integrable_map_measure (by fun_prop) (p.quantile_aemeasurable.prodMk p'.quantile_aemeasurable)).2 (p.integrable_on_quantile_mul p')
 
 theorem integral_law_eq_integral_comp (p : IsTailProfile E e) (p' : IsTailProfile E e') :
-    ∫ z, z.1 * z.2 ∂extendedGroupLaw E e e' = ∫ h in (0 : ℝ)..E, quantile e h * quantile e' h := by
-  rw [extendedGroupLaw, integral_map (p.quantile_aemeasurable.prodMk p'.quantile_aemeasurable) (by fun_prop),
+    ∫ z, z.1 * z.2 ∂jointMeasure E e e' = ∫ h in (0 : ℝ)..E, quantile e h * quantile e' h := by
+  rw [jointMeasure, integral_map (p.quantile_aemeasurable.prodMk p'.quantile_aemeasurable) (by fun_prop),
     intervalIntegral.integral_of_le p.total_nonneg2]
 
 theorem integral_quantile_mul_add_of_min_add (hProfileE : IsTailProfile E e) (pe' : IsTailProfile E e') (pf :
@@ -112,13 +112,13 @@ theorem integral_quantile_mul_add_of_min_add (hProfileE : IsTailProfile E e) (pe
         min (e s) (e' t) + min (f s) (f' t)) :
     ∫ h in (0 : ℝ)..G, quantile g h * quantile g' h =
       (∫ h in (0 : ℝ)..E, quantile e h * quantile e' h) + ∫ h in (0 : ℝ)..F, quantile f h * quantile f' h := by
-  have sum : extendedGroupLaw G g g' = extendedGroupLaw E e e' + extendedGroupLaw F f f' :=
+  have sum : jointMeasure G g g' = jointMeasure E e e' + jointMeasure F f f' :=
       Filtration2.measure_ext_Ici_prod_Ici fun s t => by
     rw [measureReal_add_apply, hProfileG.joint_measure_upper_rectangle hProfileGPrime,
         hProfileE.joint_measure_upper_rectangle pe', pf.joint_measure_upper_rectangle pf', h]
   rw [← hProfileG.integral_law_eq_integral_comp hProfileGPrime, ← hProfileE.integral_law_eq_integral_comp pe',
       ← pf.integral_law_eq_integral_comp pf', sum,
-    integral_add_measure (hProfileE.integrable_law_iff pe') (pf.integrable_law_iff pf')]
+    integral_add_measure (hProfileE.integrable_mul_jointMeasure pe') (pf.integrable_mul_jointMeasure pf')]
 
 theorem integral_quantile_sq_add (hProfileE : IsTailProfile E e) (pf : IsTailProfile F f) (hProfileG :
     IsTailProfile G g) (h : ∀ t, g t = e t + f t) :
@@ -141,8 +141,8 @@ theorem profile_of_integral_quantile_sq_zero (p : IsTailProfile E e) (h : ∫ h 
     linarith
   refine ⟨fun t ht => le_antisymm (null 0 _ le_rfl (p.le t) fun r hr => ?_) (p.nonneg2 t), fun t ht => ?_⟩
   · exact (ht.trans_le ((p.le_quantile_iff ⟨hr.1, hr.2.trans (p.le t)⟩ t).2 hr.2)).ne'
-  · obtain ⟨ε, hε, controlled_approx_of_same_point⟩ := p.left t
-    rw [← controlled_approx_of_same_point (t - ε / 2) ⟨by linarith, by linarith⟩]
+  · obtain ⟨ε, hε, hLeftConst⟩ := p.left t
+    rw [← hLeftConst (t - ε / 2) ⟨by linarith, by linarith⟩]
     refine le_antisymm (p.le _) (null _ _ (p.nonneg2 _) le_rfl fun r hr zero => hr.1.not_ge ?_)
     exact (p.le_quantile_iff ⟨(p.nonneg2 _).trans_lt hr.1, hr.2⟩ _).1 (by rw [zero]; linarith)
 

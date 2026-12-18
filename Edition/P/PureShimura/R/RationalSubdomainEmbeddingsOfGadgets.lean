@@ -13,14 +13,14 @@ namespace PureShimura2.LT.A
 open Matrix PureShimura2.L PureShimura2.Lie Complex
 open PureShimura2.LieFrameReduction (IsRootOfBoundedPoly weights5 IsIntegralMatrix2 degree4 blockProjectionMatrix totalVariationDistance HasLocalProductExpansion fiberTranslationCentralizer IsAdmissibleConjugator logT TrivialAnticommutant firstCoordsSubmodule)
 open PureShimura2.W (reindexRat realSquareMatrix boundedIntegralGeneratorData)
-open PureShimura2.hPowDiv2 (hMem8)
-open PureShimuraBounds2 (ContainsSpecialLinear2 ReducedFourVertexData flagWeightsSatisfy)
-open PureShimuraBounds2.LatticeExpressionJoinBound (IsIrreducibleClosed BoundedRepresentation GaloisAnnihilatorHeightBound frameCoordinateAndSubspaceBounds BoundedSubdatumBasis BoundedSubdatumReduction DominatesIterates height_bound_map height_bound_sum_mul height_bound_sub vector_height_bound_mul_vec b2 large_growth_iterate up bounded_datum_mono bounded_datum_iff_lattice_and_point)
+open PureShimura2.SubdataAndModularForms (hMem8)
+open PureShimuraBounds2 (ScaleAtLeast65536 ReducedFourVertexData flagWeightsSatisfy)
+open PureShimuraBounds2.LatticeExpressionJoinBound (IsIrreducibleClosed BoundedRepresentation BoundedLinearSystemSolutions frameCoordinateAndSubspaceBounds BoundedSubdatumBasis BoundedSubdatumReduction DominatesIterates height_bound_map height_bound_sum_mul height_bound_sub vector_height_bound_mul_vec b2 large_growth_iterate up bounded_datum_mono bounded_datum_iff_lattice_and_point)
 
 section
 variable {n r : ℕ} {L : LieLattice2 n} {E : IntermediateField ℚ ℂ} {A : Matrix (Fin r) (Fin r) ℤ}
 theorem IsSplitGadget.toNormedData {e f : Fin r → Vec2 n ℂ} {c : Fin r → ℂ} (t : IsSplitGadget L E A e f c) (cm : IsSpecialPoint E) (isActiveSlot : eligible A ∧ 0 < r) (F : GaloisCompatibility L E e f)
-    {J : Vec2 n ℝ} {μ : IsIntegralAutomorph → Fin r → ℤ} (h : ∀ σ i, B L (permutationTags J) (S σ (e i)) = (I * μ σ i) • S σ (e i)) {U : ShiftedBaseIndex n}
+    {J : Vec2 n ℝ} {μ : IsIntegralAutomorph → Fin r → ℤ} (h : ∀ σ i, B L (permutationTags J) (S σ (e i)) = (I * μ σ i) • S σ (e i)) {U : RationalSubspace n}
     (s : Lie.Sub L (degreeBlock U)) (m : ∀ σ i, S σ (e i) ∈ degreeBlock U) (g : ∀ W, (∀ σ, ∀ x ∈ generatedLieSubmodule L e f, S σ x ∈ W) → degreeBlock U ≤ W) :
     ∃ P : RationalSlTwoFrame L J E A U, P.IsGaloisCompatible2 ∧ P.μ = μ ∧ P.e = e ∧ P.f = f := by
   refine ⟨⟨e, f, c, μ, isActiveSlot, fun i => ⟨t.e0 i, fun k => ⟨t.hMemSmul i k, t.hMem54 i k⟩, t.isFormula_set_eq i⟩, fun i j =>
@@ -40,7 +40,7 @@ end
 variable {D : Datum2} {J : Vec2 D.n ℝ} {E : IntermediateField ℚ ℂ} {ι : Type} [Fintype ι] [DecidableEq ι] {h : ι → ℂ} {ν : IsIntegralAutomorph → ι → ℤ}
   {𝔪 subspace3 : Submodule ℂ (weights5 ι)} {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 ι} {Φ G : ℕ → ℕ} {N : ℕ}
 section
-variable (R : IsRootOfBoundedPoly D J E h ν 𝔪 ρ) (ln : GaloisAnnihilatorHeightBound Φ) (b₀ : ContainsSpecialLinear2 N) (c₀ : D.n ≤ N) (s₀ : ∀ k, PureShimuraBounds2.LatticeExpressionJoinBound.Condition N (ρ (Pi.single k 1)))
+variable (R : IsRootOfBoundedPoly D J E h ν 𝔪 ρ) (ln : BoundedLinearSystemSolutions Φ) (b₀ : ScaleAtLeast65536 N) (c₀ : D.n ≤ N) (s₀ : ∀ k, PureShimuraBounds2.LatticeExpressionJoinBound.Condition N (ρ (Pi.single k 1)))
 include R ln b₀ c₀ s₀
 theorem irreducible_closed_of_block {x : Vec2 D.n ℂ} (a : x ∈ HasCompatibleGaloisLift E ρ) (v : PureShimuraBounds2.LatticeExpressionJoinBound.Condition N (ρ x)) : IsIrreducibleClosed (Φ N) x := by
   let M : Matrix ({σ : IsIntegralAutomorph // σ = .refl ℂ ∨ ¬ Place2 E σ (.refl ℂ)} × ι × ι) (Fin D.n) ℂ :=
@@ -62,7 +62,7 @@ theorem irreducible_closed_of_block {x : Vec2 D.n ℂ} (a : x ∈ HasCompatibleG
   have k : ∀ σ : IsIntegralAutomorph, σ = .refl ℂ ∨ ¬ Place2 E σ (.refl ℂ) → ρ (S σ y) = ρ (S σ x) := fun σ p => Matrix.ext fun i j =>
     σ.symm.injective ((e y (⟨σ, p⟩, i, j)).symm.trans ((congrFun u _).trans (e x _)))
   exact injOn_galoisKernelMeet R (mem_galoisKernelMeet_iff.2 fun σ => (em _).imp_right fun p => (k σ (.inr p)).trans ((mem_galoisKernelMeet_iff.1 a σ).resolve_left p)) a (k _ (.inl rfl)) ▸ t
-theorem exists_bounded_split_gadget (a2 : Siegel2.F.GaloisTransitivity) (le : subspace3 ≤ 𝔪) {N₀ : ℕ} (hLevel24 : BoundedRepresentation N₀ E h ν subspace3) (l : N₀ ≤ N) : ∃ (V : ShiftedBaseIndex D.n) (r : ℕ) (A : Matrix (Fin r) (Fin r) ℤ) (P : RationalSlTwoFrame D.L J E A V), P.IsGaloisCompatible2 ∧ Aᵀ = A ∧ 2 ≤ r ∧
+theorem exists_bounded_split_gadget (a2 : Siegel2.F.GaloisTransitivity) (le : subspace3 ≤ 𝔪) {N₀ : ℕ} (hLevel24 : BoundedRepresentation N₀ E h ν subspace3) (l : N₀ ≤ N) : ∃ (V : RationalSubspace D.n) (r : ℕ) (A : Matrix (Fin r) (Fin r) ℤ) (P : RationalSlTwoFrame D.L J E A V), P.IsGaloisCompatible2 ∧ Aᵀ = A ∧ 2 ≤ r ∧
     (∃ σ, P.μ σ ≠ 0) ∧ (∀ v, v ∈ degreeBlock V ↔ ∀ σ, ρ (S σ v) ∈ subspace3) ∧ (∀ x ∈ HasCompatibleGaloisLift E ρ, ρ x ∈ subspace3 → x ∈ degreeBlock V) ∧
       ∀ i, IsIrreducibleClosed (Φ N) (P.e i) ∧ IsIrreducibleClosed (Φ N) (P.f i) := by
   have cm := R.mem.2.1
@@ -111,11 +111,11 @@ theorem exists_bounded_split_gadget (a2 : Siegel2.F.GaloisTransitivity) (le : su
     ⟨irreducible_closed_of_block R ln b₀ c₀ s₀ (x1 i) (scaled_C_zero_add_beta_le_C_zero_aux i ▸ (hRegular i).mono l), irreducible_closed_of_block R ln b₀ c₀ s₀ (theta_mem_projective_cone i) (y2 i ▸ fun p q => (hRegular i).mono l q p)⟩⟩
 end
 
-def IsRelated (J : Vec2 D.n ℝ) (V : ShiftedBaseIndex D.n) (H : Datum2) (α : Matrix (Fin D.n) (Fin H.n) ℚ) : Prop := ad D.L ℝ (J - realMatrix α *ᵥ H.y₀) * realMatrix α = 0 ∧
+def IsRelated (J : Vec2 D.n ℝ) (V : RationalSubspace D.n) (H : Datum2) (α : Matrix (Fin D.n) (Fin H.n) ℚ) : Prop := ad D.L ℝ (J - realMatrix α *ᵥ H.y₀) * realMatrix α = 0 ∧
   Function.Injective (hMem8 α).mulVec ∧ (∀ x y, hMem8 α *ᵥ B H.L x y = B D.L (hMem8 α *ᵥ x) (hMem8 α *ᵥ y)) ∧
     (∀ y, hMem8 α *ᵥ B H.L (permutationTags H.y₀) y = B D.L (permutationTags J) (hMem8 α *ᵥ y)) ∧ ∀ v, v ∈ degreeBlock V ↔ ∃ x, hMem8 α *ᵥ x = v
 section
-variable {V : ShiftedBaseIndex D.n} {H H' : Datum2} {α : Matrix (Fin D.n) (Fin H.n) ℚ}
+variable {V : RationalSubspace D.n} {H H' : Datum2} {α : Matrix (Fin D.n) (Fin H.n) ℚ}
 theorem integral_cast_maps_eq {n m : ℕ} (φ : Matrix (Fin n) (Fin m) ℤ) : intToComplex φ = hMem8 (φ.map Int.cast) ∧ graphPoint φ = realMatrix (φ.map Int.cast) :=
   ⟨Matrix.ext fun _ _ => (Rat.cast_intCast _).symm, Matrix.ext fun _ _ => (Rat.cast_intCast _).symm⟩
 theorem exists_related {r A} (hIndexJ : J ∈ periodPoints2 D.L) (P : RationalSlTwoFrame D.L J E (r := r) A V) : ∃ H α, IsRelated J V H α := by
@@ -125,11 +125,11 @@ theorem exists_related {r A} (hIndexJ : J ∈ periodPoints2 D.L) (P : RationalSl
   exact ⟨⟨m, L', J', h'⟩, _, z, k⟩
 theorem growthRate (inj : Function.Injective (hMem8 α).mulVec) : α.rank = H.n :=
   (LinearMap.finrank_range_of_inj (f := α.mulVecLin) fun x y e => ratCast_matrix_injective (inj ((ratCast_mulVec_comm α x).symm.trans
-    ((congrArg criterion_of_coordinate_denominators e).trans (ratCast_mulVec_comm α y))))).trans (Module.finrank_fin_fun ℚ)
+    ((congrArg ratVecToComplex e).trans (ratCast_mulVec_comm α y))))).trans (Module.finrank_fin_fun ℚ)
 theorem ad_intertwine (hm : ∀ x y, hMem8 α *ᵥ B H.L x y = B D.L (hMem8 α *ᵥ x) (hMem8 α *ᵥ y)) (x) : α * ad H.L ℚ x = ad D.L ℚ (α *ᵥ x) * α :=
   ext_iff_mulVec.2 fun y => ratCast_matrix_injective (by simp only [← mulVec_mulVec, rat_cast_ad_mulVec, ratCast_mulVec_comm α, hm])
 theorem IsRelated.range_mulVecLin_eq (e : IsRelated J V H α) : LinearMap.range α.mulVecLin = V := by
-  refine Submodule.ext fun x => ⟨fun ⟨y, a⟩ => cast_mem_realSpan_iff.1 (ofReal_mem_rationalSpan_iff.1 ((e.2.2.2.2 _).2 ⟨criterion_of_coordinate_denominators y, (ratCast_mulVec_comm α y).symm.trans (congrArg criterion_of_coordinate_denominators a)⟩)),
+  refine Submodule.ext fun x => ⟨fun ⟨y, a⟩ => cast_mem_realSpan_iff.1 (ofReal_mem_rationalSpan_iff.1 ((e.2.2.2.2 _).2 ⟨ratVecToComplex y, (ratCast_mulVec_comm α y).symm.trans (congrArg ratVecToComplex a)⟩)),
     fun a => cast_mem_realSpan_iff.1 (ofReal_mem_rationalSpan_iff.1 ?_)⟩
   obtain ⟨w, b⟩ := (e.2.2.2.2 _).1 (ofReal_mem_rationalSpan_iff.2 (cast_mem_realSpan a))
   rw [← b]
@@ -150,7 +150,7 @@ theorem IsRelated.sigma_equivariant (e : IsRelated J V H α) {β : Matrix (Fin H
   · rw [← o x, ← o y, ← v, mm, mm, inj ((mm _ _ _).symm.trans (k.trans (mm _ _ _)))]
 end
 
-theorem hbStep (a2 : Siegel2.F.GaloisTransitivity) (hG : DominatesIterates Φ G) (ln : GaloisAnnihilatorHeightBound Φ) (pj : frameCoordinateAndSubspaceBounds Φ) (unitaryLieAlgebra : BoundedSubdatumBasis Φ) : BoundedSubdatumReduction G := by
+theorem hbStep (a2 : Siegel2.F.GaloisTransitivity) (hG : DominatesIterates Φ G) (ln : BoundedLinearSystemSolutions Φ) (pj : frameCoordinateAndSubspaceBounds Φ) (unitaryLieAlgebra : BoundedSubdatumBasis Φ) : BoundedSubdatumReduction G := by
   intro D J E ι _ _ h ν 𝔪 ρ R N subspace3 U t ⟨s1, s2, hIterates, hMidStep, hDoubleAck⟩ l hLevel24 a i j hIdx
   have g := hG.1
   have b₀ := s1.1
@@ -182,7 +182,7 @@ theorem hbStep (a2 : Siegel2.F.GaloisTransitivity) (hG : DominatesIterates Φ G)
   obtain ⟨V', r, A, P', p1, p2, hPropV, ⟨σ₀, hSigmaSpec⟩, hRestProp, -, hFinal⟩ :=
     exists_bounded_split_gadget R' ln (large_growth_iterate g b₀ 4) (t1.2.1.1.trans (up g N 3 4)) hSingleProp a2 le_rfl hLevel24 (up g N 0 4)
   obtain rfl : V' = ⊤ := eq_top_iff.2 fun x _ => cast_mem_realSpan_iff.1 (ofReal_mem_rationalSpan_iff.1 ((hRestProp _).2 fun σ => R'.ran _))
-  obtain ⟨q, q0, hq⟩ := ratio_const_of_sq_eq P' (φ := φ) (hLeft ▸ inj) (hLeft ▸ hm)
+  obtain ⟨q, q0, hq⟩ := exists_pos_rat_smul_killing P' (φ := φ) (hLeft ▸ inj) (hLeft ▸ hm)
   rw [hRight] at hq
   have im := complex_dimension_sl_two hIndexJ H.mem (Φ := realMatrix α) (fun x y e => ofReal_injective2 (inj ((realCast_reindex_mulVec α x).symm.trans ((congrArg permutationTags e).trans (realCast_reindex_mulVec α y)))))
     (Top.U.IsAdjointIntertwiner.splitting_map ℝ (ad_intertwine hm)) z (Rat.cast_pos.2 q0) (hq.trans (Rat.cast_smul_eq_qsmul ℝ _ _).symm) (V := project2 V) fun x =>
@@ -217,7 +217,7 @@ theorem hbStep (a2 : Siegel2.F.GaloisTransitivity) (hG : DominatesIterates Φ G)
     obtain ⟨f, c, d, e⟩ := exists_real_scalar_of_bounded R b
     obtain ⟨v, hvSpec⟩ := exists_rat_vector_rep_ne_zero R'
     refine (exists_integral_realizing R' a2 c d).imp fun ω' g => ⟨g.1, fun q u => nb q (ext_iff_mulVec.2 fun w => ratCast_matrix_injective (eq_of_galois_images_eq R fun σ => ?_))⟩
-    have := g.2 (criterion_of_coordinate_denominators v)
+    have := g.2 (ratVecToComplex v)
     rw [u, qs, map_smul] at this
     rw [ratCast_mulVec_comm, ratCast_mulVec_comm, galoisMap_ratMatrix_mulVec, galoisMap_ratMatrix_mulVec, e, qs, map_smul, smul_left_injective ℂ hvSpec this]
 

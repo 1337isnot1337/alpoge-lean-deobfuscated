@@ -8,13 +8,13 @@ import P.Periods.E.EncodedThetaValueTableRelations
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix AbelianVarietyGalois diagonalEqualizer.K
+open Transcendence.K Transcendence.K.PiIExponential Matrix AbelianVarietyGalois diagonalEqualizer.K
 
 theorem exists_computable_theta_table : ∃ D T : ℕ → ℕ, Computable D ∧ Computable T ∧ ∀ (g N M : ℕ) (W : ℕ → ℕ → AlgNumbers) (y : ℕ → AlgNumbers)
     (ζ : AlgNumbers) (e : AlgNumbers →+* ℂ), M ≠ 0 → 8 ∣ N → N ∣ M → e ζ = ex (1 / M ^ 2) →
     (∀ j < M ^ g * M ^ g, y j = W (encodeTorsionDigits (N * M) g (firstTorsionDigit M g j) (secondTorsionDigit M g j)) 0) →
     ((∃ (Ω : _) (κ : ℂ), CellAssignment Ω ∧ κ ≠ 0 ∧ ∀ (l : LayeredIndex (Fin g) (N * M)) (b : LayeredIndex (Fin g) N),
-        trivialAbelianVariety N Ω (torsion_of_smooth_case M (up l)) b = κ * e (W (torsionPairIndex l) (torsionPairIndex b))) ↔
+        trivialAbelianVariety N Ω (scaledShiftPoint M (up l)) b = κ * e (W (torsionPairIndex l) (torsionPairIndex b))) ↔
       ((HoldsOnEveryCoset fun b => y (clampIndex g M b) ≠ 0) ∧ SatisfiesThetaRelations ζ (D (g + M)) (T (g + M)) fun b => y (clampIndex g M b)) ∧
         ∀ L < (N * M) ^ g * (N * M) ^ g, ∀ B < N ^ g * N ^ g, ThetaTableEntryRelation g N M ζ W L B) := by
   obtain ⟨D, hD, null⟩ := exists_computable_relation_degree
@@ -38,7 +38,7 @@ theorem exists_computable_theta_table : ∃ D T : ℕ → ℕ, Computable D ∧ 
       rw [theta_const_eq_translate h, translateWitt, show point2 (0 : LayeredIndex (Fin g) N) = 0 by ext <;> simp [point2], ← encode_digits_eq_torsion_pair_index (s := N * M)
         (fun i => (r.1 i).castLE le, fun i => (r.2 i).castLE le) (torsion_pair_index_digits r),
         ← encode_digits_eq_torsion_pair_index (f := 0) (f' := 0) 0 (by simp)] at this
-      refine (congrArg (thetaChar Ω) (torsionPoint_eq_inv_smul r)).trans (.trans (b := thetaChar Ω (torsion_of_smooth_case M (up (m := N * M)
+      refine (congrArg (thetaChar Ω) (torsionPoint_eq_inv_smul r)).trans (.trans (b := thetaChar Ω (scaledShiftPoint M (up (m := N * M)
         (fun i => (r.1 i).castLE le, fun i => (r.2 i).castLE le)))) rfl ?_)
       simpa [sym, encodeTorsionDigits, ex] using this
     have v (r : LayeredIndex (Fin g) M) : thetaChar Ω (Torsion5.withTensor (Torsion5.hpq2 r)) = κ * e (y (clampIndex g M r)) := by
@@ -63,7 +63,7 @@ theorem exists_computable_theta_table : ∃ D T : ℕ → ℕ, Computable D ∧ 
 
 theorem IsThetaValueTable2.exists_period_matrix_of_lattice {ζ : AlgNumbers} {g N M : ℕ} {w : LayeredIndex (Fin g) (N * M) → LayeredIndex (Fin g) N → AlgNumbers}
     (h : IsThetaValueTable2 ζ (M := M) w) (M₀ : M ≠ 0) (hNormOne10 : 8 ∣ N) (hM : N ∣ M) {e : AlgNumbers →+* ℂ} (he : e ζ = ex (1 / M ^ 2)) :
-    ∃ (Ω : _) (κ : ℂ), CellAssignment Ω ∧ κ ≠ 0 ∧ ∀ l b, trivialAbelianVariety N Ω (torsion_of_smooth_case M (up l)) b = κ * e (w l b) := by
+    ∃ (Ω : _) (κ : ℂ), CellAssignment Ω ∧ κ ≠ 0 ∧ ∀ l b, trivialAbelianVariety N Ω (scaledShiftPoint M (up l)) b = κ * e (w l b) := by
   obtain ⟨D, T, -, -, key⟩ := exists_computable_theta_table
   obtain ⟨e', Ω, κ, hSpec, k⟩ := h
   have inj (s : ℕ) : Function.Injective (torsionPairIndex : LayeredIndex (Fin g) s → ℕ) :=

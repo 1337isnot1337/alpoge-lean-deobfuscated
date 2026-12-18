@@ -1,7 +1,7 @@
 /- Reading edition
-Transfers the conclusion for sums of N-th powers with N ≥ 7 from complex function fields
-of genus at most one to arbitrary characteristic zero fields via subfield descent and
-double cover evaluation.
+Assumes a classification of low-genus models, the quadratic genus formula and a lift
+to the double cover. For function fields of genus at most one, transfers the octic
+conclusion for N ≥ 7 from ℂ to algebraically closed base fields of characteristic zero.
 -/
 
 import P.Arithmetic.E.ExceptionalQuadrupleFiniteness
@@ -150,11 +150,11 @@ theorem ev_map_eq_ev_comp {baseField17 k K : Type} [Field baseField17] [Field k]
   · simp
   · simp
 
-theorem quartic_form_map2 {R S : Type} [CommRing R] [CommRing S] (g : R →+* S) (u : Fin 4 → R) :
+theorem octic_form_map {R S : Type} [CommRing R] [CommRing S] (g : R →+* S) (u : Fin 4 → R) :
     planeOcticForm (fun i => g (u i)) = g (planeOcticForm u) := by
   simp only [planeOcticForm, octicAuxiliaryPolynomial, map_sub, map_add, map_mul, map_pow, map_ofNat]
 
-theorem quartic_form_mul {R : Type} [CommRing R] (c : R) (u : Fin 4 → R) :
+theorem octic_form_mul {R : Type} [CommRing R] (c : R) (u : Fin 4 → R) :
     planeOcticForm (fun i => c * u i) = c ^ 8 * planeOcticForm u := by
   simp only [planeOcticForm, octicAuxiliaryPolynomial]
   ring
@@ -189,7 +189,7 @@ theorem scale_transfer_props {k L : Type} [Field k] [Field L] [Algebra k L] (N :
         fun i => lam ^ N * ((fun i => b i ^ N) ∘ swapOneSucc j) i := by
       ext i
       simp [hp]
-    rw [this, quartic_form_mul, h, mul_zero]
+    rw [this, octic_form_mul, h, mul_zero]
 
 theorem transfer {baseField17 k L L' R : Type} [Field baseField17] [Field k] [Field L] [Algebra k L] [Field L']
     [Algebra ℂ L'] [CommRing R] [Algebra baseField17 R] (φ : R →+* L) (ψ : R →+* L') (σ : baseField17 →+* k)
@@ -230,7 +230,7 @@ theorem transfer {baseField17 k L L' R : Type} [Field baseField17] [Field k] [Fi
   have key : ∀ {S : Type} [CommRing S] (g : R →+* S), planeOcticForm ((fun i => g (α i) ^ N) ∘ swapOneSucc j) =
       g (planeOcticForm ((fun i => α i ^ N) ∘ swapOneSucc j)) := by
     intro S _ g
-    rw [← quartic_form_map2]
+    rw [← octic_form_map]
     congr 1
     ext i
     simp
@@ -272,12 +272,12 @@ theorem ratio_scalar_descends {baseField17 L' : Type} [Field baseField17] [Field
   · exact scalar_descends e A1 A2 c hA (sub_eq_zero.1 this.1)
 
 theorem exists_complex_cover {baseField17 : Type} [Field baseField17] (e : baseField17 →+* ℂ) (cubicPoly : baseField17[X]) (hsq : Squarefree (cubicPoly.map e))
-    (hDegThree2 : (cubicPoly.map e).natDegree = 3) (hNullstellensatz11 : QuadraticModelGenusFormula) (hPeriod14 : CurveFunctionFieldLift) :
+    (hDegThree2 : (cubicPoly.map e).natDegree = 3) (hGenusFormula : QuadraticModelGenusFormula) (hCoverLift : CurveFunctionFieldLift) :
     ∃ (L' : Type) (_ : Field L') (_ : Algebra ℂ L') (t' y' : L'), IsCurveFunctionField ℂ L' ∧
       genus2 ℂ L' ≤ 1 ∧ PadicCubicGrowth.QuadraticPolynomialModel (cubicPoly.map e) t' y' := by
-  obtain ⟨L', _, _, t', y', hC, hD⟩ := hPeriod14 ℂ (cubicPoly.map e) hsq (by omega)
+  obtain ⟨L', _, _, t', y', hC, hD⟩ := hCoverLift ℂ (cubicPoly.map e) hsq (by omega)
   refine ⟨L', _, _, t', y', hC, ?_, hD⟩
-  rw [hNullstellensatz11 ℂ L' (cubicPoly.map e) t' y' hsq (by omega) hD, hDegThree2]
+  rw [hGenusFormula ℂ L' (cubicPoly.map e) t' y' hsq (by omega) hD, hDegThree2]
 
 theorem adjoin_eq_ev {k L : Type} [Field k] [Field L] [Algebra k L] (t y : L) (z : L)
     (hz : z ∈ Algebra.adjoin k {t, y}) : ∃ G : k[X][X], z = ev (algebraMap k L) t y G := by
@@ -347,7 +347,7 @@ theorem trivial_of_elliptic_cover (hNullstellensatz11 : QuadraticModelGenusFormu
   set baseField17 := Subfield.closure S
   obtain ⟨e⟩ := countable_subfield_embeds_complex S hS
   have hmem : ∀ x ∈ S, x ∈ baseField17 := fun x hx => Subfield.subset_closure hx
-  choose gens10 hGNonneg using fun i =>
+  choose gens10 hMapToG using fun i =>
     bipoly_descends_subfield baseField17 (G i) fun n m => hmem _ (Set.mem_union_left _ ⟨(i, n, m), rfl⟩)
   obtain ⟨cubicPoly, hSpec⟩ := poly_descends_subfield baseField17 f fun n => hmem _ (Set.mem_union_right _ ⟨n, rfl⟩)
   have hsep : cubicPoly.Separable := (separable_map baseField17.subtype).1
@@ -359,7 +359,7 @@ theorem trivial_of_elliptic_cover (hNullstellensatz11 : QuadraticModelGenusFormu
   have hGeneric := isGeneric_of_cover hD baseField17.subtype cubicPoly hSpec
   have hGenericAux3 := isGeneric_of_cover hD' e cubicPoly rfl
   have hb : ∀ i, a i = lam * ev ((algebraMap k L).comp baseField17.subtype) t y (gens10 i) := fun i => by
-    rw [hG i, ← hGNonneg i, ev_map_eq_ev_comp]
+    rw [hG i, ← hMapToG i, ev_map_eq_ev_comp]
   obtain ⟨s1, s2, hTransfer69⟩ := scale_transfer_props (k := k) N a _ lam hl hb
   refine hTransfer69 (transfer (ev ((algebraMap k L).comp baseField17.subtype) t y)
     (ev ((algebraMap ℂ L').comp e) t' y') baseField17.subtype e ?_ ?_ (target_matches hGeneric hGenericAux3) (ratio_scalar_descends e cubicPoly hD')
@@ -435,8 +435,8 @@ theorem trivial_of_rational (hNullstellensatz11 : QuadraticModelGenusFormula) (h
 end genus_le_one_case
 
 theorem genus_le_one_case : LowGenusOcticFromComplexCase := by
-  intro hFirstHyp hNullstellensatz11 hPeriod14 hLowGenus k _ _ _ L _ _ N a hN hNBound hgen hm hp
-  rcases hFirstHyp k L hNBound hgen with ⟨t, ht⟩ | ⟨f, t, y, hsq, hDegThree2, hD⟩
+  intro hFirstHyp hNullstellensatz11 hPeriod14 hLowGenus k _ _ _ L _ _ N a hN hCurveField hgen hm hp
+  rcases hFirstHyp k L hCurveField hgen with ⟨t, ht⟩ | ⟨f, t, y, hsq, hDegThree2, hD⟩
   · exact genus_le_one_case.trivial_of_rational hNullstellensatz11 hPeriod14 hLowGenus N a hN t ht hm hp
   · exact genus_le_one_case.trivial_of_elliptic_cover hNullstellensatz11 hPeriod14 hLowGenus N a hN f t y hsq hDegThree2 hD hm hp
 

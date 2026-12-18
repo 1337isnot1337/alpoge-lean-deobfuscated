@@ -73,8 +73,8 @@ theorem dist_box_saturated_lift_le {Γ Δ : Type} [Fintype Γ] [Fintype Δ] {k :
     (hν : Function.Injective ν) {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt) (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t)
     {R R' : ℕ} {ξ : Fin k → StructuralData w Γ} {y : Fin k → StructuralData w Δ} {o : ℝ} (hξ : ∀ v, HasUniformBoundedApproximation (ξ v) (R / t) o)
     (hy : ∀ v, HasUniformBoundedApproximation (y v) (R' / t) o) {B : SampleDomain → Γ} {X : SampleDomain → Δ} (hBX : Uniform2 (pair2 B X)) :
-    dist ((saturated_of_lift_base hν pt t R ξ).Y B ⊞₂ (saturated_of_lift_base hν pt t R' y).Y X)
-      ((saturated_of_lift_base hν pt t (R + R') fun v =>
+    dist ((averagedStructuralData hν pt t R ξ).Y B ⊞₂ (averagedStructuralData hν pt t R' y).Y X)
+      ((averagedStructuralData hν pt t (R + R') fun v =>
         add (comap2 Prod.fst fst_isBalanced (ξ v)) (comap2 Prod.snd snd_isBalanced (y v))).Y (pair2 B X)) ≤
       4 * o + 44 / t := by
   classical

@@ -1,7 +1,11 @@
 /- Reading edition
-Reindexes sums over a finite set with one element erased and proves finiteness of
-solutions for a unit equation by case analysis on whether the distinguished coefficient
-vanishes.
+Conditional on the two inputs of `UnitSumFinitenessOfHeightBound`, a height
+bound for the equation with one coordinate erased and finiteness of the
+corresponding height bounded solution set, the solution set is finite. It is
+empty if the distinguished coefficient `a j₀` vanishes. Otherwise restriction
+to the erased coordinates injects it into the finite height bounded set for
+the rescaled coefficients, with the explicit bound stated in the proof. Also
+proves the erased sum reindexing `sum_erase_equiv_fin`.
 -/
 
 module
@@ -35,7 +39,7 @@ theorem unit_equation_finite : UnitSumFinitenessOfHeightBound := by
     fun i => Finset.mem_of_mem_erase (e i).2
   refine Set.Finite.of_finite_image (f := f) ((hSecondInput2 K _ C).subset ?_) ?_
   · rintro _ ⟨x, ⟨hx0, -, hxu, hxProps⟩, rfl⟩
-    have hSumEq2 : ∑ j ∈ I.erase j₀, a j * x j = -a j₀ := by
+    have hEraseSumEq : ∑ j ∈ I.erase j₀, a j * x j = -a j₀ := by
       have h := hxProps.2.2.1
       simp only at h
       rw [← Finset.add_sum_erase I _ hj0Mem, hx0, mul_one] at h
@@ -49,7 +53,7 @@ theorem unit_equation_finite : UnitSumFinitenessOfHeightBound := by
       ring
     refine hA K rfl T a' (f x) (fun i => hxu _ (hEmbMem i)) ?_ ?_
     · rw [hSumEq,
-        sum_erase_equiv_fin I j₀ (fun j => a j * x j), hSumEq2, neg_mul_neg, inv_mul_cancel₀ ha]
+        sum_erase_equiv_fin I j₀ (fun j => a j * x j), hEraseSumEq, neg_mul_neg, inv_mul_cancel₀ ha]
     · intro J hJSub h
       let emb : Fin (I.erase j₀).card ↪ Fin r :=
         e.toEmbedding.trans (Function.Embedding.subtype _)
@@ -61,18 +65,18 @@ theorem unit_equation_finite : UnitSumFinitenessOfHeightBound := by
         · intro hj
           obtain ⟨i, -, hi⟩ := Finset.mem_map.1 hj
           exact Finset.ne_of_mem_erase (e i).2 hi
-      have hMinSum := hxProps.2.2.2 _ hMapSsubset (hJSub.map)
-      rw [Finset.sum_map] at hMinSum
+      have hProperSubsumNeZero := hxProps.2.2.2 _ hMapSsubset (hJSub.map)
+      rw [Finset.sum_map] at hProperSubsumNeZero
       rw [hSumEq] at h
-      exact hMinSum ((mul_eq_zero.1 h).resolve_left (by simpa using ha))
+      exact hProperSubsumNeZero ((mul_eq_zero.1 h).resolve_left (by simpa using ha))
   · rintro x ⟨hx0, hx1, -, -⟩ y ⟨hy0, hy1, -, -⟩ hxy
     funext j
-    by_cases hjMem21 : j ∈ I
+    by_cases hjMem : j ∈ I
     · by_cases hj : j = j₀
       · rw [hj, hx0, hy0]
-      · have hm : j ∈ I.erase j₀ := Finset.mem_erase.2 ⟨hj, hjMem21⟩
+      · have hm : j ∈ I.erase j₀ := Finset.mem_erase.2 ⟨hj, hjMem⟩
         have := congrFun hxy (e.symm ⟨j, hm⟩)
         simpa [f] using this
-    · rw [hx1 j hjMem21, hy1 j hjMem21]
+    · rw [hx1 j hjMem, hy1 j hjMem]
 
 end ArithmeticCore.Roth2.Subspace2

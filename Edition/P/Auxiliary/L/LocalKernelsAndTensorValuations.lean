@@ -31,7 +31,7 @@ variable {y' : V' → P} {y : V → P} {K K' : (∀ v, X' v) → (∀ v, X v) �
 theorem Loc.one2 : Loc y' y (fun (_ : ∀ v, X' v) (_ : ∀ v, X v) => (1 : ℚ)) :=
   ⟨∅, fun _ _ _ => 1, fun _ _ _ _ _ _ _ => rfl, fun _ _ => by simp⟩
 
-theorem DependsOnlyOnLabel.compare_of_coordinate_dependence {p : P} (h : DependsOnlyOnLabel y' y p K) : Loc y' y K := by
+theorem DependsOnlyOnLabel.toLoc {p : P} (h : DependsOnlyOnLabel y' y p K) : Loc y' y K := by
   classical
   refine ⟨{p}, fun q => if q = p then K else fun _ _ => 1, fun q a a' b b' ha hb => ?_, fun a b => by simp⟩
   by_cases hq : q = p
@@ -59,7 +59,7 @@ theorem Loc.mul (h : Loc y' y K) (h' : Loc y' y K') : Loc y' y fun a b => K a b 
   · simp only [hk p a a' b b' ha hb, hk' p a a' b b' ha hb]
   · simp only [hK s' hs, hK' s' subset_rfl, prod_mul_distrib]
 
-theorem Loc.abelianProd {ι : Type} (t : Finset ι) {L : ι → (∀ v, X' v) → (∀ v, X v) → ℚ} (h : ∀ i ∈ t, Loc y' y (L i)) :
+theorem Loc.prod {ι : Type} (t : Finset ι) {L : ι → (∀ v, X' v) → (∀ v, X v) → ℚ} (h : ∀ i ∈ t, Loc y' y (L i)) :
     Loc y' y fun a b => ∏ i ∈ t, L i a b := by
   classical
   induction t using Finset.induction_on with
@@ -74,7 +74,7 @@ theorem Loc.congr (h : Loc y' y K) (e : ∀ a b, K' a b = K a b) : Loc y' y K' :
 
 theorem Loc.coordinate_product [Fintype V] {Y : V → Type} (y : V → P) (L : ∀ v, Y v → X v → ℚ) :
     Loc y y fun (a : ∀ v, Y v) (b : ∀ v, X v) => ∏ v, L v (a v) (b v) :=
-  Loc.abelianProd _ fun v _ => DependsOnlyOnLabel.compare_of_coordinate_dependence (p :=
+  Loc.prod _ fun v _ => DependsOnlyOnLabel.toLoc (p :=
       y v) fun a a' b b' ha hb => by simp only [ha v rfl, hb v rfl]
 
 def IsLocalMap (y' : V' → P) (y : V → P) (g : (∀ v, X' v) → ∀ v, X v) : Prop :=
@@ -83,8 +83,8 @@ def IsLocalMap (y' : V' → P) (y : V → P) (g : (∀ v, X' v) → ∀ v, X v) 
 open Classical in
 theorem Loc.subst [Fintype V] {g : (∀ v, X' v) → ∀ v, X v} (hg : IsLocalMap y' y g) :
     Loc y' y fun a b => if b = g a then (1 : ℚ) else 0 := by
-  refine (Loc.abelianProd (univ : Finset V) (L := fun v a b => if b v = g a v then (1 : ℚ) else 0) fun v _ =>
-    DependsOnlyOnLabel.compare_of_coordinate_dependence (p := y v) fun a a' b b' ha hb => by simp only [hb v rfl,
+  refine (Loc.prod (univ : Finset V) (L := fun v a b => if b v = g a v then (1 : ℚ) else 0) fun v _ =>
+    DependsOnlyOnLabel.toLoc (p := y v) fun a a' b b' ha hb => by simp only [hb v rfl,
         hg v a a' ha]).congr fun a b => ?_
   simp only [prod_ite_zero, prod_const_one, mem_univ, forall_const, funext_iff]
 
@@ -135,11 +135,11 @@ theorem sum_masked_assignments {ι : Type} [Fintype ι] [DecidableEq ι] (β : V
   constructor
   · intro h
     refine ⟨fun v => μ (β v) v, funext fun i => funext fun v => ?_⟩
-    by_cases hWitness : β v = i
-    · simp [patchState, hWitness]
-    · simp [patchState, hWitness, h i v hWitness]
-  · rintro ⟨m, rfl⟩ i v hWitness
-    simp [patchState, hWitness]
+    by_cases hEq : β v = i
+    · simp [patchState, hEq]
+    · simp [patchState, hEq, h i v hEq]
+  · rintro ⟨m, rfl⟩ i v hNe
+    simp [patchState, hNe]
 
 theorem Loc.comp {y'' : V'' → P} {y : V → P} {y' : V' → P} {K : (∀ v, X'' v) → (∀ v, X v) → ℚ}
     {K' : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : Loc y'' y K) (h' : Loc y y' K') (x₀ : ∀ v, X v) :
@@ -156,8 +156,8 @@ theorem Loc.comp {y'' : V'' → P} {y : V → P} {y' : V' → P} {K : (∀ v, X'
     simp only [prod_mul_distrib] at this ⊢
     refine Eq.trans (sum_congr rfl fun m _ => ?_) (this.symm.trans (sum_congr rfl fun μ _ => ?_))
     · rw [hK u hu, hK' u subset_rfl, ← prod_coe_sort u, ← prod_coe_sort u]
-      have hm : ∀ (i : u) v, y v = i → m v = patchState β x₀ m i v := fun i v hWitness => by
-        rw [patchState, ite_eq_left (Subtype.ext hWitness)]
+      have hm : ∀ (i : u) v, y v = i → m v = patchState β x₀ m i v := fun i v hLabelEq => by
+        rw [patchState, ite_eq_left (Subtype.ext hLabelEq)]
       congr 1
       · exact prod_congr rfl fun i _ => hk i _ _ _ _ (fun _ _ => rfl) (hm i)
       · exact prod_congr rfl fun i _ => hk' i _ _ _ _ (hm i) fun _ _ => rfl
@@ -185,9 +185,9 @@ theorem Loc.exists_finite_label_factorization [Fintype V'] {y' : V' → P} {y : 
   refine Eq.trans (sum_congr rfl fun m _ => ?_) this.symm
   rw [hK s subset_rfl, ← prod_coe_sort s]
   congr 1
-  · refine prod_congr rfl fun i _ => hk i _ _ _ _ (fun v hWitness => ?_) fun v hWitness => ?_
-    · rw [show α v = i from Subtype.ext hWitness]
-    · rw [patchState, ite_eq_left (Subtype.ext hWitness)]
+  · refine prod_congr rfl fun i _ => hk i _ _ _ _ (fun v hLabelEq => ?_) fun v hLabelEq => ?_
+    · rw [show α v = i from Subtype.ext hLabelEq]
+    · rw [patchState, ite_eq_left (Subtype.ext hLabelEq)]
   · simp [push, patchState]
 
 theorem val_applyKernel_le [Fintype V'] [DecidableEq V'] [∀ v, Fintype (X' v)] (F : TensorValuation P) {y' : V' → P} {y : V → P}
@@ -199,6 +199,6 @@ theorem val_applyKernel_le [Fintype V'] [DecidableEq V'] [∀ v, Fintype (X' v)]
   obtain ⟨x₀, -⟩ := Function.ne_iff.1 h0
   obtain ⟨s, α, β, L, rfl, rfl, H⟩ := h.exists_finite_label_factorization x₀
   rw [← F.push', ← F.push']
-  exact F.upper_companion ⟨L, H T⟩ _
+  exact F.val_le_of_ratRestricts ⟨L, H T⟩ _
 
 end AuxiliaryTheory.PlanarValuation.GradedValuationTheory

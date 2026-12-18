@@ -17,7 +17,7 @@ open PureShimura2 K ThetaEval
 open MvPolynomial hiding funext
 variable {r m n b : ℕ}
 
-theorem dist2 {𝒯 : Finset (Finset (Fin r))} {Y : Set (Fin r → ℂ)} {Φ : MvPolynomial (Fin r ⊕ Option (Fin m)) ℂ} (B : ContainsSpecialLinear2 b)
+theorem dist2 {𝒯 : Finset (Finset (Fin r))} {Y : Set (Fin r → ℂ)} {Φ : MvPolynomial (Fin r ⊕ Option (Fin m)) ℂ} (B : ScaleAtLeast65536 b)
     (l : r + m + n ≤ b) (d : coeffBound2 b (· ∈ Y)) (p : productCoeff b Φ) :
     coeffBound2 (A 1 b) fun z : (Fin m → ℂ) × ({p : Fin r // {p} ∈ 𝒯} × (Fin r ⊕ Fin n) → ℂ) => ∃ (c c' : ℂ) (x : Fin r → ℂ), c ≠ 0 ∧ c' ≠ 0 ∧
       x ∈ Y ∧ (∀ w : Fin r ⊕ Option (Fin m) → ℂ, (∀ i, w (.inl i) = x i) → w (.inr none) = ∑ a, w (.inr (some a)) * (c * z.1 a) →
@@ -62,7 +62,7 @@ theorem scaled_pair_bound_of_family_equation (lv : PureShimura2.F.CanonicalHeigh
     ring
   exact i.elim0
 
-theorem two_pow_d_le_D {κ ι : Type} [Fintype κ] [Fintype ι] {Y : Set ((κ → ℂ) × (ι → ℂ))} {a : Fin r × Fin r → MvPolynomial κ ℂ} (B : ContainsSpecialLinear2 b)
+theorem two_pow_d_le_D {κ ι : Type} [Fintype κ] [Fintype ι] {Y : Set ((κ → ℂ) × (ι → ℂ))} {a : Fin r × Fin r → MvPolynomial κ ℂ} (B : ScaleAtLeast65536 b)
     (l : Fintype.card κ + Fintype.card ι + r + n ≤ b) (d : coeffBound2 b (· ∈ Y)) (p : ∀ m, productCoeff b (a m)) :
     coeffBound2 (A 1 b) fun z : (Fin r → ℂ) × (ι → ℂ) => ∃ (c : ℂ) (v : κ → ℂ), c ≠ 0 ∧ (v, z.2) ∈ Y ∧
       ∀ m, eval v (a m) = c * (z.1 m.1 * z.1 m.2 ^ n) := by
@@ -106,7 +106,7 @@ theorem hControl5 (fl : K.boundedPrimitiveElementStatement) (algebraic_height_pr
   refine ⟨ξ, fun z h => a2.ge (IntermediateField.subset_adjoin _ _ (AlgebraicHeight.alg_bound_mono h (AlgebraicHeight.le_ack_iterate2 3 b))), fun n L J r θ Γ ζ h => ?_⟩
   obtain ⟨f, p0, p1, p2⟩ := h.alg
   obtain ⟨𝓔, 𝓧, e1, e2⟩ := h.eqn
-  have exists_int_polynomial_same_zeros := fun G : MvPolynomial (Fin r) ℂ => termModel.exists_int_polynomial_same_zeros (c := (hcLe3 B).affineLineGrading 4) (G := G) algebraic_height_properties a3 (o097893 (hcLe3 B) _ 9) (o097893 (hcLe3 B) _ 9)
+  have exists_int_polynomial_same_zeros := fun G : MvPolynomial (Fin r) ℂ => termModel.exists_int_polynomial_same_zeros (c := (hcLe3 B).affineLineGrading 4) (G := G) algebraic_height_properties a3 (le_affineLineGrading_of_le (hcLe3 B) _ 9) (le_affineLineGrading_of_le (hcLe3 B) _ 9)
   have : ∀ f : MvPolynomial (Option (Fin r)) ℤ, SizeAtMost2 b f → ∃ H : MvPolynomial (Option (Fin r)) ℤ, SizeAtMost2 (A 9 b) H ∧
       ∀ x, aeval (fun o => o.elim ξ x) H = 0 ↔ aeval (fun o => o.elim ζ x) f = 0 := fun f u =>
     let ⟨G, cartanForm_map_one, complement_mul_add⟩ := Q.H.exists_bounded_polynomial_specialization B h.card (Closure3.Coordinates3.bounded_root_of_integer_equation B p0 p1 p2) u

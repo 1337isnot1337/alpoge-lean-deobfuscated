@@ -52,7 +52,7 @@ theorem inj {y y' : Fin q × degreeMonomials N D → K} (h : eval2 (genericFamil
 
 variable {ι : Type} {n s : ℕ} {U : Fin q → Poly2 N (MvPolynomial ι ℚ)} {ψ : Fin s → MvPolynomial ι ℚ} (o : GeometricHypotheses)
 include o
-theorem exists_power_series_correction [Fintype ι] (fb : IntegralLogTensorExpansion) (hProj13 : FramedHeightBoundHolds) (lo : HeightBoundImpliesFiniteness) (bounds_pull : uniformProjectionInFamilies) (hom : ∀ j, (U j).IsHomogeneous D) {E : Type} [Field E]
+theorem not_isGeneralTypeSystem_or_exists_projection_finset [Fintype ι] (fb : IntegralLogTensorExpansion) (hProj13 : FramedHeightBoundHolds) (lo : HeightBoundImpliesFiniteness) (bounds_pull : uniformProjectionInFamilies) (hom : ∀ j, (U j).IsHomogeneous D) {E : Type} [Field E]
     [CharZero E] {y : ι → E} (top : IntermediateField.adjoin ℚ (range y) = ⊤) (ha : ∀ O, Good ψ O y ↔ hasIntegralModel (N - (n + 1)) O (eval2 U y)) :
     (∃ u : MvPolynomial ι ℚ, aeval y u ≠ 0 ∧ ∀ y' : ι → K, IsSpecialization2 y y' → aeval y' u ≠ 0 → ¬ IsGeneralTypeSystem n D (eval2 U y')) ∨ ∃ (p : ℕ) (τ : Fin p → E),
       FiniteSpecializationValues y ψ τ ∧ ∀ (u₀ : MvPolynomial ι ℚ) (w : Fin p → MvPolynomial ι ℚ), (∀ i, aeval y (w i) = aeval y u₀ * τ i) →
@@ -106,7 +106,7 @@ theorem finite_projection_polynomials_of_inputs : GeometricHypotheses → Integr
   obtain ⟨D, q, lb⟩ := lb N n d
   obtain ⟨s, ψ, a, ac, hom, ha⟩ := hUp N (N - (n + 1)) D q
   obtain ⟨c, hc⟩ := of _ _ K s a ψ _ T ac fg (Poly2 (n + 1) K) (fun y => IsGeneralTypeSystem n D (eval2 (genericFamily N D q) y))
-    (fun y χ => IsProjectionPolynomial (hom_isSaturated (gen (eval2 (genericFamily N D q) y))) χ) fun E _ _ y top => IdealCorrection.exists_power_series_correction o fb hProj13 lo bounds_pull hom top ((ha E).2 y).1
+    (fun y χ => IsProjectionPolynomial (hom_isSaturated (gen (eval2 (genericFamily N D q) y))) χ) fun E _ _ y top => IdealCorrection.not_isGeneralTypeSystem_or_exists_projection_finset o fb hProj13 lo bounds_pull hom top ((ha E).2 y).1
   refine ⟨c, fun I hI => ?_⟩
   obtain ⟨l1, hLowerBound⟩ := lb K T I hI
   obtain ⟨h1, h2⟩ := ha K

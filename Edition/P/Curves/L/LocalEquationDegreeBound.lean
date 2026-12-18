@@ -41,7 +41,7 @@ lemma pole_vanishing_mul_of_mem {ψ : M.K} {A : Subalgebra M.O M.K} {a x : M.K} 
   rw [mul_left_comm]
   exact mul_mem (hA ha) (hx P hP hA hψ)
 
-lemma dvd_of_pole_vanishing {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
+lemma dvd_of_pole_vanishing {Γ : ComponentValuation M} {Q : ValuationSubring Γ.L} {A : Subalgebra M.O M.K}
     {ψ t x : M.K} (hA : IsComponentGerm Γ Q A) (ht : GeneratesPoleIdeal ψ A t) (hx : x ∈ A)
     (hWitness : VanishesAtPoles ψ A x) : ∃ a' ∈ A, x = t * a' := by
   refine (ht.2 x hx).1 ?_
@@ -72,7 +72,7 @@ lemma adjoin_inv_eq_adjoin {F K : Type} [Field F] [Field K] [Algebra F K] (ψ : 
   · rw [adjoin_simple_le_iff]
     simpa using inv_mem (mem_adjoin_simple_self F ψ⁻¹)
 
-lemma scale_transfer_props {O F ι : Type} [CommRing O] [IsDomain O] [ValuationRing O] [Field F] [Algebra O F]
+lemma exists_scale_valuationRing_isUnit {O F ι : Type} [CommRing O] [IsDomain O] [ValuationRing O] [Field F] [Algebra O F]
     [IsFractionRing O F] [Fintype ι] (g : ι → F) (hg : ∃ i, g i ≠ 0) :
     ∃ c : F, c ≠ 0 ∧ ∃ d : ι → O, (∀ i, algebraMap O F (d i) = c * g i) ∧ ∃ i, IsUnit (d i) := by
   classical
@@ -97,7 +97,7 @@ lemma scale_transfer_props {O F ι : Type} [CommRing O] [IsDomain O] [ValuationR
   rw [IsFractionRing.injective O F h1]
   exact isUnit_one
 
-lemma coeffs_mem_maximalIdeal_of_vanishesAtPoles (hPl : FieldProperties) (hLift62 : ModelValuationProperties) {Γ : RelativeHeightBounds M} {Q : ValuationSubring Γ.L}
+lemma coeffs_mem_maximalIdeal_of_vanishesAtPoles (hPl : FieldProperties) (hLift62 : ModelValuationProperties) {Γ : ComponentValuation M} {Q : ValuationSubring Γ.L}
     {A : Subalgebra M.O M.K} {ψ : M.K} (hA : IsComponentGerm Γ Q A) (t : Γ.V) (ht : GeneratesPoleIdeal ψ A t.1)
     (π : M.O) (hπ : π ∈ maximalIdeal M.O) :
     ∃ α : Fin (valuationQuotientDimension M.residueField4 Q (Γ.ρ t)) → Γ.V, (∀ j, (α j).1 ∈ A) ∧
@@ -106,18 +106,18 @@ lemma coeffs_mem_maximalIdeal_of_vanishesAtPoles (hPl : FieldProperties) (hLift6
           ∀ j, d j ∈ maximalIdeal M.O := by
   classical
   obtain ⟨-, -, -, hW⟩ := hPl M.residueField4 Γ.L (hLift62 M Γ).2.1
-  have hball : ∀ σ f, f ∈ forall_mem_countable M.residueField4 Q σ ↔ Q.valuation f ≤ Q.valuation σ :=
+  have hball : ∀ σ f, f ∈ valuationBallSubmodule M.residueField4 Q σ ↔ Q.valuation f ≤ Q.valuation σ :=
     fun σ => ((hW Q hA.base).2 σ).1
-  obtain ⟨v, hWitness⟩ : ∃ v : Fin (valuationQuotientDimension M.residueField4 Q (Γ.ρ t)) → Quot (forall_mem_countable M.residueField4 Q 1) (forall_mem_countable M.residueField4 Q (Γ.ρ t)),
+  obtain ⟨v, hWitness⟩ : ∃ v : Fin (valuationQuotientDimension M.residueField4 Q (Γ.ρ t)) → Quot (valuationBallSubmodule M.residueField4 Q 1) (valuationBallSubmodule M.residueField4 Q (Γ.ρ t)),
       LinearIndependent M.residueField4 v := by
-    by_cases hfin : FiniteDimensional M.residueField4 (Quot (forall_mem_countable M.residueField4 Q 1) (forall_mem_countable M.residueField4 Q (Γ.ρ t)))
+    by_cases hfin : FiniteDimensional M.residueField4 (Quot (valuationBallSubmodule M.residueField4 Q 1) (valuationBallSubmodule M.residueField4 Q (Γ.ρ t)))
     · exact ⟨_, (Module.finBasis M.residueField4 _).linearIndependent⟩
     · have h0 : valuationQuotientDimension M.residueField4 Q (Γ.ρ t) = 0 := Module.finrank_of_not_finite hfin
       have : IsEmpty (Fin (valuationQuotientDimension M.residueField4 Q (Γ.ρ t))) := by
         rw [h0]
         infer_instance
       exact ⟨fun j => (IsEmpty.false j).elim, linearIndependent_empty_type⟩
-  have hlift : ∀ j, ∃ a : Γ.V, a.1 ∈ A ∧ ∃ h : Γ.ρ a ∈ forall_mem_countable M.residueField4 Q 1,
+  have hlift : ∀ j, ∃ a : Γ.V, a.1 ∈ A ∧ ∃ h : Γ.ρ a ∈ valuationBallSubmodule M.residueField4 Q 1,
       Submodule.Quotient.mk ⟨Γ.ρ a, h⟩ = v j := by
     intro j
     obtain ⟨⟨f, hf⟩, hfv⟩ := Submodule.Quotient.mk_surjective _ (v j)
@@ -147,18 +147,18 @@ lemma coeffs_mem_maximalIdeal_of_vanishesAtPoles (hPl : FieldProperties) (hLift6
       rw [← hA.image]
       exact ⟨_, haMem2, rfl⟩
     exact this
-  have hmem : ∑ j, residue M.O (d j) • Γ.ρ (α j) ∈ forall_mem_countable M.residueField4 Q (Γ.ρ t) := by
+  have hmem : ∑ j, residue M.O (d j) • Γ.ρ (α j) ∈ valuationBallSubmodule M.residueField4 Q (Γ.ρ t) := by
     rw [hball]
     simp only [Algebra.smul_def]
     rw [hx2, map_mul]
     exact mul_le_of_le_one_right' ((Q.valuation_le_one_iff _).2 hRhoMem10)
   have hResSum : ∑ j, residue M.O (d j) • v j = 0 := by
-    have h1 : ∑ j, residue M.O (d j) • v j = (((forall_mem_countable M.residueField4 Q (Γ.ρ t)).submoduleOf
-        (forall_mem_countable M.residueField4 Q 1)).mkQ (∑ j, residue M.O (d j) • (⟨Γ.ρ (α j), hRootBound j⟩ : forall_mem_countable M.residueField4 Q 1))) := by
+    have h1 : ∑ j, residue M.O (d j) • v j = (((valuationBallSubmodule M.residueField4 Q (Γ.ρ t)).submoduleOf
+        (valuationBallSubmodule M.residueField4 Q 1)).mkQ (∑ j, residue M.O (d j) • (⟨Γ.ρ (α j), hRootBound j⟩ : valuationBallSubmodule M.residueField4 Q 1))) := by
       simp only [map_sum, map_smul, Submodule.mkQ_apply, hValAlpha]
     rw [h1, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    show ((∑ j, residue M.O (d j) • (⟨Γ.ρ (α j), hRootBound j⟩ : forall_mem_countable M.residueField4 Q 1) : forall_mem_countable M.residueField4 Q 1) : Γ.L)
-      ∈ forall_mem_countable M.residueField4 Q (Γ.ρ t)
+    show ((∑ j, residue M.O (d j) • (⟨Γ.ρ (α j), hRootBound j⟩ : valuationBallSubmodule M.residueField4 Q 1) : valuationBallSubmodule M.residueField4 Q 1) : Γ.L)
+      ∈ valuationBallSubmodule M.residueField4 Q (Γ.ρ t)
     rw [Submodule.coe_sum]
     exact hmem
   intro j
@@ -206,7 +206,7 @@ theorem local_equation_degree_bound : DegreeTheoryOfSimultaneousPoles := by
     intro g hg
     by_contra hNonzero
     push Not at hNonzero
-    obtain ⟨c, -, d, hd, ⟨k₀, j₀⟩, hu⟩ := local_equation_degree_bound.scale_transfer_props (O := M.O) g hNonzero
+    obtain ⟨c, -, d, hd, ⟨k₀, j₀⟩, hu⟩ := local_equation_degree_bound.exists_scale_valuationRing_isUnit (O := M.O) g hNonzero
     have hg' : ((∑ p, g p • (⟨algebraMap M.O M.K π * b p, hPiMulMem p⟩ :
         (integralClosureAdjoin M.F ψ⁻¹).toSubmodule) : (integralClosureAdjoin M.F ψ⁻¹).toSubmodule) : M.K) ∈
         (integralClosureAdjoin M.F ψ⁻¹).toSubmodule.map (LinearMap.mulLeft M.F ψ⁻¹) := by

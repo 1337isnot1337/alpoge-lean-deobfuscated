@@ -11,7 +11,7 @@ import P.AdditionalResults.A.AbelianVarietiesFromThetaCoordinates
 
 namespace Jacobian2.J
 
-open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T Torsion5 Transcendence.K Filter Topology hBetaLe5
+open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T Torsion5 Transcendence.K Filter Topology PiIExponential
 open scoped ComplexOrder
 variable {g : ℕ} {Ω Ω' H N : Matrix (Fin g) (Fin g) ℂ} {Λ : AddSubgroup (Fin g → ℂ)} {σ : RingAut ℂ}
   {G : AddSubgroup ((Fin g → ℂ) × V (Fin g))} {ϑ : (Fin g → ℂ) → LayeredIndex (Fin g) 4 → ℂ}
@@ -21,7 +21,7 @@ noncomputable def imHermitianForm (H : Matrix (Fin g) (Fin g) ℂ) : LinearMap.B
     (fun _ _ _ => by simp [hermitianForm, mulVec_smul]) (fun _ _ _ => by simp [hermitianForm]) fun _ _ _ => by simp [hermitianForm]
 
 theorem posDef_integral_of_theta_data (h : ConjugateThetaData Ω σ Λ (standardLattice2 g) G) (t : AuxIndex2 Λ H ϑ)
-    (k : ∀ z a, (z, a) ∈ G → ∃ c : ℂ, (fun b => σ (mul_vec_eq_of_cm_fixed_torsion 4 Ω a b)) = c • ϑ z) :
+    (k : ∀ z a, (z, a) ∈ G → ∃ c : ℂ, (fun b => σ (scaledTranslatedThetaChar 4 Ω a b)) = c • ϑ z) :
     H.PosDef ∧ ∀ l ∈ Λ, ∀ l' ∈ Λ, ∃ n : ℤ, imHermitianForm H l l' = n := by
   obtain ⟨c₀, h₀⟩ := k 0 0 (zero_mem _)
   have x0 : c₀ • ϑ 0 ≠ 0 := fun e => (level_four_addition_law h.sg).ne 0 (funext fun b => by
@@ -35,7 +35,7 @@ theorem posDef_integral_of_theta_data (h : ConjugateThetaData Ω σ Λ (standard
     obtain ⟨c, hc⟩ := k _ _ ha
     rw [← zero_add (r • v), a3 _ (by rw [mulVec_smul, show H *ᵥ v = 0 from hMulZero, smul_zero]),
       ← inv_smul_smul₀ (left_ne_zero_of_smul x0) (ϑ 0), ← h₀, smul_smul] at hc
-    have e : mul_vec_eq_of_cm_fixed_torsion 4 Ω a = σ.symm (c * c₀⁻¹) • mul_vec_eq_of_cm_fixed_torsion 4 Ω 0 := funext fun b => σ.injective (by
+    have e : scaledTranslatedThetaChar 4 Ω a = σ.symm (c * c₀⁻¹) • scaledTranslatedThetaChar 4 Ω 0 := funext fun b => σ.injective (by
       simpa using congrFun hc b)
     rw [h.sg.shifted_eq_exp_smul, h.sg.shifted_eq_exp_smul, smul_smul, ← eq_inv_smul_iff₀ (ex_ne_zero _), smul_smul] at e
     have := (hLattice.inj _ _).1 ⟨_, e⟩
@@ -214,7 +214,7 @@ theorem exists_conjugate_theta_with_lift (s : CellAssignment Ω) (σ : RingAut �
     exact ⟨l, l1, Ψ.symm y, hScaledLe _ (by simpa using hYMem), Ψ.injective (by
       simpa [-nsmul_eq_mul] using e)⟩
   · have := congrFun (hU _ (r a ha)).2.1 0
-    rw [Transcendence.K.mul_vec_eq_of_cm_fixed_torsion, translateWitt, show point2 (0 : LayeredIndex (Fin g) 4) = 0 by ext <;> simp [point2], smul_smul] at this
+    rw [Transcendence.K.scaledTranslatedThetaChar, translateWitt, show point2 (0 : LayeredIndex (Fin g) 4) = 0 by ext <;> simp [point2], smul_smul] at this
     simpa [sym, ex_zero, mul_assoc] using this
   · have := (hU _ (r a ha)).2.2 _ (r b hb)
     change _ = ex (imHermitianForm H _ _) at this

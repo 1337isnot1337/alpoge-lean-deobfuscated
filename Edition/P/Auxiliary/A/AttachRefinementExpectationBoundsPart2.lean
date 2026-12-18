@@ -413,7 +413,7 @@ theorem breakpointConfig_mono (h : E ⊆ E') : (breakpointConfig I j x E).Reache
   · rintro (_ | e)
     exacts [.inl rfl, .inr ⟨some ⟨e, h e.2⟩, rfl⟩]
 
-private theorem eq_top_of_breakpoints_lt (hx : x.IsAdapted2) (hE : IsBreakpointSet x E) {t : ℝ} (ht : 0 < t)
+private theorem eq_top_of_breakpoints_lt (hx : x.IsFinitelyAdapted) (hE : IsBreakpointSet x E) {t : ℝ} (ht : 0 < t)
     (h : ∀ e ∈ E, e < t) :
     x t = ⊤ := by
   obtain ⟨_, hI⟩ := hx
@@ -422,7 +422,7 @@ private theorem eq_top_of_breakpoints_lt (hx : x.IsAdapted2) (hE : IsBreakpointS
   · exact (hE.2 t T ht h₁ fun e he => .inl (h e he)).trans hT
   · exact top_le_iff.1 (hT ▸ hI.mono h₁)
 
-theorem exists_bounded_refinement (hx : x.IsAdapted2) (hE : IsBreakpointSet x E) (hEPrimePos : ∀ e ∈ E', 0 < e) {R : ℝ}
+theorem exists_bounded_refinement (hx : x.IsFinitelyAdapted) (hE : IsBreakpointSet x E) (hEPrimePos : ∀ e ∈ E', 0 < e) {R : ℝ}
     (hR : ∀ e ∈ E', e * dyadicScale j ≤ R) :
     ∃ e, (breakpointConfig I j x E').IsBoundedAttach R e ∧ e.IsAttachRefinement (breakpointConfig I j x E) := by
   let Q := {t : E' // ∃ e ∈ E, (t : ℝ) ≤ e}

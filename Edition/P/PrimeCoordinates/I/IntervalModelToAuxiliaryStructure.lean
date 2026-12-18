@@ -19,7 +19,7 @@ namespace AuxiliaryTheory.PrimeCoordinates
 open MetricCone
 
 private def toFiniteFieldModel {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W}
-    {n : ℕ} {η l : ℝ} (T : IntervalDimensionModel D n η l) (h : Orthogonal2 p η l) : TowerConstants2 W n l η where
+    {n : ℕ} {η l : ℝ} (T : IntervalDimensionModel D n η l) (h : WindowBounds p η l) : TowerConstants2 W n l η where
   G := T.G
   q := T.q
   f := T.f

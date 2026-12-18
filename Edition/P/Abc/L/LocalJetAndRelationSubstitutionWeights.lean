@@ -72,7 +72,7 @@ private theorem local_jet_tuple_degree_bound (v : Fin 3) (e : ℕ) (l : Fin 2) :
 
 private theorem relation_witt_tuple_degree_bound (r : ℕ) (v : Fin 3) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : PointIndex r => m + 1) K (m + 1) Finset.univ) ((r ^ 2 + 1 : ℕ) : ℤ) m
-      (evaluatedWittTriple p K r m v) :=
+      (evaluatedWittRelations p K r m v) :=
   (FiltrationTransfer.hasWittDegreeBound_aeval (SevenSlotEmbedding.filtration_mono) zero_le_one (witt_variable_degree_bound p K m)
       (relation_totalDegree r v)).of_eq2
     (by push_cast; ring)
@@ -82,9 +82,9 @@ end Prime
 theorem substitution_weights : SubstitutionWeightBounds := by
   intro p _ K _ r m
   refine ⟨fun v e γ P _ hP => ?_, fun γ Q _ hQ => ?_⟩
-  · have h := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (fun l => local_jet_tuple_degree_bound p K m v e l) hP
+  · have h := SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) (fun l => local_jet_tuple_degree_bound p K m v e l) hP
     simpa using h
-  · have h := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (fun l => relation_witt_tuple_degree_bound p K m r l) hQ
+  · have h := SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) (fun l => relation_witt_tuple_degree_bound p K m r l) hQ
     simpa using h
 
 end ArithBounds.Abc.TwoStageMethod

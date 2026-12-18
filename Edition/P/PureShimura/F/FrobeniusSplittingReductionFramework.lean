@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.normalizationMatrix
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3
-open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey)
+open normProduct (Place2 IsBoundedIsogeny Eqv IsAdaptedSelfCentralizingSubspace queryKey)
 
 def IsFrobeniusTrivialOn {p : ℕ} (v : Place2 p) (K : IntermediateField ℚ ℂ) : Prop := ∀ a ∈ K, a ∈ v.V → v.V.valuation (a ^ p - a) < 1
 structure AdmissibleLevel {T : AuxiliaryBounds} {D : Datum2} (o : TorsionExponents T D) (m : T.termModel) (V : ValuationSubring ℂ) (p : ℕ) (δ : T.G) (x : T.X) : Prop where
@@ -21,8 +21,8 @@ structure AdmissibleLevel {T : AuxiliaryBounds} {D : Datum2} (o : TorsionExponen
   rowSchedule : ∀ (g : T.G) y, m.CoordinateFamily V y → ∃ s : ℂˣ, m.CoordinateFamily V (s • g • y)
   monoElt : ∃ s Φ I τ, hBound6 m V p s δ Φ x I τ
   down2 : ∃ Δ : Subgroup T.G, (∀ g ∈ Δ, ∃ d : ℕ, d.Coprime p ∧ IsBoundedIsogeny D D d (o.mat g) ∧ Eqv d 3 (o.mat g) 1) ∧ Lower2 m V Δ x
-def ForAllModels2 (S : Scheme2) (P : ∀ (D : Datum2) (_ : ShiftedBaseIndex D.n) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → T.X → Prop) : Prop :=
-  ∀ D 𝔱 T o m x, ContainsSpecialLinear2 D (TorsionExponents.pr o x) 𝔱 → Is o 1 (S.C D) 3 m → m.CoordinatesIn AlgNumbers x → P D 𝔱 T o m x
+def ForAllModels2 (S : Scheme2) (P : ∀ (D : Datum2) (_ : RationalSubspace D.n) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → T.X → Prop) : Prop :=
+  ∀ D 𝔱 T o m x, IsAdaptedSelfCentralizingSubspace D (TorsionExponents.pr o x) 𝔱 → Is o 1 (S.C D) 3 m → m.CoordinatesIn AlgNumbers x → P D 𝔱 T o m x
 def ExistsSplitFrobModelLift (S : Scheme2) : Prop := ForAllModels2 S fun D 𝔱 _ o m x => ∀ m₀ : ℕ, 0 < m₀ → ∃ (r N : ℕ) (K : IntermediateField ℚ ℂ), r.Prime ∧
   ¬ r ∣ 3 * m₀ ∧ 0 < N ∧ FiniteDimensional ℚ K ∧ ∀ p, p.Prime → ¬ p ∣ N → ∀ v : Place2 p, (∀ M ∈ normProduct.coprimeLevelSet D.n p, normProduct.IsFixedByInertia v (S.C D) M 0) ∧
     (IsFrobeniusTrivialOn v K → ∃ δ, normProduct.ReductionSplitData v (S.C D) r (3 * m₀) (o.pr x) 𝔱 (o.mat δ) ∧ AdmissibleLevel o m v.V p δ x)
@@ -32,7 +32,7 @@ def ExistsAdicFrameLift (S : Scheme2) : Prop := ForAllModels2 S fun D 𝔱 _ o m
     normProduct.FiniteIntegralCover (S.C D) s 𝒢 ∧ ∀ (p : ℕ) [Fact p.Prime], ¬ p ∣ N₀ → ∀ v : Place2 p, IsFrobeniusTrivialOn v K → ∀ r m₀ δ,
       normProduct.ReductionSplitData v (S.C D) r (3 * m₀) (o.pr x) 𝔱 (o.mat δ) → AdmissibleLevel o m v.V p δ x → IsAdicComplete (Ideal.span {(p : v.V)}) v.V →
         ∃ 𝒜 Φ, normProduct.FrobeniusLiftData v (S.C D) s H 𝒜 Φ 𝒢 (o.pr x) (o.mat δ)
-def ExistsAlgebraicRepresentative (S : Scheme2) : Prop := ∀ D c 𝔱 T (o : TorsionExponents T D) m, ContainsSpecialLinear2 D c 𝔱 → Is o 1 (S.C D) 3 m → ∃ x, o.pr x = c ∧ m.CoordinatesIn AlgNumbers x
+def ExistsAlgebraicRepresentative (S : Scheme2) : Prop := ∀ D c 𝔱 T (o : TorsionExponents T D) m, IsAdaptedSelfCentralizingSubspace D c 𝔱 → Is o 1 (S.C D) 3 m → ∃ x, o.pr x = c ∧ m.CoordinatesIn AlgNumbers x
 
 theorem absoluteHeight_self (D : Datum2) : IsBoundedIsogeny D D 1 1 := by
   have h : D.Hom D 1 := ⟨by simp, fun y hy => by simpa using hy⟩

@@ -64,7 +64,7 @@ theorem totalWeight_scaled_profile (i : Option (σ₀ ⊕ Unit) × (L ≃ₐ[ℚ
   ring
 
 theorem weighted_sum_eq_totalWeight_sums (A : Finset (σ₀ ⊕ Unit)) :
-    D.frame4.product_le_sections D.lo A = D.lo * ∑ τ', totalWeight5 sc.n (D.frame4.b (none, τ')) +
+    D.frame4.profileTransferCost D.lo A = D.lo * ∑ τ', totalWeight5 sc.n (D.frame4.b (none, τ')) +
       D.lo * ∑ γ ∈ A, ∑ τ', totalWeight5 sc.n (D.frame4.b (some γ, τ')) := by
   classical
   have hd : ∀ m μ, ((D.frame4.b (none, D.frame4.τ) m μ : ℝ) - D.frame4.b (some (.inr D.frame4.j), D.frame4.τ) m μ) ≠ 0 →
@@ -101,17 +101,17 @@ theorem weighted_sum_eq_totalWeight_sums (A : Finset (σ₀ ⊕ Unit)) :
         ∑ τ' ∈ Finset.univ.erase D.frame4.τ, totalWeight5 sc.n (D.frame4.b (some (.inr D.frame4.j), τ')) :=
     (Finset.add_sum_erase Finset.univ (fun τ' => totalWeight5 sc.n (D.frame4.b (some (.inr D.frame4.j), τ')))
       (Finset.mem_univ D.frame4.τ)).symm
-  unfold ProfilePerturbationData.product_le_sections
+  unfold ProfilePerturbationData.profileTransferCost
   rw [hSumInt]
   linear_combination D.lo * hSumSomeEq - D.lo * hSumNoneEq
 
-theorem weighted_sum_inl_eq_scaled_moment : D.frame4.product_le_sections D.lo (Finset.univ.map Function.Embedding.inl) = D.lo * D.frame4.betaScale2 * D.baseAndLeftWeightMass := by
+theorem weighted_sum_inl_eq_scaled_moment : D.frame4.profileTransferCost D.lo (Finset.univ.map Function.Embedding.inl) = D.lo * D.frame4.betaScale2 * D.baseAndLeftWeightMass := by
   rw [weighted_sum_eq_totalWeight_sums, Finset.sum_map]
   simp only [Function.Embedding.inl_apply, totalWeight_scaled_profile, ← Finset.mul_sum]
   unfold Data2.baseAndLeftWeightMass Data2.baseMoment
   ring
 
-theorem weighted_sum_empty_eq_base_moment : D.frame4.product_le_sections D.lo ∅ = D.lo * D.frame4.betaScale2 * D.baseMoment := by
+theorem weighted_sum_empty_eq_base_moment : D.frame4.profileTransferCost D.lo ∅ = D.lo * D.frame4.betaScale2 * D.baseMoment := by
   rw [weighted_sum_eq_totalWeight_sums]
   simp only [Finset.sum_empty, mul_zero, add_zero, totalWeight_scaled_profile, ← Finset.mul_sum]
   unfold Data2.baseMoment

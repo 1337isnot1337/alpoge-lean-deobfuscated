@@ -39,10 +39,10 @@ theorem genus_eq_of_good_reduction [IsAlgClosed k] [hasGraphSizeBound k L] (hx :
       (R : FrobeniusPointReduction k L residueField6 boundedField), R.IsFrame2 x y → (∀ a ∈ T, a ∈ R.baseValuationSubring) → R.IsSeparatingReduction x →
         genus2 k L = genus2 residueField6 boundedField := by
   classical
-  let e := Module.finBasis k (combinedStageValue (differentialDivisor k x))
-  let u : Fin (finrank k (combinedStageValue (differentialDivisor k x))) → L := fun i => (e i : L)
-  have hu : LinearIndependent k u := e.linearIndependent.map' _ (combinedStageValue (differentialDivisor k x)).ker_subtype
-  have hmem : ∀ i, u i ∈ combinedStageValue (differentialDivisor k x) := fun i => (e i).2
+  let e := Module.finBasis k (riemannRochSpace (differentialDivisor k x))
+  let u : Fin (finrank k (riemannRochSpace (differentialDivisor k x))) → L := fun i => (e i : L)
+  have hu : LinearIndependent k u := e.linearIndependent.map' _ (riemannRochSpace (differentialDivisor k x)).ker_subtype
+  have hmem : ∀ i, u i ∈ riemannRochSpace (differentialDivisor k x) := fun i => (e i).2
   have hxi : Transcendental k x⁻¹ := fun h => hx.1 (IsAlgebraic.inv_iff.1 h)
   choose n a b ha hb hab using fun i => exists_sum_regular_mul_deriv hx hx.1 (hmem i)
   choose n' a' b' ha' hb' hab' using fun i => exists_sum_regular_mul_deriv hx hxi (hmem i)
@@ -63,7 +63,7 @@ theorem genus_eq_of_good_reduction [IsAlgClosed k] [hasGraphSizeBound k L] (hx :
       fun j => hW _ (hMemImages i (Finset.mem_union_left _ (Finset.mem_union_right _ (hMemImage j)))),
       fun j => hW _ (hMemImages i (Finset.mem_union_right _ (Finset.mem_union_left _ (hMemImage j)))),
       fun j => hW _ (hMemImages i (Finset.mem_union_right _ (Finset.mem_union_right _ (hMemImage j))))⟩
-  have hres : ∀ i, R.residueMap8 (u i) ∈ combinedStageValue (differentialDivisor residueField6 (R.residueMap8 x)) := by
+  have hres : ∀ i, R.residueMap8 (u i) ∈ riemannRochSpace (differentialDivisor residueField6 (R.residueMap8 x)) := by
     intro i Q
     by_cases hQ : Q.1 (R.residueMap8 x) ≤ 1
     · rw [hab i]
@@ -73,8 +73,8 @@ theorem genus_eq_of_good_reduction [IsAlgClosed k] [hasGraphSizeBound k L] (hx :
         exact inv_le_one_of_one_le₀ (le_of_lt (not_le.1 hQ))
       rw [hab' i]
       exact reduced_differential_valuation_le hP hF.regular4.inv2 (ha' i) (hb' i) (hs i).2.2.1 (hs i).2.2.2 hQ'
-  have hli : LinearIndependent residueField6 fun i => (⟨R.residueMap8 (u i), hres i⟩ : combinedStageValue (differentialDivisor residueField6 (R.residueMap8 x))) :=
-    LinearIndependent.of_comp (combinedStageValue (differentialDivisor residueField6 (R.residueMap8 x))).subtype hO.linearIndependent
+  have hli : LinearIndependent residueField6 fun i => (⟨R.residueMap8 (u i), hres i⟩ : riemannRochSpace (differentialDivisor residueField6 (R.residueMap8 x))) :=
+    LinearIndependent.of_comp (riemannRochSpace (differentialDivisor residueField6 (R.residueMap8 x))).subtype hO.linearIndependent
   have hcard := hli.fintype_card_le_finrank
   rw [Fintype.card_fin] at hcard
   have h1 := (degree_and_dimension_differentialDivisor hx).2

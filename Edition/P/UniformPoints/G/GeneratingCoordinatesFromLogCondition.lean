@@ -15,7 +15,7 @@ open IntermediateField GT DerivationHeights.Frame2.J Set Module UniformBounds2 U
 open Fintype (card)
 open Coordinates4 (Qbar)
 variable {k K : Type} [Field k] [Field K] [Algebra k K] {n l : ℕ}
-theorem exists_inverse_height_bound_of_log (h : HasNonzeroTaggedElement k K l) (e : Algebra.trdeg k K = n) : ∃ (z : Fin n → K) (D : Fin n → Derivation k K K), hFLe3 z D ∧ ∃ u ≠ 0, TaggedIndex D l (fun O => (ht z O)⁻¹) u := by
+theorem exists_inverse_height_bound_of_log (h : HasNonzeroTaggedElement k K l) (e : Algebra.trdeg k K = n) : ∃ (z : Fin n → K) (D : Fin n → Derivation k K K), TranscendenceBasisWithDualDerivations z D ∧ ∃ u ≠ 0, TaggedIndex D l (fun O => (ht z O)⁻¹) u := by
   obtain ⟨σ, _, _, z, D, f, u, u0, hu⟩ := h
   have hc : card σ = n := by
     have := f.tb.cardinalMk_eq_trdeg
@@ -34,7 +34,7 @@ theorem inverse_height_bound_of_sections {ι : Type} [Fintype ι] {D : Fin n →
   have := (mem_weightedDerivationSpace_iff.1 h O o).smul (g' := β⁻¹) (γ' := (ht x O)⁻¹) (by rw [mul_one, map_inv₀, e])
   rwa [mul_comm c, inv_mul_cancel_left₀ hBeta] at this
 theorem exists_adapted_coordinates_of_logT (form_homogeneous_quotient : UniformBounds2.CubicResidualsSpan) [CharZero k] [Algebra Qbar k] (q : FinitelyGeneratedExtension Qbar k) (hlPos8 : 0 < l) (h : HasNonzeroTaggedElement k K l) (e : Algebra.trdeg k K = n) : ∃ (x : Fin (n + 1) → K) (D : Fin n → Derivation k K K) (c : K) (L : ℕ),
-    hFLe3 (x ∘ Fin.succ) D ∧ adjoin k (range x) = ⊤ ∧ c ≠ 0 ∧ c ∈ inWidth D L ∧ (∀ i, c * x i ∈ inWidth D L) ∧ l ≤ L ∧ L ≤ (n + 3) * l := by
+    TranscendenceBasisWithDualDerivations (x ∘ Fin.succ) D ∧ adjoin k (range x) = ⊤ ∧ c ≠ 0 ∧ c ∈ inWidth D L ∧ (∀ i, c * x i ∈ inWidth D L) ∧ l ≤ L ∧ L ≤ (n + 3) * l := by
   obtain ⟨z, D, f, u, u0, hu⟩ := exists_inverse_height_bound_of_log h e
   have := f.fin
   obtain ⟨r, hr, s, hs, s0, top⟩ := exists_primitive_ratio _ (form_homogeneous_quotient k K f.fg _ z D f q l u u0 hu)
@@ -49,14 +49,14 @@ theorem exists_adapted_coordinates_of_logT (form_homogeneous_quotient : UniformB
       exact mul_mem_graded_piece_add a hr
     · rw [Fin.cons_succ, mul_comm (u * s), ← mul_assoc]
       exact mul_mem_graded_piece_add (b _) hs
-theorem assemble_generating_coordinates (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (form_homogeneous_quotient : UniformBounds2.CubicResidualsSpan) : UniformPoints2.fieldResultsFromLevelBounds := by
+theorem assemble_generating_coordinates (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (derivation_space_properties_proof : UniformBounds2.DerivationSpaceProperties) (form_homogeneous_quotient : UniformBounds2.CubicResidualsSpan) : UniformPoints2.fieldResultsFromLevelBounds := by
   rintro ⟨C, hCProp, hC⟩ ⟨B, hBProp, hB⟩
   obtain ⟨F, cF, hF⟩ := exists_computable_common_multiple hCProp hBProp
   refine ⟨F, cF, fun n m m0 ih => ⟨(hF n m).1, fun k K _ _ _ _ _ q g e gt => ?_⟩⟩
   obtain ⟨pos, s, hBezout, hParamBound, hCoordDep, hCoordWeight⟩ := hF n m
   have ex : ∃ l, 0 < l ∧ HasNonzeroTaggedElement k K l := by
     obtain ⟨fg, n, z, -, -, -, tb, -⟩ := id gt
-    obtain ⟨D, f, -⟩ := (left_supplement_of_base k K fg _ z tb).1
+    obtain ⟨D, f, -⟩ := (hDualDerivations k K fg _ z tb).1
     obtain ⟨i, i0, ne, ge⟩ := (derivation_space_properties_proof k K fg _ z D f 0).2.2.2.2.2 gt
     exact ⟨i, i0, (derivation_space_properties_proof k K fg _ z D f i).2.2.2.1.2 ⟨ne, ⟨fun x => isAlgebraic_algebraMap (⟨x, Eq.ge ge IntermediateField.mem_top⟩ : adjoin k _)⟩⟩⟩
   obtain ⟨l, ⟨hlPos8, lv⟩, hMin⟩ : ∃ l, (0 < l ∧ HasNonzeroTaggedElement k K l) ∧ ∀ l', 0 < l' ∧ HasNonzeroTaggedElement k K l' → l ≤ l' := by
@@ -74,7 +74,7 @@ theorem assemble_generating_coordinates (left_supplement_of_base : UniformBounds
   generalize 2 * (C n m + 1) * (n + 3) = t at hParamBound hCoordDep m1 t0
   by_cases v : ∀ b > 0, finrank k (inWidth D (L * b)) ≤ (t * b) ^ n
   · refine .inr (lL.trans (hB s k q K g n hBezout x D L c n0 f top ?_ ⟨hlPos8.trans_le lL, c0, inverse_height_bound_of_sections hc hx, fun b hbPos3 => ?_⟩ False.elim))
-    · rcases left_independent_input_proof x _ _ (derivation_space_properties_proof k K f.fg _ _ D f _).1 ((t * (n + 1)) ^ n) c c0 hc hx (graded_piece_pow_le _ _) with p | ⟨P, P0, d, p⟩
+    · rcases pow_le_finrank_or_exists_aeval_eq_zero x _ _ (derivation_space_properties_proof k K f.fg _ _ D f _).1 ((t * (n + 1)) ^ n) c c0 hc hx (graded_piece_pow_le _ _) with p | ⟨P, P0, d, p⟩
       · rw [Fintype.card_fin, mul_comm _ L] at p
         exact absurd (p.trans (v _ (by positivity))) (hundred_le_lam t n).not_ge
       · rw [Fintype.card_fin] at d

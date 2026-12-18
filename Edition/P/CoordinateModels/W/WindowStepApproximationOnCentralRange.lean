@@ -14,8 +14,8 @@ open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.ProjectionDecomposition
-open PrimeCoordinates hiding ratio_const_of_sq_eq
-open EffectiveMixedShimuraModelForm.ScaleAssembly
+open PrimeCoordinates hiding projectiveRatio
+open GrowthScaleModels.ScaleAssembly
 
 variable {p : ℕ} {U : Set ℝ} {η l μ : ℝ} {g : ℝ → ℝ≥0}
 
@@ -38,10 +38,10 @@ theorem window_bounds_of_subset (hη : 0 < η) (hl : 0 < l) (h : joinShiftedUnit
     2 ≤ lo η l ∧ upperWindow η l ≤ p / 2 :=
   (Set.Ioo_subset_Ioo_iff (lo_lt_hi2 hη hl)).1 h
 
-theorem window_parameters_of_bounds (hp : 7 ≤ p) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) (hl : 0 < l)
-    (h : 2 ≤ lo η l ∧ upperWindow η l ≤ p / 2) : Orthogonal2 p η l := by
+theorem window_parameters_of_bounds (hp : 7 ≤ p) (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4) (hl : 0 < l)
+    (h : 2 ≤ lo η l ∧ upperWindow η l ≤ p / 2) : WindowParameterBounds p η l := by
   unfold lo upperWindow at h
-  exact ⟨hp, hη, eta_le_one_div_fifty, by nlinarith [h.1], by nlinarith [h.2]⟩
+  exact ⟨hp, hη, hEtaLtQuarter, by nlinarith [h.1], by nlinarith [h.2]⟩
 
 theorem window_sum_apply_of_mem {Λ : Finset ℝ} (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l')
     (c : ℝ → ℝ≥0) (hl : l ∈ Λ) (hμ : μ ∈ joinShiftedUnit η l) : (∑ l ∈ Λ, c l • windowIndicator η l) μ = c l := by
@@ -59,11 +59,11 @@ theorem window_sum_apply_of_not_mem {Λ : Finset ℝ} (c : ℝ → ℝ≥0) (hμ
   rw [Finset.sum_apply]
   exact Finset.sum_eq_zero fun l hl => by simp [windowIndicator, hμ l hl]
 
-def discriminant_estimates_le_bound (p : ℕ) (η : ℝ) : ℕ := ⌈p / (ratio_const_of_sq_eq η - 1)⌉₊
+def stepCount (p : ℕ) (η : ℝ) : ℕ := ⌈p / (scaleRatio η - 1)⌉₊
 open Classical in
 def gradedFamily (p : ℕ) (U : Set ℝ) (η : ℝ) : Finset ℝ :=
-  ((Finset.range (discriminant_estimates_le_bound p η)).image (gridPoint2 1 η 2)).filter fun l => joinShiftedUnit η l ⊆ U
-def exists_power_series_correction (p : ℕ) (U : Set ℝ) (η : ℝ) (g : ℝ → ℝ≥0) : ℝ → ℝ≥0 :=
+  ((Finset.range (stepCount p η)).image (gridPoint2 1 η 2)).filter fun l => joinShiftedUnit η l ⊆ U
+def windowApprox (p : ℕ) (U : Set ℝ) (η : ℝ) (g : ℝ → ℝ≥0) : ℝ → ℝ≥0 :=
   ∑ l ∈ gradedFamily p U η, g (lo η l) • windowIndicator η l
 
 open Classical in
@@ -74,71 +74,71 @@ theorem exists_grid_index_of_mem (hl : l ∈ gradedFamily p U η) : ∃ k, gridP
   obtain ⟨k, -, hk⟩ := Finset.mem_image.1 (Finset.mem_filter.1 hl).1
   exact ⟨k, hk⟩
 
-theorem window_approx_eq_zero_outside (hμ : μ ∉ U) : exists_power_series_correction p U η g μ = 0 :=
+theorem window_approx_eq_zero_outside (hμ : μ ∉ U) : windowApprox p U η g μ = 0 :=
   window_sum_apply_of_not_mem (fun l => g (lo η l)) fun _ hl h => hμ (window_subset_of_mem_centers hl h)
 
 section GridBounded
-variable (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4)
-include hη eta_le_one_div_fifty
+variable (hη : 0 < η) (hEtaLtQuarter : η < 1 / 4)
+include hη hEtaLtQuarter
 
 theorem interior_center_pos (hl : l ∈ gradedFamily p U η) : 0 < l := by
   obtain ⟨k, rfl⟩ := exists_grid_index_of_mem hl
-  have := pow_pos (zero_lt_one.trans (ratio_bounds hη eta_le_one_div_fifty).1) k
+  have := pow_pos (zero_lt_one.trans (ratio_bounds hη hEtaLtQuarter).1) k
   exact div_pos (by linarith) (by linarith)
 
 theorem interior_windows_separated : ∀ l ∈ gradedFamily p U η, ∀ l' ∈ gradedFamily p U η, l < l' → upperWindow η l ≤ lo η l' := by
   intro l hl l' hl' lt
   obtain ⟨k, rfl⟩ := exists_grid_index_of_mem hl
   obtain ⟨k', rfl⟩ := exists_grid_index_of_mem hl'
-  rw [upper_centre, lo_centre eta_le_one_div_fifty]
-  refine mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (ratio_bounds hη eta_le_one_div_fifty).1.le ?_) (by norm_num)
-  exact (centre_strict_mono (θ := 1) (by norm_num) hη eta_le_one_div_fifty two_pos).lt_iff_lt.1 lt
+  rw [upper_centre, lo_centre hEtaLtQuarter]
+  refine mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (ratio_bounds hη hEtaLtQuarter).1.le ?_) (by norm_num)
+  exact (centre_strict_mono (θ := 1) (by norm_num) hη hEtaLtQuarter two_pos).lt_iff_lt.1 lt
 
 theorem interior_windows_admissible (hp : 7 ≤ p) (hU : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) :
     DigitCombination.SeparatedWindows p η (gradedFamily p U η) :=
-  ⟨fun _ hl => window_parameters_of_bounds hp hη eta_le_one_div_fifty (interior_center_pos hη eta_le_one_div_fifty hl)
-    (window_bounds_of_subset hη (interior_center_pos hη eta_le_one_div_fifty hl) ((window_subset_of_mem_centers hl).trans hU)), interior_windows_separated hη eta_le_one_div_fifty⟩
+  ⟨fun _ hl => window_parameters_of_bounds hp hη hEtaLtQuarter (interior_center_pos hη hEtaLtQuarter hl)
+    (window_bounds_of_subset hη (interior_center_pos hη hEtaLtQuarter hl) ((window_subset_of_mem_centers hl).trans hU)), interior_windows_separated hη hEtaLtQuarter⟩
 
-theorem le_ratio_pow_window_count : (p : ℝ) ≤ ratio_const_of_sq_eq η ^ discriminant_estimates_le_bound p η := by
-  have r := (ratio_bounds hη eta_le_one_div_fifty).1
-  have hn := (div_le_iff₀ (sub_pos.2 r)).1 (Nat.le_ceil ((p : ℝ) / (ratio_const_of_sq_eq η - 1)))
-  have hb := one_add_mul_le_pow (a := ratio_const_of_sq_eq η - 1) (by linarith) (discriminant_estimates_le_bound p η)
+theorem le_ratio_pow_window_count : (p : ℝ) ≤ scaleRatio η ^ stepCount p η := by
+  have r := (ratio_bounds hη hEtaLtQuarter).1
+  have hn := (div_le_iff₀ (sub_pos.2 r)).1 (Nat.le_ceil ((p : ℝ) / (scaleRatio η - 1)))
+  have hb := one_add_mul_le_pow (a := scaleRatio η - 1) (by linarith) (stepCount p η)
   rw [add_sub_cancel] at hb
-  unfold discriminant_estimates_le_bound at hb ⊢
+  unfold stepCount at hb ⊢
   linarith
 
-theorem window_approx_eq_nearby_value (hμ : μ ∈ Set.Ioo 2 (p / 2 : ℝ)) (off : ∀ k : ℕ, μ ≠ 2 * ratio_const_of_sq_eq η ^ k)
-    (ball : Metric.closedBall μ (η * μ) ⊆ U) : ∃ x, dist x μ ≤ η * μ ∧ exists_power_series_correction p U η g μ = g x := by
-  obtain ⟨r1, r2, -⟩ := ratio_bounds hη eta_le_one_div_fifty
+theorem window_approx_eq_nearby_value (hμ : μ ∈ Set.Ioo 2 (p / 2 : ℝ)) (off : ∀ k : ℕ, μ ≠ 2 * scaleRatio η ^ k)
+    (ball : Metric.closedBall μ (η * μ) ⊆ U) : ∃ x, dist x μ ≤ η * μ ∧ windowApprox p U η g μ = g x := by
+  obtain ⟨r1, r2, -⟩ := ratio_bounds hη hEtaLtQuarter
   obtain ⟨k, hkLower, hkUpper⟩ := exists_nat_pow_near (x := μ / 2) (by linarith [hμ.1]) r1
-  have below : 2 * ratio_const_of_sq_eq η ^ k < μ := lt_of_le_of_ne (by linarith) (off k).symm
-  have len : 1 * 2 * ratio_const_of_sq_eq η ^ (k + 1) - 1 * 2 * ratio_const_of_sq_eq η ^ k ≤ η * μ := by
+  have below : 2 * scaleRatio η ^ k < μ := lt_of_le_of_ne (by linarith) (off k).symm
+  have len : 1 * 2 * scaleRatio η ^ (k + 1) - 1 * 2 * scaleRatio η ^ k ≤ η * μ := by
     rw [pow_succ]; nlinarith [pow_pos (zero_lt_one.trans r1) k]
   have mem : μ ∈ joinShiftedUnit η (gridPoint2 1 η 2 k) := by
-    rw [joinShiftedUnit, lo_centre eta_le_one_div_fifty, upper_centre]; exact ⟨by linarith, by linarith⟩
+    rw [joinShiftedUnit, lo_centre hEtaLtQuarter, upper_centre]; exact ⟨by linarith, by linarith⟩
   have sub : joinShiftedUnit η (gridPoint2 1 η 2 k) ⊆ U := fun x hx => by
-    rw [joinShiftedUnit, lo_centre eta_le_one_div_fifty, upper_centre] at hx
+    rw [joinShiftedUnit, lo_centre hEtaLtQuarter, upper_centre] at hx
     refine ball (Metric.mem_closedBall.2 ?_)
     rw [Real.dist_eq, abs_le]; constructor <;> linarith [hx.1, hx.2]
-  have hKLtCutoff : k < discriminant_estimates_le_bound p η := by
+  have hKLtCutoff : k < stepCount p η := by
     by_contra h
-    linarith [pow_le_pow_right₀ r1.le (not_lt.1 h), le_ratio_pow_window_count hη eta_le_one_div_fifty (p := p), hμ.2,
+    linarith [pow_le_pow_right₀ r1.le (not_lt.1 h), le_ratio_pow_window_count hη hEtaLtQuarter (p := p), hμ.2,
       (p.cast_nonneg : (0 : ℝ) ≤ p)]
   refine ⟨lo η (gridPoint2 1 η 2 k), ?_,
-    window_sum_apply_of_mem (interior_windows_separated hη eta_le_one_div_fifty) (fun l => g (lo η l)) ?_ mem⟩
-  · rw [lo_centre eta_le_one_div_fifty, Real.dist_eq, abs_le]; constructor <;> linarith
+    window_sum_apply_of_mem (interior_windows_separated hη hEtaLtQuarter) (fun l => g (lo η l)) ?_ mem⟩
+  · rw [lo_centre hEtaLtQuarter, Real.dist_eq, abs_le]; constructor <;> linarith
   · classical exact Finset.mem_filter.2 ⟨Finset.mem_image.2 ⟨k, Finset.mem_range.2 hKLtCutoff, rfl⟩, sub⟩
 
 theorem combined_span_mono (hU : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) {C : ℝ≥0} (hC : ∀ x ∈ Set.Ico (1 : ℝ) p, g x ≤ C)
-    (μ : ℝ) : exists_power_series_correction p U η g μ ≤ C := by
+    (μ : ℝ) : windowApprox p U η g μ ≤ C := by
   by_cases h : ∃ l ∈ gradedFamily p U η, μ ∈ joinShiftedUnit η l
   · obtain ⟨l, hl, hμ⟩ := h
-    have e := window_bounds_of_subset hη (interior_center_pos hη eta_le_one_div_fifty hl) ((window_subset_of_mem_centers hl).trans hU)
-    have hLoSpec := lo_lt_hi2 hη (interior_center_pos hη eta_le_one_div_fifty hl)
-    exact (show exists_power_series_correction p U η g μ = g (lo η l) from
-      window_sum_apply_of_mem (interior_windows_separated hη eta_le_one_div_fifty) _ hl hμ).trans_le (hC _ ⟨by linarith, by linarith⟩)
+    have e := window_bounds_of_subset hη (interior_center_pos hη hEtaLtQuarter hl) ((window_subset_of_mem_centers hl).trans hU)
+    have hLoSpec := lo_lt_hi2 hη (interior_center_pos hη hEtaLtQuarter hl)
+    exact (show windowApprox p U η g μ = g (lo η l) from
+      window_sum_apply_of_mem (interior_windows_separated hη hEtaLtQuarter) _ hl hμ).trans_le (hC _ ⟨by linarith, by linarith⟩)
   · simp only [not_exists, not_and] at h
-    exact (show exists_power_series_correction p U η g μ = 0 from window_sum_apply_of_not_mem _ h).trans_le zero_le
+    exact (show windowApprox p U η g μ = 0 from window_sum_apply_of_not_mem _ h).trans_le zero_le
 
 end GridBounded
 
@@ -155,8 +155,8 @@ theorem tendsto_mesh_zero : Tendsto clippedFloor atTop (𝓝 0) := by
   simpa using tendsto_one_div_add_atTop_nhds_zero_nat.div_const (5 : ℝ)
 
 theorem tendsto_indicator_of_off_grid (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) (hg : Continuous g)
-    (off : ∀ n k : ℕ, μ ≠ 2 * ratio_const_of_sq_eq (clippedFloor n) ^ k) :
-    Tendsto (fun n => exists_power_series_correction p U (clippedFloor n) g μ) atTop (𝓝 (U.indicator g μ)) := by
+    (off : ∀ n k : ℕ, μ ≠ 2 * scaleRatio (clippedFloor n) ^ k) :
+    Tendsto (fun n => windowApprox p U (clippedFloor n) g μ) atTop (𝓝 (U.indicator g μ)) := by
   by_cases hμU : μ ∈ U
   swap
   · simp only [Set.indicator_of_notMem hμU, window_approx_eq_zero_outside hμU]; exact tendsto_const_nhds
@@ -172,13 +172,13 @@ theorem tendsto_indicator_of_off_grid (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 2 (p 
   rw [he]; exact hDeltaControl x (hx.trans_lt (hn.trans_le (min_le_left _ _)))
 
 variable [Fact p.Prime]
-theorem window_approx_admissible : isAdmissibleWeight p (exists_power_series_correction p U η g) :=
+theorem window_approx_admissible : isAdmissibleWeight p (windowApprox p U η g) :=
   Finset.sum_induction _ (isAdmissibleWeight p) (fun _ _ h h' => h.add h') (isAdmissibleWeight.const 0)
     fun l _ => (window_indicator_admissible η l).smul _
 
 theorem tendsto_scaled_step_integral (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) (hg : Continuous g)
     (hg' : isAdmissibleWeight p g) :
-    Tendsto (fun n => ∫ μ, ((U.indicator g μ : ℝ≥0) - exists_power_series_correction p U (clippedFloor n) g μ : ℝ) ^ 2 ∂logMeasure p)
+    Tendsto (fun n => ∫ μ, ((U.indicator g μ : ℝ≥0) - windowApprox p U (clippedFloor n) g μ : ℝ) ^ 2 ∂logMeasure p)
       atTop (𝓝 0) := by
   obtain ⟨C, hC⟩ := hg'.2
   have hC' : ∀ x ∈ Set.Ico (1 : ℝ) p, g x ≤ C := fun x hx => hC ⟨x, hx, rfl⟩
@@ -193,9 +193,9 @@ theorem tendsto_scaled_step_integral (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 2 (p /
     have b := NNReal.coe_le_coe.2 (combined_span_mono (mesh_pos n) (mesh_lt_quarter n) hU' hC' μ)
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
     exact sq_le_sq' (by linarith [NNReal.coe_nonneg (U.indicator g μ)])
-      (by linarith [NNReal.coe_nonneg (exists_power_series_correction p U (clippedFloor n) g μ)])
+      (by linarith [NNReal.coe_nonneg (windowApprox p U (clippedFloor n) g μ)])
   · filter_upwards [ae_not_mem_countable (p := p)
-      (Set.countable_range fun q : ℕ × ℕ => 2 * ratio_const_of_sq_eq (clippedFloor q.1) ^ q.2)] with μ hμ
+      (Set.countable_range fun q : ℕ × ℕ => 2 * scaleRatio (clippedFloor q.1) ^ q.2)] with μ hμ
     have t := NNReal.tendsto_coe.2 (tendsto_indicator_of_off_grid hU hU' hg fun n k h => hμ ⟨(n, k), h.symm⟩)
     simpa using ((tendsto_const_nhds (x := ((U.indicator g μ : ℝ≥0) : ℝ))).sub t).pow 2
 

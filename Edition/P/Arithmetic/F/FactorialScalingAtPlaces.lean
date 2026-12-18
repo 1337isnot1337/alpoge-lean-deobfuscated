@@ -39,17 +39,17 @@ def placeAbsoluteValue2 : IndexSet F → AbsoluteValue F ℝ
   | .inl v => v.1
   | .inr v => v.1
 
-def scale_transfer_props (g : ℕ) : IndexSet F → ℚ
+def factorialScale (g : ℕ) : IndexSet F → ℚ
   | .inl _ => (g.factorial : ℚ)⁻¹
   | .inr _ => g.factorial
 
-theorem scale_eq_factorial_or_inv (g : ℕ) (w : IndexSet F) : scale_transfer_props g w = g.factorial ∨ scale_transfer_props g w = (g.factorial : ℚ)⁻¹ := by
+theorem scale_eq_factorial_or_inv (g : ℕ) (w : IndexSet F) : factorialScale g w = g.factorial ∨ factorialScale g w = (g.factorial : ℚ)⁻¹ := by
   cases w with
   | inl _ => exact Or.inr rfl
   | inr _ => exact Or.inl rfl
 
 theorem abs_scaled_le_one_of_norm_bound (w : IndexSet F) (g : ℕ) (x : F) (hx : w.norm x ≤ w.bound (factorialPNat g)) :
-    placeAbsoluteValue2 w (x * (scale_transfer_props g w : F)) ≤ 1 := by
+    placeAbsoluteValue2 w (x * (factorialScale g w : F)) ≤ 1 := by
   have hpos : (0 : ℝ) < g.factorial := by exact_mod_cast g.factorial_pos
   cases w with
   | inl v =>

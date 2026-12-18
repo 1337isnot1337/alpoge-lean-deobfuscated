@@ -15,7 +15,7 @@ def isPreperiodic3 {K : Type} [Field K] {de : ℕ} (f : HomogeneousMap2 K de) (x
     f.act2^[n] (projCoords x) = c • f.act2^[m] (projCoords x)
 
 def preperiodicCountBound (de : ℕ) : Prop :=
-  2 ≤ de → ContainsSpecialLinear2 de →
+  2 ≤ de → SizeBoundOfManySmallPoints de →
     ∃ c : ℕ, 0 < c ∧
       ∀ (K : Type) [Field K] [NumberField K] (f : HomogeneousMap2 K de) (T : Finset (Option K)),
         (∀ x ∈ T, isPreperiodic3 f x) →

@@ -122,8 +122,8 @@ theorem constraintSpace_le_sup_tail {z z' : CoordinateModels.CoordinateFamily (Z
   rw [translatedWeightAbove_indicator_congr hS] at h3
   exact translatedWeightAbove_mono_weight (indicator_weight_mono ((Finset.filter_subset _ _).trans hT)) h3
 
-theorem mem_boundedVectors_of_bounds {d B : ℕ} {ω : Fin d → ℤ} (h : ∀ i, 0 ≤ ω i ∧ ω i ≤ B) : ω ∈ exists_bounded_coeffs_det_ne_zero d B := by
-  simp only [exists_bounded_coeffs_det_ne_zero, List.mem_map, Finset.mem_toList, Finset.mem_univ, true_and]
+theorem mem_boundedVectors_of_bounds {d B : ℕ} {ω : Fin d → ℤ} (h : ∀ i, 0 ≤ ω i ∧ ω i ≤ B) : ω ∈ boundedNonnegIntVectors d B := by
+  simp only [boundedNonnegIntVectors, List.mem_map, Finset.mem_toList, Finset.mem_univ, true_and]
   refine ⟨fun i => ⟨(ω i).toNat, by have := h i; omega⟩, funext fun i => ?_⟩
   simp [Int.toNat_of_nonneg (h i).1]
 

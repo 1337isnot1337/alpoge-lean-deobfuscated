@@ -1,6 +1,6 @@
 /- Reading edition
-Defines shift data on a preorder with a matrix-indexed cost, then describes shift chains,
-tails, equivariant equivalences and realizations in measured systems.
+Defines ShiftData with an integer-matrix rank, MeasuredLattice shift chains and
+equivalences, and realizations in StrictMeasuredSystem, MeasuredLattice, and Closed2.
 -/
 
 module
@@ -42,23 +42,23 @@ structure ShiftData (T : Type) [Preorder T] where
   tendsto_unit_rank_atBot : ∀ l, Tendsto (fun φ => r φ (fun _ _ : Unit => 1) fun _ => l) atBot (𝓝 0)
 
 def MeasuredLattice.shiftedBase {R : Type} [CommRing R] (N : MeasuredLattice.{u} R) (φ : ℝ) (ι : Type) [Fintype ι] : N.toSubmoduleModel.Sub ι :=
-  (N.shift (-φ) ι ⟨_, N.base_mem_closed ι⟩).1
+  (N.shift (-φ) ι ⟨_, N.base_pow_mem ι⟩).1
 structure MeasuredLattice.ShiftChainCondition {R : Type} [CommRing R] (N : MeasuredLattice.{u} R) : Prop where
   chain : ∀ s, 0 ≤ s → ∀ ι [Fintype ι] (A : N.L ι), A ≤ N.shift s ι A
   tails : ∀ {ι} [Fintype ι], ∀ A ∈ N.L ι,
     Tendsto (fun φ : ℝ => N.rel A (N.shiftedBase (-φ) ι) + N.rel (N.shiftedBase φ ι) A) atTop (𝓝 0)
 
-structure MeasuredLattice.EquivariantBasisChanges {R : Type} [CommRing R] (N N' : MeasuredLattice.{u} R) where
+structure MeasuredLattice.EquivariantEquiv {R : Type} [CommRing R] (N N' : MeasuredLattice.{u} R) where
   e : ∀ (ι : Type) [Fintype ι], N.L ι ≃o N'.L ι
   rel : ∀ ι [Fintype ι] (A B : N.L ι), N'.rel (e ι A).1 (e ι B).1 = N.rel A.1 B.1
-  o : ∀ ι [Fintype ι], e ι ⟨_, N.base_mem_closed ι⟩ = ⟨_, N'.base_mem_closed ι⟩
+  o : ∀ ι [Fintype ι], e ι ⟨_, N.base_pow_mem ι⟩ = ⟨_, N'.base_pow_mem ι⟩
   shift : ∀ s ι [Fintype ι] A, e ι (N.shift s ι A) = N'.shift s ι (e ι A)
   map : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : N.L ι) (h : A.1.map t ∈ N.L κ), IsRightInvertible t →
     (e κ ⟨_, h⟩).1 = (e ι A).1.map t
   inf_comap : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : N.L ι) (B : N.L κ),
-    (e ι ⟨_, N.inf_comap_int_mem t A.1 A.2 B.1 B.2⟩).1 = (e ι A).1 ⊓ (e κ B).1.comap2 t
+    (e ι ⟨_, N.inf_comap_mem t A.1 A.2 B.1 B.2⟩).1 = (e ι A).1 ⊓ (e κ B).1.comap2 t
   blockSum : ∀ {ι κ} [Fintype ι] [Fintype κ] (A : N.L ι) (B : N.L κ),
-    (e (ι ⊕ κ) ⟨_, N.isClosed2 A.1 A.2 B.1 B.2⟩).1 = (e ι A).1.blockSum (e κ B).1
+    (e (ι ⊕ κ) ⟨_, N.blockSum_mem A.1 A.2 B.1 B.2⟩).1 = (e ι A).1.blockSum (e κ B).1
 
 namespace ShiftData
 variable {T : Type} [Preorder T] (τ : ShiftData T)
@@ -68,18 +68,18 @@ structure Realization2 where
   U : T → N.toSubmoduleModel.Sub Unit
   mono : Monotone U
   value : ∀ φ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T),
-    N.rel (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => U (l i)) ((U (τ.sh (-φ) τ.o)).pow ρ) = ENNReal.ofReal (τ.r φ v l)
+    N.rel (SubmoduleModel.Sub.matrixCombination v fun i => U (l i)) ((U (τ.sh (-φ) τ.o)).pow ρ) = ENNReal.ofReal (τ.r φ v l)
 
 structure ModelRealization where
   N : MeasuredLattice.{0} ℤ
-  pairModel_property : N.ShiftChainCondition
+  shiftChainCondition : N.ShiftChainCondition
   U : T → N.toSubmoduleModel.Sub Unit
   mono : Monotone U
   origin2 : ∀ φ, U (τ.sh (-φ) τ.o) = N.shiftedBase φ Unit
   gen : N.GeneratesByApproximation fun p : T × ℝ => U p.1 ⊔ N.shiftedBase p.2 Unit
   shift : ∀ ϑ φ l, (N.shift ϑ Unit ⟨_, gen.1 (l, φ)⟩).1 = U (τ.sh ϑ l) ⊔ N.shiftedBase (φ - ϑ) Unit
   value : ∀ φ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T),
-    N.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => U (l i)) ⊔ N.shiftedBase φ ρ) = τ.r φ v l - Fintype.card ρ * φ
+    N.relativeVolume (SubmoduleModel.Sub.matrixCombination v (fun i => U (l i)) ⊔ N.shiftedBase φ ρ) = τ.r φ v l - Fintype.card ρ * φ
 
 structure Real where
   C : Closed2
@@ -90,7 +90,7 @@ structure Real where
   shift4 : ∀ ϑ l, U (τ.sh ϑ l) = C.scale2 (-ϑ) (U l)
   gen : C.toMeasuredLattice.GeneratesByApproximation fun p : T × ℝ => C.joinShiftedUnit p.2 (U p.1)
   value : ∀ φ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T),
-    C.toMeasuredLattice.volume3 (C.joinShiftedUnit φ (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => U (l i))) = τ.r φ v l - Fintype.card ρ * φ
+    C.toMeasuredLattice.relativeVolume (C.joinShiftedUnit φ (SubmoduleModel.Sub.matrixCombination v fun i => U (l i))) = τ.r φ v l - Fintype.card ρ * φ
 
 end ShiftData
 

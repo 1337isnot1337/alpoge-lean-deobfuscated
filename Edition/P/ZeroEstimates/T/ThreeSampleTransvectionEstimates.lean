@@ -27,7 +27,7 @@ noncomputable section
 namespace ZeroEstimates.Field.Quantitative2
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates.Field
 
-attribute [-instance] AuxiliaryTheory.EffectiveMixedShimuraModelForm.instFactPrimeValNat_p
+attribute [-instance] AuxiliaryTheory.GrowthScaleModels.instFactPrimeValNat_p
 
 set_option maxHeartbeats 800000
 
@@ -195,7 +195,7 @@ theorem Setup2.exists_two_shear_estimate (L : Type) [Field L] [NumberField L] [I
         have h2 : (P : ℝ) ≤ modBound := by nlinarith
         rw [pow_one]; exact_mod_cast h2
       obtain ⟨j, hj⟩ := w.exists_is_unit_basis_image hSp β 1
-      obtain ⟨fieldElem, A', hu, hi, hFieldProp, h'⟩ := ZeroEstimates.Field.exists_residue_approx_shift_six (w.right_independent_of_basis_change β) hXY (w.reduction_exists P hSp 1)
+      obtain ⟨fieldElem, A', hu, hi, hFieldProp, h'⟩ := ZeroEstimates.Field.exists_residue_approx_shift_six (w.galoisConjugateBasis β) hXY (w.reduction_exists P hSp 1)
         ⟨j, by rw [← w.eval_of_admissible hSp]; exact hj⟩ hPLeQ1 hPLeQ
       have hDPos8 : (0 : ℝ) < modBound := by
         have : (0 : ℕ) < modBound := Nat.pos_of_ne_zero (NeZero.ne modBound)

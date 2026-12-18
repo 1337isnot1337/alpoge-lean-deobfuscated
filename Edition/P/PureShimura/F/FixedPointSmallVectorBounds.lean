@@ -85,7 +85,7 @@ theorem exists_bounded_special_point (idealUnit : Siegel2.F.GaloisTransitivity) 
     (Finset.single_le_sum (f := fun i => |C i|) (fun i _ => abs_nonneg (C i)) (Finset.mem_univ i))
   linarith [hC i σ]
 
-def IsolatedFixedPointHeightBound : Prop := ∀ D : Datum2, hPowDiv2.hasBoundedRepresentationData D → ∃ b : ℕ, ∀ (x : Vec2 D.n ℝ) (δ : SquareMatrix D.n ℚ) (N : ℕ), D.Hom D δ → Transfer4.Lower2 N δ →
+def IsolatedFixedPointHeightBound : Prop := ∀ D : Datum2, SubdataAndModularForms.hasBoundedRepresentationData D → ∃ b : ℕ, ∀ (x : Vec2 D.n ℝ) (δ : SquareMatrix D.n ℚ) (N : ℕ), D.Hom D δ → Transfer4.Lower2 N δ →
   x ∈ D.X → (∀ y ∈ D.X, W.reindexRat δ y = y ↔ y = x) →
     ∃ t : Vec2 D.n ℤ, E.RationalSlTwoFrame D ⊤ t x ∧ |t ⬝ᵥ killingMatrix2 D.L ℤ *ᵥ t| ≤ (((N + 2) ^ b : ℕ) : ℤ)
 
@@ -132,7 +132,7 @@ theorem special_points_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (fra
 section fix_advice
 variable {D : Datum2}
 
-def fixedSpace (δ : SquareMatrix D.n ℚ) : ShiftedBaseIndex D.n := LinearMap.ker (δ - 1).mulVecLin
+def fixedSpace (δ : SquareMatrix D.n ℚ) : RationalSubspace D.n := LinearMap.ker (δ - 1).mulVecLin
 
 theorem mem_fixedSpace_iff2 {δ : SquareMatrix D.n ℚ} {v : Vec2 D.n ℚ} : v ∈ fixedSpace δ ↔ δ *ᵥ v = v := by
   simp [fixedSpace, LinearMap.mem_ker, Matrix.sub_mulVec, sub_eq_zero]

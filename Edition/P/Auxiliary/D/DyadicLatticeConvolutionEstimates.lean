@@ -1,6 +1,6 @@
 /- Reading edition
-Splits antitone lattice sequences into odd and even subsequences to bound convolution sums
-for approximately supermodular functions, then transfers the estimate to integer indices.
+In a modular lattice, parity splitting bounds the convolution χ-sum below by both sums combined
+minus 2^q(q+1)e for bounded filtrations agreeing at −r, 2r ≤ 2^q, χ(⊥)=0 and χ e-supermodular.
 -/
 
 module
@@ -14,40 +14,40 @@ namespace AuxiliaryTheory.LatticeConvolution
 
 variable {L : Type*} [Lattice L] [OrderBot L]
 
-def outputMatrix (S S' : ℕ → L) (i : ℕ) : L := (range (i + 1)).sup fun j => S j ⊓ S' (i - j)
+def natConv (S S' : ℕ → L) (i : ℕ) : L := (range (i + 1)).sup fun j => S j ⊓ S' (i - j)
 
 section Out
 variable {S S' : ℕ → L} {i : ℕ} {t : L}
 
-theorem inf_le_convolution_of_add_eq {j j' : ℕ} (h : j + j' = i) : S j ⊓ S' j' ≤ outputMatrix S S' i := by
+theorem inf_le_convolution_of_add_eq {j j' : ℕ} (h : j + j' = i) : S j ⊓ S' j' ≤ natConv S S' i := by
   obtain rfl : j' = i - j := by omega
   exact le_sup (f := fun j => S j ⊓ S' (i - j)) (mem_range.2 (by omega))
 
-theorem natConv_le (h : ∀ j j', j + j' = i → S j ⊓ S' j' ≤ t) : outputMatrix S S' i ≤ t :=
+theorem natConv_le (h : ∀ j j', j + j' = i → S j ⊓ S' j' ≤ t) : natConv S S' i ≤ t :=
   Finset.sup_le fun j hj => h j _ (by have := mem_range.1 hj; omega)
 
-theorem natConv_zero : outputMatrix S S' 0 = S 0 ⊓ S' 0 := by simp [outputMatrix]
+theorem natConv_zero : natConv S S' 0 = S 0 ⊓ S' 0 := by simp [natConv]
 
 theorem natConv_le_sup_of_sum_eq_succ (hS : Antitone S) (hS' : Antitone S') {j j' : ℕ} (h : j + j' = i + 1) :
-    outputMatrix S S' i ≤ S j ⊔ S' j' :=
+    natConv S S' i ≤ S j ⊔ S' j' :=
   natConv_le fun k k' hk => by
     rcases le_or_gt j k with hj | hj
     · exact le_sup_of_le_left (inf_le_of_left_le (hS hj))
     · exact le_sup_of_le_right (inf_le_of_right_le (hS' (by omega)))
 
-theorem natConv_le_left_zero (hS : Antitone S) : outputMatrix S S' i ≤ S 0 :=
+theorem natConv_le_left_zero (hS : Antitone S) : natConv S S' i ≤ S 0 :=
   natConv_le fun j _ _ => inf_le_of_left_le (hS j.zero_le)
 
-theorem natConv_le_right_zero (hS' : Antitone S') : outputMatrix S S' i ≤ S' 0 :=
+theorem natConv_le_right_zero (hS' : Antitone S') : natConv S S' i ≤ S' 0 :=
   natConv_le fun _ j' _ => inf_le_of_right_le (hS' j'.zero_le)
 
 theorem le_natConv_of_le_sup [IsModularLattice L] (hS : Antitone S) (hS' : Antitone S') (h₀ : t ≤ S 0) (h₀' : t ≤ S' 0)
-    (h : ∀ j j', j + j' + 1 = i → t ≤ S (j + 1) ⊔ S' (j' + 1)) : t ≤ outputMatrix S S' i := by
+    (h : ∀ j j', j + j' + 1 = i → t ≤ S (j + 1) ⊔ S' (j' + 1)) : t ≤ natConv S S' i := by
   induction i generalizing S t with
   | zero => exact natConv_zero (S := S) (S' := S') ▸ le_inf h₀ h₀'
   | succ i ih =>
     set c := S 0 ⊓ S' (i + 1) with hc
-    have hInfLeShifted : (t ⊔ c) ⊓ S 1 ≤ outputMatrix (fun j => S (j + 1)) S' i := by
+    have hInfLeShifted : (t ⊔ c) ⊓ S 1 ≤ natConv (fun j => S (j + 1)) S' i := by
       refine ih (fun a b hab => hS (Nat.succ_le_succ hab)) inf_le_right
         (inf_le_of_left_le (sup_le h₀' (inf_le_of_right_le (hS' (Nat.zero_le _))))) fun j j' hj => ?_
       exact inf_le_of_left_le (sup_le (h (j + 1) j' (by omega))
@@ -57,25 +57,25 @@ theorem le_natConv_of_le_sup [IsModularLattice L] (hS : Antitone S) (hS' : Antit
       exact le_inf (h 0 i (by omega)) h₀
     calc t ≤ (c ⊔ S 1) ⊓ (t ⊔ c) := le_inf (sup_comm (S 1) c ▸ ht) le_sup_left
       _ = c ⊔ S 1 ⊓ (t ⊔ c) := sup_inf_assoc_of_le _ le_sup_right
-      _ ≤ outputMatrix S S' (i + 1) := sup_le (inf_le_convolution_of_add_eq (by omega)) <|
+      _ ≤ natConv S S' (i + 1) := sup_le (inf_le_convolution_of_add_eq (by omega)) <|
           (inf_comm _ _).le.trans <| hInfLeShifted.trans <|
           natConv_le fun j j' hj => inf_le_convolution_of_add_eq (S := S) (by omega)
 
-theorem natConv_eq_bot_of_two_mul_lt {m : ℕ} (hb : ∀ j, m < j → S j = ⊥ ∧ S' j = ⊥) (hi : 2 * m < i) : outputMatrix S S' i = ⊥ :=
+theorem natConv_eq_bot_of_two_mul_lt {m : ℕ} (hb : ∀ j, m < j → S j = ⊥ ∧ S' j = ⊥) (hi : 2 * m < i) : natConv S S' i = ⊥ :=
   le_bot_iff.1 <| natConv_le fun j j' hj => by
     rcases lt_or_ge m j with h | h
     · exact inf_le_of_left_le (hb j h).1.le
     · exact inf_le_of_right_le (hb j' (by omega)).2.le
 
 theorem natConv_preserves_predicate {P : L → Prop} (hbot : P ⊥) (hP : ∀ j, P (S j) ∧ P (S' j))
-    (hsup : ∀ a b, P a → P b → P (a ⊔ b)) (hinf : ∀ a b, P a → P b → P (a ⊓ b)) (i : ℕ) : P (outputMatrix S S' i) :=
+    (hsup : ∀ a b, P a → P b → P (a ⊔ b)) (hinf : ∀ a b, P a → P b → P (a ⊓ b)) (i : ℕ) : P (natConv S S' i) :=
   sup_induction hbot (fun a ha b hb => hsup a b ha hb) fun j _ => hinf _ _ (hP j).1 (hP _).2
 end Out
 
 def oddLevels (S : ℕ → L) (j : ℕ) : L := S (2 * j - 1)
 def evenLevels (S : ℕ → L) (j : ℕ) : L := S (2 * j)
 
-section SlopeEstimates
+section ParitySplit
 variable {S S' : ℕ → L} (hS : Antitone S) (hS' : Antitone S')
 include hS
 
@@ -87,11 +87,11 @@ theorem antitone_evenLevels : Antitone (evenLevels S) := fun _ _ h => hS (by ome
 include hS'
 
 omit hS hS' in
-theorem natConv_oddLevels_one : outputMatrix (oddLevels S) (oddLevels S') 1 = outputMatrix S S' 1 := by
-  simp [outputMatrix, oddLevels, range_add_one]
+theorem natConv_oddLevels_one : natConv (oddLevels S) (oddLevels S') 1 = natConv S S' 1 := by
+  simp [natConv, oddLevels, range_add_one]
 
 theorem sup_odd_even_natConv (i : ℕ) :
-    outputMatrix (oddLevels S) (oddLevels S') (i + 1) ⊔ outputMatrix (evenLevels S) (evenLevels S') i = outputMatrix S S' (2 * i) := by
+    natConv (oddLevels S) (oddLevels S') (i + 1) ⊔ natConv (evenLevels S) (evenLevels S') i = natConv S S' (2 * i) := by
   refine le_antisymm (sup_le (natConv_le fun j j' h => ?_)
     (natConv_le fun j j' h => inf_le_convolution_of_add_eq (j := 2 * j) (j' := 2 * j') (by omega))) (natConv_le fun k k' h => ?_)
   · rcases Nat.eq_zero_or_pos j with rfl | hj
@@ -108,8 +108,8 @@ theorem sup_odd_even_natConv (i : ℕ) :
       exact inf_le_inf (hS (by omega)) (hS' (by omega))
 
 theorem inf_odd_even_natConv [IsModularLattice L] (i : ℕ) :
-    outputMatrix (oddLevels S) (oddLevels S') (i + 1) ⊓ outputMatrix (evenLevels S) (evenLevels S') i =
-        outputMatrix S S' (2 * i + 1) := by
+    natConv (oddLevels S) (oddLevels S') (i + 1) ⊓ natConv (evenLevels S) (evenLevels S') i =
+        natConv S S' (2 * i + 1) := by
   refine le_antisymm (le_natConv_of_le_sup hS hS' ?_ ?_ fun k k' h => ?_) (natConv_le fun k k' h => le_inf ?_ ?_)
   · exact inf_le_of_right_le (natConv_le_left_zero (antitone_evenLevels hS))
   · exact inf_le_of_right_le (natConv_le_right_zero (antitone_evenLevels hS'))
@@ -124,7 +124,7 @@ theorem inf_odd_even_natConv [IsModularLattice L] (i : ℕ) :
     exact inf_le_inf (hS (by omega)) (hS' (by omega))
   · refine le_trans ?_ (inf_le_convolution_of_add_eq (j := k / 2) (j' := k' / 2) (by omega))
     exact inf_le_inf (hS (by omega)) (hS' (by omega))
-end SlopeEstimates
+end ParitySplit
 
 theorem sum_range_two_mul_even_odd (f : ℕ → ℝ) (m : ℕ) :
     ∑ j ∈ range (2 * m), f j = ∑ j ∈ range m, f (2 * j) + ∑ j ∈ range m, f (2 * j + 1) := by
@@ -133,23 +133,23 @@ theorem sum_range_two_mul_even_odd (f : ℕ → ℝ) (m : ℕ) :
   | succ m ih => rw [Nat.mul_succ, sum_range_succ, sum_range_succ, ih, sum_range_succ, sum_range_succ]; ring
 
 theorem sum_natConv_parity_bound [IsModularLattice L] {S S' : ℕ → L} (hS : Antitone S) (hS' : Antitone S')
-    (m : ℕ) (hb : outputMatrix (oddLevels S) (oddLevels S') (m + 2) = ⊥) (χ : L → ℝ) (e : ℝ)
-    (hχ : ∀ i, χ (outputMatrix (oddLevels S) (oddLevels S') (i + 1)) + χ (outputMatrix (evenLevels S) (evenLevels S') i) - e ≤
-      χ (outputMatrix (oddLevels S) (oddLevels S') (i + 1) ⊔ outputMatrix (evenLevels S) (evenLevels S') i) +
-        χ (outputMatrix (oddLevels S) (oddLevels S') (i + 1) ⊓ outputMatrix (evenLevels S) (evenLevels S') i)) :
-    ∑ i ∈ range (m + 1), χ (outputMatrix (oddLevels S) (oddLevels S') (i + 1)) +
-        ∑ i ∈ range (m + 1), χ (outputMatrix (evenLevels S) (evenLevels S') (i + 1)) - m * e ≤
-      ∑ i ∈ range (2 * (m + 1)), χ (outputMatrix S S' (i + 1)) := by
-  have hlast : outputMatrix (evenLevels S) (evenLevels S') (m + 1) = outputMatrix S S' (2 * m + 1 + 1) := by
-    rw [← bot_sup_eq (outputMatrix (evenLevels S) _ _), ← hb, sup_odd_even_natConv hS hS']; rfl
-  have hmid : ∑ i ∈ range m, (χ (outputMatrix (oddLevels S) (oddLevels S') (i + 1 + 1)) + χ (outputMatrix (evenLevels S)
+    (m : ℕ) (hb : natConv (oddLevels S) (oddLevels S') (m + 2) = ⊥) (χ : L → ℝ) (e : ℝ)
+    (hχ : ∀ i, χ (natConv (oddLevels S) (oddLevels S') (i + 1)) + χ (natConv (evenLevels S) (evenLevels S') i) - e ≤
+      χ (natConv (oddLevels S) (oddLevels S') (i + 1) ⊔ natConv (evenLevels S) (evenLevels S') i) +
+        χ (natConv (oddLevels S) (oddLevels S') (i + 1) ⊓ natConv (evenLevels S) (evenLevels S') i)) :
+    ∑ i ∈ range (m + 1), χ (natConv (oddLevels S) (oddLevels S') (i + 1)) +
+        ∑ i ∈ range (m + 1), χ (natConv (evenLevels S) (evenLevels S') (i + 1)) - m * e ≤
+      ∑ i ∈ range (2 * (m + 1)), χ (natConv S S' (i + 1)) := by
+  have hlast : natConv (evenLevels S) (evenLevels S') (m + 1) = natConv S S' (2 * m + 1 + 1) := by
+    rw [← bot_sup_eq (natConv (evenLevels S) _ _), ← hb, sup_odd_even_natConv hS hS']; rfl
+  have hmid : ∑ i ∈ range m, (χ (natConv (oddLevels S) (oddLevels S') (i + 1 + 1)) + χ (natConv (evenLevels S)
       (evenLevels S') (i + 1)) - e) ≤
-      ∑ i ∈ range m, (χ (outputMatrix S S' (2 * i + 1 + 1)) + χ (outputMatrix S S' (2 * (i + 1) + 1))) :=
+      ∑ i ∈ range m, (χ (natConv S S' (2 * i + 1 + 1)) + χ (natConv S S' (2 * (i + 1) + 1))) :=
     sum_le_sum fun i _ => by
       have := hχ (i + 1)
       rwa [sup_odd_even_natConv hS hS', inf_odd_even_natConv hS hS'] at this
-  rw [sum_range_two_mul_even_odd, sum_range_succ' (fun i => χ (outputMatrix (oddLevels S) (oddLevels S') (i + 1))),
-    sum_range_succ' (fun i => χ (outputMatrix S S' (2 * i + 1))), sum_range_succ, sum_range_succ, hlast, zero_add,
+  rw [sum_range_two_mul_even_odd, sum_range_succ' (fun i => χ (natConv (oddLevels S) (oddLevels S') (i + 1))),
+    sum_range_succ' (fun i => χ (natConv S S' (2 * i + 1))), sum_range_succ, sum_range_succ, hlast, zero_add,
     natConv_oddLevels_one]
   simp only [sum_sub_distrib, sum_add_distrib, sum_const, card_range, nsmul_eq_mul] at hmid
   simp only [mul_zero, zero_add]
@@ -161,7 +161,7 @@ theorem sum_natConv_dyadic_bound [IsModularLattice L] (q : ℕ) (S S' : ℕ → 
     (hsup : ∀ a b, P a → P b → P (a ⊔ b)) (hinf : ∀ a b, P a → P b → P (a ⊓ b))
     (χ : L → ℝ) (e : ℝ) (hχ : ∀ a b, P a → P b → χ a + χ b - e ≤ χ (a ⊔ b) + χ (a ⊓ b)) :
     ∑ j ∈ range (2 ^ q), (χ (S (j + 1)) + χ (S' (j + 1))) - 2 ^ q * (q + 1) * e ≤
-      ∑ i ∈ range (2 ^ (q + 1)), χ (outputMatrix S S' (i + 1)) := by
+      ∑ i ∈ range (2 ^ (q + 1)), χ (natConv S S' (i + 1)) := by
   have hbot : P ⊥ := (hb (2 ^ q + 1) (Nat.lt_succ_self _)).1 ▸ (hP _).1
   have he : 0 ≤ e := by
     have := hχ ⊥ ⊥ hbot hbot
@@ -169,12 +169,12 @@ theorem sum_natConv_dyadic_bound [IsModularLattice L] (q : ℕ) (S S' : ℕ → 
     linarith
   induction q generalizing S S' with
   | zero =>
-    have h₁ : outputMatrix S S' 1 = S 1 ⊔ S' 1 := by
+    have h₁ : natConv S S' 1 = S 1 ⊔ S' 1 := by
       refine le_antisymm (natConv_le_sup_of_sum_eq_succ hS hS' rfl) (sup_le ?_ ?_)
       · exact (le_inf le_rfl ((hS zero_le_one).trans h0.le)).trans (inf_le_convolution_of_add_eq (j := 1) (j' := 0) rfl)
       · exact (le_inf ((hS' zero_le_one).trans h0.ge) le_rfl).trans (inf_le_convolution_of_add_eq (j := 0) (j' := 1) rfl)
-    have h₂ : outputMatrix S S' 2 = S 1 ⊓ S' 1 := by
-      simp [outputMatrix, range_add_one, (hb 2 (by norm_num)).1, (hb 2 (by norm_num)).2]
+    have h₂ : natConv S S' 2 = S 1 ⊓ S' 1 := by
+      simp [natConv, range_add_one, (hb 2 (by norm_num)).1, (hb 2 (by norm_num)).2]
     simpa [sum_range_succ, h₁, h₂] using hχ _ _ (hP 1).1 (hP 1).2
   | succ q ih =>
     have hbo : ∀ j, 2 ^ q < j → oddLevels S j = ⊥ ∧ oddLevels S' j = ⊥ := fun j hj => hb _ (by rw [pow_succ]; omega)
@@ -184,10 +184,10 @@ theorem sum_natConv_dyadic_bound [IsModularLattice L] (q : ℕ) (S S' : ℕ → 
     have ho := ih (oddLevels S) (oddLevels S') (antitone_oddLevels hS) (antitone_oddLevels hS') h0 hbo hOddLevelsP
     have hEvenInduction := ih (evenLevels S) (evenLevels S') (antitone_evenLevels hS) (antitone_evenLevels hS') h0 hbe hPe
     obtain ⟨m, hm⟩ : ∃ m, 2 ^ (q + 1) = m + 1 := ⟨_, (Nat.succ_pred_eq_of_pos (by positivity)).symm⟩
-    have hOddEstimate := sum_natConv_parity_bound hS hS' m (natConv_eq_bot_of_two_mul_lt hbo (by rw [pow_succ] at hm; omega)) χ e fun i =>
+    have hParityBound := sum_natConv_parity_bound hS hS' m (natConv_eq_bot_of_two_mul_lt hbo (by rw [pow_succ] at hm; omega)) χ e fun i =>
       hχ _ _ (natConv_preserves_predicate hbot hOddLevelsP hsup hinf _) (natConv_preserves_predicate hbot hPe hsup hinf _)
     have hm' : (m : ℝ) + 1 = 2 * 2 ^ q := by rw [← pow_succ']; exact_mod_cast hm.symm
-    rw [← hm, ← pow_succ'] at hOddEstimate
+    rw [← hm, ← pow_succ'] at hParityBound
     have hShiftedChiSum : ∑ j ∈ range (2 ^ (q + 1)), (χ (S (j + 1)) + χ (S' (j + 1))) =
         ∑ j ∈ range (2 ^ q), (χ (oddLevels S (j + 1)) + χ (oddLevels S' (j + 1))) +
           ∑ j ∈ range (2 ^ q), (χ (evenLevels S (j + 1)) + χ (evenLevels S' (j + 1))) := by
@@ -223,7 +223,7 @@ theorem conv_eq_bot_of_two_mul_lt {i : ℤ} (hi : 2 * (r : ℤ) < i) : conv r Y 
     inf_le_of_right_le (hDataZ.bot _ (by have := (mem_Icc.1 hj).2; omega)).le
 
 include hY hDataZ in
-theorem natConv_shift_eq_conv (i : ℕ) : outputMatrix (fun j => Y (j - r)) (fun j => Z (j - r)) i = conv r Y Z (i - 2 * r) := by
+theorem natConv_shift_eq_conv (i : ℕ) : natConv (fun j => Y (j - r)) (fun j => Z (j - r)) i = conv r Y Z (i - 2 * r) := by
   refine le_antisymm (natConv_le fun j j' h => ?_) (Finset.sup_le fun j hj => ?_)
   · exact le_trans (inf_le_inf le_rfl (hDataZ.anti (by omega))) (inf_le_conv hY hDataZ.anti _ (j - r))
   · have hj := mem_Icc.1 hj

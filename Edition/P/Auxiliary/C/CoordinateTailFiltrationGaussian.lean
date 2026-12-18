@@ -238,17 +238,17 @@ theorem filtration_props (e : E) : IsFiltration fun b => W.read Unit (ρ.coordin
     by simp only [val_read_coordinate_eq_tail W]; exact integrableOn_mul_tail_pos h e,
     by simp only [val_read_coordinate_eq_tail W, unit_interval_mass_eq_one h W]; exact integrableOn_mul_one_sub_tail_neg h e⟩
 
-def importedProjectiveLevelBound (e : E) : Filtration2 (W.N.Sub Unit) := Filtration2.of_dist_le2 _ (filtration_props h W e)
+def coordinateFiltration (e : E) : Filtration2 (W.N.Sub Unit) := Filtration2.of_dist_le2 _ (filtration_props h W e)
 
-theorem step_eq_read_coordinate_submodule (e : E) (b : ℝ) : (importedProjectiveLevelBound h W e).step b = W.read Unit (ρ.coordinateSubmodule e b ⟨0, 0⟩) := rfl
+theorem step_eq_read_coordinate_submodule (e : E) (b : ℝ) : (coordinateFiltration h W e).step b = W.read Unit (ρ.coordinateSubmodule e b ⟨0, 0⟩) := rfl
 
-theorem measure_real_Ici_eq_tail (e : E) (b : ℝ) : (importedProjectiveLevelBound h W e).extendedGroupLaw.real (Ici b) = coordinateTail ρ e b :=
+theorem measure_real_Ici_eq_tail (e : E) (b : ℝ) : (coordinateFiltration h W e).extendedGroupLaw.real (Ici b) = coordinateTail ρ e b :=
   (Filtration2.distribution_Ici _ b).trans (val_read_coordinate_eq_tail W e b)
 
-instance (e : E) : IsProbabilityMeasure (importedProjectiveLevelBound h W e).extendedGroupLaw :=
+instance (e : E) : IsProbabilityMeasure (coordinateFiltration h W e).extendedGroupLaw :=
   isProbabilityMeasure_iff_real.2 (by rw [Filtration2.distribution_univ, unit_interval_mass_eq_one h])
 
-instance (ξ η : E) : IsProbabilityMeasure (Filtration2.jointMeasure (importedProjectiveLevelBound h W ξ) (importedProjectiveLevelBound h W η)) :=
+instance (ξ η : E) : IsProbabilityMeasure (Filtration2.jointMeasure (coordinateFiltration h W ξ) (coordinateFiltration h W η)) :=
   isProbabilityMeasure_iff_real.2 (by rw [Filtration2.jointMeasure_univ, unit_interval_mass_eq_one h])
 
 end AuxiliaryTheory.PlanarValuation.IntervalModel2

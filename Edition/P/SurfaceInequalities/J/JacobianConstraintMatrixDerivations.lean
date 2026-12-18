@@ -8,7 +8,7 @@ import P.SurfaceInequalities.E.EtaleLocalReductionOfUnramifiedMaps
 import P.SurfaceInequalities.D.DerivationsUnderLocalization
 
 noncomputable section
-namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+namespace ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria
 open standard_node_properties MvPolynomial SmoothCurveData
 open scoped TensorProduct Matrix
 set_option linter.unusedSectionVars false
@@ -194,4 +194,4 @@ theorem is_localization_away_of_annihilates_ker {B B' : Type} [CommRing B] [Comm
     have := h (s ^ n * a - s ^ n * b) (by simp [hn])
     exact ⟨n + 1, by linear_combination this⟩
 
-end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.bmy_inequality_of_estimates
+end ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2.fibre_identities_of_node_criteria

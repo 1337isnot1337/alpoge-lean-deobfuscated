@@ -1,6 +1,6 @@
 /- Reading edition
-Computes directional widths of triangles and derives support bounds for parallel segments,
-adjoining points, and translated configurations under coordinate and angle restrictions.
+Expresses triangle width via edge projections and proves supportFunction formulas
+and bounds for horizontal bases, added points, translations, and small angles.
 -/
 
 module

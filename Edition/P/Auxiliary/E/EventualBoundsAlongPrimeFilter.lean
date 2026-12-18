@@ -15,7 +15,7 @@ open Filter Topology Asymptotics
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+namespace AuxiliaryTheory.GrowthScaleModels.ScaleAssembly
 open GrowthScale
 
 variable {A : ArithmeticModel} {d : DegreeTheory A} {R : GrowthScale} {b C : ℕ} {Λ : ℝ → Finset ℝ}
@@ -404,4 +404,4 @@ theorem nonempty_lift_int (hA : d.DegreeEstimates c) (hb : 3 ≤ b) (hT : ∀ᶠ
     simpa using le_abs_self (R.J p.1)⁻¹
 end Lift
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
+end AuxiliaryTheory.GrowthScaleModels.ScaleAssembly

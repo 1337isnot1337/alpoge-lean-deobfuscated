@@ -67,10 +67,10 @@ def jets : List (Fin m) → Matrix n n R
   | [] => 1
   | i :: l => (jets l).map (a.d i) + jets l * a.B i
 theorem Y_apply (c b : n) : a.Y F x u c b = F.S u fun I => x (a.jets (generated_app I) c b) := by
-  have : ∀ l : List (Fin m), (l.map a.o097893).prod (Pi.single c 1) = a.jets l c := fun l => by
+  have : ∀ l : List (Fin m), (l.map a.twistedEnd).prod (Pi.single c 1) = a.jets l c := fun l => by
     induction l with
     | nil => exact funext fun i => by by_cases e : c = i <;> simp [jets, e, one_apply]
-    | cons i l ih => exact (congrArg (a.o097893 i) ih).trans rfl
+    | cons i l ih => exact (congrArg (a.twistedEnd i) ih).trans rfl
   exact congrArg (F.S u) (funext fun I => congrArg x (congrFun (this (generated_app I)) b))
 theorem tensorPow_single {W : Type} [AddCommGroup W] {D : Fin m → AddMonoid.End W} (h : ∀ i j, Commute (D i) (D j)) (j : Fin m) :
     scale2 D (Pi.single j 1) = D j := by simpa [tensorPow_zero] using tensorPow_add_single h 0 j
@@ -81,7 +81,7 @@ theorem taylor_first_order {𝔟 : Ideal A} {k : ℕ} (l : F.J k ≤ 𝔟) (h : 
     r * (u i * u j) ∈ 𝔟) : (∀ f, ∃ e ∈ 𝔟, a.hasActiveRole F x u f = x f + F.π * (∑ j, u j * x (a.d j f) + e)) ∧
       ∃ e : Matrix n n A, (∀ i j, e i j ∈ 𝔟) ∧ a.Y F x u = 1 + F.π • (∑ j, u j • (a.B j).map x + e) := by
   refine ⟨fun f => by simpa only [tensorPow_zero, tensorPow_single a.exists_scaled_trace_projection] using! F.first u (fun I => x (scale2 a.toEnd2 I f)) l h, ?_⟩
-  choose e e1 e2 using fun c b => F.first u (fun I => la x b (scale2 a.o097893 I (Pi.single c 1))) l h
+  choose e e1 e2 using fun c b => F.first u (fun I => la x b (scale2 a.twistedEnd I (Pi.single c 1))) l h
   refine ⟨of e, e1, Matrix.ext fun c b => (e2 c b).trans ?_⟩
   by_cases r : c = b <;> simp [tensorPow_zero, tensorPow_single a.IsProductDecomp, la, twistedEnd_apply, Matrix.sum_apply, r, one_apply, mul_add]
 theorem taylorMatrix_conj_basis (c : n → Matrix n n ℤ) (h : ∀ i k, a.B i * intMatrixCast3 (c k) - intMatrixCast3 (c k) * a.B i = ∑ l, a.B i l k • intMatrixCast3 (c l))

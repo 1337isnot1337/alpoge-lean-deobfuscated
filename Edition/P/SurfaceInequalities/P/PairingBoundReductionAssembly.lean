@@ -43,15 +43,15 @@ theorem pairing_bound_reduction_proof : pairingBoundReduction := by
     obtain ⟨i, hi, e⟩ : low s y ∈ {n | ∃ i, s i ≠ 0 ∧ y.order3 (s i) = n} := Set.Nonempty.csInf_mem ⟨_, i₀, hi₀, rfl⟩
       (fs y)
     exact Set.mem_iUnion.2 ⟨⟨i, hi⟩, fun h => hy (by simp [← e, h])⟩
-  have pos : ∀ y, 0 ≤ (isBetweenAt_of_affine Ω σ + poleDivisor Ω s) y := fun y => by
+  have pos : ∀ y, 0 ≤ (principalDivisor Ω σ + poleDivisor Ω s) y := fun y => by
     have : y.OrderAtLeast3 (low s y) σ := hσ ▸ y.bounded_sum27 k.saturated_of_lift_base.dualSpan _ _ _ fun i _ => by
       simpa using y.bounded_mul67 k.saturated_of_lift_base.existence3 (y.ordGe_zero_algebraMap k.saturated_of_lift_base.valZero _) (hLowLe2 y i)
     rw [Finsupp.add_apply, principal_divisor_apply2 k.saturated_of_lift_base.finiteSupport2 hPart0, poleDivisor, Divisor2.assemble_apply _ fin]
     linarith [(y.upperTail_iff_of_ne_zero hPart0).1 this]
-  have dg : ((poleDivisor Ω s).indexWeight : ℝ) = (isBetweenAt_of_affine Ω σ + poleDivisor Ω s).sum fun _ c => (c : ℝ) := by
-    have : (isBetweenAt_of_affine Ω σ + poleDivisor Ω s).indexWeight = (poleDivisor Ω s).indexWeight := by rw [Divisor2.degree_add3, k.saturated_of_lift_base.gluingBound Ω F σ hPart0, zero_add]
+  have dg : ((poleDivisor Ω s).indexWeight : ℝ) = (principalDivisor Ω σ + poleDivisor Ω s).sum fun _ c => (c : ℝ) := by
+    have : (principalDivisor Ω σ + poleDivisor Ω s).indexWeight = (poleDivisor Ω s).indexWeight := by rw [Divisor2.degree_add3, k.saturated_of_lift_base.gluingBound Ω F σ hPart0, zero_add]
     rw [← this, Divisor2.indexWeight, Finsupp.sum, Finsupp.sum, Int.cast_sum]
-  set A := isBetweenAt_of_affine Ω σ + poleDivisor Ω s with hA
+  set A := principalDivisor Ω σ + poleDivisor Ω s with hA
   have hTermProp : ∀ y ∈ A.support, IsAdmissiblePlaceFunction ((A y : ℝ) • ψ y) := fun y _ =>
     hBResult.map₂ (fun u _ => (A y : ℝ) * u) _ _ (by simp) (hψ y) (hψ y)
   obtain ⟨s1, s2⟩ := hBResult.linear2.sum2 hBResult.both A.support _ hTermProp

@@ -11,7 +11,7 @@ noncomputable section
 namespace PureShimura2.Lattice3.Reduction25
 open Matrix MvPowerSeries PureShimura2.MatrixGroup PureShimura2.ModPFrobenius
 open PureShimura2.MatrixGroup.AuxiliaryBounds hiding X ext
-open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
+open normProduct (Place2 IsBoundedIsogeny Eqv isAdaptedTripleBlock IsAdaptedSelfCentralizingSubspace queryKey ratMatrixToComplex translateWitt coprimeLevelSet inSomeLocalChart LocalAlgebraicChart Control UniformResiduesBelowDepth ResidueProductClosure commonUnitTranslate)
 variable {D : Datum2} {C : D.ThetaFamilyData} {T : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {p j j' : ℕ} {A Δ : Subgroup T.G} {x : T.X} {v : Place2 p} {y : Vec2 D.n ℝ}
   {f f' : T.R}
 
@@ -69,8 +69,8 @@ theorem derivation_kernel_of_local_constancy (lv : F.CanonicalHeights2) : Deriva
   have out : ∀ {U} {Q : SquareMatrix D.n ℚ → Prop}, (∃ α, PreservesSubspaceFixingCenter r (3 * n) U α ∧ Q α) → ∃ j α, IsBoundedIsogeny D D (r ^ j) α ∧ Eqv r (3 * n) α 1 ∧ (∀ x ∈ U, α *ᵥ x ∈ U) ∧
       (∀ a, (∀ x ∈ U, ad D.L ℚ a *ᵥ x = 0) → α *ᵥ a = a) ∧ Q α := fun ⟨α, ⟨⟨⟨j, a⟩, b⟩, c, d⟩, e⟩ =>
     ⟨j, α, a, b, c, fun z h => d z (L.mem_centralizer_iff2.2 fun x k => by rw [L.ad_mul_vec_antisymm, h x k, neg_zero]), e⟩
-  have two : ∀ U, isAdaptedTripleBlock (o.pr x) 𝔱 U → ∀ A, logT m A → m.EtaleIdentityChart v.V A → ∀ O O', ValuationSeparates v o m A O → ValuationSeparates v o m A O' → (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U (o.pr x), y ∈ O) →
-      (∃ y ∈ D.scheme_bound_of_auxiliary_inputs U (o.pr x), y ∈ O') → ∃ α, PreservesSubspaceFixingCenter r (3 * n) U α ∧ translateWitt α (o.pr x) ∈ O ∧ translateWitt α (o.pr x) ∈ O' := by
+  have two : ∀ U, isAdaptedTripleBlock (o.pr x) 𝔱 U → ∀ A, logT m A → m.EtaleIdentityChart v.V A → ∀ O O', ValuationSeparates v o m A O → ValuationSeparates v o m A O' → (∃ y ∈ D.subspaceSlice U (o.pr x), y ∈ O) →
+      (∃ y ∈ D.subspaceSlice U (o.pr x), y ∈ O') → ∃ α, PreservesSubspaceFixingCenter r (3 * n) U α ∧ translateWitt α (o.pr x) ∈ O ∧ translateWitt α (o.pr x) ∈ O' := by
     rintro U rk A l e O O' h h' ⟨y, w, a⟩ ⟨y', w', a'⟩
     obtain ⟨-, Δ, -, g⟩ := (hBranchAux _ _ _ _ o m M0 hDvdMul is).1 r (3 * n) U
     have K := K Δ fun η k => ((g η).1 k).1.1

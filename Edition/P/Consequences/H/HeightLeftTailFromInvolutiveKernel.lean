@@ -70,7 +70,7 @@ theorem heightLeftTail_of_involutive_kernel (hMain36 : InvolutiveKernelClosure)
     apply hμK
     apply he
     rw [map_zero, AlgHom.map_det]
-    have hM : e.mapMatrix (Matrix.of fun i j => Z.D (C (.inl j)) (Z.ratio_const_of_sq_eq ω I₀ (R i))) =
+    have hM : e.mapMatrix (Matrix.of fun i j => Z.D (C (.inl j)) (Z.cotangentMinorRatio ω I₀ (R i))) =
         (algebraMap (MvPowerSeries T F) (FractionRing (MvPowerSeries T F))).mapMatrix
           (Matrix.of fun i j =>
             MvPowerSeries.pderiv (ν (C (.inl j))) (formalMinorRatio ω o w indexedWittVariables ν I₀ (R i))) := by

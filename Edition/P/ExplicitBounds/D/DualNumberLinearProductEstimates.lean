@@ -1,6 +1,7 @@
 /- Reading edition
 Expands products of linear forms into monomials and uses dual number identities to
 establish a product estimate under coefficient and vanishing hypotheses.
+Warning: the `stageExponent` suffix in two theorem names below names no stage. Those results are the monomial and power forms of a product over fibers. `hP0` is nonnegativity of the product bound, not vanishing.
 -/
 
 import P.Vojta.R.RootVariationAndRigidityEstimates

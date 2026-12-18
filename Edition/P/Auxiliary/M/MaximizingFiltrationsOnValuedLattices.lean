@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs an antitone left-continuous filtration maximizing degree minus a parameter
-times valuation by first obtaining maximizers at differentiability points and then
-extending from a dense set.
+For a sublattice P with ⊥, ⊤ and supermodular, upper-semicontinuous, bounded-above d
+with d ⊥ = 0, constructs antitone left-continuous s with ⨆ s = ⊤, ⨅ s = ⊥ maximizing
+d S - a val S via a.e. differentiability of degreeEnvelope and dense infima.
 -/
 
 module
@@ -73,7 +73,7 @@ theorem bddAbove_degree_sub_mul_val (a : ℝ) : BddAbove ((fun S => d S - a * va
 theorem degree_sub_mul_val_le_envelope (a : ℝ) {S : L} (hS : S ∈ P) : d S - a * val S ≤ degreeEnvelope P d a :=
   le_csSup (hd.bddAbove_degree_sub_mul_val a) ⟨S, hS, rfl⟩
 
-theorem exists_approx_energy (a : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ S ∈ P, degreeEnvelope P d a - ε < d S - a * val S := by
+theorem exists_near_maximizer (a : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ S ∈ P, degreeEnvelope P d a - ε < d S - a * val S := by
   obtain ⟨_, ⟨S, hS, rfl⟩, h⟩ := exists_lt_of_lt_csSup (s := (fun S => d S - a * val S) '' P)
     ⟨_, ⊥, hd.bot_mem, rfl⟩ (sub_lt_self (degreeEnvelope P d a) hε)
   exact ⟨S, hS, h⟩
@@ -102,10 +102,10 @@ theorem near_maximizer_val_close_of_deriv {a r : ℝ} (h : HasDerivAt (degreeEnv
     refine le_of_mul_le_mul_left ?_ pos
     linarith [le_abs_self (degreeEnvelope P d (a + -t) - degreeEnvelope P d a - -t * -r)]
 
-theorem eval_discrepancy_le_compl_rank {a : ℝ} (h : DifferentiableAt ℝ (degreeEnvelope P d) a) {η : ℝ} (hη : 0 < η) :
+theorem near_maximizers_close_of_differentiableAt {a : ℝ} (h : DifferentiableAt ℝ (degreeEnvelope P d) a) {η : ℝ} (hη : 0 < η) :
     ∃ ε > 0, ∀ S ∈ P, ∀ T ∈ P, degreeEnvelope P d a - ε < d S - a * val S → degreeEnvelope P d a - ε < d T - a * val T →
       dist2 S T < η := by
-  obtain ⟨ε, hε, controlled_approx_of_same_point⟩ := hd.near_maximizer_val_close_of_deriv (a := a) (r :=
+  obtain ⟨ε, hε, hValClose⟩ := hd.near_maximizer_val_close_of_deriv (a := a) (r :=
       -deriv (degreeEnvelope P d) a) (by simpa using h.hasDerivAt)
     (η := η / 3) (by positivity)
   refine ⟨ε / 2, half_pos hε, fun S hS T hT h₁ h₂ => ?_⟩
@@ -113,23 +113,23 @@ theorem eval_discrepancy_le_compl_rank {a : ℝ} (h : DifferentiableAt ℝ (degr
   have h₄ : a * val (S ⊔ T) + a * val (S ⊓ T) = a * val S + a * val T := by rw [← mul_add, val_sup_add_val_inf2, mul_add]
   have h₅ := hd.degree_sub_mul_val_le_envelope a (P.sup_mem hS hT)
   have h₆ := hd.degree_sub_mul_val_le_envelope a (P.inf_mem hS hT)
-  have h₇ := abs_le.1 (controlled_approx_of_same_point _ (P.sup_mem hS hT) (by linarith))
-  have h₈ := abs_le.1 (controlled_approx_of_same_point _ (P.inf_mem hS hT) (by linarith))
+  have h₇ := abs_le.1 (hValClose _ (P.sup_mem hS hT) (by linarith))
+  have h₈ := abs_le.1 (hValClose _ (P.inf_mem hS hT) (by linarith))
   rw [dist2]
   linarith [h₇.2, h₈.1]
 
 theorem exists_maximizer_of_differentiableAt {a : ℝ} (h : DifferentiableAt ℝ (degreeEnvelope P d) a) : ∃ S, IsMaximizer P d a S := by
-  choose S hS controlled_approx_of_same_point using fun n : ℕ => hd.exists_approx_energy a (Nat.one_div_pos_of_nat (α := ℝ) (n := n))
+  choose S hS hNearMax using fun n : ℕ => hd.exists_near_maximizer a (Nat.one_div_pos_of_nat (α := ℝ) (n := n))
   have hRecipSuccTendsto := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
   obtain ⟨T, hT⟩ := exists_limit_of_cauchy S fun η hη => by
-    obtain ⟨ε, hε, close⟩ := hd.eval_discrepancy_le_compl_rank h hη
+    obtain ⟨ε, hε, close⟩ := hd.near_maximizers_close_of_differentiableAt h hη
     obtain ⟨k, hk⟩ := eventually_atTop.1 (hRecipSuccTendsto.eventually_lt_const hε)
-    exact ⟨k, fun m hm n hn => close _ (hS m) _ (hS n) (by linarith [controlled_approx_of_same_point m, hk m hm])
-      (by linarith [controlled_approx_of_same_point n, hk n hn])⟩
+    exact ⟨k, fun m hm n hn => close _ (hS m) _ (hS n) (by linarith [hNearMax m, hk m hm])
+      (by linarith [hNearMax n, hk n hn])⟩
   have hTendstoVal : Tendsto (fun n => val (S n)) atTop (𝓝 (val T)) :=
     tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun n => abs_val_sub_le_valDist _ _) hT)
   have := hd.mem_and_le_degree_of_tendsto (u := fun n : ℕ => degreeEnvelope P d a - 1 / (n + 1) + a * val (S n))
-    (.of_forall fun n => ⟨hS n, by linarith [controlled_approx_of_same_point n]⟩) hT ((hRecipSuccTendsto.const_sub _).add
+    (.of_forall fun n => ⟨hS n, by linarith [hNearMax n]⟩) hT ((hRecipSuccTendsto.const_sub _).add
         (hTendstoVal.const_mul a))
   exact ⟨T, this.1, fun U hU => by linarith [hd.degree_sub_mul_val_le_envelope a hU, this.2]⟩
 

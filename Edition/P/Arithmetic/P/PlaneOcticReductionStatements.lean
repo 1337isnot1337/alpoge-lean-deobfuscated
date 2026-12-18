@@ -16,7 +16,7 @@ def PrimitiveSumRadicalBound : Prop := ∀ (F : Type) [Field F] [NumberField F] 
 def FourNonzeroTermsHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (N : ℕ), 7 ≤ N → N ≠ 8 → ∀ c x : Fin 4 → F,
   (NondegenerateZeroSum fun i => c i * x i ^ N) → sourceHeightLe 28 N c x
 
-def ActiveKeysBounded : Prop := ∀ (k L : Type) [Field k] [CharZero k] [IsAlgClosed k] [Field L] [Algebra k L], IsCurveFunctionField k L →
+def LowGenusCurveModelDichotomy : Prop := ∀ (k L : Type) [Field k] [CharZero k] [IsAlgClosed k] [Field L] [Algebra k L], IsCurveFunctionField k L →
   genus2 k L ≤ 1 → HasSimpleOrCubicModel k L
 
 def CurveSpaceFiniteDimensional : Prop := ∀ (k L : Type) [Field k] [CharZero k] [Field L] [Algebra k L], IsCurveFunctionField k L →
@@ -27,12 +27,12 @@ def EighthPowerWitnessImpliesOctic : Prop := ∀ (K : Type) [Field K] (u : Fin 4
 def OcticImpliesEighthPowerWitness : Prop := ∀ (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (u : Fin 4 → K), ∑ i, u i = 0 →
   OnPermutedOctic u → OctavicParametrization u
 
-def OcticConverseFromParametrization : Prop := IsRightInvertible → OcticImpliesEighthPowerWitness
+def OcticConverseFromParametrization : Prop := PlaneOcticParametrization → OcticImpliesEighthPowerWitness
 
 def FiniteOcticPointsOutsideEllipticImage : Prop := ∀ (F : Type) [Field F] [CharZero F],
-  {u : Fin 4 → F | u 3 = -32 ∧ ∑ i, u i = 0 ∧ planeOcticForm u = 0 ∧ u ∉ ellipticToOctic '' hScale11 F}.Finite
+  {u : Fin 4 → F | u 3 = -32 ∧ ∑ i, u i = 0 ∧ planeOcticForm u = 0 ∧ u ∉ ellipticToOctic '' affineEllipticPoints F}.Finite
 
-def FiniteExceptionsOfRightInverseBirational : Prop := IsRightInvertible → Birational2 → FiniteOcticPointsOutsideEllipticImage
+def FiniteExceptionsOfRightInverseBirational : Prop := PlaneOcticParametrization → SubfieldDescentOffFiniteLocus → FiniteOcticPointsOutsideEllipticImage
 
 def FullTupleBoundFromRadicalBound : Prop := PrimitiveSumRadicalBound → EighthPowerWitnessImpliesOctic → FullTupleHeightBound
 
@@ -45,7 +45,7 @@ def OffLinesFromFourNonzeroTerms : Prop := FourNonzeroTermsHeightBound → sourc
 def CurveFunctionFieldLift : Prop := ∀ (k : Type) [Field k] [CharZero k] [IsAlgClosed k] (f : Polynomial k), Squarefree f →
   0 < f.natDegree → ∃ (L : Type) (_ : Field L) (_ : Algebra k L) (t y : L), IsCurveFunctionField k L ∧ QuadraticPolynomialModel f t y
 
-def OcticGeometryFromParametrization : Prop := IsRightInvertible → CurveFunctionFieldLift → OcticIrreducibleAndPermutesDistinct
+def OcticGeometryFromParametrization : Prop := PlaneOcticParametrization → CurveFunctionFieldLift → OcticIrreducibleAndPermutesDistinct
 
 def LowGenusPowerOcticOver (k : Type) [Field k] : Prop := ∀ (L : Type) [Field L] [Algebra k L] (N : ℕ) (a : Fin 4 → L), 7 ≤ N →
   IsCurveFunctionField k L → genus2 k L ≤ 1 → HasTranscendentalRatio k a → (NondegenerateZeroSum fun i => a i ^ N) → OnPermutedOctic fun i => a i ^ N
@@ -54,10 +54,10 @@ def ComplexOcticFromQuadrilateralBound : Prop := QuadrilateralBound.LowGenusQuad
 
 def LowGenusPowerOctic : Prop := ∀ (k : Type) [Field k] [CharZero k] [IsAlgClosed k], LowGenusPowerOcticOver k
 
-def LowGenusOcticFromComplexCase : Prop := ActiveKeysBounded → QuadraticModelGenusFormula → CurveFunctionFieldLift → LowGenusPowerOcticOver ℂ → LowGenusPowerOctic
+def LowGenusOcticFromComplexCase : Prop := LowGenusCurveModelDichotomy → QuadraticModelGenusFormula → CurveFunctionFieldLift → LowGenusPowerOcticOver ℂ → LowGenusPowerOctic
 
 def EllipticPowerGenusObstruction : Prop := ∀ (k L : Type) [Field k] [CharZero k] [Field L] [Algebra k L] (P : L × L) (τ : L) (c : k)
-  (m n : ℕ), IsCurveFunctionField k L → P ∈ hScale11 L → Transcendental k P.1 → c ≠ 0 → 0 < m → 2 * m < n →
+  (m n : ℕ), IsCurveFunctionField k L → P ∈ affineEllipticPoints L → Transcendental k P.1 → c ≠ 0 → 0 < m → 2 * m < n →
     τ ^ n = c • (P.1 + 1) ^ m → 2 ≤ genus2 k L
 
 def GenusObstructionFromFiniteDimension : Prop := CurveSpaceFiniteDimensional → EllipticPowerGenusObstruction
@@ -66,7 +66,7 @@ def OcticExponentAndRatioRigidity : Prop := ∀ (k L : Type) [Field k] [CharZero
   IsCurveFunctionField k L → genus2 k L ≤ 1 → HasTranscendentalRatio k a → ∑ i, a i ^ N = 0 → (OnPermutedOctic fun i => a i ^ N) →
     N = 8 ∧ ∀ i j, i ≠ j → Transcendental k (a i / a j)
 
-def OcticRigidityFromGenusObstruction : Prop := IsRightInvertible → Birational2 → EllipticPowerGenusObstruction → OcticExponentAndRatioRigidity
+def OcticRigidityFromGenusObstruction : Prop := PlaneOcticParametrization → SubfieldDescentOffFiniteLocus → EllipticPowerGenusObstruction → OcticExponentAndRatioRigidity
 
 def OcticQuadricsAfterPermutation : Prop := ∀ (k L : Type) [Field k] [CharZero k] [IsAlgClosed k] [Field L] [Algebra k L] (a : Fin 4 → L),
   (OctavicParametrization fun i => algebraMap L (AlgebraicClosure L) (a i ^ 8)) →

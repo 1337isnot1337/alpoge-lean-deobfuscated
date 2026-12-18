@@ -31,8 +31,8 @@ private theorem bounded_relation_mono {τ K : Type} [CommRing K] {g g' : ℕ} {y
 
 private theorem rational_expression_mono {τ K : Type} [CommRing K] {g g' : ℕ} {w : τ → K} {x : K}
     (h : g ≤ g') (hx : Vojta.QuotOfSize2 g w x) : Vojta.QuotOfSize2 g' w x := by
-  obtain ⟨a, c, ha, hc, hacRel, he⟩ := hx
-  exact ⟨a, c, polynomial_size_mono h ha, polynomial_size_mono h hc, hacRel, he⟩
+  obtain ⟨a, c, ha, hc, hcNeZero, he⟩ := hx
+  exact ⟨a, c, polynomial_size_mono h ha, polynomial_size_mono h hc, hcNeZero, he⟩
 
 private theorem exists_polynomial_size {σ : Type} (P : MvPolynomial σ ℤ) : ∃ g, Vojta.Bounded2 g P := by
   refine ⟨P.totalDegree + ∑ a ∈ P.support, (P.coeff a).natAbs, le_self_add, ?_⟩
@@ -205,8 +205,8 @@ private theorem transcendence_basis_polynomial_algebra (K : Type) [Field K] [Cha
   rw [← Polynomial.aeval_def, hpx]
 
 private theorem exists_dual_derivation_basis (K : Type) [Field K] [CharZero K] {n : ℕ} (t : Fin n → K)
-    (ht : IsTranscendenceBasis ℚ t) : ∃ shiftDerivation : Basis (Fin n) K (Derivation ℚ K K),
-      (Matrix.of fun i j => shiftDerivation j (t i)) = 1 := by
+    (ht : IsTranscendenceBasis ℚ t) : ∃ derivBasis : Basis (Fin n) K (Derivation ℚ K K),
+      (Matrix.of fun i j => derivBasis j (t i)) = 1 := by
   let _ : Algebra (MvPolynomial (Fin n) ℚ) K :=
     (aeval t : MvPolynomial (Fin n) ℚ →ₐ[ℚ] K).toRingHom.toAlgebra
   have hAlgMapEval : ∀ p, algebraMap (MvPolynomial (Fin n) ℚ) K p = aeval t p := fun _ => rfl
@@ -250,8 +250,8 @@ private theorem exists_regular_pluriform_coefficients {k K : Type} [Field k] [Nu
     (hreg : ∀ i (O : ValuationSubring K), IsDivisorial2 k n O →
       IsRegularOn2 k n m (O : Set K) (ω i)) :
     ∃ f : Fin (n + 1) → K, BigDivisorial2 k m t f := by
-  obtain ⟨shiftDerivation, hBasisProp⟩ := exists_dual_derivation_basis K t ht
-  obtain ⟨ev, hinj, hEvSpec⟩ := pluriform_evaluation_of_basis k K n m shiftDerivation
+  obtain ⟨derivBasis, hBasisProp⟩ := exists_dual_derivation_basis K t ht
+  obtain ⟨ev, hinj, hEvSpec⟩ := pluriform_evaluation_of_basis k K n m derivBasis
   have hε : ev (PiTensorProduct.tprod K fun _ : Fin m => wedgeD2 k n t : PluriForm2 k K n m) = 1 := by
     rw [hEvSpec (fun _ => t), hBasisProp]
     simp
@@ -266,10 +266,10 @@ private theorem exists_regular_pluriform_coefficients {k K : Type} [Field k] [Nu
 
 theorem importedSizedDataExistenceTheorem : importedSizedDataExist := by
   intro k _ _ V n hgt
-  obtain ⟨level, m, ω, hω, hreg⟩ := hgt
+  obtain ⟨hTrdeg, m, ω, hω, hreg⟩ := hgt
   obtain ⟨b, hb⟩ := V.relevant
   obtain ⟨θ, hθ⟩ := Field.exists_primitive_element ℚ k
-  obtain ⟨T, hT⟩ := exists_chart_transcendence_basis V θ hb level
+  obtain ⟨T, hT⟩ := exists_chart_transcendence_basis V θ hb hTrdeg
   have : IsScalarTower ℚ k V.functionField2 :=
     IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
   have hTrBasis : IsTranscendenceBasis ℚ fun l => indeterminateValues2 V θ hb (some (T l)) :=

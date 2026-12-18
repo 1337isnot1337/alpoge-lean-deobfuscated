@@ -9,15 +9,15 @@ import P.PureShimura.A.AutomorphicIntegralNormalization
 import P.PureShimura.B.BoundedIntegralityClosureProperties
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GradedRelations
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions expTwoPiIDeriv Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
+namespace PureShimura2.ModularFunctionBounds.GradedRelations
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
+open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 open W (IntegralBoundedRelation BoundedSeminormKernelGenerators)
-open Siegel2 (siegelProof bound_of_combined_polynomial_families)
+open Siegel2 (siegelProof thetaConstantAtLevel)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {κ κ' : Type} {β β' : ℝ}
 
-theorem admissible_of_choice (hL : Siegel2.GramDeterminantBounds) {g M : ℕ} {δ : Siegel2.SubFamily g} (h : δ ∈ Siegel2.diagonal_equalizer_stable g M) : ∀ τ ∈ siegelProof g, Siegel2.Orthogonal2 (bound_of_combined_polynomial_families M τ) (bound_of_combined_polynomial_families M (Siegel2.act2 δ.1 τ)) := by
+theorem proportional_act_of_mem_stable (hL : Siegel2.GramDeterminantBounds) {g M : ℕ} {δ : Siegel2.SubFamily g} (h : δ ∈ Siegel2.diagonal_equalizer_stable g M) : ∀ τ ∈ siegelProof g, Siegel2.NonzeroScalarProportional (thetaConstantAtLevel M τ) (thetaConstantAtLevel M (Siegel2.act2 δ.1 τ)) := by
   obtain ⟨l1, routing_lower_bound, hBound, hSpec⟩ := hL g
   have mul : ∀ x y : Siegel2.SubFamily g, ∀ τ ∈ siegelProof g, Siegel2.act2 y.1 τ ∈ siegelProof g ∧ Siegel2.act2 (x * y).1 τ = Siegel2.act2 x.1 (Siegel2.act2 y.1 τ) :=
     fun x y τ m => by
@@ -55,7 +55,7 @@ theorem eval_weightedHomogeneous_mem {p j : ℕ} {w : κ → ℕ} {u : Vec2 D.n 
   (fun o => (mem_coefficientSpace_iff2.1 (h o)).1) P, fun γ g y m => by
     rw [show u (act2 γ y) = fun o => (D.idx5 (domainActionMatrix D γ) y ^ p) ^ w o * u y o from funext fun o =>
       (modular_transform_eq (h o) g m).trans (by rw [pow_mul]), pow_mul]
-    exact W.estimates6.scale_transfer_props (RingHom.id ℂ) q _ _⟩
+    exact W.estimates6.eval2_pow_mul_of_isWeightedHomogeneous (RingHom.id ℂ) q _ _⟩
 theorem weight_zero_const (i : D.IsAnalyticallyIrreducible D.X) (L : Γ ≤ D.level2 3) (d : Module.Finite ℂ (automorphicSpace D Γ 0)) {f} (h : coefficientSpace D Γ 1 0 f) : ∃ c, ∀ y ∈ D.X, f y = c := by
   haveI := hermitianDomain2 i
   have := isIntegral_of_smul_mem_submodule (automorphicSpace D Γ 0) ((Submodule.ne_bot_iff _).2 ⟨1, fun _ _ _ _ _ => by simp, one_ne_zero⟩)
@@ -91,13 +91,13 @@ theorem tripleUltrafilter (routing_lower_bound : Siegel2.GramDeterminantBounds) 
     obtain ⟨δ, d1, d2⟩ := u γ a.2
     obtain ⟨_, _, -, -, sg⟩ := hKCond.lieCenter
     have st := (mu M M0 ((Dvd.intro _ rfl).trans d)).2 δ fun i j => Dvd.dvd.trans ⟨3, by push_cast; ring⟩ (d1 i j)
-    obtain ⟨σ, -, e⟩ := admissible_of_choice routing_lower_bound st _ (sg y (mem_fixedSet_one_iff.2 m)).1
+    obtain ⟨σ, -, e⟩ := proportional_act_of_mem_stable routing_lower_bound st _ (sg y (mem_fixedSet_one_iff.2 m)).1
     have := hKAux.eqv γ (L.1 a.1) δ (fun i j => Dvd.dvd.trans ⟨2 * M ^ 2, by push_cast; ring⟩ (d1 i j)) (by simp)
       (fun y m => d2 y m.1) y (mem_fixedSet_one_iff.2 m)
     rw [totalVariationDistance, totalVariationDistance, d2 y m, e, Pi.smul_apply, smul_eq_mul, mul_pow, hCOneCond δ σ _ (sg y (mem_fixedSet_one_iff.2 m)).1 st e, ← mul_assoc, this, mul_one,
       mul_assoc]⟩
-  unfold hPowDiv2.TransformationBound at fr
-  unfold hPowDiv2.IntegralBasisChange at bs ⊢
+  unfold SubdataAndModularForms.TransformationBound at fr
+  unfold SubdataAndModularForms.IntegralBasisChange at bs ⊢
   generalize totalVariationDistance D τ M b 𝒥 = θ at hThetaAux hThetaCoeffSpace fr bs ⊢
   obtain ⟨W, hW⟩ : ∃ W, W = B + k + 2 := ⟨_, rfl⟩
   have hPowDiv2 : 2 ≤ W := by omega
@@ -146,8 +146,8 @@ theorem tripleUltrafilter (routing_lower_bound : Siegel2.GramDeterminantBounds) 
   have hMulPowLeWAFour : ∀ j x, j ≤ W → x ≤ W + W ^ a₃ + (W ^ a₃) ^ cc → j * x ^ c₁ ≤ W ^ a₄ := fun j x u v => le_trans (by gcongr) (hLift37 W hPowDiv2)
   have hPowLeWAFour := fun x v => (one_mul _).ge.trans (hMulPowLeWAFour 1 x (by omega) v)
   have hIndependentFamilyBound : ∀ j m (f : Fin m → Vec2 D.n ℝ → ℂ), (∀ i, coefficientSpace D (Γ ⊓ Γ₁) 1 (p * j) (f i)) → LinearIndependent ℂ (fun i (y : D.X) => f i y) →
-      m ≤ W ^ a₂ * (j + 1) ^ expTwoPiIDeriv D := fun j m f u v => (hDim10 D ι B _ _ _ m f s hn hSCond L₂ u v).trans (le_trans (by
-    have := Nat.pow_le_pow_left (show p * j + 1 ≤ p * (j + 1) by rw [mul_add]; omega) (expTwoPiIDeriv D)
+      m ≤ W ^ a₂ * (j + 1) ^ domainComplexDimension D := fun j m f u v => (hDim10 D ι B _ _ _ m f s hn hSCond L₂ u v).trans (le_trans (by
+    have := Nat.pow_le_pow_left (show p * j + 1 ≤ p * (j + 1) by rw [mul_add]; omega) (domainComplexDimension D)
     rw [mul_pow] at this
     rw [mul_assoc (_ * _)]
     exact Nat.mul_le_mul (by gcongr; omega) (this.trans (by gcongr))) (Nat.mul_le_mul_right _ (p2 W hPowDiv2)))
@@ -168,11 +168,11 @@ theorem tripleUltrafilter (routing_lower_bound : Siegel2.GramDeterminantBounds) 
           (D.idx5 (domainActionMatrix D γ) y ^ (p * (k + 1)) * θ y (i₀ y) ^ (k + 1)) by ring)).mp (PureShimura2.W.CramerKernelSpan.pow (s1 (.inr (i₀ y))) (k + 1))⟩
   clear bounded_projective_inverse_polynomials fr bs hCOneCond mu hBoundedPoly up u hThetaInput hKAux hKCond hDim10 hMulPowLeWAFour p1 p2 hStep16 hLift37 routing_lower_bound L₁
   obtain ⟨g1, g2⟩ := fg D _ _ p _ θ s L₂ p0 (fun i => mul_one p ▸ hThetaCoeffSpace i) fun j f h => hThetaAux _ 1 j f ⟨le_rfl, by simp⟩ (mem_coefficientSpace_iff2.2 h)
-  have c1 : bound18 (expTwoPiIDeriv D) ≤ cr := hr ⟨⟨expTwoPiIDeriv D, by omega⟩, rfl⟩
+  have c1 : bound18 (domainComplexDimension D) ≤ cr := hr ⟨⟨domainComplexDimension D, by omega⟩, rfl⟩
   choose e e0 _ e1 using fun j => by
     have hOptionCoeffSpace : ∀ o : Option (Siegel2.LayeredIndex g M), coefficientSpace D (Γ ⊓ Γ₁) 1 (p * o.elim (k + 1) fun _ => 1) fun y => o.elim (φ y j) (θ y) := by
       rintro (_ | i); exacts [coefficientSpace_of_le (hWSpec.1 j) inf_le_left, hThetaCoeffSpace i]
-    exact re (expTwoPiIDeriv D) _ _ D.X (φ · j) θ (k + 1) (W ^ a₂) (W ^ a₅ : ℕ) (Nat.cast_nonneg _) ⟨fun _ _ P P' u u' h =>
+    exact re (domainComplexDimension D) _ _ D.X (φ · j) θ (k + 1) (W ^ a₂) (W ^ a₅ : ℕ) (Nat.cast_nonneg _) ⟨fun _ _ P P' u u' h =>
       ir _ _ (eval_weightedHomogeneous_mem hOptionCoeffSpace u).1.1 (eval_weightedHomogeneous_mem hOptionCoeffSpace u').1.1 fun y a => (map_mul _ _ _).symm.trans (h y a),
       fun i _ P u => hIndependentFamilyBound i _ _ fun a => eval_weightedHomogeneous_mem hOptionCoeffSpace (u a),
       {y | (∃ l, HasCompatibleGaloisLift D (W ^ a₃) (t 0) l ∧ reindexRat l y = y) ∧ SubFamily D (W ^ a₃) y ∧ v y ≠ 0}, fun y a => a.2.1.1.1, fun y ⟨⟨l, a1, a2⟩, a3, hMulLeftLe⟩ => by
@@ -201,4 +201,4 @@ theorem tripleUltrafilter (routing_lower_bound : Siegel2.GramDeterminantBounds) 
     fin _ fun y c l β h j => PureShimura2.W.CramerKernelSpan.mono (hDist7 (e1 j) c h) (add_le_add_left ?_ _)⟩
   norm_cast
   exact (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) c1)
-end PureShimura2.hDivMulLe.GradedRelations
+end PureShimura2.ModularFunctionBounds.GradedRelations

@@ -11,7 +11,7 @@ import P.NumberFields.W.WittFrameCombinationEstimates
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField ArithmeticCore.E ArithmeticCore.E.LiftedConstraints
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels NumberField ArithmeticCore.E ArithmeticCore.E.LiftedConstraints
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 
@@ -23,7 +23,7 @@ def stageSubmodule2 (x : G.StageDatum dep (ι → ResidueClosureWittVectors p)) 
   (ξ Z (Matrix.of (G.survives dep x.y w)) (G.wt dep x.s x.t)).step (x.β * σ)
 def evalScaledStage (s : InfiniteDepthScaling) {V : Type} (y : V → ι → ResidueClosureWittVectors p) (x :
     LatticeExpression (Constraint ι V)) : W.M.Sub Unit :=
-  (x.compose_sum fun a => G.InfiniteDepthScaling.S dep s (G.mapConstraint y a)).eval (stageSubmodule2 ξ Z w σ)
+  (x.substituteAtoms fun a => G.InfiniteDepthScaling.S dep s (G.mapConstraint y a)).eval (stageSubmodule2 ξ Z w σ)
 def scaledRelativeMass (s : InfiniteDepthScaling) : ℝ :=
   ValuedLattice.rel ((G.InfiniteDepthScaling.M dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ Z w σ))
     ((G.InfiniteDepthScaling.CoordPolynomial dep s (V := ι → ResidueClosureWittVectors p)).eval (stageSubmodule2 ξ Z w σ))
@@ -76,16 +76,16 @@ def SeparatedHeightTransferCombination : Prop :=
       0 < n → 0 < η → η < 1 / 4 →
     (∀ l ∈ Λ, 2 ≤ l ∧ 2 * l ≤ p) → (∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → PrimeCoordinates.upperWindow η l ≤ PrimeCoordinates.lo η l') → 7 ≤ p →
     ∃ 𝒥 : PrimeCoordinates.CombinationSystem W n η Λ, (𝒥.SatisfiesFiberIdentity ∧ primePowerApproximationStatement 𝒥) ∧
-        ∀ l : Λ, ∃ S : PrimeCoordinates.ImportedHeightTransferSite W n l η,
+        ∀ l : Λ, ∃ S : PrimeCoordinates.TowerTransport W n l η,
       ∀ (j : Fin n) E, Uniform2 E →
-        𝒥.comb (fun _ : Unit => E) (fun q => if q.2 = (l, j) then 1 else 0) = S.shiftIncrement (S.T.G (j + 1) E)
+        𝒥.comb (fun _ : Unit => E) (fun q => if q.2 = (l, j) then 1 else 0) = S.pushforward (S.T.G (j + 1) E)
 
 def FrobeniusDataWithWittCombinations : Prop :=
   ∀ {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) (J t : ℝ) (𝔖 : Finset ℝ), 0 < n →
       10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t →
     t ^ combinedParameterBound 2000 n ≤ J → Real.log J ≤ t → (∀ z ∈ 𝔖, t ^ 2 ≤ z ∧ z ≤ 2 * J) → 100 * (n : ℝ) * 𝔖.card ≤ t ^ 3 →
-    ∃ S : FrobeniusData d n, ParameterSet S (exponentialParameterOffset 2000 n) J t ∧
-        ContainsSpecialLinear2 n (exponentialParameterOffset 2000 n) (parameterProductMaximum 2000 n) S.c₀ J t ∧
+    ∃ S : PrimePowerApproximationData d n, ParameterSet S (exponentialParameterOffset 2000 n) J t ∧
+        LargeParameterBounds n (exponentialParameterOffset 2000 n) (parameterProductMaximum 2000 n) S.c₀ J t ∧
         S.sizes = 𝔖 ∧ S.c₀ = 2000 ∧
       ∃ ξ : ∀ P : Nat.Primes, WittFrameCombination (p := P) (A.res P) n, ∀ P ∈ S.W, AuxiliaryEstimates (S.ζ' P) (ξ P) S.κ' S.lam
 

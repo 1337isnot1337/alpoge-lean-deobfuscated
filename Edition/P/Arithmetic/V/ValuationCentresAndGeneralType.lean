@@ -44,7 +44,7 @@ def nonzeroCoordinateModel : ImportedModel ℚ X.K where
     by_cases h : X.x b = 0
     · simp [h]
     · simp [h]
-  auxProof := by
+  coordinatesGenerateField := by
     rw [eq_top_iff, ← X.top]
     refine IntermediateField.adjoin_le_iff.2 ?_
     rintro _ ⟨b, rfl⟩

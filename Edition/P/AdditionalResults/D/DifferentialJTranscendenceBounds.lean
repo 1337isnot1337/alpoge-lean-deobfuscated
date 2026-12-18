@@ -17,7 +17,7 @@ set_option maxSynthPendingDepth 3
 namespace EffectiveModularRelations.G
 
 open ModularUnlikelyIntersections ModularFiniteness MvPolynomial ModularZilberPink.ValuationLowerBound2 ModularFiniteness.Z.ExplicitBoundsAndTwoVarietyInputs
-open TorusUnlikelyIntersections (total_degree_aeval_le_sq)
+open TorusUnlikelyIntersections (rangeTrDeg)
 
 theorem exists_algClosed_constant_field {k : IntermediateField ℚ ℂ} (D : Derivation k ℂ ℂ) :
     ∃ (C : IntermediateField ℚ ℂ) (D' : Derivation C ℂ ℂ), ⇑D' = ⇑D ∧ (∀ u, u ∈ C ↔ D u = 0) ∧ IsAlgClosed C ∧
@@ -45,10 +45,10 @@ theorem exists_algClosed_constant_field {k : IntermediateField ℚ ℂ} (D : Der
 theorem card_add_one_le_trdeg_sum (rat : RationalImageAndCanonicalHeightBound) {C : IntermediateField ℚ ℂ} (D : Derivation C ℂ ℂ) [IsAlgClosed C] (hC : ∀ u, D u = 0 → u ∈ C)
     {ι : Type} [Fintype ι] [Nonempty ι] (t P Q R : ι → ℂ) (h : ∀ i, D (t i) ≠ 0 ∧ SatisfiesRamanujanSystem D (t i) (P i) (Q i) (R i))
     (hn : ∀ i k, i ≠ k → ∀ N, ¬ IsModularRelated N (jInvariantFromQR Q R i) (jInvariantFromQR Q R k)) :
-    Fintype.card ι + 1 ≤ total_degree_aeval_le_sq C t + total_degree_aeval_le_sq C (jInvariantFromQR Q R) := by
+    Fintype.card ι + 1 ≤ rangeTrDeg C t + rangeTrDeg C (jInvariantFromQR Q R) := by
   rcases ModularFiniteness.AlgIndependence.differential_rank_dichotomy_holds C ℂ D (fun f hf => ⟨⟨f, hC f hf⟩, rfl⟩) ι t P Q R (fun i => (h i).1) (fun i => (h i).2.1)
     (fun i => (h i).2.2) with h1 | ⟨i, k, hik, h1, h2⟩
-  · rw [← TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast, ← TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast] at h1
+  · rw [← TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast, ← TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast] at h1
     exact_mod_cast h1
   obtain ⟨H, H0, hHSpec⟩ := ModularFiniteness.Z.ArcTranscendence.exists_relation_of_trdeg_le_one _ _ h1
   obtain ⟨G, hGNonzero, hGSpec⟩ := ModularFiniteness.Z.ArcTranscendence.exists_relation_of_trdeg_le_one _ _ h2
@@ -87,7 +87,7 @@ theorem mem_relAlgClosure_of_root {C : IntermediateField ℚ ℂ} {S : Set ℂ} 
     ⟨q, fun h => h0 (by rw [h, Polynomial.map_zero]), by rwa [Polynomial.eval_map_algebraMap] at hu⟩)
 
 theorem exists_basis_subset_relAlgClosure {n : ℕ} (k : IntermediateField ℚ ℂ) (x : Fin n → ℂ) (T : Finset (Fin n)) :
-    ∃ I ⊆ T, I.card = total_degree_aeval_le_sq k (fun i : T => x i) ∧ AlgebraicIndependent k (fun i : I => x i) ∧
+    ∃ I ⊆ T, I.card = rangeTrDeg k (fun i : T => x i) ∧ AlgebraicIndependent k (fun i : I => x i) ∧
       ∀ a ∈ T, x a ∈ relAlgClosure2 k (x '' (I : Set (Fin n))) := by
   obtain ⟨I, h1, h2, h3⟩ := R.x_transcendence_basis_of_generators (k := k) fun i : T => x i
   have hm : ∀ i : I.map (Function.Embedding.subtype _), ∃ j : I, j.1.1 = i.1 := fun i =>
@@ -100,7 +100,7 @@ theorem exists_basis_subset_relAlgClosure {n : ℕ} (k : IntermediateField ℚ �
   · rintro _ ⟨j, rfl⟩
     exact subset_relAlgClosure _ ⟨j.1.1, Finset.mem_coe.2 (Finset.mem_map_of_mem _ j.2), rfl⟩
 
-theorem normalize_with_positions (rat : RationalImageAndCanonicalHeightBound) {n : ℕ} (k1_2 : IntermediateField ℚ ℂ) (left_independent_input_proof : Countable k1_2) (hq : algebraicClosure ℚ ℂ ≤ k1_2)
+theorem exists_slotIndex_card_le_of_ramanujanSystem (rat : RationalImageAndCanonicalHeightBound) {n : ℕ} (k1_2 : IntermediateField ℚ ℂ) (left_independent_input_proof : Countable k1_2) (hq : algebraicClosure ℚ ℂ ≤ k1_2)
     (D : Derivation k1_2 ℂ ℂ) (t P Q R : Fin n → ℂ) (g : Fin n → Fin 2 → Fin 2 → ℂ) (s c : ℂ) (T fiberTranslationCentralizer : Finset (Fin n))
     (a : Fin n → Fin n) (H : Fin n → Fin 2 → Fin 2 → Polynomial (Polynomial ℂ)) (a1 : ∀ i ∈ fiberTranslationCentralizer, a i = i)
     (a2 : ∀ i, i ∉ fiberTranslationCentralizer → a i ∈ T) (hNonzero : ∃ i, D (t i) ≠ 0) (hR : ∀ i, SatisfiesRamanujanSystem D (t i) (P i) (Q i) (R i)) (c1 : c ∈ k1_2)
@@ -123,7 +123,7 @@ theorem normalize_with_positions (rat : RationalImageAndCanonicalHeightBound) {n
   have h1 := card_add_one_le_trdeg_sum rat D' (fun u hu => (hMemCIff u).2 (hDerivationSpec ▸ hu)) (fun i : T1 => t i) (fun i => P i) (fun i => Q i) (fun i => R i)
     (fun i => by rw [hDerivationSpec]; exact ⟨mt (hMemJIff i).2 (Finset.mem_compl.1 (t1 i.2)), hR i⟩)
     fun i k hik N hN => t2 i i.2 k k.2 (fun e => hik (Subtype.ext e)) ⟨N, hN⟩
-  change _ ≤ _ + total_degree_aeval_le_sq C fun i : T1 => jInvariantFromQR Q R i at h1
+  change _ ≤ _ + rangeTrDeg C fun i : T1 => jInvariantFromQR Q R i at h1
   generalize jInvariantFromQR Q R = x at *
   let k := IntermediateField.adjoin ℚ ((k1_2 : Set ℂ) ∪ x '' (J : Set (Fin n)))
   have hBaseLeK : k1_2 ≤ k := fun u hu => IntermediateField.subset_adjoin _ _ (Or.inl hu)
@@ -134,16 +134,16 @@ theorem normalize_with_positions (rat : RationalImageAndCanonicalHeightBound) {n
   have hmem : ∀ i, i ∈ J ↔ IsAlgebraic k (x i) := fun i => ⟨fun h => isAlgebraic_algebraMap (⟨x i, hXMemK i h⟩ : k),
     fun h => (hx i).1 (hC _ (isAlgebraic_mono_field k C hKLeC h))⟩
   obtain ⟨I, hOneLeITwo, hAlphaAddThreeLeTwoPowITwo, hOneLeSecondConstant, hScaledSecondConstantLeAux⟩ := exists_basis_subset_relAlgClosure k x T1
-  have h2 : total_degree_aeval_le_sq C (fun i : T1 => x i) ≤ I.card := by
+  have h2 : rangeTrDeg C (fun i : T1 => x i) ≤ I.card := by
     let : Algebra k C := (IntermediateField.inclusion hKLeC).toAlgebra
     have : IsScalarTower k C ℂ := .of_algebraMap_eq fun _ => rfl
     have := ModularFiniteness.S.AlgebraicMatroidTrdeg.trdeg_base_extension_le_holds k C ℂ (Set.range fun i : T1 => x i)
-    rw [← TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast, ← TorusUnlikelyIntersections.hErrorNonneg2.trDeg_toNat_cast, ← hAlphaAddThreeLeTwoPowITwo] at this
+    rw [← TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast, ← TorusUnlikelyIntersections.TranscendenceDegreeComparison.trDeg_toNat_cast, ← hAlphaAddThreeLeTwoPowITwo] at this
     exact_mod_cast this
   have hsub : (J \ fiberTranslationCentralizer).image a ⊆ T := fun b hb => by
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hb
     exact a2 i (Finset.mem_sdiff.1 hi).2
-  have h3 : total_degree_aeval_le_sq C (fun i : T1 => t i) ≤ Fintype.card (Option ↥(T \ (J \ fiberTranslationCentralizer).image a)) := by
+  have h3 : rangeTrDeg C (fun i : T1 => t i) ≤ Fintype.card (Option ↥(T \ (J \ fiberTranslationCentralizer).image a)) := by
     let gen : Option ↥(T \ (J \ fiberTranslationCentralizer).image a) → ℂ := fun o => o.elim s fun b => t b
     have hGenMem : ∀ o, gen o ∈ relAlgClosure2 C (Set.range gen) := fun o => subset_relAlgClosure _ ⟨o, rfl⟩
     have hMemOfSqMem : ∀ u, u ^ 2 ∈ relAlgClosure2 C (Set.range gen) → u ∈ relAlgClosure2 C (Set.range gen) := fun u => mem_relAlgClosure_of_pow_mem two_pos

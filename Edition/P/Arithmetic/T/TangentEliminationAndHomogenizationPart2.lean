@@ -47,17 +47,17 @@ theorem log_deriv_sub_eq_sum (z : γ → S) (y y' : Fin s → S) (l : σ ⊕ Fin
 
 omit [Fintype σ] [DecidableEq σ] in
 theorem cramer_residual_independent_of_y (I : Fin s → σ ⊕ Fin r) (z : γ → S) (y y' : Fin s → S) (l : σ ⊕ Fin r) :
-    𝒮.logDeriv4 c t ϑ (Sum.elim z y) l * 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I -
-        ∑ i, 𝒮.logDeriv4 c t ϑ (Sum.elim z y) (I i) * 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (Function.update I i l) =
-      𝒮.logDeriv4 c t ϑ (Sum.elim z y') l * 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I -
-        ∑ i, 𝒮.logDeriv4 c t ϑ (Sum.elim z y') (I i) * 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (Function.update I i l) := by
+    𝒮.logDeriv4 c t ϑ (Sum.elim z y) l * 𝒮.logDerivMinor c t ϑ I -
+        ∑ i, 𝒮.logDeriv4 c t ϑ (Sum.elim z y) (I i) * 𝒮.logDerivMinor c t ϑ (Function.update I i l) =
+      𝒮.logDeriv4 c t ϑ (Sum.elim z y') l * 𝒮.logDerivMinor c t ϑ I -
+        ∑ i, 𝒮.logDeriv4 c t ϑ (Sum.elim z y') (I i) * 𝒮.logDerivMinor c t ϑ (Function.update I i l) := by
   classical
   set T : Fin s → σ ⊕ Fin r → S := fun j l => 𝒮.logDeriv4 c t ϑ (Sum.elim 0 (Pi.single j 1)) l with hT
   set M : Matrix (Fin s) (Fin s) S := Matrix.of fun j i => T j (I i) with hM
-  have hDetEq : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I = M.det := rfl
-  have hUpdateDet : ∀ i, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (Function.update I i l) = (M.updateCol i fun j => T j l).det := by
+  have hDetEq : 𝒮.logDerivMinor c t ϑ I = M.det := rfl
+  have hUpdateDet : ∀ i, 𝒮.logDerivMinor c t ϑ (Function.update I i l) = (M.updateCol i fun j => T j l).det := by
     intro i
-    unfold ScaledEmbedding.exists_eval_det_ne_zero_of_indep
+    unfold ScaledEmbedding.logDerivMinor
     congr 1
     ext j i'
     by_cases h : i' = i
@@ -88,9 +88,9 @@ theorem cramer_residual_independent_of_y (I : Fin s → σ ⊕ Fin r) (z : γ �
 omit [Fintype σ] [DecidableEq σ] in
 theorem cramer_identity_of_vanishing (I : Fin s → σ ⊕ Fin r) (z : γ → S) (y y' : Fin s → S)
     (hWitness : ∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim z y) (I j) = 0) (l : σ ⊕ Fin r) :
-    𝒮.logDeriv4 c t ϑ (Sum.elim z y) l * 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I =
-      𝒮.logDeriv4 c t ϑ (Sum.elim z y') l * 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I -
-        ∑ i, 𝒮.logDeriv4 c t ϑ (Sum.elim z y') (I i) * 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (Function.update I i l) := by
+    𝒮.logDeriv4 c t ϑ (Sum.elim z y) l * 𝒮.logDerivMinor c t ϑ I =
+      𝒮.logDeriv4 c t ϑ (Sum.elim z y') l * 𝒮.logDerivMinor c t ϑ I -
+        ∑ i, 𝒮.logDeriv4 c t ϑ (Sum.elim z y') (I i) * 𝒮.logDerivMinor c t ϑ (Function.update I i l) := by
   rw [← cramer_residual_independent_of_y 𝒮 c t ϑ I z y y' l]
   simp [hWitness]
 
@@ -172,7 +172,7 @@ def jacobianMinorNumerator (I : Fin s → σ ⊕ Fin r) : MvPolynomial (Option (
 
 theorem minor_mul_denom_pow_eq_aeval {S : Type} [Field S] [Algebra k S] (t : Fin s → S) (ϑ : S)
     (hP : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ≠ 0) (I : Fin s → σ ⊕ Fin r) :
-    𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k S ∘ coeffs11) t ϑ I * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ s =
+    𝒮.logDerivMinor (algebraMap k S ∘ coeffs11) t ϑ I * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ s =
       aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I) := by
   have hz : ∀ j : Fin s, (Sum.elim 0 (Pi.single j 1) : γ ⊕ Fin s → S) =
       algebraMap k S ∘ (Sum.elim 0 (Pi.single j 1) : γ ⊕ Fin s → k) := by
@@ -182,7 +182,7 @@ theorem minor_mul_denom_pow_eq_aeval {S : Type} [Field S] [Algebra k S] (t : Fin
     | inr i => by_cases h : i = j <;> simp [h]
   have hs : (aeval (trivialAbelianVariety t ϑ)) (commonDenominator4 𝒮 coeffs11) ^ s = (aeval (trivialAbelianVariety t ϑ)) (commonDenominator4 𝒮 coeffs11) ^ card (Fin s) := by
     rw [Fintype.card_fin]
-  rw [ScaledEmbedding.exists_eval_det_ne_zero_of_indep, jacobianMinorNumerator, AlgHom.map_det, mul_comm, hs, ← Matrix.det_smul]
+  rw [ScaledEmbedding.logDerivMinor, jacobianMinorNumerator, AlgHom.map_det, mul_comm, hs, ← Matrix.det_smul]
   congr 1
   ext j i
   simp only [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, AlgHom.mapMatrix_apply, Matrix.map_apply]
@@ -209,7 +209,7 @@ theorem eliminated_log_deriv_eq_aeval {S : Type} [Field S] [Algebra k S] (t : Fi
       aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 (Function.update I i l)) =
       (aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ s * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11)) *
         ∑ i, 𝒮.logDeriv4 (algebraMap k S ∘ coeffs11) t ϑ (algebraMap k S ∘ Sum.elim derivCoeffs4 0) (I i) *
-          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k S ∘ coeffs11) t ϑ (Function.update I i l) := by
+          𝒮.logDerivMinor (algebraMap k S ∘ coeffs11) t ϑ (Function.update I i l) := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [← hn, ← hm]

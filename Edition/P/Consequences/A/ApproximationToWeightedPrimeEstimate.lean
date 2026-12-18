@@ -19,8 +19,8 @@ open StatementData IsDedekindDomain NumberField Real Module
 open scoped Classical
 
 theorem weighted_prime_bound_of_approximation : approxImpliesHeightBound := by
-  intro hPairNondeg L _ _ ι p _ τ j ξ ψ Z g hp hτ _ hψ hmo hWitness
-  obtain ⟨N, A, r, b, β, n, m, R, hR, hRelation⟩ := hPairNondeg p ψ.det (le_trans (by norm_num) hp) hψ
+  intro hApproxExists L _ _ ι p _ τ j ξ ψ Z g hp hτ _ hψ hmo hWitness
+  obtain ⟨N, A, r, b, β, n, m, R, hR, hRelation⟩ := hApproxExists p ψ.det (le_trans (by norm_num) hp) hψ
   obtain ⟨e, H, M, _, _, _, _, _, κ, ζ, W, P, γ₀, M', _, _, _, κ', ρ, hζ, hKappaComp, hΔ, hJInv, hTauHalf, hκ',
     hModular6, hρ, hRhoNonneg22, hH, hLocalForm2, hle, heLe4⟩ := exists_local_j_factor_order_le ι hp τ j ξ hτ hR hRelation ψ rfl hmo
   let _ : Algebra L M' := ((algebraMap M M').comp (algebraMap L M)).toAlgebra

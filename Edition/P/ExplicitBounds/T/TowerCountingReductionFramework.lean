@@ -1,6 +1,10 @@
 /- Reading edition
-Defines rigidity, relative closeness and derivative control for polynomial families, then
-assembles the reductions leading to five counting bounds with a height-six tower.
+Defines rigidity, relative closeness and derivative control for polynomial families, and
+states the reductions between four counting bounds with a height-six tower as assumed
+implications. The reductions are not proved here; the assembly theorem assumes the
+prerequisite and reduction bundles as hypotheses. Several bundle field names keep
+misleading archive names, and the bundle name `AuxiliaryEstimates3` also names a different
+imported structure.
 -/
 
 import P.ExplicitBounds.P.ProjectiveFrameCountingReductions
@@ -163,7 +167,7 @@ structure AuxiliaryEstimates3 : Prop where
 theorem all_tower_counts_of_ingredients (k : CountingPrerequisites) (s : AuxiliaryEstimates3) (hProjectiveInput2 :
     ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) :
     AllTowerCounts :=
-  have deriveControlledColorPairs := s.deriveControlledColorPairs k.polynomialBoundLaws k.short
+  have hRelationOrControlledColorPair := s.deriveControlledColorPairs k.polynomialBoundLaws k.short
       (s.frames s.cut (s.step s.regularFrameConstruction (s.auxiliary_structure_of_components k.rationalPlaceEquivalence)
           k.mono s.height hProjectiveInput2))
   have linear := s.linear k.polynomialBoundLaws (s.speed k.polynomialBoundLaws k.roots.dual k.roots.product k.roots.separation
@@ -171,6 +175,6 @@ theorem all_tower_counts_of_ingredients (k : CountingPrerequisites) (s : Auxilia
   s.all (s.core k.discriminant k.generated (s.minimal k.minimalPolynomialCoeffBound linear
     (s.deriveMinimalPolynomialRigidity k.roots.pairModel_property k.roots.coefficientVariation k.roots.split
     (s.integral k.finitePlaceDiscriminantBounds k.radical k.roots.pairModel_property k.roots.strict))
-        (s.count s.avoid s.cells (s.cluster k.polynomialBoundLaws deriveControlledColorPairs s.rigid_cluster_coloring))))
+        (s.count s.avoid s.cells (s.cluster k.polynomialBoundLaws hRelationOrControlledColorPair s.rigid_cluster_coloring))))
 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2

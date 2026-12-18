@@ -15,8 +15,8 @@ set_option linter.all false
 variable [PureShimuraBounds2.WeightedTensor.Sc]
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.V
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
+namespace PureShimura2.ModularFunctionBounds.V
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration
 open W (realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions approxClosure LipschitzNormBound explicitLipschitzWeightedNorm)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance hasFamilySizeWithAdvice)
 variable {D : Datum2} {Γ : Subgroup (IntGL D.n)} {γ : IntGL D.n} {l : SquareMatrix D.n ℚ} {x y z : Vec2 D.n ℝ} {B T k k₀ Y : ℕ} {f g u : Vec2 D.n ℝ → ℂ}
@@ -85,7 +85,7 @@ theorem nonvanishing_neighborhood_explicit_holds (cn : ProjectiveThetaImageInvar
   obtain ⟨C, hC⟩ := Real.exists_isLUB ((Set.nonempty_of_mem (mem_fixedSet_one_iff.2 m)).image (norm2 D (k₀ + k) (u * v)))
     ⟨C, Set.forall_mem_image.2 hC⟩
   obtain ⟨-, -, -, -, _, _, G, -⟩ := cn D
-  have C0 : 0 < C := lt_of_not_ge fun n => (exists_torsion_mul_eval_ne_zero overflow_le_bucket_capacity D u v u1.1.1 v1.1.1 fun x q => norm_le_zero_iff.1 (nonpos_of_mul_nonpos_left
+  have C0 : 0 < C := lt_of_not_ge fun n => (isAnalyticallyIrreducible_X overflow_le_bucket_capacity D u v u1.1.1 v1.1.1 fun x q => norm_le_zero_iff.1 (nonpos_of_mul_nonpos_left
     ((hC.1 ⟨x, mem_fixedSet_one_iff.2 q, rfl⟩).trans n) (Real.sqrt_pos.2 (pow_pos (G x q).1 _)))).elim
       (fun z => ne_zero_of_norm_bound (hUBound14 _ (Finset.mem_singleton_self _)) (z _ t.1)) fun z => v2 (z y m)
   obtain ⟨g1, z, hZSpec, hZAux⟩ := normalized_lub_bounds hC C0
@@ -169,4 +169,4 @@ include cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds 
 theorem nonvanishing_at_translate_explicit_holds (gp : QuadraticFieldExtensionBound) (orbit_cover : BoundedRationalFrameApprox) : nonvanishingAtTranslateExplicit := nonvanishing_at_translate_of_neighborhood (nonvanishing_neighborhood_explicit_holds cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder) (approximating_translate_explicit_holds gp nm orbit_cover)
 theorem combined_bound_explicit_holds (gp : QuadraticFieldExtensionBound) (orbit_cover : BoundedRationalFrameApprox) (hkLe3 : SmallFixedPointApprox) (reduction_framework_holds : CenterConfigurationExplicitStatement) : GaloisPointVanishingCriterion := combined_bound_of_neighborhood_translate (nonvanishing_neighborhood_explicit_holds cn overflow_le_bucket_capacity tensor2 nm torsion_coset_definable_holds left_independent_input_proof dec twisted_norm_sub_bounds selectByKeyOrder) (approximating_translate_explicit_holds gp nm orbit_cover) hkLe3 reduction_framework_holds
 end
-end PureShimura2.hDivMulLe.V
+end PureShimura2.ModularFunctionBounds.V

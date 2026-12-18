@@ -11,7 +11,7 @@ import P.Arithmetic.I.InfiniteDepthScalingLawAssemblyPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone NumberField HeightElimination
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount atomCount_map)
@@ -70,7 +70,7 @@ theorem frame_and_liouville_assembly : liouvilleChainImplication := by
   have hMapProp : ∀ x ∈ (E.LiftedConstraints.cmFieldPropertiesProof T s).map (fun x => x.map g), x.everyAtom a.withinBounds := by
     intro x hx
     obtain ⟨x₀, hx₀, rfl⟩ := List.mem_map.1 hx
-    exact LatticeExpression.everyAtom.compose_sum (q := fun i => a.withinBounds (g i)) (fun i hi => (LatticeExpression.everyAtom_atom _ _).2 hi)
+    exact LatticeExpression.everyAtom.substituteAtoms (q := fun i => a.withinBounds (g i)) (fun i hi => (LatticeExpression.everyAtom_atom _ _).2 hi)
       ((hw x₀ hx₀).1.mono fun i hi => ⟨hc.adm i.y.1, ⟨hi.1, hi.2.1⟩⟩)
   have hSumLe : (((E.LiftedConstraints.cmFieldPropertiesProof T s).map fun x => x.map g).map atomCount).sum ≤ K.Q := by
     rw [List.map_map]

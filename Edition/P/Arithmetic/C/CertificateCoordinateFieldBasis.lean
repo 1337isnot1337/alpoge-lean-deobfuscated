@@ -47,12 +47,12 @@ theorem comp_prepend {R S : Type} (f : R → S) (a : R) (x : ℕ → R) : f ∘ 
   funext i
   cases i <;> rfl
 
-@[simp] theorem val_nil {R : Type} [CommRing R] (x : ℕ → R) : SearchProcedure2.val x [] = 0 := rfl
+@[simp] theorem val_nil {R : Type} [CommRing R] (x : ℕ → R) : SignedPolynomialCode.val x [] = 0 := rfl
 
-@[simp] theorem pderiv_nil (l : ℕ) : SearchProcedure2.partialDerivative l [] = [] := rfl
+@[simp] theorem pderiv_nil (l : ℕ) : SignedPolynomialCode.partialDerivative l [] = [] := rfl
 
 theorem val_mem_subalgebra {R A : Type} [CommRing R] [CommRing A] [Algebra R A] (S : Subalgebra R A) (x : ℕ → A)
-    (hx : ∀ i, x i ∈ S) (p : SearchProcedure2) : p.val x ∈ S := by
+    (hx : ∀ i, x i ∈ S) (p : SignedPolynomialCode) : p.val x ∈ S := by
   have h := ringHom_map_val (S.val : S →+* A) (fun i => ⟨x i, hx i⟩) p
   have e : (S.val : S →+* A) ∘ (fun i => (⟨x i, hx i⟩ : S)) = x := rfl
   rw [e] at h
@@ -124,7 +124,7 @@ theorem embedding_comp_selected_params : coordFieldSubtype c N T η ∘ etaElemO
     rfl
   · simp only [Function.comp_apply, h, ↓reduceDIte, map_zero, representative_or_zero_eq_zero_of_ge _ _ (not_lt.1 h)]
 
-theorem embedding_val_prepend_params (p : SearchProcedure2) (a : coordField c N T η) :
+theorem embedding_val_prepend_params (p : SignedPolynomialCode) (a : coordField c N T η) :
     coordFieldSubtype c N T η (p.val (prepend a (etaElemOrZero hWitness hT))) = p.val (prepend (coordFieldSubtype c N T η a) (selectCoordinates T η)) := by
   rw [ringHom_map_val, comp_prepend, embedding_comp_selected_params]
 

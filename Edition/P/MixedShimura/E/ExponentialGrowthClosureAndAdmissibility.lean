@@ -209,16 +209,16 @@ theorem admissible_algebra_implication : AdmissibleAlgebraImplication := by
     obtain ⟨C', h1, h2⟩ := hNormDelta g r _ U hU β hβ
     refine exp_poly_of_le_mul (shift_condition_of_poly_bound (φ := fun v => (((2 + ‖U.x v‖) ^ (𝒰.card + 1) : ℝ) : ℂ)) 1 (𝒰.card + 1) zero_le_one
       (fun v _ => by rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), one_mul]) β hβ)
-      (exp_poly_of_power_bound (F := fun u => ((‖bound_of_combined_polynomial_families M (tau2 (sym (β u)))‖⁻¹ : ℝ) : ℂ)) C C' n (by linarith) fun u a b => ?_) fun u hu => ?_
+      (exp_poly_of_power_bound (F := fun u => ((‖thetaConstantAtLevel M (tau2 (sym (β u)))‖⁻¹ : ℝ) : ℂ)) C C' n (by linarith) fun u a b => ?_) fun u hu => ?_
     · have hm := hU.mem _ (hβ.2.1 (lt_of_lt_of_le one_pos b))
-      have h0 : sym (projective_chart_result_of_embedding (tau2 (sym (β u)))) = tau2 (sym (β u)) := sym_unsym_of_transpose_eq hm.2.1
-      have := h (projective_chart_result_of_embedding (tau2 (sym (β u)))) (by show sym _ ∈ siegelProof g; rw [h0]; exact hm.2) _
+      have h0 : sym (upperTriangularCoords (tau2 (sym (β u)))) = tau2 (sym (β u)) := sym_unsym_of_transpose_eq hm.2.1
+      have := h (upperTriangularCoords (tau2 (sym (β u)))) (by show sym _ ∈ siegelProof g; rw [h0]; exact hm.2) _
         (one_le_mul_of_one_le_of_one_le h1 (Real.one_le_exp (by positivity))) (h2 u a b).1
       rwa [Complex.norm_real, Real.norm_of_nonneg (by positivity), ← h0]
     · have hWitness := hβ.2.1 hu
       obtain ⟨j, hj⟩ := hPowLe.2 none
-      have h3 : 0 < ‖bound_of_combined_polynomial_families M (tau2 (sym (β u)))‖ := norm_pos_iff.2 fun h0 => hNonzero _ hWitness _ hj (by rw [co_none, h0]; rfl)
-      have h4 : ‖bound_of_combined_polynomial_families M (tau2 (sym (β u)))‖ ≤ ‖co M (sym (β u))‖ :=
+      have h3 : 0 < ‖thetaConstantAtLevel M (tau2 (sym (β u)))‖ := norm_pos_iff.2 fun h0 => hNonzero _ hWitness _ hj (by rw [co_none, h0]; rfl)
+      have h4 : ‖thetaConstantAtLevel M (tau2 (sym (β u)))‖ ≤ ‖co M (sym (β u))‖ :=
         (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun j => co_none M _ j ▸ norm_le_pi_norm _ _
       have h5 := (theta_norm_le_ratio_bound (X := siegelBlockMatrices g r) (θ := co M) (T := sym (β u)) hc₀ ((hmem _).1 hWitness)).2 k hk
       rw [Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity),

@@ -33,7 +33,7 @@ theorem trace_boundedDenom_of_eigenvalues {s : Matrix ι ι ℂ} (h : ∀ (t : �
   replace e : (a : ℂ) = _ := e
   rw [← e, Complex.norm_natCast] at this
   exact ⟨a, by exact_mod_cast this, by rw [e, trace_smul, smul_eq_mul]⟩
-theorem exists_inverse_on_image {x : Matrix ι ι ℚ} (h : ∀ (t : ℂ) v, v ≠ 0 → mul_le_shifted_ack_pow ℂ x *ᵥ v = t • v → IsScaledBoundedNat c c' t) (c0 : 0 < c)
+theorem exists_inverse_on_image {x : Matrix ι ι ℚ} (h : ∀ (t : ℂ) v, v ≠ 0 → castRatMatrix ℂ x *ᵥ v = t • v → IsScaledBoundedNat c c' t) (c0 : 0 < c)
     (n : ∀ w : Matrix ι ι ℚ, x * (x * w) = 0 → x * w = 0) (Γ : Subring ℚ) (m : x ∈ Γ.matrix)
     (u : ∀ a : ℕ, a ≤ c' → (a : ℚ)⁻¹ ∈ Γ) : ∃ y ∈ Γ.matrix, y ∈ Algebra.adjoin ℚ {x} ∧ x * (1 - y * x) = 0 := by
   let S : Submonoid ℚ[X] :=
@@ -56,7 +56,7 @@ theorem exists_inverse_on_image {x : Matrix ι ι ℚ} (h : ∀ (t : ℂ) v, v �
     simp only [map_sub, map_mul, aeval_C, aeval_X, map_one, map_inv₀, map_natCast, ← a2]; field_simp; ring
   obtain ⟨y, a, b, e⟩ := S.pow_mem p1 (Fintype.card ι)
   refine ⟨y, a, b, ?_⟩
-  have := aeval_pow_card_eq_zero (X := mul_le_shifted_ack_pow ℂ x) (p := (X * p).map (algebraMap ℚ ℂ)) fun t v v0 k => by rw [eval_map_algebraMap, p2 t (h t v v0 k)]
+  have := aeval_pow_card_eq_zero (X := castRatMatrix ℂ x) (p := (X * p).map (algebraMap ℚ ℂ)) fun t v v0 k => by rw [eval_map_algebraMap, p2 t (h t v v0 k)]
   rw [← Polynomial.map_pow, aeval_map_algebraMap] at this
   replace this := (map_eq_zero_iff _ (Matrix.map_injective (algebraMap ℚ ℂ).injective)).1
     ((aeval_algHom_apply (Algebra.ofId ℚ ℂ).mapMatrix x _).symm.trans this)
@@ -66,8 +66,8 @@ theorem exists_inverse_on_image {x : Matrix ι ι ℚ} (h : ∀ (t : ℂ) v, v �
   | zero => rw [pow_zero, one_mul] at this; rw [this, mul_zero]
   | succ k ih => exact n w (ih _ (by rw [← mul_assoc, ← pow_succ, this]))
 end
-variable {D : Datum2} {y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n}
-structure IsKillingDualPair (U : ShiftedBaseIndex D.n) {κ : Type} [Fintype κ] (x x' : κ → Vec2 D.n ℂ) : Prop where
+variable {D : Datum2} {y : Vec2 D.n ℝ} {U : RationalSubspace D.n}
+structure IsKillingDualPair (U : RationalSubspace D.n) {κ : Type} [Fintype κ] (x x' : κ → Vec2 D.n ℂ) : Prop where
   m : ∀ j, x j ∈ degreeBlock U ∧ x' j ∈ degreeBlock U
   e : ∀ a ∈ degreeBlock U, ∑ j, (a ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ x' j) • x j = a ∧ ∑ j, (a ⬝ᵥ killingMatrix2 D.L ℂ *ᵥ x j) • x' j = a
 theorem IsKillingDualPair.swapLabel {κ κ' N : Type} [Fintype κ] [Fintype κ'] [AddCommGroup N] [Module ℂ N] {x x' : κ → Vec2 D.n ℂ} {u u' : κ' → Vec2 D.n ℂ}
@@ -83,7 +83,7 @@ theorem IsKillingDualPair.swapLabel {κ κ' N : Type} [Fintype κ] [Fintype κ']
   simp only [h1, h2]; exact Finset.sum_comm
 theorem le_of_galois_stable_lie_subspace (fx : ∀ c : ℂ, (∀ σ : ℂ ≃+* ℂ, σ c = c) → ∃ q : ℚ, (q : ℂ) = c) (t : D.IsMinimalLie U y) {W : Submodule ℂ (Vec2 D.n ℂ)}
     (w : Lie.Sub D.L W) (s : ∀ τ : ℂ ≃+* ℂ, ∀ x ∈ W, τ ∘ x ∈ W) (p : ∀ x ∈ project2 U ⊓ D.pp y, permutationTags x ∈ W) : degreeBlock U ≤ W := by
-  obtain ⟨U', u⟩ : ∃ U' : ShiftedBaseIndex D.n, ∀ x, x ∈ U' ↔ permutationTags (countable_algebraicClosure_rat x) ∈ W :=
+  obtain ⟨U', u⟩ : ∃ U' : RationalSubspace D.n, ∀ x, x ∈ U' ↔ permutationTags (countable_algebraicClosure_rat x) ∈ W :=
     ⟨(W.restrictScalars ℚ).comap ((Algebra.linearMap ℚ ℂ).compLeft _), fun x => by rw [complexify_ratCast2]; rfl⟩
   have d : W ≤ degreeBlock U' := dual_apply_sum_mul_eval fx s fun q a => by rw [← complexify_ratCast2] at a ⊢; exact complexify_mem_iff_mem_real.2 (cast_mem_realSpan ((u q).2 a))
   refine span_le_of_real_mem fun x a => (u x).1 (t.2 U' (fun x a z b => (u _).2 ?_) (fun x a => complexify_mem_iff_mem_real.1 (d (p x a))) a)

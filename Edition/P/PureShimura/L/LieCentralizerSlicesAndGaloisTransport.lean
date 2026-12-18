@@ -15,11 +15,11 @@ noncomputable section
 namespace PureShimura2.GeometricPointStabilizers.SpecialPointTorsion
 open Matrix PureShimura2.L PureShimura2.LinearGroup PureShimura2.LinearGroup.HeightBoundedSubspaces PureShimura2.LinearGroup.EffectiveHeightBounds4 PureShimura2.LinearGroup.CoordinateAgreement
 open Siegel2 (intMatrixToReal2)
-open Siegel2.hErrorNonneg2.T (intMatrixToReal_mul3 count2)
+open Siegel2.ThetaAndLieBounds.T (intMatrixToReal_mul3 count2)
 open Polynomial (C eval_add eval_mul eval_pow eval_C eval_X eval_ofNat eval_one)
-variable {D : Datum2} {U V : ShiftedBaseIndex D.n} {x x' y : Vec2 D.n ℝ} {t : Vec2 D.n ℤ} {γ : IntGL D.n} {natSmulCancels : D.ThetaFamilyData} {σ : ℂ ≃+* ℂ} {u v : ℕ → SquareMatrix D.n ℤ}
+variable {D : Datum2} {U V : RationalSubspace D.n} {x x' y : Vec2 D.n ℝ} {t : Vec2 D.n ℤ} {γ : IntGL D.n} {natSmulCancels : D.ThetaFamilyData} {σ : ℂ ≃+* ℂ} {u v : ℕ → SquareMatrix D.n ℤ}
 
-theorem lie_domain_eq_of_admissible (h : x ∈ D.scheme_bound_of_auxiliary_inputs V y) : D.scheme_bound_of_auxiliary_inputs V x = D.scheme_bound_of_auxiliary_inputs V y := by
+theorem lie_domain_eq_of_admissible (h : x ∈ D.subspaceSlice V y) : D.subspaceSlice V x = D.subspaceSlice V y := by
   exact Set.ext fun z => and_congr_right' ⟨fun a => sub_add_sub_cancel z x y ▸ add_mem a h.2,
     fun a => sub_sub_sub_cancel_right z x y ▸ sub_mem a h.2⟩
 theorem lie_center_map_aut (h : IsAut2 D.L D.y₀ γ) : (D.lieCenter U).map (castMap2 γ).mulVecLin = D.lieCenter (U.map (castMap2 γ).mulVecLin) := by
@@ -33,10 +33,10 @@ theorem lie_center_map_aut (h : IsAut2 D.L D.y₀ γ) : (D.lieCenter U).map (cas
   exact ⟨_, (k _).1 (e.symm ▸ m), e⟩
 theorem centralizer_symm (h : V ≤ D.lieCenter U) : U ≤ D.lieCenter V := by
   exact fun a m => mem_centralizer_iff2.2 fun b k => by rw [ad_mul_vec_antisymm, mem_centralizer_iff2.1 (h k) a m, neg_zero]
-theorem ad_eq_on_subspace (h : x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y) : ∀ w ∈ project2 U, ad D.L ℝ x *ᵥ w = ad D.L ℝ y *ᵥ w := by
+theorem ad_eq_on_subspace (h : x ∈ D.subspaceSlice (D.lieCenter U) y) : ∀ w ∈ project2 U, ad D.L ℝ x *ᵥ w = ad D.L ℝ y *ᵥ w := by
   intro w m
   rw [← sub_eq_zero, ← sub_mulVec, ← ad_sub, ad_mul_vec_antisymm, mem_realSpan_centralizer_iff.1 h.2 w m, neg_zero]
-theorem hConv2 (hFlatY : D.IsMinimalLie U y) (h : x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y) : D.IsMinimalLie U x := by
+theorem hConv2 (hFlatY : D.IsMinimalLie U y) (h : x ∈ D.subspaceSlice (D.lieCenter U) y) : D.IsMinimalLie U x := by
   exact ⟨⟨h.1, hFlatY.1.2.1, fun a m => ad_eq_on_subspace h _ (cast_mem_realSpan m) ▸ hFlatY.1.2.2 a m⟩, fun W s l => hFlatY.2 W s fun w m => l ⟨m.1,
     -(ad D.L ℝ y *ᵥ w), by rw [mulVecLin_apply, mulVec_neg, ad_eq_on_subspace h _ (ad_mulVec_mem_of_generators hFlatY.1.2.2 w m.1), ad_sq_on_pp_eq_neg hFlatY.1.1 m.2, neg_neg]⟩⟩
 theorem killing_form_invariant_aut (g : IsAut2 D.L D.y₀ γ) : bounded_generated_field_properties D (γ.1 *ᵥ t) (γ.1 *ᵥ t) = bounded_generated_field_properties D t t := by
@@ -45,7 +45,7 @@ theorem killing_form_invariant_aut (g : IsAut2 D.L D.y₀ γ) : bounded_generate
 
 theorem finite_translate_set_bound (smul_of_isIntegral : QuadraticProjectionBound) (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (exists_iterated_contraction : BoundedSymplecticDiagonalization) (scaleChain : BlockStatementFamily) (bs : IntertwinerEntryBound)
     (P P' : IntGL D.n) {c : ℝ} (hc : 0 < c) : ∃ k : ℕ, ∀ y U (B : ℕ), D.IntegralChangeOfBasis P c y → D.IsMinimalLie U y → D.PrimePowerOrbitLocalSpec U B →
-    ∃ S : Finset (Vec2 D.n ℝ), S.card ≤ (B + 2) ^ k ∧ ∀ t, ∀ x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y, ∀ γ ∈ D.level2 3, LinearGroup.RationalSlTwoFrame D (D.lieCenter U) t x →
+    ∃ S : Finset (Vec2 D.n ℝ), S.card ≤ (B + 2) ^ k ∧ ∀ t, ∀ x ∈ D.subspaceSlice (D.lieCenter U) y, ∀ γ ∈ D.level2 3, LinearGroup.RationalSlTwoFrame D (D.lieCenter U) t x →
       |bounded_generated_field_properties D t t| ≤ B → D.IntegralChangeOfBasis P' c (act2 γ x) → act2 γ x ∈ S := by
   obtain ⟨a, ha⟩ := scaleChain D
   obtain ⟨C1, h1⟩ := exists_cell_projection_bound smul_of_isIntegral P hc
@@ -58,7 +58,7 @@ theorem finite_translate_set_bound (smul_of_isIntegral : QuadraticProjectionBoun
   refine ⟨k, fun y U B r hFlatY d => ?_⟩
   obtain ⟨-, -, ⟨u, hu, hz⟩, hCapacity3, -⟩ := overflow_le_bucket_capacity D U y hFlatY.1
   obtain ⟨s, v, hVCondition, -⟩ := h1 U y B r hFlatY.1 d
-  obtain ⟨N, nb, hNSpec⟩ := (ha (D.lieCenter U) _ ((ha U _ s).2 ⊥ (show (⊥ : ShiftedBaseIndex D.n) ≤ _ from bot_le)).2).1 y hCapacity3
+  obtain ⟨N, nb, hNSpec⟩ := (ha (D.lieCenter U) _ ((ha U _ s).2 ⊥ (show (⊥ : RationalSubspace D.n) ≤ _ from bot_le)).2).1 y hCapacity3
   obtain ⟨S, S1, hSSpec⟩ := count2 (hTwoLeC * N ^ 2 + ⌈linearBound⌉₊ * (B + 1) + ⌈crossBound⌉₊ * (D.n * B ^ 2 + 1))
     (fun (d : Fin 3 × Fin D.n × Fin D.n → ℤ) (p : Vec2 D.n ℝ) => ∃ V t, D.TorsionMatrixCompatibility V p ∧ D.IsCellProjection V N (of fun i j => d (0, i, j)) ∧
       LinearGroup.RationalSlTwoFrame D V t p ∧ ad D.L ℤ t = (of fun i j => d (1, i, j)) ∧ (B : ℝ) • p - intMatrixToReal2 (of fun i j => d (2, i, j)) *ᵥ y ∈ project2 V) (by
@@ -124,7 +124,7 @@ theorem galois_transport_preserves_norm (m0 : FrobeniusNorm) (hIgnore : Transfer
 
 variable (lv : F.CanonicalHeights2) (overflow_le_bucket_capacity : F.SpecialLieStructure) (energyBounds : F.SubvarietyBasicProperties) (minLie : F.MinimalLieDomainProperties) (map_arithmeticAction2 : F.LieDomainTransportByIsomorphism) (c2 : F.hTwoLeC) (m0 : FrobeniusNorm) (c1 : PointMorphisms) (height_bound_of_offdiag : MinimalLieDomainGaloisTransport) (bracket_coroot_sum : SelfCorrespondencePreservesLeafSpace)
 include overflow_le_bucket_capacity minLie c2 m0 c1 height_bound_of_offdiag bracket_coroot_sum
-theorem exists_galois_lift_on_slice (m : natSmulCancels.GaloisCompatibleData σ y y u) (hFlatY : D.IsMinimalLie U y) (h : x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y) : ∃ x' ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y, ∃ v v',
+theorem exists_galois_lift_on_slice (m : natSmulCancels.GaloisCompatibleData σ y y u) (hFlatY : D.IsMinimalLie U y) (h : x ∈ D.subspaceSlice (D.lieCenter U) y) : ∃ x' ∈ D.subspaceSlice (D.lieCenter U) y, ∃ v v',
     natSmulCancels.GaloisCompatibleData σ x x' v ∧ LocalCompatibility2 D v v' ∧ IsModularlyIntertwined v' U U ∧ ∀ w ∈ hStab2 U, smooth_hypersurfaces_result v *ᵥ w = smooth_hypersurfaces_result u *ᵥ w := by
   obtain ⟨W, le, slotDegree, e⟩ := (minLie D _ y).1 (overflow_le_bucket_capacity D U y hFlatY.1).2.2.2.1
   obtain ⟨W', -, a1, a2, -, a3⟩ := height_bound_of_offdiag D (correspondenceOfDatum natSmulCancels) σ y y u W (c1 D natSmulCancels) m slotDegree
@@ -149,13 +149,13 @@ theorem exists_galois_lift_on_slice (m : natSmulCancels.GaloisCompatibleData σ 
   exact ⟨x', e.le hx, v, v', mv, hvRel, ((k D v v' hvRel U U ((mapsSubspace_iff_baseChange hvRel.c).2 fun w s =>
     z w s ▸ (mapsSubspace_iff_baseChange hUPrimeSpec.c).1 hInvU w s)).2.2.2.2 le_rfl).1, z⟩
 include lv energyBounds map_arithmeticAction2
-theorem dvd_sub_mulVec (m : natSmulCancels.GaloisCompatibleData σ y y u) (m' : natSmulCancels.GaloisCompatibleData σ x x v) (hFlatY : D.IsMinimalLie U y) (h : x ∈ D.scheme_bound_of_auxiliary_inputs (D.lieCenter U) y) :
+theorem dvd_sub_mulVec (m : natSmulCancels.GaloisCompatibleData σ y y u) (m' : natSmulCancels.GaloisCompatibleData σ x x v) (hFlatY : D.IsMinimalLie U y) (h : x ∈ D.subspaceSlice (D.lieCenter U) y) :
     ∀ N : ℕ, 0 < N → ∀ a, matrixCentralizer a ∈ U → ∀ i, (N : ℤ) ∣ ((u N - v N) *ᵥ a) i := by
   obtain ⟨x', hx, w, w', hWCondition, ww, hWPrimeCondition, z⟩ := exists_galois_lift_on_slice overflow_le_bucket_capacity minLie c2 m0 c1 height_bound_of_offdiag bracket_coroot_sum m hFlatY h
   obtain ⟨β, hβ, e, s⟩ := (m0 D (correspondenceOfDatum natSmulCancels) σ x x' w hWCondition).2.1 1 (one_mem _) x v ((PrimeFiltrationFamily.arithmeticAction_one_apply x).symm ▸ m')
   have hInvU : IsCoherentSeq u := (natSmulCancels.wf _ _ _ _ m).2.2.2.1
   have intCast_mulVec_eq : IsCoherentSeq v := (natSmulCancels.wf _ _ _ _ m').2.2.2.1
-  replace s : smooth_hypersurfaces_result v = mul_le_shifted_ack_pow (castMap2 β) * smooth_hypersurfaces_result w := (limMatrix_eq_of_congr (by simpa only [Units.val_one, mul_one] using s)).trans
+  replace s : smooth_hypersurfaces_result v = ratMatrixToAlgebra (castMap2 β) * smooth_hypersurfaces_result w := (limMatrix_eq_of_congr (by simpa only [Units.val_one, mul_one] using s)).trans
     ((limMatrix_mul _ _).trans (congrArg (· * _) (preservesLie_complexify _)))
   have g := (((lv D 3).1 β).1 hβ).1
   have hCapacity3 := (overflow_le_bucket_capacity D U y hFlatY.1).2.2.2.1

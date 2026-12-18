@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs a power basis from independent powers, identifies its minimal polynomial and
-discriminant, and derives integral coordinate and derivative norm identities.
+From d independent powers of θ and monic deg-d f∈ℤ[X] with f(θ)=0, builds a power
+basis, finds minpoly and discr Δ, puts Δ·𝓞 F in ℤ[θ], and gives Af+Bf'=norm(f'(θ))∈ℤ.
 -/
 
 import Mathlib
@@ -50,13 +50,13 @@ theorem linearIndependent_powers_rat_of_int (d : ℕ) (θ : 𝓞 F)
     (LinearMap.ker_eq_bot.2 RingOfIntegers.coe_injective)
 
 theorem minpoly_eq_map_of_independent_powers (d : ℕ) (θ : F) (hind : LinearIndependent ℚ (fun a : Fin d => θ ^ (a : ℕ)))
-    (f : ℤ[X]) (hMonic11 : f.Monic) (hIndexWeightEq : f.natDegree = d) (hf : aeval θ f = 0) :
+    (f : ℤ[X]) (hMonic11 : f.Monic) (hdeg : f.natDegree = d) (hf : aeval θ f = 0) :
     minpoly ℚ θ = f.map (algebraMap ℤ ℚ) := by
   have hint : IsIntegral ℚ θ := .of_finite ℚ θ
   have hdvd : minpoly ℚ θ ∣ f.map (algebraMap ℤ ℚ) :=
     minpoly.dvd ℚ θ (by rwa [aeval_map_algebraMap])
   refine (eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint) (hMonic11.map _) hdvd ?_).symm
-  rw [natDegree_map_eq_of_injective (RingHom.injective_int _), hIndexWeightEq]
+  rw [natDegree_map_eq_of_injective (RingHom.injective_int _), hdeg]
   by_contra! hlt
   exact minpoly.ne_zero hint (eq_zero_of_aeval_eq_zero_degree_lt hind _ hlt (minpoly.aeval ℚ θ))
 
@@ -76,18 +76,18 @@ theorem powerBasisOfIndependentPowers_apply (d : ℕ) (θ : F)
 
 theorem discr_eq_signed_norm_derivative (d : ℕ) (θ : F)
     (hind : LinearIndependent ℚ (fun a : Fin d => θ ^ (a : ℕ))) (hd : Module.finrank ℚ F = d)
-    (hPos21 : 0 < d) (f : ℤ[X]) (hMonic11 : f.Monic) (hIndexWeightEq : f.natDegree = d) (hf : aeval θ f = 0) :
+    (hPos21 : 0 < d) (f : ℤ[X]) (hMonic11 : f.Monic) (hdeg : f.natDegree = d) (hf : aeval θ f = 0) :
     Algebra.discr ℚ (NumberFieldBounds.powerBasisOfIndependentPowers d θ hind hd hPos21).basis =
       (-1) ^ (d * (d - 1) / 2) * Algebra.norm ℚ (aeval θ (derivative f)) := by
   have hgen : (NumberFieldBounds.powerBasisOfIndependentPowers d θ hind hd hPos21).gen = θ := rfl
   rw [Algebra.discr_powerBasis_eq_norm, hd, hgen,
-    NumberFieldBounds.minpoly_eq_map_of_independent_powers d θ hind f hMonic11 hIndexWeightEq hf,
+    NumberFieldBounds.minpoly_eq_map_of_independent_powers d θ hind f hMonic11 hdeg hf,
     derivative_map, aeval_map_algebraMap]
 
 theorem discr_mul_mem_power_span (d : ℕ) (θ : 𝓞 F)
     (hind : LinearIndependent ℚ (fun a : Fin d => (θ : F) ^ (a : ℕ)))
     (hd : Module.finrank ℚ F = d) (hPos21 : 0 < d) (f : ℤ[X]) (hMonic11 : f.Monic)
-    (hIndexWeightEq : f.natDegree = d) (hf : aeval θ f = 0) (Δ : ℤ)
+    (hdeg : f.natDegree = d) (hf : aeval θ f = 0) (Δ : ℤ)
     (hΔ : (Δ : ℚ) = Algebra.discr ℚ (NumberFieldBounds.powerBasisOfIndependentPowers d (θ : F) hind hd hPos21).basis)
     (x : 𝓞 F) :
     ∃ v : Fin d → ℤ, (Δ : 𝓞 F) * x = ∑ a : Fin d, v a • θ ^ (a : ℕ) := by
@@ -99,7 +99,7 @@ theorem discr_mul_mem_power_span (d : ℕ) (θ : 𝓞 F)
   replace hp : aeval (θ : F) p =
       Algebra.discr ℚ (NumberFieldBounds.powerBasisOfIndependentPowers d (θ : F) hind hd hPos21).basis • (x : F) := hp
   have hlt : (p %ₘ f).natDegree < d :=
-    (natDegree_modByMonic_lt p hMonic11 (ne_one_of_natDegree_pos (by omega))).trans_eq hIndexWeightEq
+    (natDegree_modByMonic_lt p hMonic11 (ne_one_of_natDegree_pos (by omega))).trans_eq hdeg
   refine ⟨fun a => (p %ₘ f).coeff a, ?_⟩
   rw [← aeval_eq_sum_fin_of_degree_lt θ d _ hlt, aeval_modByMonic_eq_self_of_root hf]
   apply RingOfIntegers.ext
@@ -111,7 +111,7 @@ private def derivativeMulMatrix (d : ℕ) (f : ℤ[X]) : Matrix (Fin d) (Fin d) 
 
 theorem exists_int_norm_derivative_bezout (d : ℕ) (θ : F)
     (hind : LinearIndependent ℚ (fun a : Fin d => θ ^ (a : ℕ))) (hd : Module.finrank ℚ F = d)
-    (hPos21 : 0 < d) (f : ℤ[X]) (hMonic11 : f.Monic) (hIndexWeightEq : f.natDegree = d) (hf : aeval θ f = 0) :
+    (hPos21 : 0 < d) (f : ℤ[X]) (hMonic11 : f.Monic) (hdeg : f.natDegree = d) (hf : aeval θ f = 0) :
     ∃ N : ℤ, (N : ℚ) = Algebra.norm ℚ (aeval θ (derivative f)) ∧
       ∃ A B : ℤ[X], A * f + B * derivative f = C N := by
   obtain ⟨b, hb⟩ : ∃ b : Module.Basis (Fin d) ℚ F, ∀ a, b a = θ ^ (a : ℕ) :=
@@ -124,7 +124,7 @@ theorem exists_int_norm_derivative_bezout (d : ℕ) (θ : F)
         aeval θ ((derivative f * X ^ (j : ℕ)) %ₘ f) := by
       rw [aeval_modByMonic_eq_self_of_root hf, map_mul, map_pow, aeval_X]
     rw [Algebra.leftMulMatrix_eq_repr_mul, hb j, e,
-      power_basis_repr_aeval b hb _ ((natDegree_modByMonic_lt _ hMonic11 hf1).trans_eq hIndexWeightEq)]
+      power_basis_repr_aeval b hb _ ((natDegree_modByMonic_lt _ hMonic11 hf1).trans_eq hdeg)]
     rfl
   have hP : aeval (aeval θ (derivative f)) M.charpoly = 0 := by
     rw [← aeval_map_algebraMap ℚ]
@@ -136,7 +136,7 @@ theorem exists_int_norm_derivative_bezout (d : ℕ) (θ : F)
     refine (Polynomial.map_eq_zero_iff (RingHom.injective_int (algebraMap ℤ ℚ))).1
       (eq_zero_of_aeval_eq_zero_degree_lt hind _ ?_ ?_)
     · rw [natDegree_map_eq_of_injective (RingHom.injective_int _)]
-      exact (natDegree_modByMonic_lt _ hMonic11 hf1).trans_eq hIndexWeightEq
+      exact (natDegree_modByMonic_lt _ hMonic11 hf1).trans_eq hdeg
     · rw [aeval_map_algebraMap, aeval_modByMonic_eq_self_of_root hf, ← hP]
       conv_rhs => rw [← X_mul_divX_add M.charpoly]
       simp only [map_add, map_mul, aeval_comp, aeval_X, aeval_C]

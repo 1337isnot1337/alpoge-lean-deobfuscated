@@ -9,7 +9,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.CoordIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels ArithmeticCore.E
 
 theorem ratRestricts_of_target_approx : profileToUniformResidues := by
   intro σ _ Z z π h Q hQ
@@ -17,7 +17,7 @@ theorem ratRestricts_of_target_approx : profileToUniformResidues := by
   unfold ControlData
   have hQ' : ∀ α, (1 : ℤ) ≤ (Q α : ℤ) := fun α => by exact_mod_cast hQ α
   refine (ModularEquidistribution.tv_mod_le hl (fun α => (Q α : ℤ)) hQ'
-      (Measure.pi fun α => box_estimate_of_components (z α))).trans ?_
+      (Measure.pi fun α => integerBoxLaw (z α))).trans ?_
   refine add_le_add ht ((tvDist_pi_box_mod_le_sum z Q hQ).trans (Finset.sum_le_sum fun α _ => ?_))
   split_ifs with h1
   · simp only [h1, Nat.cast_one, map_mod_one_eq_uniformMod_one, total_variation_self, le_refl]

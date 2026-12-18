@@ -309,15 +309,15 @@ theorem energy_increment_lower_bound2 (hI : TransferHypotheses w ω n T scale12 
     (reduction_norm_sandwich w ω hI.hω E).1 P hPMemSub (ZeroEstimates.EvaluationPoints.intLiftPoints P cN) hInjective3 hVanish z hz OnePoint.infty (0, 1)
       (by simp)
   have hLowBound := affine_height_le_projection_add_const hPMemSub (ZeroEstimates.EvaluationPoints.intLiftPointsWithInfty P cN) hInjective2 hVanishAux extendedVals hzI OnePoint.infty (0, 1) (by simp)
-  set n746359 := norm2 (supportFiberLimit (P : ℕ) (Finset.univ.image (ZeroEstimates.EvaluationPoints.intLiftPointsWithInfty P cN)) extendedVals OnePoint.infty)
+  set normExt := norm2 (supportFiberLimit (P : ℕ) (Finset.univ.image (ZeroEstimates.EvaluationPoints.intLiftPointsWithInfty P cN)) extendedVals OnePoint.infty)
   set normProj := norm2 (supportFiberLimit (P : ℕ) (Finset.univ.image (ZeroEstimates.EvaluationPoints.intLiftPointsWithInfty P cN)) nodeValues2 OnePoint.infty)
   set normZ := norm2 (supportFiberLimit (P : ℕ) (Finset.univ.image (ZeroEstimates.EvaluationPoints.intLiftPoints P cN)) z OnePoint.infty)
   set normEnc := norm2 (supportFiberLimit (P : ℕ) (Finset.univ.image (ZeroEstimates.EvaluationPoints.intLiftPoints P cN)) nodeValues3 OnePoint.infty)
-  have hTriangleLow : normProj - (k * e₁ + 3) ≤ n746359 := by
+  have hTriangleLow : normProj - (k * e₁ + 3) ≤ normExt := by
     have := dist_triangle (supportFiberLimit (P : ℕ) (Finset.univ.image (ZeroEstimates.EvaluationPoints.intLiftPointsWithInfty P cN)) nodeValues2 OnePoint.infty)
       (supportFiberLimit (P : ℕ) (Finset.univ.image (ZeroEstimates.EvaluationPoints.intLiftPointsWithInfty P cN)) extendedVals OnePoint.infty) 0
     rw [dist_comm] at hDistBoundAux
-    simp only [n746359, normProj, norm2] at this ⊢
+    simp only [normExt, normProj, norm2] at this ⊢
     linarith
   have hTriangleUp : normZ ≤ normEnc + k * e₁ := by
     have := dist_triangle (supportFiberLimit (P : ℕ) (Finset.univ.image (ZeroEstimates.EvaluationPoints.intLiftPoints P cN)) z OnePoint.infty)

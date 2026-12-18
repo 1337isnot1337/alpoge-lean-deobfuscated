@@ -37,8 +37,8 @@ theorem norm_root_le_sum_coeffs {d : ℕ} {a : Fin d → ℂ} {z : ℂ} (h : z ^
   exact norm_sum_le_of_le _ fun i _ => (norm_mul _ _).trans_le (mul_le_mul_of_nonneg_left
     ((norm_pow _ _).trans_le (pow_le_pow_right₀ o i.is_le)) (norm_nonneg _))
 
-theorem homogeneousCoefficients_eval {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.hFLe3 M k (θ · i)) {P : MvPolynomial κ ℂ} {m}
-    (p : P.IsHomogeneous m) : D.hFLe3 M (k * m) fun y => MvPolynomial.eval (θ y) P :=
+theorem homogeneousCoefficients_eval {κ : Type} {θ : Vec2 D.n ℝ → κ → ℂ} (h : ∀ i, D.IsAutomorphicForm M k (θ · i)) {P : MvPolynomial κ ℂ} {m}
+    (p : P.IsHomogeneous m) : D.IsAutomorphicForm M (k * m) fun y => MvPolynomial.eval (θ y) P :=
   ⟨mem_polynomialGrowth_of_eqOn (MvPolynomial.eval₂_mem (f := algebraMap ℂ _) (s := relMatrix D) (p := P) (fun _ _ => algebraMap_mem _ _)
     fun i => (h i).1) fun y _ => (EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.aeval_pi_apply3 (fun i y => θ y i) P y).symm, fun γ a y hy =>
     (congrArg (MvPolynomial.eval · P) (funext fun i => ((h i).2 γ a y hy).trans (mul_comm _ _))).trans
@@ -123,7 +123,7 @@ theorem taggedRank_slash_of_equivariant (lv : F.CanonicalHeights2) (finiteIndex 
 theorem slash_mem_growth_of_congruence (a : γ ∈ D.level2 M) (m : f ∈ D.polynomialGrowthFunctions) : EntrywiseAnalyticAt.certificateBoxes D γ k f ∈ D.polynomialGrowthFunctions :=
   intSlash_eq_realSlash_cast γ ▸ slash_mem_growthFunctions cn hc ce c (realAut_of_intAut cn a) m
 
-theorem exists_monic_relation_of_rank (h : TaggedMatrixRank D k f) : ∃ (d : ℕ) (a : Fin d → ComplexFunction2 D), (∀ i : Fin d, D.hFLe3 3 (k * (d - i)) (a i)) ∧
+theorem exists_monic_relation_of_rank (h : TaggedMatrixRank D k f) : ∃ (d : ℕ) (a : Fin d → ComplexFunction2 D), (∀ i : Fin d, D.IsAutomorphicForm 3 (k * (d - i)) (a i)) ∧
     ∀ y ∈ D.X, f y ^ d + ∑ i, a i y * f y ^ (i : ℕ) = 0 := by
   obtain ⟨s, hs⟩ := h.2.exists_finset_coe
   choose a ha using (lifts_iff_coeff_lifts (f := upper_companion D) (∏ φ ∈ s, (X - C φ))).1 (prod_mem fun φ a => by

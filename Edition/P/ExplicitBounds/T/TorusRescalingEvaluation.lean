@@ -1,7 +1,7 @@
 /- Reading edition
-Shows Witt evaluation depends only on truncations, defines a Teichmüller torus rescaling
-of points, and proves homogenized polynomials scale by a fixed power, transferring
-vanishing across the lifted substitution.
+Shows ev depends on n-truncations and torusRescale scales homogenizeToWeight by c⁻¹ ^
+N. Using char-p truncated Witt inverses, lifted_vanishing_transfer deduces vanishing
+of P at z from its weight-bounded homogenized lift at a scaled-congruent z'.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData
@@ -79,7 +79,7 @@ private theorem ev_torusRescale_homogenized {n : ℕ} (hn : 0 < n) (k : ℕ) (τ
   rw [ev_torusRescale_monomial, hw]
 
 omit [Fact p.Prime] in
-private theorem ev_homogenized_of_unit {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι → ℝ) (N : ℕ)
+private theorem ev_homogenized_of_coeff_zero_eq_one {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι → ℝ) (N : ℕ)
     (x : CoordinateFamily p (LiftedVar ι φ s) K) (hx : (x homogVar).coeff 0 = 1)
     (F : CoordPolynomial K (fun _ : LiftedVar ι φ s => n)) :
     ev K _ x (homogenizeToWeight p K n k hn τ N F) = ev K _ x F := by
@@ -164,12 +164,12 @@ private theorem totalWeight_le_of_indexWeight {p : ℕ} [Fact p.Prime] {n : ℕ}
 theorem lifted_vanishing_transfer {n : ℕ} (k : ℕ) (hn : 0 < n) (J : ℝ) (z : ι → ℤ)
     (u : ℕ → φ → MvPolynomial ι ℤ) (τ : ι → ℝ) {q p : ℕ} [Fact p.Prime] (hpq : ¬ (p : ℤ) ∣ q)
     (E : ℕ) {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)}
-    (hP : weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P ∈
+    (hP : weightedInverseTailSubst (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ P ∈
       weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (liftedWeight (s := s) n k τ) E)
     {z' : LiftedVar ι φ s → ℤ}
     (hz' : scaledCongruence q ((p : ℤ) ^ n) (numeratorValue n k q J z u) (exponentValue n k q J τ z u) z')
     (h0 : ev (PrimeCoordinates.PrimeFieldClosure p) _ (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z')
-      (homogenizeToDegree (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ E (weightedHomogenization (s := s) p
+      (homogenizeToDegree (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ E (weightedInverseTailSubst (s := s) p
         (PrimeCoordinates.PrimeFieldClosure p) n k τ P)) = 0) :
     ev (PrimeCoordinates.PrimeFieldClosure p) _ (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) P = 0 := by
   set K := PrimeCoordinates.PrimeFieldClosure p
@@ -190,12 +190,12 @@ theorem lifted_vanishing_transfer {n : ℕ} (k : ℕ) (hn : 0 < n) (J : ℝ) (z 
       map_intCast (WittVector.constantCoeff (p := p) (R := K)) (z' homogVar)
     rw [torusRescale_coeff, hx0]
     simp [tupleSlotWeight, homogVar, hc]
-  have hF0 : ev K _ x' (weightedHomogenization (s := s) (φ := φ) p K n k τ P) = 0 := by
-    rw [← ev_homogenized_of_unit hn k τ (p ^ (n - 1) * E) x' hx',
-      ev_torusRescale_homogenized hn k τ _ c x (weightedHomogenization p K n k τ P) fun a ha =>
+  have hF0 : ev K _ x' (weightedInverseTailSubst (s := s) (φ := φ) p K n k τ P) = 0 := by
+    rw [← ev_homogenized_of_coeff_zero_eq_one hn k τ (p ^ (n - 1) * E) x' hx',
+      ev_torusRescale_homogenized hn k τ _ c x (weightedInverseTailSubst p K n k τ P) fun a ha =>
         totalWeight_le_of_indexWeight hn k τ E a ((Finsupp.mem_supported K _).mp hP ha)]
     exact mul_eq_zero_of_right _ h0
-  rw [weightedHomogenization, ev_ev_comp, ev_eq_of_truncate_eq2 (w := integerWittPoint p K z) ?_ P] at hF0
+  rw [weightedInverseTailSubst, ev_ev_comp, ev_eq_of_truncate_eq2 (w := integerWittPoint p K z) ?_ P] at hF0
   · exact hF0
   intro l
   obtain ⟨b, hb1, hb2⟩ := exists_truncate_scaled_eval k τ x' hx' l

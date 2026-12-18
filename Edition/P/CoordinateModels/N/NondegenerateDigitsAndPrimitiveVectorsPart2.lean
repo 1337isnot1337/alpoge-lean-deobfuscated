@@ -40,7 +40,7 @@ theorem exists_injective_variable_code {j : σ → ℕ} (hj : ∀ β, j β < n) 
   let ι : σ → ℕ ↪ ℕ := fun β => ⟨Nat.pair (c β), fun _ _ h => (Nat.pair_eq_pair.1 h).2⟩
   let idx : σ × Bool ↪ ℕ := ⟨fun α => ι α.1 α.2.toNat, fun ⟨_, b⟩ ⟨_, b'⟩ h => by
     obtain ⟨h₁, h₂⟩ := Nat.pair_eq_pair.1 h; cases hc h₁; cases b <;> cases b' <;> simp_all⟩
-  have names := EffectiveMixedShimuraModelForm.Encoding2.nondegenerate_coords_of_embedding (fun α : σ × Bool => p ^ (j α.1 + 1))
+  have names := GrowthScaleModels.Encoding2.nondegenerate_coords_of_embedding (fun α : σ × Bool => p ^ (j α.1 + 1))
     (fun _ => (Fact.out : p.Prime).two_le.trans (Nat.le_self_pow (by omega) p)) idx
   have hEstimate := nondegenerate_coord_reduction hE (k := fun α => j α.1 + 1) fun α => hj α.1
   obtain ⟨g, hg⟩ := conj' names.1 hEstimate.1 (Locality.same_law_of_nondegenerate names hEstimate)

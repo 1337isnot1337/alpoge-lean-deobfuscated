@@ -21,7 +21,7 @@ theorem basis_bounds_of_pair_bounded (hS : ProofSteps.TranscendenceBasisAlgSize)
   have hn : P.n ≤ P.M + 1 := by simpa using Fintype.card_le_of_injective T hinj
   have hM : P.M + 1 ≤ g + 1 := by have := hP.1; omega
   refine ⟨(hS P.K P.n (P.x ∘ T)).1 (g + 1) ⟨hP.2.1, by omega, P.M + 1, hM, P.x,
-    fun b => alg_of_size_mono2 (Nat.le_succ g) (hP.2.2.1 b), P.auxProof⟩, by omega, hM⟩
+    fun b => alg_of_size_mono2 (Nat.le_succ g) (hP.2.2.1 b), P.coordinatesGenerateField⟩, by omega, hM⟩
 
 theorem is_divisorial_form_change_basis {m k : ℕ} {P : Pair} {b : Basis (Fin P.n) P.K (Derivation ℚ P.K P.K)}
     {δ f : P.K} (hScale47 : ∀ u : Fin P.n → P.K, P.logJacobian2 u = (withDerivationBasis P b).logJacobian2 u * δ)

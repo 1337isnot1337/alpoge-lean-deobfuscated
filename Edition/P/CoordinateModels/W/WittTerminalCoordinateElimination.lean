@@ -1,6 +1,6 @@
 /- Reading edition
-Uses iterated Witt operators to obtain a nonzero homogeneous polynomial of no greater
-weight whose partial derivatives vanish throughout a chosen coordinate block.
+For infinite char-p field K, iterating D on nonzero weight-γ Q avoiding terminal y
+gives nonzero R in derivativeIdeal p 1 Q avoiding y, weight ≤ γ, zero block pderiv.
 -/
 
 module
@@ -102,7 +102,7 @@ theorem exists_block_pderiv_zero_elimination [CharP K p] [Infinite K] (hy : y.1.
   have htop : (D p K I ^ p ^ y.1.2) Q = 0 := by
     rw [hI, D_zero_pow_prime_pow_eq_D_single y.1.1 h0 y.1.2 y.2]
     exact D_terminal_eq_zero_of_supported_ne hy hs
-  obtain ⟨i, hi, hIndexSpec, hz⟩ := exists_last_nonzero_iterate hQ htop
+  obtain ⟨i, hi, hIterNeZero, hz⟩ := exists_last_nonzero_iterate hQ htop
   have hWeightEqInvPow : indexWeight p 1 I = 1 / (p : ℝ) ^ y.1.2 := by
     refine (multiIndexWeight_single _ 1).trans ?_
     change ((1 : ℕ) : ℝ) * ((p : ℝ) ^ (0 + 1) / (p : ℝ) ^ dep y.1.1) = _
@@ -111,10 +111,10 @@ theorem exists_block_pderiv_zero_elimination [CharP K p] [Infinite K] (hy : y.1.
   have hi1 : i * indexWeight p 1 I ≤ 1 := by
     rw [hWeightEqInvPow, mul_one_div, div_le_one (by positivity)]
     exact_mod_cast hi.le
-  refine ⟨(D p K I ^ i) Q, γ - i * indexWeight p 1 I, hIndexSpec, D_pow_mem_exactWeight I i hγ, ?_,
-      eliminationSpace_mono hi1 Q (D_pow_mem_eliminationSpace I i Q), ?_, ?_⟩
+  refine ⟨(D p K I ^ i) Q, γ - i * indexWeight p 1 I, hIterNeZero, D_pow_mem_exactWeight I i hγ, ?_,
+      derivativeIdeal_mono hi1 Q (D_pow_mem_derivativeIdeal I i Q), ?_, ?_⟩
   · exact sub_le_self _ (mul_nonneg (Nat.cast_nonneg i) (unit_index_weight_nonneg I))
-  · clear hi hIndexSpec hz hi1
+  · clear hi hIterNeZero hz hi1
     induction i with
     | zero => exact hs
     | succ i ih =>

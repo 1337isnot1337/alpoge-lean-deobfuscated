@@ -195,7 +195,7 @@ theorem divisorial_transfer : ResidueIndependenceStep := by
   have hE : ∀ a ∈ E, a ∈ IntermediateField.adjoin L (Set.range fun j => (Y.x j : K)) := by
     intro a ha
     have h := IntermediateField.adjoin_map L (Set.range Y.x) E.val
-    rw [Y.auxProof, ← Set.range_comp] at h
+    rw [Y.coordinatesGenerateField, ← Set.range_comp] at h
     have ha' : a ∈ IntermediateField.map E.val ⊤ :=
       (IntermediateField.mem_map _).2 ⟨⟨a, ha⟩, trivial, rfl⟩
     rw [h] at ha'

@@ -84,9 +84,9 @@ private lemma total_degree_det_le {R : Type} [CommRing R] {n : ℕ}
   · rwa [Units.neg_smul, one_smul, totalDegree_neg]
 
 private lemma weighted_degeneration_pow {ι R : Type} [CommRing R] {w : ι → ℕ} {N : ℕ} {P : MvPolynomial ι R}
-    (h : WeightedDegeneration w N P) (k : ℕ) : WeightedDegeneration w (k * N) (P ^ k) := by
+    (h : WeightedDegreeAtMost w N P) (k : ℕ) : WeightedDegreeAtMost w (k * N) (P ^ k) := by
   induction k with
-  | zero => simpa using WeightedDegeneration.C (w := w) 0 (1 : R)
+  | zero => simpa using WeightedDegreeAtMost.C (w := w) 0 (1 : R)
   | succ k ih => rw [pow_succ, Nat.succ_mul]; exact ih.mul h
 
 section Spaces
@@ -317,13 +317,13 @@ private lemma chart_transform_coeff_degree_le (p : ℕ) (K : Type) [Field K] {n 
 private lemma chart_transform_weight_bound (p : ℕ) (K : Type) [Field K] {n m : ℕ} (D w N : ℕ)
     (Δ : MvPolynomial (Fin n) K) (η : Fin n × Fin m → Construction6.WittChartPoly (MvPolynomial (Fin n)
         K) n m)
-    (q : Construction6.WittChartPoly (MvPolynomial (Fin n) K) n m) (hη : ∀ v, WeightedDegeneration (Construction6.chartLevelWeight
+    (q : Construction6.WittChartPoly (MvPolynomial (Fin n) K) n m) (hη : ∀ v, WeightedDegreeAtMost (Construction6.chartLevelWeight
         p) (Construction6.chartLevelWeight p v) (η v))
     (hwt : ∀ b ∈ q.support, Finsupp.weight (Construction6.chartLevelWeight p) b ≤ N) :
-    WeightedDegeneration (Construction6.chartLevelWeight p) N (clearedChartSubstitution p K D w Δ η q) := by
+    WeightedDegreeAtMost (Construction6.chartLevelWeight p) N (clearedChartSubstitution p K D w Δ η q) := by
   unfold clearedChartSubstitution
-  refine WeightedDegeneration.sum2 fun b hb => ?_
-  refine ((WeightedDegeneration.C 0 _).mul (WeightedDegeneration.abelianProd fun v _ => weighted_degeneration_pow (hη v) (b v))).mono ?_
+  refine WeightedDegreeAtMost.sum2 fun b hb => ?_
+  refine ((WeightedDegreeAtMost.C 0 _).mul (WeightedDegreeAtMost.finset_prod fun v _ => weighted_degeneration_pow (hη v) (b v))).mono ?_
   rw [zero_add, ← weight_eq_sum_support2]
   exact hwt b hb
 
@@ -331,7 +331,7 @@ private lemma exists_auxiliary_chart_polynomial (p : ℕ) [Fact p.Prime] (K : Ty
     (hCS : wittPowerSubstitutionProperties p K)
     (hAuxExistence2 : chartWeightCountingInequality) (n l y g A : ℕ) (Δ : MvPolynomial (Fin n) K)
     (η : Fin n × Fin (2 ^ l) → Construction6.WittChartPoly (MvPolynomial (Fin n) K) n (2 ^ l))
-    (hη : ∀ v, WeightedDegeneration (Construction6.chartLevelWeight p) (Construction6.chartLevelWeight p v) (η v) ∧
+    (hη : ∀ v, WeightedDegreeAtMost (Construction6.chartLevelWeight p) (Construction6.chartLevelWeight p v) (η v) ∧
       ∀ b, ((η v).coeff b).totalDegree ≤ 4 * (n + 1) * (A + 1) * Construction6.chartLevelWeight p v)
     (hΔ : Δ.totalDegree ≤ n * A) (hn : 0 < n) (hg : n ≤ g) (hp : 2 * 2 ^ l ≤ p)
     (hSizeLe9 : 64 * n * (7 * (g + 1) * (A + 1) * (g * 2 ^ l * (l + 10 * g + 10))) ^ n ≤ 2 ^ 2 ^ y) :
@@ -339,8 +339,8 @@ private lemma exists_auxiliary_chart_polynomial (p : ℕ) [Fact p.Prime] (K : Ty
       (∀ b, q.coeff b ∈ boundedExponentSubmodule p K n (2 ^ l)) ∧
       (∀ b ∈ q.support, ∀ i, Finsupp.weight (Construction6.wittBlockWeight p i) b ≤ (l + 10 * n + 10) * p ^
           2 ^ l) ∧
-      WeightedDegeneration (Construction6.chartLevelWeight p) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) q ∧
-      (∀ (e' : Fin n → ℤ) i₀, WeightedDegeneration (Construction6.wittBlockWeight p i₀) ((l + 10 * n + 10 + ∑ i, (e'
+      WeightedDegreeAtMost (Construction6.chartLevelWeight p) (g * 2 ^ l * (l + 10 * g + 10) * p ^ 2 ^ l) q ∧
+      (∀ (e' : Fin n → ℤ) i₀, WeightedDegreeAtMost (Construction6.wittBlockWeight p i₀) ((l + 10 * n + 10 + ∑ i, (e'
           i).natAbs) * p ^ 2 ^ l)
         (Construction6.wittMonomialSubstitution p _ (2 ^ l) e' i₀ q)) ∧
       ∀ b, (∃ i, Finsupp.weight (Construction6.wittBlockWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l)

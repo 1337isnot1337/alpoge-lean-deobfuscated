@@ -1,7 +1,7 @@
 /- Reading edition
-Combines asymptotic tensor-power restriction with a quantitative lower bound for split
-tensor triples to prove flat asymptotically monotone valuations are at least (4 − ε) log
-|Q| on approximations to half the opposite-side delta.
+For K and ε > 0, proves flat asymptotically monotone F satisfies F.val ≥ (4 − ε)
+log |Q| on D once |Q| ≥ q₀, when |oppositeSideDelta/2 − D − Z| ≤ |Q|⁻⁶ for integer
+Z and |D| ≤ |Q|^K, via asymptotic tensor-power restriction and split-triple bounds.
 -/
 
 module
@@ -24,10 +24,10 @@ open TensorWordExpansion ThreeStepRestriction
 private theorem val_le_of_asympRestricts_tensorPow {Λ : Type} [Fintype Λ] [DecidableEq Λ] [Nonempty Λ] {X Y₁ Y₂ : Λ → Type}
     [∀ v, Fintype (X v)] [∀ v, Fintype (Y₁ v)] [∀ v, Fintype (Y₂ v)] {S : (∀ v, X v) → ℚ} {T₁ : (∀ v, Y₁ v) → ℚ}
     {T₂ : (∀ v, Y₂ v) → ℚ} {F : TensorValuation Λ} (hF : F.asympMonotoneAll) (h₁ : Integral T₁ ∧ T₁ ≠ 0) (h₂ : Integral T₂ ∧ T₂ ≠ 0)
-    {a β : ℕ} (h : AsympRestricts GrowthClass.allFunctions S (tensor2 (scale2 a T₁) (scale2 β T₂))) :
+    {a β : ℕ} (h : AsympRestricts GrowthClass.allFunctions S (tensor2 (tensorPow a T₁) (tensorPow β T₂))) :
     F.val (mkLabeled S id) ≤ a * F.val (mkLabeled T₁ id) + β * F.val (mkLabeled T₂ id) := by
   rw [← F.pow, ← F.pow]
-  exact (TensorValuation.AsympMonotone.le' hF ((h₁.1.scale2 _).tensor2 (h₂.1.scale2 _)) (tensor_ne_zero
+  exact (TensorValuation.AsympMonotone.le' hF ((h₁.1.tensorPow _).tensor2 (h₂.1.tensorPow _)) (tensor_ne_zero
       (tensorPow_ne_zero h₁.2 _) (tensorPow_ne_zero h₂.2 _)) h id).trans
     (F.val_prod_le_add ..)
 
@@ -35,14 +35,14 @@ private theorem split_flat_val_lower_bound {Q : Type} [Fintype Q] [DecidableEq Q
     {L : Fin 3 → (CellSide → Q) → ℚ} (hL : Split2 L e b) (hSmallProduct2 : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2)
     (hb : GluingValuationBound ε m q) (hm : 0 < m) (hε : 0 ≤ ε) (hu : Real.log 2 ≤ ε * Real.log (Fintype.card Q))
     (hβ : secondaryExponentRate ε m q (ρ + 2) + 1 ≤ β) (F : Flat) (hF : F.asympMonotoneAll)
-    (hc₁ : ∀ D : (CellSide → Q) → ℚ, (F.comap2 extendedGridEmbedding).val (mkLabeled (gradedFamily m D) id) ≤
+    (hc₁ : ∀ D : (CellSide → Q) → ℚ, (F.comap2 extendedGridEmbedding).val (mkLabeled (gridSum m D) id) ≤
         F.val (mkLabeled D signedBasisVector) + c)
     (hc₂ : ∀ u : ℝ, 0 ≤ u → (F.comap2 extendedGridEmbedding).val (mkLabeled (weightedEdgeTensor
         (offDiagonalPairs m) pairDist u) id) ≤ u + c) :
     (8 * m + 8 * √2 * q) * (ρ + 2 : ℕ) * Real.log (Fintype.card Q) ≤
       (2 * m + 1) * (F.val (mkLabeled (L 0) signedBasisVector) + c) + β * (Real.log (Fintype.card Q) + c) := by
   obtain ⟨D, hint, hD0, hD⟩ := exists_integral_nonzero_equiv (L 0)
-  have h₁ : Integral (gradedFamily m D) ∧ gradedFamily m D ≠ 0 := ⟨integral_gridSum hint, gridSum_ne_zero hm hD0⟩
+  have h₁ : Integral (gridSum m D) ∧ gridSum m D ≠ 0 := ⟨integral_gridSum hint, gridSum_ne_zero hm hD0⟩
   have h₂ := And.intro (integral_weighted_edge_tensor (E := offDiagonalPairs m) (len := pairDist) (ρ := Real.log (Fintype.card Q)))
     (weighted_edge_tensor_ne_zero (len := pairDist) (ρ := Real.log (Fintype.card Q)) (offDiagonalPairs_nonempty hm))
   have hle := asympRestricts_of_cone_bounds hL hSmallProduct2 (fun h k hh =>
@@ -83,7 +83,7 @@ theorem flat_val_approx_oppositeSideDelta_ge (K ε : ℝ) (hε : 0 < ε) : ∃ q
   have key := split_flat_val_lower_bound (split_satisfies_bounds hTwoLeCardQ hE hD') (power_constant_le_half
       (by exact_mod_cast hcard)) hb hm hε0.le
     ((div_le_iff₀' hε0).1 hQAux) (Nat.le_ceil _) F hF ((hc F).1 Q) (hc F).2
-  have hScaledValEq : F.val (mkLabeled (indeterminateValues2 D Z 0) signedBasisVector) =
+  have hScaledValEq : F.val (mkLabeled (splitTriple D Z 0) signedBasisVector) =
       F.val (mkLabeled D signedBasisVector) := F.smul two_ne_zero D signedBasisVector
   have hEpsilonExpressionEq : secondaryExponentRate ε' m q (ρ + 2) = (8 * m + 8 * √2 * q) * (ρ + 2 : ℕ) - 8 * m + ε * m := by
     rw [secondaryExponentRate, hε']

@@ -8,7 +8,7 @@ import P.Arithmetic.W.WittDirectionalAndRescalingReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynomial)
 
 section Helpers
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
@@ -38,7 +38,7 @@ private theorem map_segment_point {K S S' ι κ : Type} [Field K] [CommRing S] [
     {x : CoordinateFamily p ι S} {ν : Matrix ι κ (WittVector p S)} {x' : CoordinateFamily p ι S'}
     {ν' : Matrix ι κ (WittVector p S')}
     (hx : ∀ l, ∀ j < m + 1, f ((x l).coeff j) = (x' l).coeff j)
-    (hν : ∀ l k, ∀ j < m + 1, f ((ν l k).coeff j) = (ν' l k).coeff j) (Q : JetCoeffIndex K (m + 1) ι) :
+    (hν : ∀ l k, ∀ j < m + 1, f ((ν l k).coeff j) = (ν' l k).coeff j) (Q : WittCoordinatePolynomial K (m + 1) ι) :
     F (segmentPoint p m x ν Q) = segmentPoint p m x' ν' Q := by
   unfold segmentPoint
   rw [ev_map_eq]
@@ -55,7 +55,7 @@ private theorem map_segment_point {K S S' ι κ : Type} [Field K] [CommRing S] [
 private theorem map_shift4 {K S S' ι : Type} [Field K] [CommRing S] [Algebra K S] [CommRing S']
     [Algebra K S'] (F : (CoordPolynomial S fun _ : ι => m + 1) →ₐ[K] CoordPolynomial S' fun _ : ι => m + 1) (f : S → S')
     (hC : ∀ s, F (C s) = C (f s)) (hX : ∀ v, F (X v) = X v) {x : CoordinateFamily p ι S} {x' : CoordinateFamily p ι S'}
-    (hx : ∀ l, ∀ j < m + 1, f ((x l).coeff j) = (x' l).coeff j) (Q : JetCoeffIndex K (m + 1) ι) :
+    (hx : ∀ l, ∀ j < m + 1, f ((x l).coeff j) = (x' l).coeff j) (Q : WittCoordinatePolynomial K (m + 1) ι) :
     F (shift p m x Q) = shift p m x' Q := by
   unfold shift
   rw [ev_map_eq]
@@ -67,7 +67,7 @@ private theorem map_shift4 {K S S' ι : Type} [Field K] [CommRing S] [Algebra K 
       rw [WittVector.map_coeff, wittVariables_coeff2 _ hj, wittVariables_coeff2 _ hj]; exact hX _
 
 private theorem coeff_shift_eq_ev {K S ι : Type} [Field K] [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S)
-    (Q : JetCoeffIndex K (m + 1) ι) (I : WittMultiIndex fun _ : ι => m + 1) :
+    (Q : WittCoordinatePolynomial K (m + 1) ι) (I : WittMultiIndex fun _ : ι => m + 1) :
     (shift p m x Q).coeff I = ev K _ x (D p K I Q) := by
   have h := map_shift4 (mapAlgHom (ev K (fun _ : ι => m + 1) x)) (ev K _ x)
     (fun s => by simp [mapAlgHom_apply]) (fun v => by simp [mapAlgHom_apply])
@@ -237,7 +237,7 @@ section ForGenericSequence
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
 
 private theorem weight_le_of_shift_coeff_ne_zero {K S ι : Type} [Field K] [CommRing S] [Algebra K S]
-    [Fintype ι] {d : ℕ} {Q : JetCoeffIndex K (m + 1) ι} (hQ : Q ∈ weightAtMost p _ K 1 d) (x : CoordinateFamily p ι S)
+    [Fintype ι] {d : ℕ} {Q : WittCoordinatePolynomial K (m + 1) ι} (hQ : Q ∈ weightAtMost p _ K 1 d) (x : CoordinateFamily p ι S)
     {I : WittMultiIndex fun _ : ι => m + 1} (h : (shift p m x Q).coeff I ≠ 0) :
     Finsupp.weight (fun v : CoordIndex fun _ : ι => m + 1 => p ^ v.1.2) I ≤ d * p ^ m := by
   classical
@@ -266,7 +266,7 @@ private theorem variable_column_coeff_eq_X {R : Type} [CommRing R] (k : κ)
   simp only [translatedColumnMatrix, ↓reduceIte, Pi.zero_apply, Nat.cast_zero, zero_add]
   exact wittVariables_coeff2 l hj
 
-private theorem segment_coeff_eq_ev_variable_column (Q : JetCoeffIndex K (m + 1) ι) (x : CoordinateFamily p ι S) (I : WittMultiIndex fun _ : κ => m + 1)
+private theorem segment_coeff_eq_ev_variable_column (Q : WittCoordinatePolynomial K (m + 1) ι) (x : CoordinateFamily p ι S) (I : WittMultiIndex fun _ : κ => m + 1)
     (k : κ) (ν : Matrix ι κ (WittVector p S)) :
     (segmentPoint p m x ν Q).coeff I = ev S _ (fun l => ν l k)
       (((segmentPoint p m (CoordinateFamily.map C (CoordinateFamily.map C x)) (translatedColumnMatrix p m 0 k (universalWittMatrix p m S ι κ))

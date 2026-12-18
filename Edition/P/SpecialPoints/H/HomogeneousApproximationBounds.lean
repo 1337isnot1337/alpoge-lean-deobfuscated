@@ -45,7 +45,7 @@ theorem holomorphic (c : ThetaCoordinateChange D) {θ : Vec2 D.n ℝ → Fin r �
     fun v m => ⟨_, (c.bij.1 v m).1, e v m⟩).congr fun v m => (k _ (c.bij.1 v m).1).trans (congrArg φ (e v m))
 
 section
-variable (B : ContainsSpecialLinear2 R)
+variable (B : ScaleAtLeast65536 R)
 include B
 theorem bounded_rational_matrices_finite : {α : SquareMatrix D.n ℚ | ReducedFourVertexData R α}.Finite :=
   Set.Finite.pi' fun _ => Set.Finite.pi' fun _ => (((everyAtom.kerFixedField R {z | flagWeightsSatisfy R z} B fun _ => id).1.preimage
@@ -59,13 +59,13 @@ theorem action_coords_bounded (n : D.n ≤ R) {α : SquareMatrix D.n ℚ} {z : V
   exact degreeBlock (hcLe3 B) 9
 theorem small (l : r ≤ R) (l' : j ≤ R) {G : (Fin r → ℂ) × (Fin r → ℂ) → Prop} (h : coeffBound2 R G) {u : Fin r → ℂ}
     (e : ∀ p, G p → ∃ s : ℂ, p.2 = s • u) {i : Fin r} (n : u i ≠ 0) (x : ∃ v, G (v, (u i)⁻¹ • u)) :
-    hasBoundedCoords ℂ (A 20 R) (degree_le_of_bounded_shear j ((u i)⁻¹ • u)) := by
+    hasBoundedCoords ℂ (A 20 R) (tensorPower j ((u i)⁻¹ • u)) := by
   have := everyAtom.complex_equivalence_extension.hcLe3 B
   have : levelPowerOperator (hcLe3 B) r 0 := ⟨l⟩
   have : levelPowerOperator (hcLe3 B) j 0 := ⟨l'⟩
   have := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 B) h).comp
   have d : coeffBound2 (A 12 R) fun w : Fin r → ℂ => (∃ v, G (v, w)) ∧ w i = 1 := predicate_bound_at_level (hcLe3 B) 12
-  have k := ((complex_bounded_witness (Setup6.hundred_le_lam B) (o097893 (hcLe3 B) _ 12) d ⟨x, inv_mul_cancel₀ n⟩).2 ((Set.countable_singleton ((u i)⁻¹ • u)).mono
+  have k := ((complex_bounded_witness (Setup6.hundred_le_lam B) (le_affineLineGrading_of_le (hcLe3 B) _ 12) d ⟨x, inv_mul_cancel₀ n⟩).2 ((Set.countable_singleton ((u i)⁻¹ • u)).mono
     fun w ⟨⟨v, p⟩, q⟩ => by
       obtain ⟨s, (rfl : w = _)⟩ := e _ p
       exact congrArg (· • u) (eq_inv_of_mul_eq_one_left q))).1
@@ -82,12 +82,12 @@ theorem ratio_scalar_descends {μ : Type} [Fintype μ] (l : Fintype.card μ ≤ 
   have : levelPowerOperator (hcLe3 B) n 0 := ⟨hn.trans l⟩
   have : K.smallCols ℂ (hcLe3 B) M 0 := ⟨fun y => h _ (w y.2.1) (y.1, y.2.2)⟩
   have d : coeffBound2 (A 12 R) fun N : Matrix (Fin n) μ ℂ => N * M = 1 := predicate_bound_at_level (hcLe3 B) 12
-  obtain ⟨N', e', k⟩ := (complex_bounded_witness (Setup6.hundred_le_lam B) (o097893 (hcLe3 B) _ 12) d e).1
+  obtain ⟨N', e', k⟩ := (complex_bounded_witness (Setup6.hundred_le_lam B) (le_affineLineGrading_of_le (hcLe3 B) _ 12) d e).1
   rw [A_comp_add] at k
   exact ⟨n, hn.trans l, pow_bound_le_counting_bound e' (fun a i => (everyAtom.algebraic_height_properties _ _ (k (a, i, ()))).1.trans_eq (Nat.cast_succ _).symm) (fun a => hc _ (w a)) hm⟩
 end
 
-theorem composeLeft (g : GroundRelation F) (N : ExplicitInequalities2 F S) (cm : IsSpecialPoint F) (growthBound_scale : boundedPointVanishingCriterion F) (chartBound_scale : PeriodCoordinateTopology F) : HolomorphicCoordinateHeightComparison (hxPolar F) S := by
+theorem composeLeft (g : MonotoneWithAckermannLowerBound F) (N : ExplicitInequalities2 F S) (cm : IsSpecialPoint F) (growthBound_scale : boundedPointVanishingCriterion F) (chartBound_scale : PeriodCoordinateTopology F) : HolomorphicCoordinateHeightComparison (hxPolar F) S := by
   intro D R b sd l j hIndex P s hP hs x hx y hy
   have up : ∀ {i k : ℕ}, i ≤ k → F^[i] R ≤ F^[k] R := fun h => J.ground_iterate_mono_count g h R
   have lv : ∀ i, logT 3 (F^[i] R) := fun i => ⟨by decide, dvd_rfl, le_trans (by decide) (bounded_datum_iterate g sd i).1⟩
@@ -107,9 +107,9 @@ theorem composeLeft (g : GroundRelation F) (N : ExplicitInequalities2 F S) (cm :
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) k 1 := ⟨hk⟩
   have : levelPowerOperator (scaleOfGrowthBound g sd.1) ((S.C D).r 3) 1 := ⟨hr⟩
   have hNormControlledBound : ∀ u : Vec2 D.n ℝ, ‖u‖ ≤ (F^[1] R : ℕ) + 2 → bracket2 (F^[2] R) u ≤ (F^[5] R : ℕ) := fun u h =>
-    growth_le_of_norm_le (a := F^[1] R + 2) (by exact_mod_cast h) (o097893 (scaleOfGrowthBound g sd.1) _ 5)
+    growth_le_of_norm_le (a := F^[1] R + 2) (by exact_mod_cast h) (le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) _ 5)
   have r2 : ∀ {n : ℕ}, F^[2] R ≤ n → ((F^[1] R : ℕ) : ℝ) + 2 ≤ n := fun h => by
-    exact_mod_cast (o097893 (scaleOfGrowthBound g sd.1) (F^[1] R + 2) 2).trans h
+    exact_mod_cast (le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) (F^[1] R + 2) 2).trans h
   obtain ⟨z, hZDomain, hZBound, zc⟩ := cm.at g sd 0 1
   obtain ⟨c, -, -, ch⟩ := (chartBound_scale.at g sd 0 1).1
   obtain ⟨α₁, ⟨a1, a2⟩, hAlphaMax⟩ := Set.exists_max_image {α | HasBoundedDenominator2 D (F^[2] R) α ∧ ‖modularAction D α z - z‖ ≤ 1 / (F^[1] R : ℕ)}
@@ -134,20 +134,20 @@ theorem composeLeft (g : GroundRelation F) (N : ExplicitInequalities2 F S) (cm :
   have hNearbyThetaInvBound : ∀ u ∈ D.X, ‖u - w‖ ≤ 1 / (F^[7] R : ℕ) → ∃ i, θ u i ≠ 0 ∧ ‖(θ u i)⁻¹‖ ≤ 4 / ‖θ w‖ := fun u m h => by
     have hWBound : bracket2 (F^[1] R) w ≤ (F^[5] R : ℕ) := (growth_mono (up (by decide))).trans (hNormControlledBound w (by linarith))
     have p0 := growth_pos.trans_le hWBound
-    have := controlled_approx_of_same_point (f := fun v => θ (c.pt v)) (c := c.cd w) (v := c.cd u) one_le_growth hWBound
+    have := norm_div_two_le_of_differentiableOn (f := fun v => θ (c.pt v)) (c := c.cd w) (v := c.cd u) one_le_growth hWBound
       ((holomorphic c fun i => (hKBound i).1.1).mono fun v a => (c1 v (ball_subset_closedBall a)).1) (fun v a => by
         obtain ⟨p, q⟩ := c1 v (ball_subset_closedBall a)
         have := (q.trans (mul_le_mul_of_nonneg_left (mem_ball_iff_norm.1 a).le growth_pos.le)).trans_eq (mul_inv_cancel₀ growth_pos.ne')
         rw [(c.bij.2 w hActionMem).2.1]
         exact hb' _ (c.bij.1 v p).1 (by linarith [norm_sub_norm_le (c.pt v) w]))
       ((c2 u m).trans (mul_le_mul_of_nonneg_left (h.trans (one_div_le_one_div_of_le (by positivity)
-        (by exact_mod_cast o097893 (scaleOfGrowthBound g sd.1) (4 * F^[5] R ^ 3) 7))) growth_pos.le))
+        (by exact_mod_cast le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) (4 * F^[5] R ^ 3) 7))) growth_pos.le))
     rw [(c.bij.2 w hActionMem).2.1, (c.bij.2 u m).2.1] at this
     exact hundred_le_lam s0 this
   obtain ⟨coeffs, hRepresentation⟩ := rep hP
-  obtain ⟨n, hn, fin⟩ := ratio_scalar_descends (bounded_datum_iterate g sd 13).1 (o097893 (scaleOfGrowthBound g sd.1) _ 13) (v := degree_le_of_bounded_shear j (θ y)) (c := coeffs) (s := (4 / ‖θ w‖) ^ j * s)
+  obtain ⟨n, hn, fin⟩ := ratio_scalar_descends (bounded_datum_iterate g sd 13).1 (le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) _ 13) (v := tensorPower j (θ y)) (c := coeffs) (s := (4 / ‖θ w‖) ^ j * s)
     (W := {v | ∃ α, HasBoundedDenominator2 D (F^[8] R) α ∧ ‖modularAction D α w - w‖ ≤ 1 / (F^[7] R : ℕ) ∧ ∃ i, θ (modularAction D α w) i ≠ 0 ∧
-      ‖(θ (modularAction D α w) i)⁻¹‖ ≤ 4 / ‖θ w‖ ∧ v = degree_le_of_bounded_shear j ((θ (modularAction D α w) i)⁻¹ • θ (modularAction D α w))})
+      ‖(θ (modularAction D α w) i)⁻¹‖ ≤ 4 / ‖θ w‖ ∧ v = tensorPower j ((θ (modularAction D α w) i)⁻¹ • θ (modularAction D α w))})
     (by
       rintro _ ⟨α, p, -, i, n, -, rfl⟩
       have q : realMatrix (0 : SquareMatrix D.n ℚ) = 0 := Matrix.map_zero _ Rat.cast_zero
@@ -159,7 +159,7 @@ theorem composeLeft (g : GroundRelation F) (N : ExplicitInequalities2 F S) (cm :
         (fun _ ⟨_, _, _, t, _, _, e⟩ => ⟨t, congrArg Prod.snd e⟩) n ⟨_, w, hActionMem, 1, _, one_ne_zero, inv_ne_zero n, rfl⟩) (A_iterate_le_iterate g R))
     (fun c' h => by
       obtain ⟨Q, hQ, hQRelation⟩ := remaining_condition c'
-      have := growthBound_scale.at g sd 7 8 (by decide) _ (o097893 (scaleOfGrowthBound g sd.1) _ 7) _ 0 (scaleFactor5.K.homogeneousCoefficients_eval hKBound hQ) w
+      have := growthBound_scale.at g sd 7 8 (by decide) _ (le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) _ 7) _ 0 (scaleFactor5.K.homogeneousCoefficients_eval hKBound hQ) w
         ⟨hActionMem, by linarith [r2 (up (k := 7) (by decide))]⟩ (fun α p q => by
           obtain ⟨i, n, e⟩ := hNearbyThetaInvBound _ (p.1.2.2.2 w hActionMem) q
           have := h _ ⟨α, p, q, i, n, e, rfl⟩
@@ -177,7 +177,7 @@ theorem composeLeft (g : GroundRelation F) (N : ExplicitInequalities2 F S) (cm :
   rw [hRepresentation]
   refine mul_pow_le_of_scaled_bounds s0 ((norm_nonneg _).trans (hs z (boundedSet_mono (iterate_le_of_scale_le g l) hZDomain))) (norm_nonneg _) (by positivity) (Nat.cast_nonneg _) fin
     (hb' x hx.1 (by linarith [(boundedSet_mono (up (i := 0) (k := 1) (by decide)) hx).2])) ?_
-  exact_mod_cast (o097893 (scaleOfGrowthBound g sd.1) (n * (Fintype.card (Fin j → Fin ((S.C D).r 3)) * ((A 17 (F^[13] R) + 1) * (4 * F^[5] R) ^ j))) 30).trans
+  exact_mod_cast (le_affineLineGrading_of_le (scaleOfGrowthBound g sd.1) (n * (Fintype.card (Fin j → Fin ((S.C D).r 3)) * ((A 17 (F^[13] R) + 1) * (4 * F^[5] R) ^ j))) 30).trans
     (iterate_le_of_scale_le g l)
 
 end PureShimuraBounds2.ValuationMatrixBounds.HomogeneousApprox

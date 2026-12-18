@@ -67,7 +67,7 @@ def rightSummand (κ : Type) [Fintype κ] : Finset (κ ⊕ κ) := Finset.univ.ma
 theorem eval_pairProduct_mem_weights {x : ℝ} {B : CoordPolynomial K fun _ : κ => m + 1} (h : B ∈ weightAtLeast p _ K 1 1 ⊓ weightAtMost p _ K 1 x) :
     ev K _ (fun i => wittVariables p (fun _ : κ ⊕ κ => m + 1) K (.inl i) * wittVariables p (fun _ : κ ⊕ κ => m + 1) K (.inr i)) B ∈
       weightAtLeast p _ K (indicatorWeight2 (rightSummand κ)) 1 ⊓ weightAtMost p _ K 1 ((2 : ℕ) * x) := by
-  refine ⟨CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_, SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (fun i => ?_) h.2⟩
+  refine ⟨CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_, SevenSlotEmbedding.ev_mem_weightAtMost (fun _ => le_rfl) (fun i => ?_) h.2⟩
   · have hi : ∀ y : κ ⊕ κ, WittAuxiliary.HasWittDegreeBound (vanishingFiltration (fun _ : κ ⊕ κ => m + 1) K (m + 1) (rightSummand κ) (0 : CoordinateFamily p _ K))
         (if y ∈ rightSummand κ then -1 else 0) m (wittVariables p (fun _ : κ ⊕ κ => m + 1) K y) := fun y => by
       have := sub_const_vanishing_degree_bound (dep := fun _ : κ ⊕ κ => m + 1) (K := K) (n := m + 1) (rightSummand κ) (0 : CoordinateFamily p _ K) y
@@ -76,7 +76,7 @@ theorem eval_pairProduct_mem_weights {x : ℝ} {B : CoordPolynomial K fun _ : κ
     have h1 := SevenSlotEmbedding.translate_ev_monomial_mem_weightAtLeast (dep := fun _ : κ ⊕ κ => m + 1) (fun _ => le_rfl)
       (fun i => ((hi (.inl i)).mul (hi (.inr i))).of_eq2 (by simp [rightSummand])) a
     rw [translate_witt_zero, AlgHom.id_apply] at h1
-    exact mem_weightedDegGeOne.2 fun b hb => (mem_weightedDegGeOne.1 h.1 a ha).trans (mem_weightedDegGeOne.1 h1 b hb)
+    exact mem_weightAtLeast_iff.2 fun b hb => (mem_weightAtLeast_iff.1 h.1 a ha).trans (mem_weightAtLeast_iff.1 h1 b hb)
   · exact ((genericWitt_degreeBound (dep := fun _ : κ ⊕ κ => m + 1) (n := m + 1) Finset.univ (.inl i) m).mul
       (genericWitt_degreeBound (dep := fun _ : κ ⊕ κ => m + 1) (n := m + 1) Finset.univ (.inr i) m)).of_eq2 (by simp)
 
@@ -217,7 +217,7 @@ theorem relation_product_transfer_of_laws (hH : HomogenizationLaws) (hΦ : Subst
       (LinearMap.mulRight _ (Φ A)), fun _ => Iff.rfl⟩
   rw [AlgHom.toLinearMap_apply, map_mul, ← hZMem, e]
   refine CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_
-  have lo := mem_weightedDegGeOne.1 (eval_pairProduct_mem_weights hBMem).1 a ha
+  have lo := mem_weightAtLeast_iff.1 (eval_pairProduct_mem_weights hBMem).1 a ha
   have hi := mem_weightAtMost_iff.1 (eval_pairProduct_mem_weights hBMem).2 a ha
   obtain ⟨N, β, a', e1, e2, hFactorEq15, hDegBound25, hHeightBound44, hWeightBound24⟩ := fac a
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
@@ -242,7 +242,7 @@ theorem relation_product_transfer_of_laws (hH : HomogenizationLaws) (hΦ : Subst
   rw [hZMem, e1, mul_assoc]
   refine ⟨weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost (mem_scaledWeightAtMost_iff.1 hE2App) hBetaPhiMem), ?_⟩
   rw [HeightNormalization, Nat.add_sub_cancel, hN', (law N N' _ _).1 hE2App (mem_scaledWeightAtMost_iff.2 hBetaPhiMem), (law N 0 0 _).2.2.2.2.2.2.2.2 e2]
-  refine Submodule.mul_mem_mul ⟨monomial a' 1, ⟨mem_weightedDegGeOne.2 fun x hx => ?_, mem_weightAtMost_iff.2 fun x hx => ?_⟩, rfl⟩
+  refine Submodule.mul_mem_mul ⟨monomial a' 1, ⟨mem_weightAtLeast_iff.2 fun x hx => ?_, mem_weightAtMost_iff.2 fun x hx => ?_⟩, rfl⟩
     (weightAtMost_mono5 ?_ ((law N' 0 _ 0).2.2.2.2.2.1 _ (mul_mem_weightAtMost hWeightBound24 hPhiADeg)))
   · rwa [Finset.mem_singleton.1 (support_monomial_subset hx), hFactorEq15]
   · rw [Finset.mem_singleton.1 (support_monomial_subset hx), hFactorEq15]

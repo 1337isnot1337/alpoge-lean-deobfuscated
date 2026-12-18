@@ -30,7 +30,7 @@ theorem base_fill_property : RationalLogTangentStep := by
       rw [x.upperTail_iff_of_ne_zero hq, x.upperTail_iff_of_ne_zero (mul_ne_zero hq (pow_ne_zero _ (hGenNeZero β))), this]
       simp only [add_zero, Finsupp.smul_apply, smul_eq_mul]
       omega
-  have key : ∀ (n : ℕ) q, q ∈ forall_mem_countable X b.1 n ↔ ∀ β, q * M.gen X β ^ n ∈ M.CoordPolynomial β := fun n q => by
+  have key : ∀ (n : ℕ) q, q ∈ gaussSupNormUnitBall X b.1 n ↔ ∀ β, q * M.gen X β ^ n ∈ M.CoordPolynomial β := fun n q => by
     constructor
     · rintro ⟨h1, h2⟩ β
       rw [(cn n q h1).2, Finset.sup_le_iff] at h2

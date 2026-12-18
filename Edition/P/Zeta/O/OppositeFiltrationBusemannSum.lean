@@ -24,10 +24,10 @@ open scoped NNReal NumberField
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-private theorem centered_of_adapted (h : LocalExpansionData L) {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) : (h.W.F x).center2 = h.W.F x := by
+private theorem centered_of_adapted (h : LocalExpansionData L) {x : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) : (h.W.F x).center2 = h.W.F x := by
   rw [Filtration2.center2, (h.W.degree_norm_embed hx).1, neg_zero, Filtration2.translate_zero]
 
-private theorem smul_busemann_sum_le_dist_sq (h : LocalExpansionData L) (p : Place2 L) {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2)
+private theorem smul_busemann_sum_le_dist_sq (h : LocalExpansionData L) (p : Place2 L) {x x' : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted)
     (hTopNegCompatible : Filtration2.IsOpposite (h.W.F x) (h.W.F x')) (n : (h.stageFactor p).T.toMeasuredLattice.X) (hn : (h.stageFactor p).volume3 n = 0)
     (ξ : ℝ≥0) (hξ : ξ ≠ 0) :
     (ξ : ℝ) * ((h.stageFactor p).b (h.W.F x) n + (h.stageFactor p).b (h.W.F x') n) ≤ dist n ImportedChain.o ^ 2 := by
@@ -35,10 +35,10 @@ private theorem smul_busemann_sum_le_dist_sq (h : LocalExpansionData L) (p : Pla
   set y' := h.W.F x' with hy'
   have hXiPos : (0 : ℝ) < ξ := lt_of_le_of_ne ξ.2 (fun e => hξ (NNReal.coe_eq_zero.mp e.symm))
   obtain ⟨hr, -, hd⟩ := norm_inner_dist_of_box_eq_zero (show y ⊞₂ y' = 0 from hTopNegCompatible)
-  have hxs : (x.scale_transfer_props ξ).IsAdapted2 := chainClosure_reachable.scale hx hXiPos
-  have hxs' : (x'.scale_transfer_props ξ).IsAdapted2 := chainClosure_reachable.scale hx' hXiPos
-  have hs : h.W.F (x.scale_transfer_props ξ) = ξ • y := h.W.scale ξ x hξ hx
-  have hs' : h.W.F (x'.scale_transfer_props ξ) = ξ • y' := h.W.scale ξ x' hξ hx'
+  have hxs : (x.rescaleTime ξ).IsFinitelyAdapted := chainClosure_reachable.scale hx hXiPos
+  have hxs' : (x'.rescaleTime ξ).IsFinitelyAdapted := chainClosure_reachable.scale hx' hXiPos
+  have hs : h.W.F (x.rescaleTime ξ) = ξ • y := h.W.scale ξ x hξ hx
+  have hs' : h.W.F (x'.rescaleTime ξ) = ξ • y' := h.W.scale ξ x' hξ hx'
   have iso := h.dist_nu_eq_dist_centered p hxs hxs'
   rw [centered_of_adapted h hxs, centered_of_adapted h hxs', hs, hs', MetricCone.dist_smul_smul, hd] at iso
   have hc : (ξ • y).center2 = ξ • y := by rw [← hs]; exact centered_of_adapted h hxs
@@ -60,7 +60,7 @@ private theorem smul_busemann_sum_le_dist_sq (h : LocalExpansionData L) (p : Pla
   nlinarith [sq_nonneg (dist n ((h.stageFactor p).nu2 (ξ • y)) - dist n ((h.stageFactor p).nu2 (ξ • y'))),
     mul_nonneg hXiPos.le hr0, mul_le_mul hNuDistTriangle hNuDistTriangle (by positivity) (by positivity)]
 
-theorem busemann_sum_nonpos_of_opposite (h : LocalExpansionData L) (p : Place2 L) {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2)
+theorem busemann_sum_nonpos_of_opposite (h : LocalExpansionData L) (p : Place2 L) {x x' : PartitionPath CoordSlot} (hx : x.IsFinitelyAdapted) (hx' : x'.IsFinitelyAdapted)
     (hTopNegCompatible : Filtration2.IsOpposite (h.W.F x) (h.W.F x')) (n : (h.stageFactor p).T.toMeasuredLattice.X) (hn : (h.stageFactor p).volume3 n = 0) :
     (h.stageFactor p).b (h.W.F x) n + (h.stageFactor p).b (h.W.F x') n ≤ 0 := by
   by_contra hc

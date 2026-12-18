@@ -64,33 +64,33 @@ private lemma exists_chart_cover_of_bounded_ratios (connected : PolynomialComple
   obtain ⟨baseSpace, -⟩ := space k K (Fin A.M) (A.ring b) (fun i => A.w i / A.σ b) rfl
   set resPoint := restrictPoint3 hRingLeR x₀
   set Q : Set (ComplexPoint (A.ring b)) :=
-    ComplexPoint.mul_vec_eq_of_cm_fixed_torsion (fun i => A.w i / A.σ b) ⁻¹' univ.pi (fun _ => closedBall 0 B) ∪ {resPoint} with hQDef
+    ComplexPoint.evalFamily (fun i => A.w i / A.σ b) ⁻¹' univ.pi (fun _ => closedBall 0 B) ∪ {resPoint} with hQDef
   have hQ : IsCompact Q :=
     (baseSpace.isCompact_preimage (isCompact_univ_pi fun _ => isCompact_closedBall 0 B)).union isCompact_singleton
-  obtain ⟨M, cc, r, Φ, hΦ, hCoverSpec3⟩ := finite n _ (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion (A.z b)) Q hloc hQ
-  have hVOmegaSubAndNeZero : ∀ φ ∈ V.Ω, φ ∈ U.Ω ∧ MvPolynomial.eval (φ.mul_vec_eq_of_cm_fixed_torsion (A.z b)) V.Δ ≠ 0 := fun φ hφ => by
+  obtain ⟨M, cc, r, Φ, hΦ, hCoverSpec3⟩ := finite n _ (ComplexPoint.evalFamily (A.z b)) Q hloc hQ
+  have hVOmegaSubAndNeZero : ∀ φ ∈ V.Ω, φ ∈ U.Ω ∧ MvPolynomial.eval (φ.evalFamily (A.z b)) V.Δ ≠ 0 := fun φ hφ => by
     rw [hProjFirst] at hφ
     exact hφ
-  have hEvalNeImp2 : ∀ ψ : ComplexPoint (A.ring b), MvPolynomial.eval (ψ.mul_vec_eq_of_cm_fixed_torsion (A.z b)) H ≠ 0 →
+  have hEvalNeImp2 : ∀ ψ : ComplexPoint (A.ring b), MvPolynomial.eval (ψ.evalFamily (A.z b)) H ≠ 0 →
       ∀ s ∈ A.ring b, (e ψ).val s = ψ.val s := fun ψ h => (he ψ h (e ψ)).1 rfl
-  have hEvalNeImp : ∀ ψ : ComplexPoint (A.ring b), MvPolynomial.eval (ψ.mul_vec_eq_of_cm_fixed_torsion (A.z b)) H ≠ 0 →
-      (e ψ).mul_vec_eq_of_cm_fixed_torsion (A.z b) = ψ.mul_vec_eq_of_cm_fixed_torsion (A.z b) := fun ψ h => funext fun i => hEvalNeImp2 ψ h _ (hzMemRing i)
-  have hres : ∀ φ : ComplexPoint R, (restrictPoint3 hRingLeR φ).mul_vec_eq_of_cm_fixed_torsion (A.z b) = φ.mul_vec_eq_of_cm_fixed_torsion (A.z b) := fun φ =>
+  have hEvalNeImp : ∀ ψ : ComplexPoint (A.ring b), MvPolynomial.eval (ψ.evalFamily (A.z b)) H ≠ 0 →
+      (e ψ).evalFamily (A.z b) = ψ.evalFamily (A.z b) := fun ψ h => funext fun i => hEvalNeImp2 ψ h _ (hzMemRing i)
+  have hres : ∀ φ : ComplexPoint R, (restrictPoint3 hRingLeR φ).evalFamily (A.z b) = φ.evalFamily (A.z b) := fun φ =>
     funext fun i => restrict_point_val3 hRingLeR φ (hzMemRing i)
   have huniq : ∀ φ ∈ V.Ω, e (restrictPoint3 hRingLeR φ) = φ := by
     intro φ hφ
-    have h : MvPolynomial.eval ((restrictPoint3 hRingLeR φ).mul_vec_eq_of_cm_fixed_torsion (A.z b)) H ≠ 0 := by
+    have h : MvPolynomial.eval ((restrictPoint3 hRingLeR φ).evalFamily (A.z b)) H ≠ 0 := by
       rw [hres]
       exact hProjSecond _ (hVOmegaSubAndNeZero φ hφ).2
     exact ((he _ h φ).2 fun s hs => (restrict_point_val3 hRingLeR φ hs).symm).symm
   let T : Fin M → LocalChart3 (ComplexPoint R) n := fun γ => ⟨V, J, cc γ, r γ, e ∘ Φ γ⟩
-  have hChartEq2 : ∀ γ, ∀ ζ ∈ (T γ).regularLocus, (Φ γ ζ).mul_vec_eq_of_cm_fixed_torsion (A.z b) = ζ := fun γ ζ hζ =>
+  have hChartEq2 : ∀ γ, ∀ ζ ∈ (T γ).regularLocus, (Φ γ ζ).evalFamily (A.z b) = ζ := fun γ ζ hζ =>
     (hΦ γ).2.2 ζ (ball_subset_closedBall hζ.1)
-  have hEvalChartNe : ∀ γ, ∀ ζ ∈ (T γ).regularLocus, MvPolynomial.eval ((Φ γ ζ).mul_vec_eq_of_cm_fixed_torsion (A.z b)) H ≠ 0 := fun γ ζ hζ => by
+  have hEvalChartNe : ∀ γ, ∀ ζ ∈ (T γ).regularLocus, MvPolynomial.eval ((Φ γ ζ).evalFamily (A.z b)) H ≠ 0 := fun γ ζ hζ => by
     rw [hChartEq2 γ ζ hζ]
     exact hProjSecond ζ hζ.2
-  have hIotaEq2 : ∀ γ, ∀ ζ ∈ (T γ).regularLocus, ((T γ).ι ζ).mul_vec_eq_of_cm_fixed_torsion (A.z b) = ζ := fun γ ζ hζ => by
-    show (e (Φ γ ζ)).mul_vec_eq_of_cm_fixed_torsion (A.z b) = ζ
+  have hIotaEq2 : ∀ γ, ∀ ζ ∈ (T γ).regularLocus, ((T γ).ι ζ).evalFamily (A.z b) = ζ := fun γ ζ hζ => by
+    show (e (Φ γ ζ)).evalFamily (A.z b) = ζ
     rw [hEvalNeImp _ (hEvalChartNe γ ζ hζ), hChartEq2 γ ζ hζ]
   have hcont : ∀ γ, ContinuousOn (T γ).ι (T γ).regularLocus := fun γ =>
     hExtSpec.comp ((hΦ γ).2.1.mono fun ζ hζ => ball_subset_closedBall hζ.1) fun ζ hζ => hEvalChartNe γ ζ hζ
@@ -98,7 +98,7 @@ private lemma exists_chart_cover_of_bounded_ratios (connected : PolynomialComple
     isOpen_ball.inter (isOpen_ne_fun (MvPolynomial.continuous_eval _) continuous_const)
   have hpre : ∀ γ, IsPreconnected (T γ).regularLocus := fun γ =>
     (connected n (ball (cc γ) (2 * r γ)) V.Δ isOpen_ball hch.1.1).2.2 (convex_ball _ _)
-  have hdom : ∀ x ∈ V.Ω, ∀ γ, x.mul_vec_eq_of_cm_fixed_torsion (A.z b) ∈ ball (cc γ) (r γ) → x.mul_vec_eq_of_cm_fixed_torsion (A.z b) ∈ (T γ).regularLocus :=
+  have hdom : ∀ x ∈ V.Ω, ∀ γ, x.evalFamily (A.z b) ∈ ball (cc γ) (r γ) → x.evalFamily (A.z b) ∈ (T γ).regularLocus :=
     fun x hx γ h => ⟨ball_subset_ball (by linarith [(hΦ γ).1]) h, (hVOmegaSubAndNeZero x hx).2⟩
   refine ⟨V, M, T, fun _ => rfl, ?_, ?_, hch.1.2.1, ?_⟩
   · rintro γ ⟨hGammaMem, hGammaSpec2, hU⟩
@@ -113,7 +113,7 @@ private lemma exists_chart_cover_of_bounded_ratios (connected : PolynomialComple
   · obtain ⟨γ, hγ, hGammaEq5⟩ := hCoverSpec3 resPoint (Or.inr rfl)
     rw [hres] at hγ hGammaEq5
     refine ⟨γ, _, hdom x₀ hx₀ γ hγ, ?_⟩
-    show e (Φ γ (x₀.mul_vec_eq_of_cm_fixed_torsion (A.z b))) ∈ U.Ω
+    show e (Φ γ (x₀.evalFamily (A.z b))) ∈ U.Ω
     rw [hGammaEq5, huniq x₀ hx₀]
     exact (hVOmegaSubAndNeZero x₀ hx₀).1
   · intro x hx hxV hB
@@ -126,12 +126,12 @@ private lemma exists_chart_cover_of_bounded_ratios (connected : PolynomialComple
     rw [hres] at hγ hGammaEq5
     rw [(hProjThird x hxV).1]
     refine ⟨γ, hγ, ?_⟩
-    show e (Φ γ (x.mul_vec_eq_of_cm_fixed_torsion (A.z b))) = x
+    show e (Φ γ (x.evalFamily (A.z b))) = x
     rw [hGammaEq5, huniq x hxV]
 
 theorem exists_finite_adapted_chart_cover : AdaptedChartCoverReduction := by
   intro connected _ space inverse finite extend projection k K _ _ _ _ n d c y A R U _ _ _ hCover60 admissibleScale_weightTarget exists_derivation_adapted_chart
-  have hbound : ∀ i, ∃ C : ℝ, ∀ φ : ComplexPoint R, ‖φ.val (A.w i)‖ ^ 2 ≤ C * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion A.σ) := fun i =>
+  have hbound : ∀ i, ∃ C : ℝ, ∀ φ : ComplexPoint R, ‖φ.val (A.w i)‖ ^ 2 ≤ C * normSq2 (φ.evalFamily A.σ) := fun i =>
     exists_derivation_adapted_chart.bounds2 (Fin A.N) A.σ (A.w i) (fun b' => admissibleScale_weightTarget.1 (A.s b')) (admissibleScale_weightTarget.1 i) (A.dom i).2
   choose C hC using hbound
   choose V N T hV hNMem5 hGammaExists2 hΔ hcov using fun b =>
@@ -170,15 +170,15 @@ theorem exists_finite_adapted_chart_cover : AdaptedChartCoverReduction := by
         exact R.mul_mem (admissibleScale_weightTarget.1 i) (admissibleScale_weightTarget.2.2 b).1
       rw [← val_mul_of_mem3 x hQuotMem hSigmaMem,
         div_mul_cancel₀ _ hSigmaNe]
-    have hNormBound : normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.σ) ≤ A.N * ‖x.val (A.σ b)‖ ^ 2 := by
-      calc normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.σ) = ∑ b', ‖x.val (A.σ b')‖ ^ 2 := rfl
+    have hNormBound : normSq2 (x.evalFamily A.σ) ≤ A.N * ‖x.val (A.σ b)‖ ^ 2 := by
+      calc normSq2 (x.evalFamily A.σ) = ∑ b', ‖x.val (A.σ b')‖ ^ 2 := rfl
         _ ≤ ∑ _b' : Fin A.N, ‖x.val (A.σ b)‖ ^ 2 :=
           Finset.sum_le_sum fun b' _ => pow_le_pow_left₀ (norm_nonneg _) (hb b' (Finset.mem_univ _)) 2
         _ = A.N * ‖x.val (A.σ b)‖ ^ 2 := by simp
     have hAbsLeSum : |C i| ≤ ∑ j, |C j| := Finset.single_le_sum (fun j _ => abs_nonneg (C j)) (Finset.mem_univ i)
     have hwi : ‖x.val (A.w i)‖ ^ 2 ≤ (∑ j, |C j|) * A.N * ‖x.val (A.σ b)‖ ^ 2 :=
-      calc ‖x.val (A.w i)‖ ^ 2 ≤ C i * normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.σ) := hC i x
-        _ ≤ |C i| * normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.σ) := mul_le_mul_of_nonneg_right (le_abs_self _) (by unfold normSq2; positivity)
+      calc ‖x.val (A.w i)‖ ^ 2 ≤ C i * normSq2 (x.evalFamily A.σ) := hC i x
+        _ ≤ |C i| * normSq2 (x.evalFamily A.σ) := mul_le_mul_of_nonneg_right (le_abs_self _) (by unfold normSq2; positivity)
         _ ≤ |C i| * (A.N * ‖x.val (A.σ b)‖ ^ 2) := mul_le_mul_of_nonneg_left hNormBound (abs_nonneg _)
         _ ≤ (∑ j, |C j|) * (A.N * ‖x.val (A.σ b)‖ ^ 2) := mul_le_mul_of_nonneg_right hAbsLeSum (by positivity)
         _ = (∑ j, |C j|) * A.N * ‖x.val (A.σ b)‖ ^ 2 := by ring

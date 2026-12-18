@@ -59,7 +59,7 @@ theorem card_filter_mul_half_threshold_le (S : Finset Nat.Primes) (f : Nat.Prime
   calc _ = (S.filter fun P => ε < f P).card • (ε * (1 / 2)) := (nsmul_eq_mul _ _).symm
     _ ≤ ∑ P ∈ S.filter (fun P => ε < f P), f P * Real.log ((P : ℕ) : ℝ) :=
         Finset.card_nsmul_le_sum _ _ _ fun P hP =>
-          mul_le_mul (Finset.mem_filter.1 hP).2.le (AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition.half_le_log_prime P.2) (by norm_num) (hf P)
+          mul_le_mul (Finset.mem_filter.1 hP).2.le (AuxiliaryTheory.GrowthScaleModels.PrimeBlockPartition.half_le_log_prime P.2) (by norm_num) (hf P)
     _ ≤ ∑ P ∈ S, f P * Real.log ((P : ℕ) : ℝ) :=
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun P _ _ =>
           mul_nonneg (hf P) (Real.log_natCast_nonneg _)
@@ -85,7 +85,7 @@ theorem most_primes_unit_criterion : mostPrimesUnitCriterion := by
       show (P : ℕ) ∈ u.natAbs.primeFactors
       rw [Nat.mem_primeFactors]
       exact ⟨P.2, by simpa using Int.natAbs_dvd_natAbs.2 hd, Int.natAbs_ne_zero.2 hu0⟩
-    exact le_trans (by exact_mod_cast hc) (AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition.card_primeFactors_le hu0 hTSpec)
+    exact le_trans (by exact_mod_cast hc) (AuxiliaryTheory.GrowthScaleModels.PrimeBlockPartition.card_primeFactors_le hu0 hTSpec)
   · have hnd : ¬ ((P : ℕ) : ℤ) ∣ u := fun h => hNotMem31 (Finset.mem_filter.2 ⟨hP, h⟩)
     refine ⟨hnd, ?_⟩
     rw [ZMod.coe_int_isUnit_iff_isCoprime]

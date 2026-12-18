@@ -18,7 +18,7 @@ open Metric Polynomial
 
 section
 variable {Z V : Type} [NormedAddCommGroup Z] [NormedSpace ℝ Z] [NormedAddCommGroup V] [NormedSpace ℝ V]
-theorem compare_of_coordinate_dependence [CompleteSpace Z] [CompleteSpace V] {f : Z × V → V} {f' : Z × V →L[ℝ] V} {x₀ : V} (hf : HasStrictFDerivAt f f' (0, x₀))
+theorem eventually_exists_param_bound_of_hasStrictFDerivAt [CompleteSpace Z] [CompleteSpace V] {f : Z × V → V} {f' : Z × V →L[ℝ] V} {x₀ : V} (hf : HasStrictFDerivAt f f' (0, x₀))
     (hAtZero3 : f (0, x₀) = x₀) (P : V →L[ℝ] V) (hSurj15 : ∀ t, ∃ z k, f' (z, 0) + P k = t) {X : Set V}
     (inj : ∀ᶠ p : V × V in 𝓝 (x₀, x₀), p.1 ∈ X → p.2 ∈ X → ∀ k, p.1 + P k = p.2 → p.1 = p.2)
     {g : Z → Prop} (hg : ∀ᶠ z in 𝓝 0, g z) (mem : ∀ z, g z → ∀ x ∈ X, f (z, x) ∈ X) :
@@ -80,7 +80,7 @@ theorem ad_cube_zero_real_cast [FiniteDimensional ℝ V] {𝔄 : Type} [NormedRi
   by_contra q
   nlinarith [mul_lt_mul_of_pos_right u (norm_pos_iff.2 (sub_ne_zero.2 q))]
 
-theorem exists_power_series_correction {n : ℕ} {w : Z → Fin n → ℝ} {w' : Z →L[ℝ] Fin n → ℝ} {s : Z →L[ℝ] ℝ} {p : Z} {M : ℝ → Matrix (Fin n) (Fin n) ℝ}
+theorem hasStrictFDerivAt_mulVec_of_eq_one {n : ℕ} {w : Z → Fin n → ℝ} {w' : Z →L[ℝ] Fin n → ℝ} {s : Z →L[ℝ] ℝ} {p : Z} {M : ℝ → Matrix (Fin n) (Fin n) ℝ}
     {A : Matrix (Fin n) (Fin n) ℝ} (hM : ∀ i j, HasStrictDerivAt (M · i j) (A i j) 0) (M0 : M 0 = 1) (s0 : s p = 0)
     (hw : HasStrictFDerivAt w w' p) : HasStrictFDerivAt (fun z => M (s z) *ᵥ w z) (s.smulRight (A *ᵥ w p) + w') p := by
   refine hasStrictFDerivAt_pi'.2 fun i => (HasStrictFDerivAt.fun_sum (u := Finset.univ) fun j _ =>
@@ -106,7 +106,7 @@ theorem matrix_product_strict_deriv_at_zero (x : Fin n → ℝ) (k : Fin (m + 1)
     obtain ⟨e, f', d, v⟩ := ih
     simp only [matrix_product_step_succ]
     refine ⟨by rw [e, Pi.zero_apply, M0, one_mulVec], _,
-      exists_power_series_correction (s := (ContinuousLinearMap.proj k).comp (.fst ℝ (Fin m → ℝ) _)) (hM k) (M0 k) rfl d, fun l => ?_⟩
+      hasStrictFDerivAt_mulVec_of_eq_one (s := (ContinuousLinearMap.proj k).comp (.fst ℝ (Fin m → ℝ) _)) (hM k) (M0 k) rfl d, fun l => ?_⟩
     change (Pi.single l 1 : Fin m → ℝ) k • (A k *ᵥ W M (0, x) k.castSucc) + f' _ = _
     rw [e, v, Fin.val_succ, Fin.val_castSucc]
     rcases eq_or_ne k l with rfl | h
@@ -121,7 +121,7 @@ theorem eventually_exists_local_product_preimage {X K : Set (Fin n → ℝ)} (hC
       ∃ z, ∀ z', ‖z' - z‖ ≤ t → g z' ∧ t * ‖y - W M (z', x) (Fin.last m)‖ ≤ ‖z' - z‖ := by
   refine hCompact6.eventually_forall_of_forall_eventually fun x hx => ?_
   obtain ⟨e, f', d, v⟩ := matrix_product_strict_deriv_at_zero hM M0 x (Fin.last m)
-  refine compare_of_coordinate_dependence d e (1 + a x ^ 2).mulVecLin.toContinuousLinearMap (fun t => ?_) ?_ hg fun z h y hy => ?_
+  refine eventually_exists_param_bound_of_hasStrictFDerivAt d e (1 + a x ^ 2).mulVecLin.toContinuousLinearMap (fun t => ?_) ?_ hg fun z h y hy => ?_
   · obtain ⟨z, q⟩ := (Submodule.span_le (p := (f'.comp (.inl ℝ _ _)).range)).2
       (Set.range_subset_iff.2 fun l => ⟨Pi.single l 1, (v l).trans (ite_eq_left l.2)⟩) (sp x (-(a x *ᵥ t)))
     refine ⟨z, t, (congrArg (· + (1 + a x ^ 2) *ᵥ t) q).trans ?_⟩
@@ -227,8 +227,8 @@ theorem HasBoundedCommonDenominator.exists_lattice_matrix_factorization {n H B :
   | ⟨_, _, d0, a, b⟩, l => fun i j => AlgebraicHeight.alg_bound_mono (R := H) (exists_bounded_annihilator_of_mul_eq d0 a (b i j).1 (b i j).2) l
 theorem cone2 (D : Datum2) : ∀ᶠ u : ℝ in atTop, ‖D.y₀‖ ≤ u ∧ ∀ v : Vec2 D.n ℝ, ‖v - u • D.y₀‖ ≤ 1 → ∃ x ∈ D.X, ad D.L ℝ x *ᵥ v = 0 := by
   obtain ⟨c, -, h⟩ := GrowthHypothesis.hPrimeCase D.n
-  have k : Continuous fun v => c * hPowDiv2.derivation_div_self_sub D D.y₀ v := by unfold hPowDiv2.derivation_div_self_sub hPowDiv2.hPolar; fun_prop
-  obtain ⟨ε, ε0, e⟩ := Metric.eventually_nhds_iff.1 ((k.tendsto D.y₀).eventually (gt_mem_nhds (a := 1) (by simp [hPowDiv2.derivation_div_self_sub, hPowDiv2.hPolar])))
+  have k : Continuous fun v => c * SubdataAndModularForms.domainSeparation D D.y₀ v := by unfold SubdataAndModularForms.domainSeparation SubdataAndModularForms.hPolar; fun_prop
+  obtain ⟨ε, ε0, e⟩ := Metric.eventually_nhds_iff.1 ((k.tendsto D.y₀).eventually (gt_mem_nhds (a := 1) (by simp [SubdataAndModularForms.domainSeparation, SubdataAndModularForms.hPolar])))
   filter_upwards [eventually_ge_atTop ‖D.y₀‖, eventually_gt_atTop ε⁻¹] with u a o
   refine ⟨a, fun v hV => ?_⟩
   have u0 := (inv_pos.2 ε0).trans o

@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that for antitone sequences in a lattice, finite suprema of corner meets x i ⊓ y j
-distribute over meets, by induction on the total size of the index sets.
+In a modular lattice with ⊥, meets distribute over finite suprema of x i ⊓ y j for
+antitone maps on linear orders via first-coordinate truncation and |s|+|t| induction.
 -/
 
 module
@@ -36,12 +36,12 @@ theorem sup_inf_le_truncate_sup (hx : Antitone x) (hy : Antitone y) (s : Finset 
     exact inf_le_of_left_le (hx (le_max_right ..))
   rcases (s.filter fun p => p.1 < a).eq_empty_or_nonempty with h | h
   · exact inf_le_of_left_le (Finset.sup_le fun p hp => hGridCornerLeR p hp (not_lt.1 (Finset.filter_eq_empty_iff.1 h hp)))
-  obtain ⟨p₀, hp₀, hBelowFind⟩ := Finset.exists_min_image _ Prod.snd h
+  obtain ⟨p₀, hp₀, hSndMinBelow⟩ := Finset.exists_min_image _ Prod.snd h
   rw [Finset.mem_filter] at hp₀
   have hs : s.sup (gridCorner x y) ≤ R ⊔ y p₀.2 := Finset.sup_le fun p hp => by
     rcases le_or_gt a p.1 with h | h
     · exact le_sup_of_le_left (hGridCornerLeR p hp h)
-    · exact le_sup_of_le_right (inf_le_of_right_le (hy (hBelowFind p (Finset.mem_filter.2 ⟨hp, h⟩))))
+    · exact le_sup_of_le_right (inf_le_of_right_le (hy (hSndMinBelow p (Finset.mem_filter.2 ⟨hp, h⟩))))
   calc s.sup (gridCorner x y) ⊓ x a ≤ (R ⊔ y p₀.2) ⊓ x a := inf_le_inf_right _ hs
     _ = R ⊔ y p₀.2 ⊓ x a := sup_inf_assoc_of_le _ hRLeXa
     _ ≤ R := sup_le le_rfl <| le_trans (by rw [max_eq_right hp₀.2.le, inf_comm]; rfl) (hR p₀ hp₀.1)
@@ -65,10 +65,10 @@ theorem cornerDistrib_step_of_le (ih : cornerDistribUpTo x y z n) {s t : Finset 
 
 theorem cornerDistrib_step_of_fst_le (hx : Antitone x) (hy : Antitone y) (ih : cornerDistribUpTo x y z n) {s t : Finset (α × β)}
     (hn : s.card + t.card ≤ n + 1) (H : ∀ p ∈ s, ∀ q ∈ t, gridCorner x y p ⊓ gridCorner x y q ≤ z) {u v : α × β}
-    (hu : u ∈ s) (hWitness : v ∈ t) (huv : u.1 ≤ v.1) (hBelowFind : ∀ q ∈ t, v.1 ≤ q.1) :
+    (hu : u ∈ s) (hWitness : v ∈ t) (huv : u.1 ≤ v.1) (hvFstMin : ∀ q ∈ t, v.1 ≤ q.1) :
     s.sup (gridCorner x y) ⊓ t.sup (gridCorner x y) ≤ z := by
   classical
-  have ht : t.sup (gridCorner x y) ≤ x v.1 := Finset.sup_le fun q hq => inf_le_of_left_le (hx (hBelowFind q hq))
+  have ht : t.sup (gridCorner x y) ≤ x v.1 := Finset.sup_le fun q hq => inf_le_of_left_le (hx (hvFstMin q hq))
   have hInfSupLe : s.sup (gridCorner x y) ⊓ t.sup (gridCorner x y) ≤ (truncate2 v.1 s).sup (gridCorner x y) ⊓ t.sup (gridCorner x y) :=
     le_inf ((inf_le_inf_left _ ht).trans (sup_inf_le_truncate_sup hx hy s v.1)) inf_le_right
   have hcard : (truncate2 v.1 s).card ≤ s.card := Finset.card_image_le

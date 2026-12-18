@@ -8,7 +8,7 @@ import Mathlib
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace PureShimura2.Lattice3.hInitialBound3
+namespace PureShimura2.Lattice3.PowerSeriesExpansions
 open Matrix
 noncomputable section
 
@@ -153,4 +153,4 @@ theorem coeff_valuation_lt_one_of_frobenius_solutions (V : ValuationSubring ℂ)
       rw [map_sub, map_pow, r.map_mulVec, congrFun s2 b]; exact sub_self _))
 
 end
-end PureShimura2.Lattice3.hInitialBound3
+end PureShimura2.Lattice3.PowerSeriesExpansions

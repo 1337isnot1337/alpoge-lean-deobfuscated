@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs four planar reference points and derives a flat approximation for unit ball
-labels when opposite distances nearly attain their prescribed total.
+A four-point violation gives flat realizability. Under the non-opposite bounds, a sum
+of opposite distances close to 32 gives a flat upper approximation on unit-ball labels.
 -/
 
 module
@@ -16,7 +16,7 @@ open Finset Filter Topology
 
 namespace AuxiliaryTheory
 
-theorem FourPointViolation.importedPlaneHeightTheorem {O : GrowthClass} (h : FourPointViolation O) : RealizableByFlat O := by
+theorem FourPointViolation.toRealizableByFlat {O : GrowthClass} (h : FourPointViolation O) : RealizableByFlat O := by
   obtain ⟨F, hF, hlt⟩ := h
   obtain ⟨Q, G, i, rfl, hG⟩ := F.exists_geodesic_embedding_of hF
   refine FourPointGeometry.realizable_by_flat_of_not_full_slope (fun hno => hlt.not_ge ?_) hG
@@ -60,7 +60,7 @@ private theorem norm_referencePoint_le_eleven (l : Fin 2 × Bool) : ‖reference
 
 private theorem exists_flat_of_opposite_dist_bound {Λ Q : Type} (pos : Λ → EuclideanPlane) (e : Fin 2 × Bool →
     Λ) (he : ∀ l, pos (e l) = referencePoint l)
-    (G : GeodesicValuation Q) (ι : Λ → Q) {δ ε : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1 / 2) (hε : 0 ≤ ε) (hDeltaLe9 : 816 * δ ≤ ε ^ 2)
+    (G : GeodesicValuation Q) (ι : Λ → Q) {δ ε : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1 / 2) (hε : 0 ≤ ε) (hDeltaLeEpsSq : 816 * δ ≤ ε ^ 2)
     (hd : ∀ p q : Λ, (∀ i b, (p, q) ≠ (e (i, b), e (i, !b))) → G.d (ι p) (ι q) ≤ dist (pos p) (pos q))
     (hs : 32 - δ ^ 2 / 32 ≤ ∑ i, G.d (ι (e (i, true))) (ι (e (i, false)))) :
     ∃ F' : Flat, (∀ O, G.AsympMonotone O → F'.AsympMonotone O) ∧ F'.PositivelyHomogeneous ∧
@@ -78,25 +78,25 @@ private theorem exists_flat_of_opposite_dist_bound {Λ Q : Type} (pos : Λ → E
   obtain ⟨r, hr, θ, hθ, hab, hq, hTriangleDerivative, hTriangleEstimate⟩ :=
       FourPointGeometry.exists_approx_right_triangle G _ _ _ _ hδ hδ1 (hDistSqLe true false) (hDistSqLe true true)
     (hDistSqLe false false) (hDistSqLe false true) hs
-  obtain ⟨F', hOneLeF, hNormSq, hFlatBound⟩ := G.exists_flat_of_geodesic_deriv _ _ _ r θ hr hθ hab hq
+  obtain ⟨F', hPosHom, hAsympMono, hFlatBound⟩ := G.exists_flat_of_geodesic_deriv _ _ _ r θ hr hθ hab hq
       hTriangleDerivative _ _ _ !₂[0, 3] rfl rfl rfl (by simp)
-  refine ⟨F', hNormSq, hOneLeF, fun x N hN hx => ?_⟩
-  choose l hl hOneLe23 hLogHeight2 using fun v => FourPointGeometry.exists_triangle_weights_of_norm_le_one _ (hx v)
-  have h1 := hFlatBound { x with y := ι ∘ x.y } N ε l hN hε (fun v => ⟨hl v, hOneLe23 v⟩) fun v => by
-    refine (FourPointGeometry.weighted_sq_dist_difference_le (R := 12) (hl v) (hOneLe23 v) hTriangleEstimate (fun _ =>
+  refine ⟨F', hAsympMono, hPosHom, fun x N hN hx => ?_⟩
+  choose l hl hSumOne hBarycenter using fun v => FourPointGeometry.exists_triangle_weights_of_norm_le_one _ (hx v)
+  have h1 := hFlatBound { x with y := ι ∘ x.y } N ε l hN hε (fun v => ⟨hl v, hSumOne v⟩) fun v => by
+    refine (FourPointGeometry.weighted_sq_dist_difference_le (R := 12) (hl v) (hSumOne v) hTriangleEstimate (fun _ =>
         G.d_nonneg ..) (fun i => ?_) fun i => ?_).trans
       (by linarith)
-    · rw [hLogHeight2, ← referencePoint_translate_triangle, dist_add_right, ← he]
+    · rw [hBarycenter, ← referencePoint_translate_triangle, dist_add_right, ← he]
       refine le_of_eq_of_le ?_ (hd _ _ fun j b h => ?_)
       · fin_cases i <;> rfl
       · exact (one_lt_norm_referencePoint (j, b)).not_ge (by rw [← he, ← (Prod.mk.inj h).1]; exact hx v)
-    · rw [hLogHeight2, ← referencePoint_translate_triangle, dist_add_right]
+    · rw [hBarycenter, ← referencePoint_translate_triangle, dist_add_right]
       exact (dist_le_norm_add_norm ..).trans ((add_le_add (hx v) (norm_referencePoint_le_eleven _)).trans (by norm_num))
   rw [add_mul, ← add_assoc]
   refine le_trans (F'.val_le_of_close (x := { x with y := _ }) hN (pos ∘ x.y) (by linarith) fun v => ?_)
     (add_le_add h1 le_rfl)
-  rw [F'.distEq, ← dist_add_right _ _ !₂[0, 3], sub_add_cancel, Function.comp_apply, ← hLogHeight2]
-  exact FourPointGeometry.dist_weighted_sums_le (hl v) (hOneLe23 v) hTriangleEstimate
+  rw [F'.distEq, ← dist_add_right _ _ !₂[0, 3], sub_add_cancel, Function.comp_apply, ← hBarycenter]
+  exact FourPointGeometry.dist_weighted_sums_le (hl v) (hSumOne v) hTriangleEstimate
 
 theorem exists_gap_for_flat_approximation (κ : ℝ) (hκ : 0 < κ) : ∃ γ > 0, ∀ (Λ : Type) (pos : Λ → EuclideanPlane) (e : Fin 2 × Bool → Λ),
     (∀ l, pos (e l) = referencePoint l) → ∀ (O : GrowthClass) (G : TensorValuation Λ), G.AsympMonotone O →

@@ -19,13 +19,13 @@ open Siegel4.FiniteIndexZilberPink (closed_iff2 FinitelyManyOptimal dim_saturati
 open Metric MvPolynomial
 variable {D : Datum2} {Λ Γ : Subgroup (IntGL D.n)}
 
-def IsSpecialOrbit (D : Datum2) (G : Subgroup (IntGL D.n)) (U : ShiftedBaseIndex D.n) (S : Set (Vec2 D.n ℝ)) : Prop := ∃ y, D.TorsionMatrixCompatibility U y ∧ S = relfinrank_bounds_of_orbit_card G (D.scheme_bound_of_auxiliary_inputs U y)
+def IsSpecialOrbit (D : Datum2) (G : Subgroup (IntGL D.n)) (U : RationalSubspace D.n) (S : Set (Vec2 D.n ℝ)) : Prop := ∃ y, D.TorsionMatrixCompatibility U y ∧ S = orbitSet G (D.subspaceSlice U y)
 theorem arithmeticAction_torsionCompatibility (lv : F.CanonicalHeights2) (hFInput : F.LieDomainTransportByIsomorphism) {γ} (g : γ ∈ D.level2 1) {U y} (h : D.TorsionMatrixCompatibility U y) :
-    D.TorsionMatrixCompatibility (U.map (castMap2 γ).mulVecLin) (act2 γ y) ∧ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y = D.scheme_bound_of_auxiliary_inputs (U.map (castMap2 γ).mulVecLin) (act2 γ y) := by
+    D.TorsionMatrixCompatibility (U.map (castMap2 γ).mulVecLin) (act2 γ y) ∧ act2 γ '' D.subspaceSlice U y = D.subspaceSlice (U.map (castMap2 γ).mulVecLin) (act2 γ y) := by
   obtain ⟨a, b, -⟩ := hFInput D D _ U y ((lv D 1).2 γ (isAut_unipotent_real lv g)) h
   rw [show realMatrix (castMap2 γ) = hgZero2 ℝ γ from Matrix.ext fun _ _ => Rat.cast_intCast _] at a b
   exact ⟨a, b⟩
-theorem coset_eq_of_mem {U y x} (h : x ∈ D.scheme_bound_of_auxiliary_inputs U y) : D.scheme_bound_of_auxiliary_inputs U x = D.scheme_bound_of_auxiliary_inputs U y := Set.ext fun z => and_congr_right fun _ => by
+theorem coset_eq_of_mem {U y x} (h : x ∈ D.subspaceSlice U y) : D.subspaceSlice U x = D.subspaceSlice U y := Set.ext fun z => and_congr_right fun _ => by
   rw [← sub_add_sub_cancel z x y, (project2 U).add_mem_iff_left h.2]
 theorem special_set_iff_saturated_image (le : Λ ≤ Γ) (U S') : IsSpecialOrbit D Γ U S' ↔ ∃ S, IsSpecialOrbit D Λ U S ∧ S' = Siegel2.F.hom_isSaturated (fun γ : Γ => act2 γ.1) ⊤ S := by
   simp only [saturation_eq_orbitSet]
@@ -44,19 +44,19 @@ theorem has_special_closure (lv : F.CanonicalHeights2) (energyBounds : F.Subvari
   rintro _ ⟨⟨U', y', u', rfl⟩, l'⟩
   have : Countable (SquareMatrix D.n ℤ) := inferInstanceAs (Countable (Fin D.n → Fin D.n → ℤ))
   have : Countable (IntGL D.n) := Units.val_injective.countable
-  have k : ∀ γ ∈ {γ ∈ Λ | (D.scheme_bound_of_auxiliary_inputs U y ∩ act2 γ '' D.scheme_bound_of_auxiliary_inputs U' y').Nonempty},
-      ∃ V, IsSpecialOrbit D Λ V (relfinrank_bounds_of_orbit_card Λ (D.scheme_bound_of_auxiliary_inputs U y ∩ act2 γ '' D.scheme_bound_of_auxiliary_inputs U' y')) := fun γ ⟨g, x, a, b⟩ => by
+  have k : ∀ γ ∈ {γ ∈ Λ | (D.subspaceSlice U y ∩ act2 γ '' D.subspaceSlice U' y').Nonempty},
+      ∃ V, IsSpecialOrbit D Λ V (orbitSet Λ (D.subspaceSlice U y ∩ act2 γ '' D.subspaceSlice U' y')) := fun γ ⟨g, x, a, b⟩ => by
     obtain ⟨p, q⟩ := arithmeticAction_torsionCompatibility lv hFInput (g1 (le g)) u'
     rw [q] at b ⊢
     refine ⟨_, x, L.compatible_inf ((energyBounds D U y u).1 x a).1 ((energyBounds D _ _ p).1 x b).1, congrArg _ ?_⟩
     rw [← coset_eq_of_mem a, ← coset_eq_of_mem b]
     exact Set.ext fun z => ⟨fun v => ⟨v.1.1, L.realSpan_inf.ge ⟨v.1.2, v.2.2⟩⟩,
       fun v => ⟨⟨v.1, (L.realSpan_inf.le v.2).1⟩, v.1, (L.realSpan_inf.le v.2).2⟩⟩
-  obtain ⟨_, ⟨γ, g, rfl⟩, z⟩ := gen W w _ ((to_countable _).image fun γ => relfinrank_bounds_of_orbit_card Λ (D.scheme_bound_of_auxiliary_inputs U y ∩ act2 γ '' D.scheme_bound_of_auxiliary_inputs U' y'))
+  obtain ⟨_, ⟨γ, g, rfl⟩, z⟩ := gen W w _ ((to_countable _).image fun γ => orbitSet Λ (D.subspaceSlice U y ∩ act2 γ '' D.subspaceSlice U' y'))
     (forall_mem_image.2 fun γ g => (s1 _ (k γ g)).1) fun x v => by
       obtain ⟨α, a, p, hp, rfl⟩ := l v
       obtain ⟨β, b, q, hq, e⟩ := l' v
-      have : p ∈ D.scheme_bound_of_auxiliary_inputs U y ∩ act2 (α⁻¹ * β) '' D.scheme_bound_of_auxiliary_inputs U' y' := ⟨hp, q, hq, by rw [arithmeticAction_mul_apply, ← e, arithmetic_action_inv_apply2]⟩
+      have : p ∈ D.subspaceSlice U y ∩ act2 (α⁻¹ * β) '' D.subspaceSlice U' y' := ⟨hp, q, hq, by rw [arithmeticAction_mul_apply, ← e, arithmetic_action_inv_apply2]⟩
       exact ⟨_, ⟨_, ⟨mul_mem (inv_mem a) b, p, this⟩, rfl⟩, α, a, p, this, rfl⟩
   refine (m ⟨k γ g, z⟩ fun _ ⟨δ, d, x, v, e⟩ => ⟨δ, d, x, v.1, e⟩).trans ?_
   rintro _ ⟨δ, d, _, ⟨-, x, v, rfl⟩, rfl⟩
@@ -95,10 +95,10 @@ theorem transcendence_of_frame_lift (hc : Lie.Comparison2) (hGData2 : G.Transcen
       exact ⟨X i, X_ne_zero i, fun t _ => (eval_X i).trans (dif_neg z)⟩
 theorem dim_bound_of_holomorphic_curve (n1 : Siegel2.F.hNPos4) (k1_2 : Siegel2.F.AdjointPairs) (k2 : Siegel2.F.OperatorAnticommutators) (tensor2 : Siegel2.F.ModelDimensionFormula) (hc : Lie.Comparison2) (fr : LocalStructureStatement) (ch : PeriodCoordinateTopology) (as : AnalyticUniformization)
     (hGData2 : G.TranscendenceDegreeComparison) {κ : Type} [Fintype κ] {θ : Vec2 D.n ℝ → κ → ℂ} {𝒯} (B : D.Base 3 θ 𝒯) (K : AuxiliaryLevelData D θ Γ Λ)
-    (cartanForm_map_one : Siegel2.F.NoetherianClosedSystem D.X (adjugateTracePairing D Γ)) (hBounds20 : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.Closed2 D.X (adjugateTracePairing D Γ) (relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U y)))
+    (cartanForm_map_one : Siegel2.F.NoetherianClosedSystem D.X (adjugateTracePairing D Γ)) (hBounds20 : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.Closed2 D.X (adjugateTracePairing D Γ) (orbitSet Γ (D.subspaceSlice U y)))
     (d3 : ∀ Z, Siegel2.F.Subvariety2 D.X (adjugateTracePairing D Λ) Z →
-      Siegel2.F.dim D.X (adjugateTracePairing D Γ) (relfinrank_bounds_of_orbit_card Γ Z) = Siegel2.F.dim D.X (Siegel2.F.coordForm θ) (relfinrank_bounds_of_orbit_card (D.level2 3) Z))
-    (hDim13 : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.dim D.X (adjugateTracePairing D Γ) (relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U y)) = D.hFinMod U y)
+      Siegel2.F.dim D.X (adjugateTracePairing D Γ) (orbitSet Γ Z) = Siegel2.F.dim D.X (Siegel2.F.coordForm θ) (orbitSet (D.level2 3) Z))
+    (hDim13 : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.dim D.X (adjugateTracePairing D Γ) (orbitSet Γ (D.subspaceSlice U y)) = D.hFinMod U y)
     (y : ℂ → Vec2 D.n ℝ) (F : ℂ → Frame2 D.L D.y₀) (f1 : DifferentiableOn ℂ F (ball 0 1))
     (f2 : ∀ t ∈ ball (0 : ℂ) 1, IsAdaptedFrame2 D.L D.y₀ (y t) (F t)) (hCombined3 : ∃ t ∈ ball (0 : ℂ) 1, y t ≠ y 0) :
     ∃ S, (∃ U, IsSpecialOrbit D Γ U S) ∧ y '' ball 0 1 ⊆ S ∧ ∀ V a, Siegel2.F.Subvariety2 D.X (adjugateTracePairing D Γ) V → y '' ball 0 1 ⊆ V →
@@ -167,11 +167,11 @@ theorem outputMatrix (n1 : Siegel2.F.hNPos4) (hDefinable4 : Siegel2.F.QuotientBy
     (fun S => ∃ U, IsSpecialOrbit D Γ U S) n c'.act c'.finite_top c'.cl (fun S ⟨U, h⟩ γ _ => (t1 g1 U γ).imp fun _ u => u S h) (fun S' => ⟨fun ⟨U, h⟩ => ((special_set_iff_saturated_image le U S').1 h).imp
       fun _ u => ⟨⟨U, u.1⟩, u.2⟩, fun ⟨S, ⟨U, h⟩, e⟩ => ⟨U, (special_set_iff_saturated_image le U S').2 ⟨S, h, e⟩⟩⟩) hKey
   have d3 : ∀ Z, Siegel2.F.Subvariety2 D.X (adjugateTracePairing D Λ) Z →
-      Siegel2.F.dim D.X (adjugateTracePairing D Γ) (relfinrank_bounds_of_orbit_card Γ Z) = Siegel2.F.dim D.X (Siegel2.F.coordForm θ) (relfinrank_bounds_of_orbit_card (D.level2 3) Z) := fun Z z => by
+      Siegel2.F.dim D.X (adjugateTracePairing D Γ) (orbitSet Γ Z) = Siegel2.F.dim D.X (Siegel2.F.coordForm θ) (orbitSet (D.level2 3) Z) := fun Z z => by
     rw [← saturation_eq_orbitSet, ← saturation_eq_orbitSet, dim_saturation c.cl n1 n c.act c.finite_top z, dim_saturation c'.cl n1 n c'.act c'.finite_top z]
-  have hDim13 : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.dim D.X (adjugateTracePairing D Γ) (relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U y)) = D.hFinMod U y := fun U y u => by
+  have hDim13 : ∀ U y, D.TorsionMatrixCompatibility U y → Siegel2.F.dim D.X (adjugateTracePairing D Γ) (orbitSet Γ (D.subspaceSlice U y)) = D.hFinMod U y := fun U y u => by
     rw [← orbit_is_invariant_family le, d3 _ (sp U y u), orbit_is_invariant_family hKProp, (al D 3 _ θ 𝒯 three_pos dvd_rfl B U y u).2]
-  have hOrbitEq : leftLeaf D.L D.y₀ Γ = fun U y => relfinrank_bounds_of_orbit_card Γ (D.scheme_bound_of_auxiliary_inputs U y) := funext fun U => funext fun y => Set.ext fun _ =>
+  have hOrbitEq : leftLeaf D.L D.y₀ Γ = fun U y => orbitSet Γ (D.subspaceSlice U y) := funext fun U => funext fun y => Set.ext fun _ =>
     ⟨fun ⟨γ, g, x, a, b, e⟩ => ⟨γ, g, x, ⟨a, b⟩, e⟩, fun ⟨γ, g, x, a, e⟩ => ⟨γ, g, x, a.1, a.2, e⟩⟩
   have ty := c'.optimalCover_transfer_forward n1 n (t1 g1) (special_set_iff_saturated_image le) hKey (c.optimalCover_transfer_backward n1 n (t1 hgOne) (special_set_iff_saturated_image hKProp) hKey fun V v =>
     (ge D 3 _ θ 𝒯 three_pos dvd_rfl B V v).imp fun 𝒰 u => ⟨u.1, fun W w => (u.2 W w).imp fun U a =>

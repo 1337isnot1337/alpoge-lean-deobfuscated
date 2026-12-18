@@ -12,8 +12,8 @@ set_option autoImplicit false
 noncomputable section
 namespace ZilberPink3.P
 open Siegel2 MixedShimura2 Matrix Complex MvPolynomial
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le)
-open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero projectiveHeight GlobalSections2)
+open GrowthBounds (ScaleAtLeast65536 E slotDegree Le)
+open MixedShimura2.Special2 (ComplexSubfield ht coordinateRatio projectiveHeight GlobalSections2)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 attribute [local irreducible] GrowthBounds.E
 variable {g r M R : ℕ}
@@ -28,13 +28,13 @@ structure PointCountHypotheses : Prop where
   good : UniformThetaBoundsAndRelations
   alg : ∀ g M, logT 9 g M → ∀ r 𝔲 (D : AsympMonotone g r M 𝔲), D.HasBoundedAnnihilatingPolynomial
   pair : ∀ g M, logT 9 g M → ∀ r (𝔮 𝔟 ambientLie : Lie (g + r)) uPrime2 (a a' : CoordinateFamily (g + r)), AdmissibleLieDecomposition 𝔮 𝔟 ambientLie uPrime2 → MixedShimura2.IsAdmissibleExtension 𝔮 a →
-    a' ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔟 a → MixedShimura2.IsAdmissibleExtension ambientLie a' → ∀ 𝔲 (D : AsympMonotone g r M 𝔲) (D₁ : AsympMonotone g r M uPrime2), modular_uniform_below_budget g 𝔲 ≤ 𝔟 → IsRatioAlgebraic F.AlgNumbers (D.θ a) (D₁.θ a')
+    a' ∈ MixedShimura2.lieLocus 𝔟 a → MixedShimura2.IsAdmissibleExtension ambientLie a' → ∀ 𝔲 (D : AsympMonotone g r M 𝔲) (D₁ : AsympMonotone g r M uPrime2), modular_uniform_below_budget g 𝔲 ≤ 𝔟 → IsRatioAlgebraic F.AlgNumbers (D.θ a) (D₁.θ a')
 
 theorem level_bound_mono {R' : ℕ} (h : layeredSizeAtMost g r M R) (l : R ≤ R') : layeredSizeAtMost g r M R' := ⟨h.1.trans l, h.2.trans l⟩
 theorem size_params_mono {𝔲 : Sub r} {D : AsympMonotone g r M 𝔲} {R' : ℕ} (h : HasBoundedPresentation D R) (l : R ≤ R') : HasBoundedPresentation D R' :=
   ⟨level_bound_mono h.1 l, h.2.1.trans l, fun i => (h.2.2.1 i).trans l, le_trans h.2.2.2 (Submodule.span_mono
     fun _ ⟨a, B, b, c⟩ => ⟨a, B, fun i j => (b i j).trans (Int.ofNat_le.2 l), c⟩)⟩
-theorem level_bound_large {k : ℕ} (lv : logT k g M) (h : layeredSizeAtMost g r M R) : ContainsSpecialLinear2 R ∧ M ≤ R :=
+theorem level_bound_large {k : ℕ} (lv : logT k g M) (h : layeredSizeAtMost g r M R) : ScaleAtLeast65536 R ∧ M ≤ R :=
   ⟨((logT.hundred_le_lam g).E k).mono (lv.le.trans ((GrowthBounds.le_E 95 M).trans h.1)), (GrowthBounds.le_E 95 M).trans h.1⟩
 
 theorem card_coords_le (h1 : M ≤ R) (h2 : g + r ≤ R) : Le 4 R (Fintype.card (PreservesUpper g r M)) := by
@@ -48,27 +48,27 @@ theorem galois_conj_preserves_fiber (G : GeometricAndArithmeticHypotheses) {𝔲
     {𝒢 : Set (MvPolynomial (Fin μ ⊕ Fin D.n) ℤ)} (h : RankPresentation R 𝒢) {a : Fin μ → ℂ} {σ : ℂ ≃+* ℂ} (s1 : ∀ i, σ (a i) = a i)
     (s2 : σ (seq2 M) = seq2 M) {p p' : CoordinateFamily (g + r)} (c : F.GaloisRelated (siegelBlockMatrices g r) D.θ σ p p') (m : p ∈ StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a)
     (mapProp : ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p) : D.complexDimension2 (D.toFamily2 p') = D.complexDimension2 (D.toFamily2 p) ∧ p' ∈ StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a ∧
-      ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p' ∧ mem_roots_map_of_eval_eq_zero (D.θ p') = fun i => σ (mem_roots_map_of_eval_eq_zero (D.θ p) i) := by
+      ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p' ∧ coordinateRatio (D.θ p') = fun i => σ (coordinateRatio (D.θ p) i) := by
   obtain ⟨hFirstCond, hSum8⟩ := ((G.f.hDyadicTheta _ _ _ D.θ D.𝒯 _ _ _ _ D.model al.1).2.2 σ s2).2 p p' c
   obtain ⟨hStep53, hFixedFieldConclusion⟩ := (hSum8 ((σ : ℂ →+* ℂ).eqLocusField (RingHom.id ℂ)) fun y h => h).2 _
     ((fiber_defined_by _ _ h le_rfl (K := (σ : ℂ →+* ℂ).eqLocusField (RingHom.id ℂ)) s1).closure_subset2 subset_rfl)
   exact ⟨hFirstCond, hStep53.1 m, fun k => mapProp (hFixedFieldConclusion k), (ratios_eq_of_proportional c.2.2).trans (funext fun i => (map_div₀ σ _ _).symm)⟩
 
-theorem scale2 {U e : ℕ} {y X : ℝ} (hU : ContainsSpecialLinear2 U) (hX : 2 ≤ X) (hyPos : 0 ≤ y) (h : y ≤ U * X) (he : e ≤ U) :
+theorem scale2 {U e : ℕ} {y X : ℝ} (hU : ScaleAtLeast65536 U) (hX : 2 ≤ X) (hyPos : 0 ≤ y) (h : y ≤ U * X) (he : e ≤ U) :
     y ^ e ≤ (U * X) ^ U := (pow_le_pow_left₀ hyPos h e).trans (pow_le_pow_right₀ (one_le_mul_of_one_le_of_one_le
       (Nat.one_le_cast.2 (le_trans (by norm_num) hU)) (by linarith)) he)
 
-theorem le_pow_of_le_scaled {U : ℕ} (hU : ContainsSpecialLinear2 U) {X x : ℝ} (hX : 2 ≤ X) (h : x ≤ U * (U * X) ^ U) : x ≤ X ^ E 1 U := by
+theorem le_pow_of_le_scaled {U : ℕ} (hU : ScaleAtLeast65536 U) {X x : ℝ} (hX : 2 ≤ X) (h : x ≤ U * (U * X) ^ U) : x ≤ X ^ E 1 U := by
   have u1 : (1 : ℝ) ≤ U := Nat.one_le_cast.2 (le_trans (by norm_num) hU)
   have w : 0 ≤ U * (U * X) ^ U := by positivity
   exact discriminant_estimates_le_bound hU hX (by nlinarith [mul_le_mul_of_nonneg_right u1 w])
 
 def heightBoundAtDim (g r M s : ℕ) : Prop := ∀ 𝔲 (D : AsympMonotone g r M 𝔲) R, HasBoundedPresentation D R → ∀ μ ≤ R,
   ∀ 𝒢 : Set (MvPolynomial (Fin μ ⊕ Fin D.n) ℤ), RankPresentation R 𝒢 → ∀ a (d : ℕ) (t : ℝ), ∀ p ∈ StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a, 0 ≤ t →
-    heightsBoundedBy a t → extendedDegree (Sum.elim a (mem_roots_map_of_eval_eq_zero (D.θ p))) d → ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p → D.complexDimension2 (D.toFamily2 p) < s →
-    heightsBoundedBy (mem_roots_map_of_eval_eq_zero (D.θ p)) ((d + t + 2) ^ E (600 * s) R)
+    heightsBoundedBy a t → extendedDegree (Sum.elim a (coordinateRatio (D.θ p))) d → ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p → D.complexDimension2 (D.toFamily2 p) < s →
+    heightsBoundedBy (coordinateRatio (D.θ p)) ((d + t + 2) ^ E (600 * s) R)
 
-theorem exists_power_series_correction (H : PointCountHypotheses) (hRelation3 : BoundedRelationPrimeExtension) (iso : LinearDescentOfTrivialTorsionFiber) (polynomial_cut_statement_holds : BoundedThetaChartEquations) (admissible_of_index : LiftedSourceBounds) (hTransfer59 : BoundedLieDecomposition) (hPairExists : BoundedLieCorrespondenceEquations) (lv : logT 9 g M) {s : ℕ}
+theorem heightBoundAtDim_succ (H : PointCountHypotheses) (hRelation3 : BoundedRelationPrimeExtension) (iso : LinearDescentOfTrivialTorsionFiber) (polynomial_cut_statement_holds : BoundedThetaChartEquations) (admissible_of_index : LiftedSourceBounds) (hTransfer59 : BoundedLieDecomposition) (hPairExists : BoundedLieCorrespondenceEquations) (lv : logT 9 g M) {s : ℕ}
     (ih : heightBoundAtDim g r M s) : heightBoundAtDim g r M (s + 1) := by
   intro 𝔲 D R lv2 μ hμ 𝒢 h𝒢 a d t p hp t0 ha dg mapProp sd
   obtain ⟨hundred_le_lam, hLevelCond⟩ := level_bound_large lv lv2.1
@@ -98,7 +98,7 @@ theorem exists_power_series_correction (H : PointCountHypotheses) (hRelation3 : 
     exact (scale2 hDegreeBoundU hTwoLeSum (by positivity) (by nlinarith) (hTowerLeB.trans hBLeU)).trans
       (le_mul_of_one_le_left (by positivity) (by linarith))
   obtain ⟨hFirstCond, hSum8, hStep53, hAuxSpec⟩ := galois_conj_preserves_fiber H.G (al 𝔲 D) h𝒢 s1 s2 powAct hp mapProp
-  have hDegreeAtPPrime : extendedDegree (Sum.elim a (mem_roots_map_of_eval_eq_zero (D.θ p'))) d := (dg.map σ).of_dist_le2 le_rfl fun k h => by
+  have hDegreeAtPPrime : extendedDegree (Sum.elim a (coordinateRatio (D.θ p'))) d := (dg.map σ).of_dist_le2 le_rfl fun k h => by
     rintro (i | i)
     · have : σ (a i) ∈ k := h (.inl i)
       rwa [s1] at this
@@ -129,14 +129,14 @@ theorem exists_power_series_correction (H : PointCountHypotheses) (hRelation3 : 
   have hBLeSelf : Le 0 b b := Le.pairSub le_rfl
   have f1 := size_params_mono lv2 lR
   have f2 := size_params_mono hLevelBound l1
-  have hFourMulBLeTower : 4 * b ≤ E 1 b := GrowthBounds.cross_layer_cons_zero hLevelAtB (Le.mul Le.discriminant_estimates_le_bound hBLeSelf).mono
+  have hFourMulBLeTower : 4 * b ≤ E 1 b := GrowthBounds.le_E_one_of_Le hLevelAtB (Le.mul Le.discriminant_estimates_le_bound hBLeSelf).mono
   have hLarge6 : 65536 ≤ b := hLevelAtB
   have n0 := f1.2.1
   have hCardBound := f2.2.1
   have hCardSumAddBLeTower : Fintype.card (PreservesUpper g r M ⊕ PreservesUpper g r M) + b ≤ E 1 b := by
     have k := card_coords_le (hLevelCond.trans lR) f1.1.2
     rw [Fintype.card_sum]
-    exact GrowthBounds.cross_layer_cons_zero hLevelAtB ((k.add k).add (Le.pairSub le_rfl)).mono
+    exact GrowthBounds.le_E_one_of_Le hLevelAtB ((k.add k).add (Le.pairSub le_rfl)).mono
   let S : AuxiliaryPolynomialData g r M (E 1 b) :=
     { 𝔲 := 𝔲, uPrime2 := uPrime2, D := D, D₁ := D₁, 𝔮 := 𝔮, 𝔟 := 𝔟, ambientLie := ambientLie, p := p', q := q, m := μ, n := ν, m' := m', b := b
       𝒢 := 𝒢, 𝒬 := 𝒬, a := a', e₁ := e₁, e₂ := e₂, e₃ := e₃, c := (none, c), c' := (none, c'), i := i, i' := i'
@@ -168,7 +168,7 @@ theorem exists_power_series_correction (H : PointCountHypotheses) (hRelation3 : 
   have D2 : extendedDegree (Sum.elim a' S.y') (U * d) := (degree_height_of_input H.h0 (iso _ _ _ _ hTowerDegreeBound c1 (hCardSumFinLeTower _ hCardBound)
     (by rw [Fintype.card_fin]; omega) (Sum.elim a' S.y) (Sum.elim (Sum.elim S.x S.x') S.y') Sum.inr _ _ (input_of_bounded_degree H.h0 D1)
     fun I hI constantLift j => S.coordinate_y_prime_mem_ideal (fun j => D1.curve_valuation_ratio_cases (.inr j)) hI constantLift j)).1.of_dist_le2 (by
-      have : E 5 b * (b * (8 * M ^ 2)) ≤ U := hLeUOfLeTower (GrowthBounds.exists_power_series_correction hLevelAtB (Le.mono (j := 5) (Le.mul (Le.pairSub le_rfl)
+      have : E 5 b * (b * (8 * M ^ 2)) ≤ U := hLeUOfLeTower (GrowthBounds.le_E_succ_of_Le hLevelAtB (Le.mono (j := 5) (Le.mul (Le.pairSub le_rfl)
         (Le.mul (Le.pairSub (GrowthBounds.le_E 5 b)) (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.pairSub (GrowthBounds.le_E_of_le 5 (hLevelCond.trans lR))) Le.discriminant_estimates_le_bound))))))
       rw [hTowerCompEq]
       exact le_trans (le_of_eq (by ring)) (Nat.mul_le_mul_right d this)) fun k h => by
@@ -196,7 +196,7 @@ theorem exists_power_series_correction (H : PointCountHypotheses) (hRelation3 : 
     (Sum.elim a' S.y') (Sum.elim (Sum.elim S.x S.x') S.y) Sum.inr _ _
     (input_of_height_bound H.h0 D2 hHeightMerged (by positivity) (hLeUOfLeTower (GrowthBounds.up c2))) fun I hI constantLift j => S.coordinate_y_mem_ideal hI constantLift j)
   have hHeightY := ratio_heights_le_two_mul H.h0 (x := S.y) (hDegreeSum.of_dist_le2 le_rfl fun k h j => h (.inr j)) fun j => hHeightSum (.inr j)
-  rw [show mem_roots_map_of_eval_eq_zero S.y = _ from (ratios_eq_of_proportional (proportional_normalized hi)).trans hAuxSpec, hTowerCompEq] at hHeightY
+  rw [show coordinateRatio S.y = _ from (ratios_eq_of_proportional (proportional_normalized hi)).trans hAuxSpec, hTowerCompEq] at hHeightY
   have hCastTowerLeU : ((E 5 b : ℕ) : ℝ) ≤ U := Nat.cast_le.2 (hLeUOfLeTower (GrowthBounds.up le_rfl))
   exact fun j => ((logHeight_galois_invariant H.h0 σ _).ge.trans (discriminant_estimates_le_bound hDegreeBoundU hTwoLeSum ((hHeightY j).trans (by gcongr)))).trans fin
 

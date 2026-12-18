@@ -34,7 +34,7 @@ theorem jump_bound_of_imported_pair_height {G₀ G K : ℕ → ℕ} (h₀ : Good
   have h₈ := h₄.jump2.jump2.jump2.jump2
   have down : ∀ {A P}, (∀ b, A b ≤ K b) → HoldsAbove A^[99 ^ 0] P → HoldsAbove K^[99 ^ 0] P :=
     fun l h _ h' => h _ fun b => (l b).trans (h' b)
-  have small := down le ((Cone.bounded_section_after_four_jumps t CombinedExplicitBoundsForm.slope_one_ingredients Cone.slope_one_ingredients).next h₈)
+  have small := down le ((Cone.bounded_section_after_four_jumps t CombinedExplicitBoundsForm.log_jacobian_and_span_steps Cone.cone_height_reduction_steps).next h₈)
   have additionLawsExistIff := down le (((((t.additionLawsExistIff.next h₄).next h₄.jump2).next h₄.jump2.jump2).next h₄.jump2.jump2.jump2).next h₈)
   have hHolds0 := hK.holds_above_succ_of_lift 0 fun _ h => sizedSectionBound_of_vojta hDomination h (additionLawsExistIff.at hK 0) v
   have hSmall0 := hK.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.power_section_lift_holds _ _ h (additionLawsExistIff.at hK 0) (small.at hK 0)

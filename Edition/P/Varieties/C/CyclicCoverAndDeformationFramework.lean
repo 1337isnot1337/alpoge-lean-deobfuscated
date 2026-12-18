@@ -99,7 +99,7 @@ def trivialityDescendsFromCover : Prop := forAllCovers fun _ _ Z _ Y π _ => ∀
 variable {N : ℕ} {J : Type}
 
 def twistedFormMatchesMinors (a e : ℕ) (G : J → ComplexPolynomial N) (γ : Fin N → (Fin a → Fin (n + 1) → Fin N) → ComplexPolynomial N) {Z : KahlerManifold n} (ε : Z.M → SquareMatrix N)
-    (Γ : Z.M → ℂ) : Prop := ∀ (c : ComplexChart n Z.M) p x, IsHolomorphicChart c → Orthogonal2 G ε c p x →
+    (Γ : Z.M → ℂ) : Prop := ∀ (c : ComplexChart n Z.M) p x, IsHolomorphicChart c → IsRegularProjectiveLiftAt G ε c p x →
   (∃ l S, eval (p (c x)) (γ l S) ≠ 0) ∧ ∀ l S, valid4 a Γ c (c x) * eval (p (c x)) (γ l S) = p (c x) l ^ e *
     ∏ t, (Matrix.of fun i j => (Fin.cons (p (c x)) (partialDeriv3 p (c x)) : Fin (n + 1) → E N) i (S t j)).det
 

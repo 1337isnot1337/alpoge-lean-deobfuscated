@@ -59,13 +59,13 @@ theorem mem_iff5 {a : m.A V ⊤} : a ∈ m.toFamily2 V ⊤ ↔ a.1 ∈ hMax2 V �
     ⟨_, Ideal.mul_mem_right ⟨n, (extended_group_law_consequences _ _).2 v⟩ _ (Ideal.subset_span (a := ⟨_, (extended_group_law_consequences _ _).2 (Subalgebra.algebraMap_mem _ r)⟩)
       ⟨r.1, mem_maxIdeal_iff_valuation_lt_one.1 u, rfl⟩), (Algebra.smul_def r n).symm⟩) fun _ _ ⟨b, u, e⟩ ⟨c, v, f⟩ => ⟨_, add_mem u v, congrArg₂ _ e f⟩
   exact Subtype.ext e ▸ u
-theorem aeval_monomial2 (c : m.κ →₀ ℕ) : aeval m.z (monomial c (1 : AlgNumbers)) = m.degree_le_of_bounded_shear c := by simp [aeval_monomial, termModel.degree_le_of_bounded_shear]
+theorem aeval_monomial2 (c : m.κ →₀ ℕ) : aeval m.z (monomial c (1 : AlgNumbers)) = m.generatorMonomial c := by simp [aeval_monomial, termModel.generatorMonomial]
 theorem mul_mem_adjoin (I) : m.z (I 0) * m.J I ∈ adjoin AlgNumbers (range m.z) := mul_mem (subset_adjoin ⟨_, rfl⟩) ((m.full _).1 (m.hJMem5 I))
 theorem aeval_ev (x : T.X) (P : MvPolynomial m.κ AlgNumbers) : aeval (fun i => T.ev x (m.z i)) P = T.ev x (aeval m.z P) :=
   (comp_aeval_apply _ _ P).symm
 theorem exists_pow_mul_eq_sum {ι : Type} [Fintype ι] {f : ι → T.R} (h : ∀ i, f i ∈ adjoin AlgNumbers (range m.z)) {g : T.R}
     (hg : g ∈ adjoin AlgNumbers (range m.z)) (z : ∀ x, (∀ i, T.ev x (f i) = 0) → T.ev x g = 0) {c} (u : c ∈ m.χ) :
-    ∃ (N : ℕ) (a : ι → T.R), (∀ i, a i ∈ adjoin AlgNumbers (range m.z)) ∧ (m.degree_le_of_bounded_shear c * g) ^ N = ∑ i, a i * f i := by
+    ∃ (N : ℕ) (a : ι → T.R), (∀ i, a i ∈ adjoin AlgNumbers (range m.z)) ∧ (m.generatorMonomial c * g) ^ N = ∑ i, a i * f i := by
   choose P p using fun i => mem_adjoin_range_iff2.1 (h i)
   obtain ⟨G, rfl⟩ := mem_adjoin_range_iff2.1 hg
   obtain ⟨N, e⟩ : monomial c 1 * G ∈ (Ideal.span (range P) ⊔ RingHom.ker (aeval (R := AlgNumbers) m.z)).radical :=
@@ -98,7 +98,7 @@ theorem eventually_mem2 {x : T.X} (h : m.CoordinatesIn AlgNumbers x) : ∀ᶠ O 
   refine (eventually_all.2 fun i => (eventually_mem_subringFilter (⟨_, h i⟩ : AlgNumbers)).and (eventually_mem_subringFilter (⟨_, h i⟩ : AlgNumbers)⁻¹)).mono ?_
   rintro _ a V K rfl
   refine ⟨⟨fun i => (a i).1.1, c, u, ?_⟩, fun i => (a i).1.2⟩
-  simp only [termModel.degree_le_of_bounded_shear, Finsupp.prod, map_prod, map_pow]
+  simp only [termModel.generatorMonomial, Finsupp.prod, map_prod, map_pow]
   exact Finset.prod_eq_one fun i w => by
     rw [((V.valuation_le_one_iff (T.ev x (m.z i))).2 (a i).1.1).antisymm ((inv_le_one₀ (V.valuation.pos_iff.2 (v i w))).1
       ((map_inv₀ _ _).ge.trans ((V.valuation_le_one_iff (T.ev x (m.z i))⁻¹).2 (a i).2.1))), one_pow]
@@ -167,11 +167,11 @@ theorem exists_noether_normalization7 : ∃ π : Matrix (Fin (T.n + 1)) m.κ ℤ
   obtain rfl : x' = x := e'.trans (funext fun i => (Finset.sum_congr rfl fun j _ => (zsmul_eq_mul _ _).symm).trans (e i))
   exact ⟨s _ fun j => subset_adjoin ⟨j, rfl⟩, b, c⟩
 theorem smooth_localization {c} (h1 : ∀ I, m.z (I 0) * m.J I ∈ m.A V K) (h2 : ∃ (N : ℕ) (a : (Fin (T.n + 1) → m.κ) → m.A V K),
-      m.degree_le_of_bounded_shear c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I)) (h3 : ∀ I (a : m.A V K) (l : T.constantLift V K ≤ m.A V K)
-      (y : Fin (T.n + 1) → m.A V K), a.1 = m.degree_le_of_bounded_shear c * (m.z (I 0) * m.J I) → (∀ b, (y b).1 = m.z (I b)) →
+      m.generatorMonomial c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I)) (h3 : ∀ I (a : m.A V K) (l : T.constantLift V K ≤ m.A V K)
+      (y : Fin (T.n + 1) → m.A V K), a.1 = m.generatorMonomial c * (m.z (I 0) * m.J I) → (∀ b, (y b).1 = m.z (I b)) →
       ∀ (L : Type) [CommRing L] [Algebra (m.A V K) L] [IsLocalization.Away a L],
         ((algebraMap (m.A V K) L).comp (eval₂Hom (Subring.inclusion l) y)).Etale)
-    (a : m.A V K) (l : T.constantLift V K ≤ m.A V K) (e : a.1 = m.degree_le_of_bounded_shear c) :
+    (a : m.A V K) (l : T.constantLift V K ≤ m.A V K) (e : a.1 = m.generatorMonomial c) :
     ((algebraMap (m.A V K) (Localization.Away a)).comp (Subring.inclusion l)).Smooth := by
   obtain ⟨N, b, hb⟩ := h2
   refine RingHom.Smooth.ofLocalizationSpanTarget _ (range fun I => algebraMap (m.A V K) _ ⟨_, h1 I⟩)
@@ -235,7 +235,7 @@ theorem patchState : ReductionDenominatorBound := fun T m => by
   clear hBaseFieldAux hFiniteExtension hSSpec
   have g1 : ∀ K', K ≤ K' → ∀ I, m.J I ∈ m.A V K' := fun K' l' I => (extended_group_law_consequences _ _).2 ((hFieldExtensionSpec K' l').2.1.2 I)
   have g2 : ∀ K', K ≤ K' → ∀ c ∈ m.χ, ∃ (N : ℕ) (a : (Fin (T.n + 1) → m.κ) → m.A V K'),
-      m.degree_le_of_bounded_shear c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I) := fun K' l' c u =>
+      m.generatorMonomial c ^ N = ∑ I, (a I).1 * (m.z (I 0) * m.J I) := fun K' l' c u =>
     ⟨N c, fun I => ⟨_, (extended_group_law_consequences _ _).2 ((hFieldExtensionSpec K' l').2.1.1 c u I).2⟩, by simpa using a2 c u⟩
   obtain ⟨p1, p2, hTopAux⟩ := (hFieldExtensionSpec ⊤ le_top).1.1
   replace p2 := p2 _ maxIdeal_isMaximal.ne_top

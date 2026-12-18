@@ -9,13 +9,13 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.periodMatrix3
 open Siegel2 Matrix MvPolynomial ZilberPink3
-open GrowthBounds (ContainsSpecialLinear2 E IsCutOutByHomogeneousEquations CoordDual Le exists_power_series_correction cross_layer_cons_zero le_E E_mono_index E_comp)
+open GrowthBounds (ScaleAtLeast65536 E IsCutOutByHomogeneousEquations CoordDual Le le_E_succ_of_Le le_E_one_of_Le le_E E_mono_index E_comp)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}
 
 attribute [local irreducible] MixedShimura2.co GrowthBounds.E
-variable (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) (p1 : FrobeniusProjectiveFiltration.hMulBound6) {j M M' R v : ℕ} (hRBound19 : GrowthBounds.ContainsSpecialLinear2 R) (hM : 0 < M') (blockSumEmbedding : ThetaFamilyStructure g r M' (admissibleFamilies g M'))
+variable (hRelation3 : BoundedRelationPrimeExtension) (hStepAux5 : F.GenericPointOverCountable) (p1 : FrobeniusProjectiveFiltration.hMulBound6) {j M M' R v : ℕ} (hRBound19 : GrowthBounds.ScaleAtLeast65536 R) (hM : 0 < M') (blockSumEmbedding : ThetaFamilyStructure g r M' (admissibleFamilies g M'))
   (eq : hasEliminationPolynomials g r M' R) (c0 : 8 * M' ^ 2 ≤ R) {π : Fin j → PreservesUpper (g * j) (r * j) M' → PreservesUpper g r M'}
   (hπ : ∀ p : Fin j → CoordinateFamily (g + r), (∀ i, p i ∈ siegelBlockMatrices g r) →
     shiftedVertexProduct j p ∈ siegelBlockMatrices (g * j) (r * j) ∧ ∀ k, co M' (shiftedVertexProduct j p) k = ∏ i, co M' (p i) (π i k))
@@ -28,7 +28,7 @@ theorem coord_product_eq_smul_prod {p : Fin j → CoordinateFamily (g + r)} {c :
 theorem bounded_of_perm_expansion2 (p1 : FrobeniusProjectiveFiltration.hMulBound6) {σ : Type} [Fintype σ] {f : MvPolynomial σ ℤ} {Z : ℕ} (h : HasPermutationExpansion f Z (2 ^ Z)) : BoundedWittIndex Z f :=
   ⟨(p1 σ f _ _ h).1, fun m => by exact_mod_cast (p1 σ f _ _ h).2 m⟩
 include hRelation3 hStepAux5 p1 hRBound19 hM blockSumEmbedding eq c0 hπ hι
-theorem admissible_of_choice (al : ∀ T ∈ siegelBlockMatrices g r, IsRatioAlgebraic F.AlgNumbers (co M T) (co M' T)) {e w : ℕ} {f : PreservesUpper g r M → (Option (Fin v) → ℂ) → ℂ}
+theorem shiftedVertexProduct_mem_blockTest (al : ∀ T ∈ siegelBlockMatrices g r, IsRatioAlgebraic F.AlgNumbers (co M T) (co M' T)) {e w : ℕ} {f : PreservesUpper g r M → (Option (Fin v) → ℂ) → ℂ}
     (hf : ∀ c, ProductDatumExists e (f c)) (t : PreservesUpper g r M → ℂ) (hw : Fintype.card (PreservesUpper g r M) * (e + 1) ^ (v + 1) + j * v ≤ w)
     (c1 : w + 2 + j * Fintype.card (PreservesUpper g r M') ≤ R) (c2 : (e + 1) ^ (v + 1) ≤ R) (finiteness_branch_of_auxiliary_results : 1 + (v + 1) * e ≤ R) (slotLabels : 1 + j ≤ R)
     {p : Fin j → CoordinateFamily (g + r)} (hp : ∀ i, p i ∈ siegelBlockMatrices g r ∧ co M (p i) c₀ ≠ 0 ∧ ∀ c,

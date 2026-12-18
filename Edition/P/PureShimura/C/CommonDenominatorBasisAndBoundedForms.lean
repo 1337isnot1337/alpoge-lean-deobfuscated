@@ -8,9 +8,9 @@ import P.PureShimura.G.GlobalAutomorphicFormGluing
 import P.PureShimura.C.CramerKernelSpanAndIntegralBounds
 set_option autoImplicit false
 noncomputable section
-namespace PureShimura2.hDivMulLe.GradedRelations
-open Matrix PureShimura2.L PureShimura2.hPowDiv2 PureShimura2.EntrywiseAnalyticAt.P PureShimura2.hDivMulLe.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
-open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions expTwoPiIDeriv Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
+namespace PureShimura2.ModularFunctionBounds.GradedRelations
+open Matrix PureShimura2.L PureShimura2.SubdataAndModularForms PureShimura2.EntrywiseAnalyticAt.P PureShimura2.ModularFunctionBounds.GaloisTransferData Siegel2.FrobeniusProjectiveFiltration MvPolynomial
+open W (boundedIntegralGeneratorData realSquareMatrix reindexRat isIrreducibleDatum AdmissibleExtension hasBoundedDenominator ExponentVector IsReduced2 SubFamily IsTrivialOn norm2 FrameworkConditions domainComplexDimension Int IsNondegenerate2 HasBoundedRepresentative IsBoundedAlgebraic)
 open EntrywiseAnalyticAt (domainActionMatrix blockMinGram ProjectiveThetaImageInvariance)
 open W.CramerKernelSpan (hSizeBound18)
 
@@ -201,7 +201,7 @@ theorem bounded_projective_inverse_polynomials (cn : ProjectiveThetaImageInvaria
   · beta_reduce
     rw [funext fun y => hDotEq x i l h y ⟨_, hVolumeBound i l h⟩ rfl]
     obtain ⟨hFirstCond, C, j, hSum8⟩ := (relMatrix D).pow_mem (matrixPointMap_mem_polyGrowth cn (domainActionMatrix D (g i l)⁻¹)) k
-    exact localGrowth_comp_arithmeticAction c (L.1 (g1 i l h)) ((congrArg (hPowDiv2.AsympMonotone D · _) (g2 i l h)).mpr (asympMonotone_mul (dotProduct_mem_coefficientSpace (rho_inv_mul_rho i _ (hLiftR i l h)).1.1 _).1
+    exact localGrowth_comp_arithmeticAction c (L.1 (g1 i l h)) ((congrArg (SubdataAndModularForms.AsympMonotone D · _) (g2 i l h)).mpr (asympMonotone_mul (dotProduct_mem_coefficientSpace (rho_inv_mul_rho i _ (hLiftR i l h)).1.1 _).1
       ⟨hFirstCond, C, j, fun y m => hSum8 y m.1⟩))
   · have h' := (o i l h).2.2 δ d
     have e := (dotProduct_mem_coefficientSpace (rho_inv_mul_rho i _ (hLiftR i l h)).1.1 fun j => x ⟨(i, ⟨_, hVolumeBound i l h⟩), j⟩).2 _ (mul_mem (mul_mem (g1 i _ h') d)
@@ -224,4 +224,4 @@ theorem bounded_projective_inverse_polynomials (cn : ProjectiveThetaImageInvaria
   · have := (Submodule.span_le (p := LinearMap.ker (dotProductBilin ℂ ℂ _))).2 (fun _ h => h.1 ⟨(l, y), u, v⟩) hx
     rw [LinearMap.mem_ker, dotProductBilin_apply_apply, smul_dotProduct, sub_dotProduct] at this
     exact sub_eq_zero.1 ((smul_eq_zero.1 this).resolve_left (s0 _))
-end PureShimura2.hDivMulLe.GradedRelations
+end PureShimura2.ModularFunctionBounds.GradedRelations

@@ -19,7 +19,7 @@ universe u
 
 namespace SubmoduleModel
 variable {R : Type} [CommRing R] {M : SubmoduleModel.{u} R} {ι κ : Type} [Fintype ι] [Fintype κ]
-theorem Generated.exists_gaussian_dim {𝒰 : Set (M.Sub Unit)} {ι : Type} [Fintype ι] {A : M.Sub ι} (h : Generated 𝒰 ι A) :
+theorem Generated.exists_presentation {𝒰 : Set (M.Sub Unit)} {ι : Type} [Fintype ι] {A : M.Sub ι} (h : Generated 𝒰 ι A) :
     ∃ (n m : ℕ) (U : Fin n → M.Sub Unit) (k : Matrix (Fin m) (Unit × Fin n) R) (p : Matrix ι (Unit × Fin n) R),
       (∀ j, U j ∈ 𝒰 ∨ U j = ⊤) ∧ A = (Sub.stack U ⊓ Sub.comap2 k ⊥).map p := (SubmoduleGraphs.matched_generated_of_generated h).fin
 end SubmoduleModel

@@ -13,7 +13,7 @@ open Finset
 def Z (B : ℝ) (x : ℂ) : Prop := IsIntegral ℤ x ∧ ∀ σ : ℂ ≃+* ℂ, ‖σ x‖ ≤ B
 def HasBoundedDenominator3 (B : ℝ) (x : ℂ) : Prop := ∃ d, d ≠ 0 ∧ Z B d ∧ Z B (d * x)
 variable {A B E : ℝ} {x y : ℂ} {α β : Type}
-theorem Z.o153732 (h : Z B x) : 0 ≤ B := (norm_nonneg _).trans (h.2 (.refl _))
+theorem Z.height_bound_nonneg (h : Z B x) : 0 ≤ B := (norm_nonneg _).trans (h.2 (.refl _))
 theorem Z.mono (h : Z A x) (l : A ≤ B) : Z B x := ⟨h.1, fun σ => (h.2 σ).trans l⟩
 theorem HasBoundedDenominator3.mono (h : HasBoundedDenominator3 A x) (l : A ≤ B) : HasBoundedDenominator3 B x := h.imp fun _ k => ⟨k.1, k.2.1.mono l, k.2.2.mono l⟩
 theorem Z.bound_zero_zero : Z 0 0 := ⟨isIntegral_zero, by simp⟩
@@ -48,7 +48,7 @@ theorem coeff_le_eval_one2 {R : MvPolynomial α ℝ} (h : ∀ μ, 0 ≤ R.coeff 
   by_cases k : μ ∈ R.support
   · exact single_le_sum (fun i _ => h i) k
   · exact (notMem_support_iff.1 k).trans_le (sum_nonneg fun i _ => h i)
-theorem HasBoundedCoeffs2.co (h : HasBoundedCoeffs2 E Q) (μ) : Z E (Q.coeff μ) := h.elim fun _ k => (k.1 μ).mono ((coeff_le_eval_one2 (fun i => (k.1 i).o153732) μ).trans k.2)
+theorem HasBoundedCoeffs2.co (h : HasBoundedCoeffs2 E Q) (μ) : Z E (Q.coeff μ) := h.elim fun _ k => (k.1 μ).mono ((coeff_le_eval_one2 (fun i => (k.1 i).height_bound_nonneg) μ).trans k.2)
 theorem HasBoundedCoeffs2.mono (h : HasBoundedCoeffs2 A Q) (l : A ≤ B) : HasBoundedCoeffs2 B Q := h.imp fun _ k => ⟨k.1, k.2.trans l⟩
 theorem HasBoundedCoeffs2.degree_le_of_bounded_shear (h : Z E x) (μ : α →₀ ℕ) : HasBoundedCoeffs2 E (monomial μ x) := by
   classical
@@ -62,11 +62,11 @@ theorem HasBoundedCoeffs2.add (h : HasBoundedCoeffs2 A P) (k : HasBoundedCoeffs2
   exact ⟨R + S, fun μ => by simpa using (r μ).add (s μ), by rw [map_add]; exact add_le_add r' s'⟩
 theorem HasBoundedCoeffs2.mul (h : HasBoundedCoeffs2 A P) (k : HasBoundedCoeffs2 B Q) : HasBoundedCoeffs2 (A * B) (P * Q) := by
   classical
-  have a := (h.co 0).o153732
+  have a := (h.co 0).height_bound_nonneg
   obtain ⟨R, r, r'⟩ := h
   obtain ⟨S, s, s'⟩ := k
   exact ⟨R * S, fun μ => by rw [coeff_mul, coeff_mul]; exact Z.sum2 fun i _ => (r _).mul (s _), by
-    rw [map_mul]; exact mul_le_mul r' s' ((s 0).o153732.trans (coeff_le_eval_one2 (fun i => (s i).o153732) 0)) a⟩
+    rw [map_mul]; exact mul_le_mul r' s' ((s 0).height_bound_nonneg.trans (coeff_le_eval_one2 (fun i => (s i).height_bound_nonneg) 0)) a⟩
 theorem HasBoundedCoeffs2.sum2 {s : Finset β} {f : β → MvPolynomial α ℂ} (h : ∀ i ∈ s, HasBoundedCoeffs2 E (f i)) : HasBoundedCoeffs2 (s.card * E) (∑ i ∈ s, f i) := by
   induction s using cons_induction with
   | empty => simpa using HasBoundedCoeffs2.degree_le_of_bounded_shear Z.bound_zero_zero 0
@@ -152,7 +152,7 @@ theorem exists_root_of_pow_eq [Fintype α] (h : Lower m a x f) {Q : MvPolynomial
 end
 
 open MvPolynomial in
-theorem exists_power_series_correction [Fintype α] (m : MonomialOrder α) (ν : α →₀ ℕ) (s : Finset (α →₀ ℕ)) (hs : ∀ μ, μ ∈ s ↔ m.toSyn μ < m.toSyn ν)
+theorem exists_poly_eval_coeff_eq_zero [Fintype α] (m : MonomialOrder α) (ν : α →₀ ℕ) (s : Finset (α →₀ ℕ)) (hs : ∀ μ, μ ∈ s ↔ m.toSyn μ < m.toSyn ν)
     {τ : α → ℂ} {φ : MvPowerSeries α ℂ} {P : MvPolynomial (Option α) ℂ} (P0 : P ≠ 0) (hP : ∀ μ, Z A (P.coeff μ))
     (hτ : ∀ i, HasBoundedDenominator3 B (τ i)) (hφ : ∀ μ ∈ s, HasBoundedDenominator3 B (φ.coeff μ))
     (e : aeval (fun o : Option α => o.elim φ fun i => .C (τ i) + .X i) P = 0) : ∃ F : Polynomial ℂ, F ≠ 0 ∧ F.eval (φ.coeff ν) = 0 ∧
@@ -165,7 +165,7 @@ theorem exists_power_series_correction [Fintype α] (m : MonomialOrder α) (ν :
   let p : MvPolynomial α ℂ := ∑ μ ∈ s, monomial μ (φ.coeff μ)
   have pc : ∀ μ, p.coeff μ = if μ ∈ s then φ.coeff μ else 0 := fun μ => by simp [p, coeff_sum, coeff_monomial]
   let g := fun o : Option α => o.elim (X none + rename some p) fun i => C (τ i) + X (some i)
-  have n := D1.o153732
+  have n := D1.height_bound_nonneg
   have n' : (0 : ℝ) ≤ s.card * B ^ (Fintype.card α + s.card) := mul_nonneg s.card.cast_nonneg n
   have hMonomial : ∀ o : Option α, HasBoundedCoeffs2 _ (C D * X o) := fun o => C_mul_X_eq_monomial (s := o) (a := D) ▸ HasBoundedCoeffs2.degree_le_of_bounded_shear D1 _
   have b := HasBoundedCoeffs2.sub2 (E := (s.card + 2) * B ^ (Fintype.card α + s.card)) (g := g) (D1.mono (by linarith)) (by
@@ -200,9 +200,9 @@ theorem exists_power_series_correction [Fintype α] (m : MonomialOrder α) (ν :
         rw [map_add, aeval_X, aeval_C]; rfl)
   refine ⟨F, hFirstFamily, pairedRowProduct, fun j => ?_⟩
   rcases BinaryField j with k | ⟨μ, k⟩ <;> rw [k]
-  exacts [Z.bound_zero_zero.mono (b.co 0).o153732, b.co μ]
+  exacts [Z.bound_zero_zero.mono (b.co 0).height_bound_nonneg, b.co μ]
 
-theorem discriminant_estimates_le_bound {X : ℝ} (h : 2 ≤ X) {n S d N M c : ℕ} (hn : n ≤ X) (hS : S ≤ (n + 1) ^ d) :
+theorem mul_exp_pow_le_exp_pow {X : ℝ} (h : 2 ≤ X) {n S d N M c : ℕ} (hn : n ≤ X) (hS : S ≤ (n + 1) ^ d) :
     2 * (S * (X.exp * ((N + 2) * (X ^ c).exp ^ M) ^ n)) ≤ (X ^ (d + N + M + 3 + (c + 1))).exp := by
   have a : (S : ℝ) ≤ (d * X).exp := by
     rw [Real.exp_nat_mul]
@@ -241,9 +241,9 @@ theorem power_series_coeff_height_bound (lead : ∀ (B : ℝ) (F : Polynomial �
       obtain ⟨c, hc⟩ := un f.toFinset fun μ k => ih μ (f.mem_toFinset.1 k)
       refine ⟨Fintype.card (Option (Fin d)) + f.toFinset.card + (Fintype.card (Fin d) + f.toFinset.card) + 3 + (c + 1 + 1),
         fun X τ φ P a b e g i j => ?_⟩
-      obtain ⟨F, hFirstFamily, pairedRowProduct, BinaryField⟩ := exists_power_series_correction m ν _ (fun _ => f.mem_toFinset) b g (fun l => (i l).mono (Real.exp_le_exp.2
+      obtain ⟨F, hFirstFamily, pairedRowProduct, BinaryField⟩ := exists_poly_eval_coeff_eq_zero m ν _ (fun _ => f.mem_toFinset) b g (fun l => (i l).mono (Real.exp_le_exp.2
         (le_self_pow₀ (by linarith) c.succ_ne_zero))) (fun μ k => hc μ k X τ φ P a b e g i j) j
-      exact (lead _ F _ hFirstFamily pairedRowProduct BinaryField).mono (discriminant_estimates_le_bound a e (cs P))
+      exact (lead _ F _ hFirstFamily pairedRowProduct BinaryField).mono (mul_exp_pow_le_exp_pow a e (cs P))
   obtain ⟨c, hc⟩ := un (Finsupp.finite_of_degree_le J).toFinset fun ν _ => all ν
   exact ⟨c + 1, fun X τ φ P a b e f g i ν k => hc ν ((Set.Finite.mem_toFinset _).2 k) X τ φ P a b e f g i⟩
 end PureShimura2.TangentSymplecticCorrespondence.PowerSeriesSolutionHeights

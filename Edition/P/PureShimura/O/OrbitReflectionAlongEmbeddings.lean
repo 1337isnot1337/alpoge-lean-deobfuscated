@@ -23,36 +23,36 @@ theorem orbit_reflects_id : orbitReflectsAlongEmbedding D D 1 := fun x h h' _ c 
 theorem orbit_reflects_comp (mem_roots_map_of_eval_eq_zero : rationalEmbeddingSplits) {α β} (r : orbitReflectsAlongEmbedding D G α) (l : IsAdjointIntertwiner G.L H.L β) (i : Function.Injective β.mulVec)
     (f : CoordDual H (LinearMap.range β.mulVecLin)) : orbitReflectsAlongEmbedding D H (β * α) := fun x h h' a c e z => by
   obtain ⟨γ, u, k⟩ := mem_roots_map_of_eval_eq_zero G H β l i f
-  have l' : IsAdjointIntertwiner G.L H.L (criterion_of_coordinate_denominators β) := l.splitting_map ℂ
-  have v : ∀ y, γ *ᵥ criterion_of_coordinate_denominators β *ᵥ y = y := fun y => by rw [mulVec_mulVec, u, one_mulVec]
+  have l' : IsAdjointIntertwiner G.L H.L (ratMatrixToComplex β) := l.splitting_map ℂ
+  have v : ∀ y, γ *ᵥ ratMatrixToComplex β *ᵥ y = y := fun y => by rw [mulVec_mulVec, u, one_mulVec]
   rw [ratCastMatrix_mul3] at a c e z
   rw [← mulVec_mulVec] at a c
   refine r x h (γ *ᵥ h') (cube_of_left_inverse_intertwine u (l' _).symm a) (v _ ▸ chainRelated_map k c :) ?_ fun b w => ?_
   · simpa only [← Matrix.mul_assoc, k, Matrix.mul_assoc _ γ, u, mul_one, Matrix.one_mul] using congrArg (γ * ·) e
-  rw [← v b, monoElt, ← IsAdjointIntertwiner.monoElt k, show _ *ᵥ criterion_of_coordinate_denominators β *ᵥ b = 0 from z _ (by rw [← Matrix.mul_assoc, ← l', Matrix.mul_assoc, w, Matrix.mul_zero]),
+  rw [← v b, monoElt, ← IsAdjointIntertwiner.monoElt k, show _ *ᵥ ratMatrixToComplex β *ᵥ b = 0 from z _ (by rw [← Matrix.mul_assoc, ← l', Matrix.mul_assoc, w, Matrix.mul_zero]),
     mulVec_zero]
 theorem chainRelated_of_components {m : ℕ} {F : Fin m → Datum2} {ι π} (d : IsDirectSumDecomposition D F ι π) {x y : Vec2 D.n ℂ}
-    (h : ∀ j, HasBoundedDuplicationModel (monoElt (F j).L ℂ) (criterion_of_coordinate_denominators (π j) *ᵥ x) (criterion_of_coordinate_denominators (π j) *ᵥ y)) : HasBoundedDuplicationModel (monoElt D.L ℂ) x y := by
-  have o : ∀ i j, j ≠ i → ∀ v, criterion_of_coordinate_denominators (π i) *ᵥ criterion_of_coordinate_denominators (ι j) *ᵥ v = 0 := fun i j e v => by
-    rw [mulVec_mulVec, ← ratCastMatrix_mul3, d.kernel_iff_of_simple_factors i j e, criterion_of_coordinate_denominators, Matrix.map_zero _ Rat.cast_zero, zero_mulVec]
-  have : ∀ s : Finset (Fin m), HasBoundedDuplicationModel (monoElt D.L ℂ) x (x + ∑ j ∈ s, criterion_of_coordinate_denominators (ι j) *ᵥ criterion_of_coordinate_denominators (π j) *ᵥ (y - x)) := fun s => by
+    (h : ∀ j, HasBoundedDuplicationModel (monoElt (F j).L ℂ) (ratMatrixToComplex (π j) *ᵥ x) (ratMatrixToComplex (π j) *ᵥ y)) : HasBoundedDuplicationModel (monoElt D.L ℂ) x y := by
+  have o : ∀ i j, j ≠ i → ∀ v, ratMatrixToComplex (π i) *ᵥ ratMatrixToComplex (ι j) *ᵥ v = 0 := fun i j e v => by
+    rw [mulVec_mulVec, ← ratCastMatrix_mul3, d.kernel_iff_of_simple_factors i j e, ratMatrixToComplex, Matrix.map_zero _ Rat.cast_zero, zero_mulVec]
+  have : ∀ s : Finset (Fin m), HasBoundedDuplicationModel (monoElt D.L ℂ) x (x + ∑ j ∈ s, ratMatrixToComplex (ι j) *ᵥ ratMatrixToComplex (π j) *ᵥ (y - x)) := fun s => by
     induction s using Finset.induction_on with
     | empty => simpa using .refl
     | insert i s n k =>
-      have S : Condition D.L (F i).L (criterion_of_coordinate_denominators (ι i)) (criterion_of_coordinate_denominators (π i)) := (d.scaleChain i).splitting_map ℂ
-      obtain ⟨c, e⟩ : ∃ c, x + ∑ j ∈ s, criterion_of_coordinate_denominators (ι j) *ᵥ criterion_of_coordinate_denominators (π j) *ᵥ (y - x) = criterion_of_coordinate_denominators (ι i) *ᵥ criterion_of_coordinate_denominators (π i) *ᵥ x + c := ⟨_, (add_sub_cancel _ _).symm⟩
-      have z := congrArg (criterion_of_coordinate_denominators (π i) *ᵥ ·) e
+      have S : Condition D.L (F i).L (ratMatrixToComplex (ι i)) (ratMatrixToComplex (π i)) := (d.scaleChain i).splitting_map ℂ
+      obtain ⟨c, e⟩ : ∃ c, x + ∑ j ∈ s, ratMatrixToComplex (ι j) *ᵥ ratMatrixToComplex (π j) *ᵥ (y - x) = ratMatrixToComplex (ι i) *ᵥ ratMatrixToComplex (π i) *ᵥ x + c := ⟨_, (add_sub_cancel _ _).symm⟩
+      have z := congrArg (ratMatrixToComplex (π i) *ᵥ ·) e
       beta_reduce at z
       rw [mulVec_add, mulVec_add, mulVec_sum, Finset.sum_eq_zero fun j a => o i j (ne_of_mem_of_not_mem a n) _,
-        mulVec_mulVec _ (criterion_of_coordinate_denominators (π i)), S.one, one_mulVec, add_right_inj] at z
+        mulVec_mulVec _ (ratMatrixToComplex (π i)), S.one, one_mulVec, add_right_inj] at z
       rw [Finset.sum_insert n, add_left_comm, e, ← add_assoc, ← mulVec_add, ← mulVec_add, sub_add_cancel]
-      exact (e ▸ k :).trans (hasBoundedDuplicationModel_map (criterion_of_coordinate_denominators (ι i) *ᵥ · + c) (criterion_of_coordinate_denominators (ι i) *ᵥ ·) (fun _ _ => by rw [add_sub_add_right_eq_sub, mulVec_sub])
+      exact (e ▸ k :).trans (hasBoundedDuplicationModel_map (ratMatrixToComplex (ι i) *ᵥ · + c) (ratMatrixToComplex (ι i) *ᵥ ·) (fun _ _ => by rw [add_sub_add_right_eq_sub, mulVec_sub])
         (fun a b => by
           rw [monoElt, monoElt, ad_add, add_mulVec, mulVec_add, mulVec_add, ad_mul_vec_antisymm _ c, ad_mulVec_self, S.ad_intertwine.monoElt]
           simp only [mulVec_mulVec _ (ad D.L ℂ c), S.arithmeticAction_inv_apply2 c, ← z, ad_zero, Matrix.mul_zero, zero_mulVec, neg_zero, add_zero]) (h i))
-  have e : ∑ j, criterion_of_coordinate_denominators (ι j) * criterion_of_coordinate_denominators (π j) = 1 := by
+  have e : ∑ j, ratMatrixToComplex (ι j) * ratMatrixToComplex (π j) = 1 := by
     simp only [← ratCastMatrix_mul3]
-    exact (map_sum (Rat.castHom ℂ).mapMatrix _ _).symm.trans ((congrArg criterion_of_coordinate_denominators d.sum).trans ratCastMatrix_one2)
+    exact (map_sum (Rat.castHom ℂ).mapMatrix _ _).symm.trans ((congrArg ratMatrixToComplex d.sum).trans ratCastMatrix_one2)
   simpa only [sum_inj_proj e, add_sub_cancel] using this .univ
 
 theorem mainTheorem_of_extension (ext : rationalEmbeddingExtension) (sp : LinearGroup.BoundedSymplecticDiagonalization) : subgroupClosureAssembly := fun hc hFixAdvice hOfHasMono hHundredLeLam up _ mem_roots_map_of_eval_eq_zero wittVariables hIsScalarSub D invLambdaPow => by
@@ -79,10 +79,10 @@ theorem mainTheorem_of_extension (ext : rationalEmbeddingExtension) (sp : Linear
           ⟨(symm_and_size_of_equiv h.2 (CartanMatrix.D_isSymm r)).1, by omega⟩)))
     refine ⟨G, α, E, ⟨l.lie, l.lieCenter, fun y u => l.mem y ((connectedComponentIn_eq x).le u), fun v e y u => l.ker v e y
       ((connectedComponentIn_eq x).le u)⟩, i, p, q, fun v h h' g c e w => ?_⟩
-    have l' : IsAdjointIntertwiner (F j).L G.L (criterion_of_coordinate_denominators α) := IsAdjointIntertwiner.splitting_map ℂ l.lie
+    have l' : IsAdjointIntertwiner (F j).L G.L (ratMatrixToComplex α) := IsAdjointIntertwiner.splitting_map ℂ l.lie
     obtain ⟨β, u⟩ := exists_int_lift_of_reduction i
-    replace u := (ratCastMatrix_mul3 _ _).symm.trans ((congrArg criterion_of_coordinate_denominators u).trans ratCastMatrix_one2)
-    obtain rfl := sub_eq_zero.1 (z (h' - criterion_of_coordinate_denominators α *ᵥ h) (by rw [ad_sub, Matrix.sub_mul, e, l', sub_self]) fun b o => by
+    replace u := (ratCastMatrix_mul3 _ _).symm.trans ((congrArg ratMatrixToComplex u).trans ratCastMatrix_one2)
+    obtain rfl := sub_eq_zero.1 (z (h' - ratMatrixToComplex α *ᵥ h) (by rw [ad_sub, Matrix.sub_mul, e, l', sub_self]) fun b o => by
       rw [monoElt, ad_sub, sub_mulVec, show _ *ᵥ b = 0 from w b o, ad_mul_vec_antisymm, mulVec_mulVec, o, zero_mulVec, neg_zero, sub_zero])
     exact wittVariables ⟨_, _, J, x'⟩ E r A P t v h (cube_of_left_inverse_intertwine u (l' _).symm g) (cube_of_left_inverse_intertwine u e (chainRelated_preserves_cube_and_trace c g).1) fun σ => let ⟨_, d, f⟩ := k σ
       (f v).symm.trans (.trans ⟨mem_of_chainRelated_of_invariant d (duplicationModel_symm c), mem_of_chainRelated_of_invariant d c⟩ (f h))
@@ -104,20 +104,20 @@ theorem mainTheorem_of_extension (ext : rationalEmbeddingExtension) (sp : Linear
       Matrix.mul_assoc], _, ⟨τ j *ᵥ ρ' j *ᵥ v, rfl⟩, by
         rw [mulVecLin_apply, ← mulVec_mulVec, mulVec_mulVec _ (ρ' j), g1, mulVec_mulVec _ (π j), t, one_mulVec]⟩⟩
   have hGammaProp : orbitReflectsAlongEmbedding D G₀ γ := fun x h h' q c e z => by
-    have v : ∀ y, β' *ᵥ criterion_of_coordinate_denominators γ' *ᵥ y = y := fun y => by rw [mulVec_mulVec, u', one_mulVec]
+    have v : ∀ y, β' *ᵥ ratMatrixToComplex γ' *ᵥ y = y := fun y => by rw [mulVec_mulVec, u', one_mulVec]
     refine v x ▸ v h ▸ chainRelated_map k' (chainRelated_of_components d' fun j => ?_)
-    have S : Condition G₀.L (G j).L (criterion_of_coordinate_denominators (ι j)) (criterion_of_coordinate_denominators (ρ j)) := (d.scaleChain j).splitting_map ℂ
-    have w : criterion_of_coordinate_denominators (ρ j) * criterion_of_coordinate_denominators γ = criterion_of_coordinate_denominators (α j) * criterion_of_coordinate_denominators (π j) := by rw [← ratCastMatrix_mul3, hGamma, ratCastMatrix_mul3]
-    have w' : criterion_of_coordinate_denominators (α j) *ᵥ criterion_of_coordinate_denominators (π j) *ᵥ x = criterion_of_coordinate_denominators (ρ j) *ᵥ criterion_of_coordinate_denominators γ *ᵥ x := by rw [mulVec_mulVec, mulVec_mulVec, w]
+    have S : Condition G₀.L (G j).L (ratMatrixToComplex (ι j)) (ratMatrixToComplex (ρ j)) := (d.scaleChain j).splitting_map ℂ
+    have w : ratMatrixToComplex (ρ j) * ratMatrixToComplex γ = ratMatrixToComplex (α j) * ratMatrixToComplex (π j) := by rw [← ratCastMatrix_mul3, hGamma, ratCastMatrix_mul3]
+    have w' : ratMatrixToComplex (α j) *ᵥ ratMatrixToComplex (π j) *ᵥ x = ratMatrixToComplex (ρ j) *ᵥ ratMatrixToComplex γ *ᵥ x := by rw [mulVec_mulVec, mulVec_mulVec, w]
     rw [mulVec_mulVec, mulVec_mulVec, ← ratCastMatrix_mul3, g1]
-    refine r j _ _ (criterion_of_coordinate_denominators (ρ j) *ᵥ h') (w' ▸ cube_of_left_inverse_intertwine S.one (S.arithmeticAction_inv_apply2 _) q) (w' ▸ chainRelated_map S.consequence_of_common_and_shared c) ?_ fun b o => ?_
-    · have := congrArg (criterion_of_coordinate_denominators (ρ j) * · * criterion_of_coordinate_denominators (τ j)) e
+    refine r j _ _ (ratMatrixToComplex (ρ j) *ᵥ h') (w' ▸ cube_of_left_inverse_intertwine S.one (S.arithmeticAction_inv_apply2 _) q) (w' ▸ chainRelated_map S.consequence_of_common_and_shared c) ?_ fun b o => ?_
+    · have := congrArg (ratMatrixToComplex (ρ j) * · * ratMatrixToComplex (τ j)) e
       simp only [← Matrix.mul_assoc, S.consequence_of_common_and_shared h', w] at this
-      rwa [Matrix.mul_assoc _ _ (criterion_of_coordinate_denominators γ), w, Matrix.mul_assoc (criterion_of_coordinate_denominators (α j)), (show IsAdjointIntertwiner D.L (F j).L (criterion_of_coordinate_denominators (π j)) from IsAdjointIntertwiner.splitting_map ℂ (a j).2.2.1.1) h,
+      rwa [Matrix.mul_assoc _ _ (ratMatrixToComplex γ), w, Matrix.mul_assoc (ratMatrixToComplex (α j)), (show IsAdjointIntertwiner D.L (F j).L (ratMatrixToComplex (π j)) from IsAdjointIntertwiner.splitting_map ℂ (a j).2.2.1.1) h,
         Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc, ← ratCastMatrix_mul3 (π j), t, ratCastMatrix_one2, Matrix.mul_one,
         Matrix.mul_one] at this
-    rw [← one_mulVec b, ← S.one, ← mulVec_mulVec, monoElt, ← S.consequence_of_common_and_shared.monoElt, show _ *ᵥ criterion_of_coordinate_denominators (ι j) *ᵥ b = 0 from z _ (by
-      rw [S.inc, Matrix.mul_assoc, w, ← Matrix.mul_assoc, Matrix.mul_assoc _ _ (criterion_of_coordinate_denominators (α j)), o]; simp), mulVec_zero]
+    rw [← one_mulVec b, ← S.one, ← mulVec_mulVec, monoElt, ← S.consequence_of_common_and_shared.monoElt, show _ *ᵥ ratMatrixToComplex (ι j) *ᵥ b = 0 from z _ (by
+      rw [S.inc, Matrix.mul_assoc, w, ← Matrix.mul_assoc, Matrix.mul_assoc _ _ (ratMatrixToComplex (α j)), o]; simp), mulVec_zero]
   classical
   obtain ⟨q, E, r1, r2, cm, sp, e⟩ := hHundredLeLam (Finset.univ.image E') (G₀.n + ∑ j, k j) fun E h => by
     obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 h

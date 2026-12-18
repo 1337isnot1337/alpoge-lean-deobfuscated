@@ -121,7 +121,7 @@ theorem mixed_vanishing_of_directional : CyclicIsogenyBounds.PeriodMethod.A.Dire
   set B : Module.End ℂ ArithmeticCompatibleForms := (Λ.coordWeight Λ.periodVector3 : Module.End ℂ ArithmeticCompatibleForms) with hB
   have hAB : Commute A B := directional_deriv_commute Λ Λ.hWidthBound Λ.periodVector3
   set k := κ 0 + κ 1 with hk
-  let c : ℕ → ℂ := fun m => MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector ((B ^ m * A ^ (k - m)) P)
+  let c : ℕ → ℂ := fun m => MvPolynomial.aeval Λ.halfPeriodWeierstrassValues ((B ^ m * A ^ (k - m)) P)
   let Q : Polynomial ℂ := ∑ m ∈ Finset.range (k + 1),
     Polynomial.C ((k.choose m : ℂ) * c m) * Polynomial.X ^ m
   have hQRoots : ∀ a : ℕ, a ≤ T → Q.eval (a : ℂ) = 0 := by

@@ -18,7 +18,7 @@ open HodgeDecomposition (sub2 indep_of_no_homogeneous_relation ev)
 def IsHomogeneouslyIntegral2 {A ι : Type} (Z : Set A) (k : ℕ) (f : A → ℂ) (z : A → ι → ℂ) : Prop := ∃ P : Polynomial (MvPolynomial ι ℂ), P.Monic ∧
   (∀ m, (P.coeff m).IsHomogeneous ((P.natDegree - m) * k)) ∧ ∀ y ∈ Z, P.eval₂ (eval (z y)) (f y) = 0
 def IndependenceTransferProperty : Prop := ∀ (A ι : Type) [Fintype ι] (𝓕 : ℕ → Set (A → ℂ)) (Z : Set A) (n : ℕ) (π : A → Fin n → ℂ) (z : A → ι → ℂ)
-  (v w : ℕ), GroundRelation 𝓕 → IsIntegralZeroSet 𝓕 Z → 0 < v → 0 < w → (∀ i, (π · i) ∈ 𝓕 v) → (∀ i, (z · i) ∈ 𝓕 w) → IsHomogeneouslyDense Z π →
+  (v w : ℕ), IsGradedFunctionAlgebra 𝓕 → IsIntegralZeroSet 𝓕 Z → 0 < v → 0 < w → (∀ i, (π · i) ∈ 𝓕 v) → (∀ i, (z · i) ∈ 𝓕 w) → IsHomogeneouslyDense Z π →
   (∀ f ∈ 𝓕 (w * v), IsHomogeneouslyIntegral2 Z v f z) → ∃ I : Fin n → ι, IsHomogeneouslyDense Z fun y => z y ∘ I
 variable {G A ι : Type} [Group G] {K H : Subgroup G}
 theorem exists_coset_representatives2 (h : K.relIndex H ≠ 0) : ∃ r : Fin (K.relIndex H) → G, (∀ q, r q ∈ H) ∧ (∀ g ∈ H, ∃ q, g * (r q)⁻¹ ∈ K) ∧
@@ -62,7 +62,7 @@ theorem le_dim_iff_exists_indep (k1_2 : AdjointPairs) (k2 : OperatorAnticommutat
     refine ⟨Fin.cons c j, fun d P p z => ?_⟩
     have u : ∀ x : Fin (n + 1) → ℂ, x 0 ≠ 0 → aeval (fun i : Fin n => x i.succ / x 0) (aeval (Fin.cons 1 X : Fin (n + 1) → MvPolynomial (Fin n) ℂ) P) =
         (x 0)⁻¹ ^ d * aeval x P := fun x x0 => by
-      rw [comp_aeval_apply, ← hFamilyBound2.degree_scaleCols_le p]
+      rw [comp_aeval_apply, ← OrbitClosuresAndStabilizers.degree_scaleCols_le p]
       exact congrArg (aeval · P) (funext (Fin.cases (by simp [x0]) fun i => by simp [div_eq_inv_mul]))
     have := hj (aeval (Fin.cons 1 X : Fin (n + 1) → _) P) (by
       rintro _ ⟨x, ⟨q, x0⟩, rfl⟩
@@ -83,11 +83,11 @@ theorem le_dim_iff_exists_indep (k1_2 : AdjointPairs) (k2 : OperatorAnticommutat
       exact (q _ x0).trans (mul_eq_zero_of_right _ this)
     rw [(mul_eq_zero.1 this).resolve_left (X_ne_zero 0)] at q
     exact MvPolynomial.funext fun v => by simpa using (q (Fin.cons 1 v) (by simp)).symm
-theorem eq_zero_of_triangular [Fintype ι] {𝓕 : ℕ → Set (A → ℂ)} {B : Set A} {C k : ℕ} {m : ι → ι → A → ℂ} {u : ι → A → ℂ} {y₀ : A} (g : GroundRelation 𝓕) (I : IsIntegralZeroSet 𝓕 B)
+theorem eq_zero_of_triangular [Fintype ι] {𝓕 : ℕ → Set (A → ℂ)} {B : Set A} {C k : ℕ} {m : ι → ι → A → ℂ} {u : ι → A → ℂ} {y₀ : A} (g : IsGradedFunctionAlgebra 𝓕) (I : IsIntegralZeroSet 𝓕 B)
     (hm : ∀ i j, m i j ∈ 𝓕 C) (hu : ∀ i, u i ∈ 𝓕 k) (hyPos : y₀ ∈ B) (d : ∀ i j, m i j y₀ = 0 ↔ i ≠ j)
     (z : ∀ y ∈ B, ∀ i, ∑ j, m i j y * u j y = 0) (i : ι) : ∀ y ∈ B, u i y = 0 := by
   classical
-  refine IsIntegralZeroSet.nz I (hFamilyBound2.det g hm) ⟨y₀, hyPos, ?_⟩ _ _ (hu i) fun y hy => mul_eq_zero.2 (or_iff_not_imp_left.2 fun n =>
+  refine IsIntegralZeroSet.nz I (OrbitClosuresAndStabilizers.det g hm) ⟨y₀, hyPos, ?_⟩ _ _ (hu i) fun y hy => mul_eq_zero.2 (or_iff_not_imp_left.2 fun n =>
     congrFun (Matrix.eq_zero_of_mulVec_eq_zero n (v := fun j => u j y) (funext (z y hy))) i)
   rw [← Matrix.IsDiag.diagonal_diag (A := Matrix.of fun i j => m i j y₀) fun i j n => (d i j).2 n, Matrix.det_diagonal]
   exact Finset.prod_ne_zero_iff.2 fun i _ e => (d i i).1 e rfl
@@ -119,7 +119,7 @@ structure AuxiliaryBounds where
   free : ∀ γ ∈ Γ 0, ∀ x ∈ Ω, γ • x = x → γ = 1
   hSlashMem2 : ∀ g k, ∀ f ∈ 𝓜, (fun x => f (g • x) / J g x ^ k) ∈ 𝓜
   hFinMod : ∀ a, GradedFunctionFramework Ω (θ a) (𝒯 a) (automorphicFunctions Ω J 𝓜 (Γ a)) (k a)
-  sep : ∀ a, ∀ x ∈ Ω, ∀ y ∈ Ω, Siegel2.Orthogonal2 (θ a x) (θ a y) → ∃ γ ∈ Γ a, y = γ • x
+  sep : ∀ a, ∀ x ∈ Ω, ∀ y ∈ Ω, Siegel2.NonzeroScalarProportional (θ a x) (θ a y) → ∃ γ ∈ Γ a, y = γ • x
   n1 : hNPos4
   tensor2 : ModelDimensionFormula
 theorem subset_gammaOrbit2 {B : Set A} : B ⊆ hbMem H B := fun x m => ⟨1, one_mem _, x, m, (one_smul _ _).symm⟩
@@ -155,7 +155,7 @@ theorem translate_eq_zero_iff (m : x ∈ T.Ω) : T.certificateBoxes g k f x = 0 
   div_eq_zero_iff.trans (or_iff_left (pow_ne_zero _ (T.spliceComm g g x m).1))
 theorem mem_forms_of_le (e : a ≤ b) (hf : f ∈ T.F a k) : f ∈ T.F b k := ⟨hf.1, fun γ c => hf.2 γ (T.anti e c)⟩
 theorem approxClosure_iff : T.approxClosure a W ↔ W ⊆ T.Ω ∧ ∀ y ∈ T.Ω, y ∉ W → ∃ k, ∃ f ∈ T.F a k, (∀ x ∈ W, f x = 0) ∧ f y ≠ 0 :=
-  hFamilyBound2.closed_iff.trans (and_congr_right fun l => forall₃_congr fun y m _ => ⟨fun ⟨f, p, q⟩ => let ⟨_, d⟩ := coord_poly_mem_weight_space (T.hFinMod a) p; ⟨_, f, d, q⟩,
+  OrbitClosuresAndStabilizers.closed_iff.trans (and_congr_right fun l => forall₃_congr fun y m _ => ⟨fun ⟨f, p, q⟩ => let ⟨_, d⟩ := coord_poly_mem_weight_space (T.hFinMod a) p; ⟨_, f, d, q⟩,
     fun ⟨k, f, p, q⟩ => let ⟨P, u, v⟩ := exists_homogeneous_zero_iff (T.hFinMod a) p
       ⟨_, ⟨k, P, u, fun _ => trivial, rfl⟩, fun x n => (v x (l n)).1 (q.1 x n), mt (v y m).2 q.2⟩⟩)
 theorem gammaOrbit_subset_of_closed (c : T.approxClosure a W) : hbMem (T.Γ a) W ⊆ W := by

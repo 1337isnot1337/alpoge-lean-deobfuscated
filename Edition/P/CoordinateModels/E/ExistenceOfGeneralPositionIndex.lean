@@ -22,7 +22,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 
 theorem AffineWeightedSystem.leadingCoeffSpace_le_intStep (S : AffineWeightedSystem dep) (t : WittPolynomials.CoordIndex dep → ℕ) {a : WittPolynomials.WittMultiIndex dep}
     (h : ∀ β, a β ≤ S.p ^ β.1.2 * S.sizeCeiling) :
-    size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) ≤ size2 (S.leadingCoefficientSpace (t + a)) := by
+    size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.monomialKernel) ≤ size2 (S.leadingCoefficientSpace (t + a)) := by
   have e := dim_eq_endo_add_ker (S.h.μ (MvPolynomial.monomial a 1)) (S.leadingCoefficientSpace t)
   have h₁ := dim_mono ((S.mu_monomial_has_shift a).leadingCoefficientSpace t)
   have h₂ := dim_mono (inf_le_inf_left (S.leadingCoefficientSpace t) (S.mu_monomial_kernel_le_top_kernel h))
@@ -34,7 +34,7 @@ variable (S : AffineWeightedSystem dep)
 private theorem dim_le_of_adjacent_graded_families {t t' : WittPolynomials.CoordIndex dep → ℕ}
     (ht : t ∈ gradedFamily (clippedFloor S) (2 * S.P.Δ) S.P.Δ)
     (ht' : t' ∈ gradedFamily (clippedFloor S) (3 * S.P.Δ) S.P.Δ) :
-    size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) ≤ size2 (S.leadingCoefficientSpace t') := by
+    size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.monomialKernel) ≤ size2 (S.leadingCoefficientSpace t') := by
   have hq β : (0 : ℝ) < clippedFloor S β := one_pos.trans_le (one_le_level_weight S β)
   simp only [quotient_mem_graded_family_iff (one_le_level_weight S), div_lt_iff₀ (hq _), le_div_iff₀ (hq _)] at ht ht'
   have hN : 4 * S.P.Δ ≤ S.sizeCeiling := by
@@ -52,7 +52,7 @@ private theorem sum_dim_leadingCoeffSpace (a : ℝ) :
     ∑ t ∈ gradedFamily (clippedFloor S) a S.P.Δ, size2 (S.leadingCoefficientSpace t) = size2 (S.m.a.G.sub2 (layerBand S a)) := by
   simpa only [top_inf_eq] using (dim_inf_band_eq_sum (S := S) (a := a) (Z := ⊤) fun _ => le_top).symm
 
-private theorem sum_dim_leadingCoeff_inf_kernel_le : ∑ t ∈ gradedFamily (clippedFloor S) (2 * S.P.Δ) S.P.Δ, size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) ≤
+private theorem sum_dim_leadingCoeff_inf_kernel_le : ∑ t ∈ gradedFamily (clippedFloor S) (2 * S.P.Δ) S.P.Δ, size2 (S.leadingCoefficientSpace t ⊓ S.monomialKernel) ≤
     5 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε ^ 2 *
       (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep)) := by
   simp only [inf_comm (S.leadingCoefficientSpace _)]
@@ -83,7 +83,7 @@ private theorem exists_good_leadingCoeffSpace {η : ℝ}
     (hη : η = (13 * Fintype.card (WittPolynomials.CoordIndex dep) + 1) * S.P.ε) :
     ∃ t ∈ gradedFamily (clippedFloor S) (2 * S.P.Δ) S.P.Δ,
       |size2 (S.leadingCoefficientSpace t) - S.P.r / S.degreeScale| ≤ 5 * η * (S.P.r / S.degreeScale) ∧
-      size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) ≤ 5 * η * (S.P.r / S.degreeScale) := by
+      size2 (S.leadingCoefficientSpace t ⊓ S.monomialKernel) ≤ 5 * η * (S.P.r / S.degreeScale) := by
   have hΔ : 0 < S.P.Δ := by linarith [S.eight_le_delta]
   have hV := mul_pos (pow_pos hΔ (Fintype.card (WittPolynomials.CoordIndex dep))) S.degreeScale_pos
   have hVr : S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep) * S.degreeScale * (S.P.r / S.degreeScale) =

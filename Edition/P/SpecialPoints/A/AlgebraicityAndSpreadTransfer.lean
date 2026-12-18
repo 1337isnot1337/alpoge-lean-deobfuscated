@@ -10,7 +10,7 @@ import P.PureShimura.R.ReductionSectionIntertwining
 set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.TorusRealizesGoodSet.PolynomialFiberBounds
-open Matrix PureShimura2 PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.hPowDiv2 PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe PureShimura2.hDivMulLe.GaloisTransferData
+open Matrix PureShimura2 PureShimura2.L PureShimura2.scaleFactor5.SpanProjection PureShimura2.SubdataAndModularForms PureShimura2.SubdataAndModularForms.A PureShimura2.ModularFunctionBounds PureShimura2.ModularFunctionBounds.GaloisTransferData
 open W (boundedIntegralGeneratorData realSquareMatrix reindexRat)
 
 theorem aeval_intertwines2 {m n : ℕ} {A : SquareMatrix m ℚ} {B : SquareMatrix n ℚ} {ι : Matrix (Fin m) (Fin n) ℚ} (h : A * ι = ι * B) (P : Polynomial ℤ) :

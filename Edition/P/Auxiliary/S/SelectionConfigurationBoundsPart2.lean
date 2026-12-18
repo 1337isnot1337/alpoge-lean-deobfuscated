@@ -43,7 +43,7 @@ private theorem pi_mul_radius_log_le_seven (hR : c.radius2 ≤ R) :
   linarith [Real.pi_le_four]
 
 theorem insertion_value_le (hδ : 0 ≤ δ) (hh : 0 ≤ h) (hc : ∃ ω, c.T ω ≠ 0) :
-    (selectionConfig c n δ h).auxiliary_structure_of_components F ≤ h * Real.log (n + 1) + h * Real.log (Fintype.card A) +
+    (selectionConfig c n δ h).basisPairingEval F ≤ h * Real.log (n + 1) + h * Real.log (Fintype.card A) +
       n * ((pair2 (δ + h) (Compatibility.basis2 A) c).eval3 F + (δ + h) * Real.log (Fintype.card A)) := by
   have hu : ∃ ω, ((Compatibility.basis2 A).shift !₂[0, δ]).T ω ≠ 0 := exists_identity_tensor_ne_zero
   have h1 := WeightedTensor.value_shift F (diagonalPair 0 (selectionConfig c n δ h) _) (sym_tensor_ne_zero n 0 0 hc exists_identity_tensor_ne_zero) !₂[0, δ]
@@ -57,7 +57,7 @@ theorem insertion_value_le (hδ : 0 ≤ δ) (hh : 0 ≤ h) (hc : ∃ ω, c.T ω 
         funext v; rcases v with v | v <;> ext i <;> fin_cases i <;>
           simp [diagonalPair, contract2, Compatibility.basis2, Compatibility.shift, Sum.elim, add_comm]) rfl rfl,
     WeightedTensor.value_shift F _ (identity_diagonal_tensor_ne_zero h exists_identity_tensor_ne_zero), identity_diagonal_value F hh, ← pair_value_add_log_card] at h3
-  unfold Compatibility.auxiliary_structure_of_components
+  unfold Compatibility.basisPairingEval
   linarith [pair_value_add_log_card F 0 (selectionConfig c n δ h) (Compatibility.basis2 A)]
 
 open Classical in

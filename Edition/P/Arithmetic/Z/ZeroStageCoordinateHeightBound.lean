@@ -13,7 +13,7 @@ open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.Number
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties StatementData Height
 open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
-open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt IsTangentVectorAt height2)
+open ArithmeticCore.UniformExplicitBoundsForm (IsTangentFrameAt IsTangentVectorAt height2)
 variable {F : Type} [Field F]
 
 namespace ZeroParameterBoundFromRelations
@@ -58,7 +58,7 @@ theorem bounded_jacobian_matrix_of_size {𝓛 : RationalPolynomialData σ r} {g 
   · exact h.2.2 j
 
 theorem is_regular_system_at_empty_of_s_eq_zero {𝓛 : RationalPolynomialData σ r} {c₀ : 𝓛.γ → F}
-    {x : σ ⊕ Fin r → F} {V A} (h : FieldInequalityAt 𝓛 c₀ x V A) (hs : 𝓛.s = 0) :
+    {x : σ ⊕ Fin r → F} {V A} (h : IsTangentFrameAt 𝓛 c₀ x V A) (hs : 𝓛.s = 0) :
     IsRegularSystemAt (∅ : Finset (σ ⊕ Fin r)) (fun i => subst c₀ (jacobianMatrix 𝓛 i)) x := by
   have hT : ∀ i, i ∉ Finset.univ.map 𝓛.e := fun i hi => by
     obtain ⟨j, -, -⟩ := Finset.mem_map.1 hi
@@ -114,7 +114,7 @@ theorem le_growth_iterate {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G
 theorem ht_coord_le_of_s_eq_zero [NumberField F] {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G) (hEvalZero41 : Lang2.ImplicitDerivativeHeightBound G)
     (growthLabelVertex : boundedAlgebraicRelation a G) {g : ℕ} {𝓛 : RationalPolynomialData σ r} {c₀ : 𝓛.γ → F}
     {x : σ ⊕ Fin r → F} {V A} (hcard : card σ + r ≤ a)
-    (hsize : 𝓛.Size2 g) (h : FieldInequalityAt 𝓛 c₀ x V A) (hs : 𝓛.s = 0) (l : σ ⊕ Fin r) :
+    (hsize : 𝓛.Size2 g) (h : IsTangentFrameAt 𝓛 c₀ x V A) (hs : 𝓛.s = 0) (l : σ ⊕ Fin r) :
     ht (x l) ≤ G (G (G g)) * height2 c₀ := by
   have hg : 1 ≤ G g := by
     have hpos : 0 < baseGrowth a g := by unfold baseGrowth; positivity

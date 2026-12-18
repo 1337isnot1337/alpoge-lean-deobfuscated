@@ -1,7 +1,7 @@
 /- Reading edition
-Collects prime-divisor sets with logarithmic p-adic identities and defines a codimension
-profile of a bounded filtration, bounding its first moment and evaluating its sums against
-affine weights.
+Proves prime-divisor log p-adic identities and sizeLogCost m ≤ 32 n^2 log(2 n) for
+1 ≤ n, m ≤ 8 n^2. Defines codimProfile in [0, 1] with profileMoment in [0, 2 R^2],
+and under IsIntegerStep z R bounds norm2 and firstMoment and evaluates affine sums.
 -/
 
 module
@@ -41,10 +41,10 @@ def primeDivisors (u : ℕ) : Finset Nat.Primes := u.primeFactors.subtype Nat.Pr
 theorem mem_primeDivisors {u : ℕ} (hu : u ≠ 0) {ℓ : Nat.Primes} : ℓ ∈ primeDivisors u ↔ (ℓ : ℕ) ∣ u :=
   Finset.mem_subtype.trans (Nat.mem_primeFactors.trans ⟨fun h => h.2.1, fun h => ⟨ℓ.2, h, hu⟩⟩)
 
-theorem disjoint_primeDivisors {u v : ℕ} (hu : u ≠ 0) (hWitness : v ≠ 0) (h : u.Coprime v) : Disjoint (primeDivisors u)
+theorem disjoint_primeDivisors {u v : ℕ} (hu : u ≠ 0) (hv : v ≠ 0) (h : u.Coprime v) : Disjoint (primeDivisors u)
     (primeDivisors v) :=
   Finset.disjoint_left.2 fun ℓ h₁ h₂ =>
-    ℓ.2.one_lt.ne' (Nat.eq_one_of_dvd_coprimes h ((mem_primeDivisors hu).1 h₁) ((mem_primeDivisors hWitness).1 h₂))
+    ℓ.2.one_lt.ne' (Nat.eq_one_of_dvd_coprimes h ((mem_primeDivisors hu).1 h₁) ((mem_primeDivisors hv).1 h₂))
 
 theorem sum_log_padicVal_eq_log {u : ℕ} (hu : u ≠ 0) :
     ∑ ℓ ∈ primeDivisors u, Real.log ℓ * padicValInt ℓ u = Real.log u := by
@@ -56,7 +56,7 @@ theorem sum_log_padicVal_eq_log {u : ℕ} (hu : u ≠ 0) :
 
 variable {A : ArithmeticModel}
 
-theorem localization_eq_sum_primes {u : ℕ} (hu : u ≠ 0) (y z : A.M.F) : A.auxiliary_structure_of_components u y z =
+theorem localization_eq_sum_primes {u : ℕ} (hu : u ≠ 0) (y z : A.M.F) : A.globalValuationPairing u y z =
     ∑ ℓ ∈ primeDivisors u, A.localValuationPairing ℓ u y z :=
   valuationPairing_eq_finite_sum (Int.natCast_ne_zero.2 hu) y z _ fun _ h => (mem_primeDivisors hu).2 (Int.natCast_dvd_natCast.1 h)
 
@@ -65,20 +65,20 @@ variable {z : A.M.F} {R : ℕ}
 theorem norm_le_of_boundedBy (hz : LocalModels.IsIntegerStep z R) : norm2 z ≤ R :=
   (grid_bounded_one_iff_integer_step.2 hz).bounded2.norm_le_of_boundedBy R.cast_nonneg A.mass.le
 
-theorem norm_truncation_le (hz : LocalModels.IsIntegerStep z R) : norm2 z.center2 ≤ R :=
-  (Filtration2.norm_truncation_le (L := A.M.Sub Unit) A.mass z).trans (norm_le_of_boundedBy hz)
+theorem centered_norm_le_radius (hz : LocalModels.IsIntegerStep z R) : norm2 z.centerByFirstMoment ≤ R :=
+  (Filtration2.norm_centerByFirstMoment_le (L := A.M.Sub Unit) A.mass z).trans (norm_le_of_boundedBy hz)
 
-theorem abs_degree_le (hz : LocalModels.IsIntegerStep z R) : |z.mean2| ≤ R :=
+theorem abs_firstMoment_le_radius (hz : LocalModels.IsIntegerStep z R) : |z.firstMoment| ≤ R :=
   (Filtration2.abs_firstMoment_le_norm_of_mass_one (L := A.M.Sub Unit) A.mass z).trans (norm_le_of_boundedBy hz)
 
-def codimProfile (z : A.M.F) (R : ℕ) (j : Fin (2 * R)) : ℝ := 1 - FiniteRankModel.size2 (z.step (R - j))
+def codimProfile (z : A.M.F) (R : ℕ) (j : Fin (2 * R)) : ℝ := 1 - FiniteRankModel.relativeDimension (z.step (R - j))
 
 theorem codimProfile_mem_Icc (j : Fin (2 * R)) : codimProfile z R j ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨sub_nonneg.2 ((FiniteRankModel.dim_mono le_top).trans_eq A.mass), sub_le_self _ (FiniteRankModel.dim_nonneg _)⟩
 
-theorem sum_codimProfile (hz : LocalModels.IsIntegerStep z R) : ∑ j, codimProfile z R j = R - z.mean2 := by
-  have h := hz.state_comparison_of_same_subset
-  rw [← Fin.sum_univ_eq_sum_range fun i => FiniteRankModel.size2 (z.step (R - i)), A.mass] at h
+theorem sum_codimProfile (hz : LocalModels.IsIntegerStep z R) : ∑ j, codimProfile z R j = R - z.firstMoment := by
+  have h := hz.firstMoment_add_eq_step_sum
+  rw [← Fin.sum_univ_eq_sum_range fun i => FiniteRankModel.relativeDimension (z.step (R - i)), A.mass] at h
   simp only [codimProfile, Finset.sum_sub_distrib, ← h, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   push_cast
   ring
@@ -96,11 +96,11 @@ theorem profileMoment_le : profileMoment z R ≤ 2 * R ^ 2 := by
   exact_mod_cast Nat.le_of_mul_le_mul_right h two_pos
 
 theorem sum_codimProfile_mul_affine (hz : LocalModels.IsIntegerStep z R) {f : Fin (2 * R) → ℝ} (α β : ℝ) (hf : ∀ j, f j = α - β * j) :
-    ∑ j, codimProfile z R j * f j = α * (R - z.mean2) - β * profileMoment z R := by
+    ∑ j, codimProfile z R j * f j = α * (R - z.firstMoment) - β * profileMoment z R := by
   rw [← sum_codimProfile hz, profileMoment, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun j _ => by rw [hf]; ring
 
-theorem eventually_error_le_mul_scale {m n : ℕ} (hn : 1 ≤ n) (h : m ≤ 8 * n ^ 2) : sizeLogCost m ≤ 32 * n ^ 2 * Real.log (2 * n) := by
+theorem sizeLogCost_le_of_le_eight_sq {m n : ℕ} (hn : 1 ≤ n) (h : m ≤ 8 * n ^ 2) : sizeLogCost m ≤ 32 * n ^ 2 * Real.log (2 * n) := by
   have hn : (1 : ℝ) ≤ n := by exact_mod_cast hn
   refine (sizeLogCost_mono h).trans ?_
   have : Real.log (2 * (8 * n ^ 2)) ≤ 4 * Real.log (2 * n) :=

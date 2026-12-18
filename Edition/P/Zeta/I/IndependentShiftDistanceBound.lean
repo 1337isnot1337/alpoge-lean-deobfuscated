@@ -30,8 +30,8 @@ theorem independent_shift_dist_le {w : ZeroEstimates.Setup2} {S : InfiniteDepthS
       dist (stabilizerProj X (J.Y (shift2 B (lift2 X)) ⊞₂ partitionValue w.A.toEquivariantModel B))
         (stabilizerProj X (J₂.Y (shift2 (fun ω => D ω + (((B ω).val : ℕ) : ZMod Q₂)) (lift2 X)) ⊞₂
           partitionValue w.A.toEquivariantModel (fun ω => D ω + (((B ω).val : ℕ) : ZMod Q₂)))) ≤
-        (70 * S.e + 20 * conditionalEntropy_le_error_bound (2 * ((q : ℝ) / Q) + 2 * S.τ) S.T) +
-          Real.sqrt (2 * o + 2 * (70 * S.e + 20 * conditionalEntropy_le_error_bound (2 * ((q : ℝ) / Q) + 2 * S.τ) S.T) *
+        (70 * S.e + 20 * entropyScale (2 * ((q : ℝ) / Q) + 2 * S.τ) S.T) +
+          Real.sqrt (2 * o + 2 * (70 * S.e + 20 * entropyScale (2 * ((q : ℝ) / Q) + 2 * S.τ) S.T) *
             Real.sqrt (Real.log Q)) := by
   classical
   set V : SampleDomain → ZMod Q := shift2 B (lift2 X) with hVDef
@@ -78,7 +78,7 @@ theorem independent_shift_dist_le {w : ZeroEstimates.Setup2} {S : InfiniteDepthS
       linarith
     refine le_trans (le_of_eq ?_) (hWrap.trans hle)
     simp [lift2, W]
-  have hDistLe : dist (J₂.Y W) (J₂.Y W') ≤ 20 * S.e + 20 * conditionalEntropy_le_error_bound (2 * ((q : ℝ) / Q) + 2 * S.τ) S.T := by
+  have hDistLe : dist (J₂.Y W) (J₂.Y W') ≤ 20 * S.e + 20 * entropyScale (2 * ((q : ℝ) / Q) + 2 * S.τ) S.T := by
     refine Setup2.VanishingWeights.dist_le_of_disagreement w J₂ J₂ hW hW' ?_ ?_
     · rw [div_le_iff₀ hQPos]; linarith
     · have hIndepLift : Indep B (lift2 X) := hIndepBX.mono (fun _ _ h => h) (fun ω ω' h => by simp only [lift2, h])
@@ -104,13 +104,13 @@ theorem independent_shift_dist_le {w : ZeroEstimates.Setup2} {S : InfiniteDepthS
       show (((W ω).val : ℤ)) = ((W' ω).val : ℤ)
       rw [hWEq]
   have hDistSum : dist (J₂.Y W ⊞₂ partitionValue w.A.toEquivariantModel D) (J₂.Y W' ⊞₂ partitionValue w.A.toEquivariantModel D) ≤
-      20 * S.e + 20 * conditionalEntropy_le_error_bound (2 * ((q : ℝ) / Q) + 2 * S.τ) S.T :=
+      20 * S.e + 20 * entropyScale (2 * ((q : ℝ) / Q) + 2 * S.τ) S.T :=
     by
       refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
       rw [dist_self, add_zero]
       exact hDistLe
   have hd : dist (J.Y V ⊞₂ partitionValue w.A.toEquivariantModel D) (J₂.Y W' ⊞₂ partitionValue w.A.toEquivariantModel D) ≤
-      70 * S.e + 20 * conditionalEntropy_le_error_bound (2 * ((q : ℝ) / Q) + 2 * S.τ) S.T := by
+      70 * S.e + 20 * entropyScale (2 * ((q : ℝ) / Q) + 2 * S.τ) S.T := by
     have := dist_triangle (J.Y V ⊞₂ partitionValue w.A.toEquivariantModel D) (J₂.Y W ⊞₂ partitionValue w.A.toEquivariantModel D)
       (J₂.Y W' ⊞₂ partitionValue w.A.toEquivariantModel D)
     rw [dist_comm] at hunit

@@ -1,7 +1,7 @@
 /- Reading edition
-Defines inertia invariants, local Euler factors via Frobenius determinants, and
-propositions asserting meromorphy of Artin L-functions with pole order the invariant
-dimension, plus holomorphy for nontrivial irreducible representations.
+Defines inertia invariants and Euler factors from Frobenius determinants. The meromorphy statement
+allows a pole at 1 of order at most the dimension of the invariant subspace. The holomorphy
+statement asks for an entire continuation for every nontrivial irreducible representation.
 -/
 
 module
@@ -43,7 +43,7 @@ def IsEulerFactor2 (ρ : Representation ℂ (L ≃ₐ[K] L) V) (v : HeightOneSpe
         (∀ x : inertiaInvariants2 ρ Q, (A x : V) = ρ σ x) ∧
         ∀ z : ℂ, P z = LinearMap.det (1 - z • A)
 
-def hasArtinPoleOrder (ρ : Representation ℂ (L ≃ₐ[K] L) V) : Prop :=
+def hasEntireArtinNumerator (ρ : Representation ℂ (L ≃ₐ[K] L) V) : Prop :=
   (∀ v : HeightOneSpectrum (𝓞 K), ∃ P : ℂ → ℂ, IsEulerFactor2 ρ v P) ∧
   ∀ P : HeightOneSpectrum (𝓞 K) → ℂ → ℂ, (∀ v, IsEulerFactor2 ρ v (P v)) →
     ∃ f : ℂ → ℂ, Differentiable ℂ f ∧ ∀ s : ℂ, 1 < s.re →
@@ -53,7 +53,7 @@ def hasArtinPoleOrder (ρ : Representation ℂ (L ≃ₐ[K] L) V) : Prop :=
 def artinMeromorphyStatement : Prop :=
   ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
     [IsGalois K L] (V : Type) [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (ρ : Representation ℂ (L ≃ₐ[K] L) V), hasArtinPoleOrder ρ
+    (ρ : Representation ℂ (L ≃ₐ[K] L) V), hasEntireArtinNumerator ρ
 
 def artinHolomorphyStatement : Prop :=
   ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]

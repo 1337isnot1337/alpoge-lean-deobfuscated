@@ -89,8 +89,8 @@ theorem exists_main_band_estimate (L : Type) [Field L] [NumberField L] [IsGalois
       (∀ p, 0 ≤ radius7 p) →
     ∀ a₂ : ℝ, g.β / sc.T ≤ a₂ → a₂ ≤ g.β * sc.T → (∀ α, top α ≤ a₂) →
       ∑ p ∈ Ps, w.logPrimeWeight p * ∑ α,
-          ((g.intervalRect (iA α) (tA α)).auxiliary_structure_of_components (top α) (s α p) p.1.P +
-            ((hConstants2 α).towerRect (iA α)).auxiliary_structure_of_components (hi α) (s α p) p.1.P - s α p * Real.log (p.1.P : ℕ)) ≤
+          ((g.intervalRect (iA α) (tA α)).cappedRectangleSumAboveCutoff (top α) (s α p) p.1.P +
+            ((hConstants2 α).towerRect (iA α)).cappedRectangleSumAboveCutoff (hi α) (s α p) p.1.P - s α p * Real.log (p.1.P : ℕ)) ≤
         heightA + heightB - (1 - g.η) * Real.log N₀ * ∑ α, (top α - hi α) +
           ∑ p ∈ Ps, w.logPrimeWeight p * ∑ α, (3 * g.β / sc.T + 10 ^ 4 * w.supportedSet ^ 2 * ε * radius7 p * Real.sqrt z +
             3 * g.η * s α p + c * sc.n * Real.log (g.β * sc.T) * hi α / (p.1.P : ℕ)) +
@@ -198,11 +198,11 @@ theorem exists_main_band_estimate (L : Type) [Field L] [NumberField L] [IsGalois
     obtain ⟨f, hf, hFProp⟩ := hLeFloor
     exact ⟨f, hf.mono hTPowLe le_rfl, Ext.isFiniteBasic.finitely_supported hf.fin, hFProp⟩
   have hFirstLe : w.adjustedD (D.ν X) pointA ≤ D.N * (D.heightA - ∑ p ∈ D.Ps ∪ D.P₂, w.logPrimeWeight p * ∑ α,
-      ((D.g.intervalRect (D.iA α) (D.tA α)).auxiliary_structure_of_components (D.g.β * Real.exp (D.tA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) -
+      ((D.g.intervalRect (D.iA α) (D.tA α)).cappedRectangleSumAboveCutoff (D.g.β * Real.exp (D.tA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) -
         (D.g.β / D.sc'.T + 400 * w.supportedSet * D.ε * D.primeWeight3 p * Real.sqrt D.z))) +
       (D.N * D.R * D.sc'.T * Real.log (D.g.β * D.sc'.G)) ^ auxiliaryOffset := by simpa only [sub_sub] using hNondegAux
   have hSecondLe : w.adjustedD (D.ν X) pointB ≤ D.N * (D.heightB - ∑ p ∈ D.Ps ∪ D.P₂, w.logPrimeWeight p * ∑ α,
-      (((D.hConstants2 α).towerRect (D.iA α)).auxiliary_structure_of_components (D.g.β * Real.exp (D.iA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) -
+      (((D.hConstants2 α).towerRect (D.iA α)).cappedRectangleSumAboveCutoff (D.g.β * Real.exp (D.iA α * D.g.η)) (D.hComm4 α p) (p.1.P : ℕ) -
         (D.g.β / D.sc'.T + 400 * w.supportedSet * D.ε * D.primeWeight3 p * Real.sqrt D.z))) +
       (D.N * D.R * D.sc'.T * Real.log (D.g.β * D.sc'.G)) ^ auxiliaryOffset := by simpa only [sub_sub] using hJointNondeg
   have hErrNonneg : 0 ≤ 4 * (w.supportedSet : ℝ) * (D.ε + 1 / D.sc'.T) * Real.sqrt (Fintype.card κ * D.N) :=

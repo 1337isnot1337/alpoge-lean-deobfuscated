@@ -1,6 +1,6 @@
 /- Reading edition
-Defines locally principal ideal sheaves, proves stability under products and pullbacks,
-and develops support and radical estimates for the principalization argument.
+Proves that a sequence of blowups makes a nonzero ideal sheaf locally principal on a smooth integral quasi-compact scheme in
+characteristic zero. The proof tracks products, pullbacks and supports, and obtains simple normal crossings for the radical.
 -/
 
 import R.AdditionalResults.R.ResolutionOfSingularitiesCharZero

@@ -33,7 +33,7 @@ theorem ack_six_add_le_ack_twenty_one {b t x : ℕ} (h : b ≤ t) (l : x ≤ ack
   simp only [ack_two]
   change _ ≤ 2 * ack 21 t + 3
   omega
-theorem shifted_iterate_le_ack {F : ℕ → ℕ} (g : GroundRelation F) (h : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R) {a y : ℕ} (b : ContainsSpecialLinear2 a) (l : a + 99 ≤ y) (m : ℕ) :
+theorem shifted_iterate_le_ack {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : ∀ R, ScaleAtLeast65536 R → F R ≤ ack 18 R) {a y : ℕ} (b : ScaleAtLeast65536 a) (l : a + 99 ≤ y) (m : ℕ) :
     (fun d => hxPolar F (d + a))^[m] y ≤ ack 21 (y + m) := by
   induction m with
   | zero => exact (lt_ack_right _ _).le
@@ -41,7 +41,7 @@ theorem shifted_iterate_le_ack {F : ℕ → ℕ} (g : GroundRelation F) (h : ∀
     rw [Function.iterate_succ_apply']
     have := lt_ack_right 21 (y + m)
     obtain ⟨z, e⟩ : ∃ z, ack 21 (y + m) = z + 1 := ⟨_, (Nat.succ_pred_eq_of_pos (by omega)).symm⟩
-    have b' : ContainsSpecialLinear2 (z + 1 + a) := b.trans le_add_self
+    have b' : ScaleAtLeast65536 (z + 1 + a) := b.trans le_add_self
     have k : ∀ j, (scaleOfGrowthBound g b').affineLineGrading j ≤ ack 19 (z + 1 + a + j) := fun j => j.rec (lt_ack_right _ _).le fun j i =>
       ((scaleOfGrowthBound g b').succ_of_scale_by_q j).trans_le ((h _ ((scaleOfGrowthBound g b').exists_model_with_given_periods j)).trans ((ack_mono_right 18 i).trans_eq (ack_succ_succ 18 _).symm))
     refine (g.mono.iterate 99 (Nat.add_le_add_right (ih.trans_eq e) a)).trans ((k 99).trans (((ack_mono_right 19 (le_trans ?_
@@ -51,8 +51,8 @@ theorem shifted_iterate_le_ack {F : ℕ → ℕ} (g : GroundRelation F) (h : ∀
     omega
 
 theorem adjoin_eq_top_of_tower_generators (fx : GrowthBounds.IsTrivialOn) (lv : F.CanonicalHeights2) (sp : LevelThreeSpecialSetSpec) (defectIdeal : LatticeIndexBound) (adjugateTracePairing : complexEquivalenceExtension) : U.AutomorphicZilberPinkReduction := fun baseInput deriveLe auxStep auxBound mv F ok zeroAddShift n L J Γ s m scaleChain i => by
-  have g := ok.inducedMap.1.toGroundRelation
-  have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
+  have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
+  have b : ScaleAtLeast65536 (s + 65536) := le_add_self
   have o : ∀ i, s ≤ (scaleOfGrowthBound g b).affineLineGrading i := fun i => le_self_add.trans ((scaleOfGrowthBound g b).up (Nat.zero_le i))
   have hScaleBound : ∀ i, Small2 L ((scaleOfGrowthBound g b).affineLineGrading i) := fun i => ⟨scaleChain.1.trans (o i), fun a j k => (scaleChain.2 a j k).trans (Int.ofNat_le.2 (o i))⟩
   obtain ⟨J', hFirstCond, hSum⟩ := ok.hyPos n L _ b (hScaleBound 0) J m
@@ -71,25 +71,25 @@ theorem adjoin_eq_top_of_tower_generators (fx : GrowthBounds.IsTrivialOn) (lv : 
   obtain ⟨α, a1, a2, a3⟩ := G.coordinate_map_of_bracket_preserving (D := D) (E := D) (fun i => i) (fun _ _ => rfl) (fun _ u => u) sd.1
   have gp := N.inducedMap D D α 0 3 3 _ sd sd l l a1 (fun _ => bounded_polynomial_root_of_idempotent sd.1 (mul_zero (0 : ℝ))) a2
   simp only [a3] at gp
-  have dg := ZilberPink3.A.CoordinateRelationDegreeBound.mono ((ZilberPink3.A.maximal_components_count_le fx hModel (δ := (scaleOfGrowthBound g b).affineLineGrading 6) (frameEquations ((scaleOfGrowthBound g b).exists_model_with_given_periods 2) (o097893 _ _ _) (o097893 _ _ _) defectIdeal adjugateTracePairing
-    (PureShimuraBounds2.K.P.predicate_bound_mono gp (u0 0)) hModel) (o097893 _ _ _) (o097893 _ _ _) (V := D.X) ⟨∅, nofun, by simp⟩).2 _
-      ⟨⟨((sp S D).sub _ (sp S D).top).1, subset_rfl⟩, fun _ u _ => u.2⟩) (ω' := (scaleOfGrowthBound g b).affineLineGrading 15) (by rw [ZilberPink3.A.levelStepCount]; exact o097893 _ _ _)
+  have dg := ZilberPink3.A.CoordinateRelationDegreeBound.mono ((ZilberPink3.A.maximal_components_count_le fx hModel (δ := (scaleOfGrowthBound g b).affineLineGrading 6) (frameEquations ((scaleOfGrowthBound g b).exists_model_with_given_periods 2) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) defectIdeal adjugateTracePairing
+    (PureShimuraBounds2.K.P.predicate_bound_mono gp (u0 0)) hModel) (le_affineLineGrading_of_le _ _ _) (le_affineLineGrading_of_le _ _ _) (V := D.X) ⟨∅, nofun, by simp⟩).2 _
+      ⟨⟨((sp S D).sub _ (sp S D).top).1, subset_rfl⟩, fun _ u _ => u.2⟩) (ω' := (scaleOfGrowthBound g b).affineLineGrading 15) (by rw [ZilberPink3.A.levelStepCount]; exact le_affineLineGrading_of_le _ _ _)
   have f1 : Monotone fun d => hxPolar F (d + (scaleOfGrowthBound g b).affineLineGrading 1) := fun _ _ h => g.mono.iterate 99 (Nat.add_le_add_right h _)
   have f2 : Monotone fun δ => (fun d => hxPolar F (d + (scaleOfGrowthBound g b).affineLineGrading 1))^[3 * (scaleOfGrowthBound g b).affineLineGrading 15 + 9] (δ + (scaleOfGrowthBound g b).affineLineGrading 15) :=
     fun _ _ h => f1.iterate _ (Nat.add_le_add_right h _)
   obtain ⟨a, x1, r, θ, ζ, -, hScaledLe, hZetaSpec⟩ := zeroAddShift D _ 3 _ sd (hSN D) l
   obtain ⟨hOneLeY, T, y2, hCubeAux⟩ := ((mv _ _ J m _ hFirstCond).1 Γ s id).1 i
-  refine ((mv _ _ J m _ hFirstCond).1 Γ s _).2 (component_bounds_mono (auxBound _ _ _ D.mem _ Γ _ _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) (level_three_index_bound lv D (o097893 _ _ _)) ⟨hOneLeY, T, y2.trans (o 15), hCubeAux⟩
+  refine ((mv _ _ J m _ hFirstCond).1 Γ s _).2 (component_bounds_mono (auxBound _ _ _ D.mem _ Γ _ _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) (level_three_index_bound lv D (le_affineLineGrading_of_le _ _ _)) ⟨hOneLeY, T, y2.trans (o 15), hCubeAux⟩
     (fun _ _ h => ack_mono_right 6 (Nat.add_le_add_right (f2 h) _)) (auxStep D _ _ _ r θ ζ a ((scaleOfGrowthBound g b).exists_model_with_given_periods 15)
       ⟨n1.trans (u0 13), hnEq.imp fun _ k => ⟨k.1.trans (u0 13), k.2⟩, hDegLe, bounded_polynomial_root_mono hPeriod (u0 13), hPeriodSpec⟩ (x1.trans (up 13)) f2 (G.imported_model_bound_mono2 hScaledLe (up 13)) hZetaSpec
-      (deriveLe D _ _ _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) (o097893 _ _ _) dg f1 (fun x => (aLeM g (by omega) x).trans (g.mono.iterate 99 le_self_add))
+      (deriveLe D _ _ _ ((scaleOfGrowthBound g b).exists_model_with_given_periods 15) (le_affineLineGrading_of_le _ _ _) dg f1 (fun x => (aLeM g (by omega) x).trans (g.mono.iterate 99 le_self_add))
         (baseInput F ok D _ _ sd (hSN D))))) fun δ => ?_)
-  have b' : ContainsSpecialLinear2 (δ + s + 65536) := le_add_self
+  have b' : ScaleAtLeast65536 (δ + s + 65536) := le_add_self
   have : levelPowerOperator (scaleOfGrowthBound g b') ((scaleOfGrowthBound g b).affineLineGrading 15) 15 := ⟨g.mono.iterate 15 (Nat.add_le_add_right le_add_self _)⟩
   have : levelPowerOperator (scaleOfGrowthBound g b') δ 0 := ⟨le_self_add.trans le_self_add⟩
-  have : levelPowerOperator (scaleOfGrowthBound g b') (A 1 (δ + (scaleOfGrowthBound g b).affineLineGrading 15)) 17 := ⟨ack_iterate_le g b' 16 1 (o097893 _ _ _)⟩
-  refine (ack_six_add_le_ack_twenty_one (by omega) (ack_six_add_le_ack_twenty_one (by omega) (shifted_iterate_le_ack g ok.inducedMap.2 ((scaleOfGrowthBound g b).exists_model_with_given_periods 1) ((o097893 (scaleOfGrowthBound g b) _ 15).trans le_add_self) _))).trans
-    ((ack_mono_right 21 (((o097893 (scaleOfGrowthBound g b') _ 99).trans (G.scale_at_ninety_nine_le_ack_bound g ok.inducedMap.2 _ b')).trans ?_)).trans_eq (ack_succ_succ 21 _).symm)
+  have : levelPowerOperator (scaleOfGrowthBound g b') (A 1 (δ + (scaleOfGrowthBound g b).affineLineGrading 15)) 17 := ⟨ack_iterate_le g b' 16 1 (le_affineLineGrading_of_le _ _ _)⟩
+  refine (ack_six_add_le_ack_twenty_one (by omega) (ack_six_add_le_ack_twenty_one (by omega) (shifted_iterate_le_ack g ok.inducedMap.2 ((scaleOfGrowthBound g b).exists_model_with_given_periods 1) ((le_affineLineGrading_of_le (scaleOfGrowthBound g b) _ 15).trans le_add_self) _))).trans
+    ((ack_mono_right 21 (((le_affineLineGrading_of_le (scaleOfGrowthBound g b') _ 99).trans (G.scale_at_ninety_nine_le_ack_bound g ok.inducedMap.2 _ b')).trans ?_)).trans_eq (ack_succ_succ 21 _).symm)
   exact ((ack_mono_right 20 (le_trans (by omega) (add_add_one_le_ack 21 (δ + s)))).trans_eq (ack_succ_succ 20 _).symm).trans
     (ack_succ_right_le_ack_succ_left 21 _)
 

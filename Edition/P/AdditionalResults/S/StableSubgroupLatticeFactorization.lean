@@ -19,7 +19,7 @@ theorem int_matrix_cast_nsmul_one (R : Type) [Ring R] (N : ℕ) : intMatrixCast4
   ext i j; simp only [intMatrixCast4, Matrix.map_apply, Matrix.smul_apply, Matrix.one_apply]; split_ifs <;> simp
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem eq_of_nsmul_eq (hDataZ : ApproximationStatement) (n : ℕ+) {κ : Type} {A B : Matrix κ ι ProfiniteIntegers} (h : (n : ℕ) • A = (n : ℕ) • B) : A = B := by
+theorem eq_of_nsmul_eq (hDataZ : ProfiniteIntegerLaws) (n : ℕ+) {κ : Type} {A B : Matrix κ ι ProfiniteIntegers} (h : (n : ℕ) • A = (n : ℕ) • B) : A = B := by
   refine Matrix.ext fun i j => ?_
   have h1 := congrFun (congrFun h i) j
   simp only [Matrix.smul_apply] at h1
@@ -61,8 +61,8 @@ end
 section
 variable {Γ ι : Type} [Group Γ] [Fintype ι] [DecidableEq ι]
 
-theorem exists_lattice_of_stable_subgroup (hDataZ : ApproximationStatement) (L : Scheme2 Γ ι) (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) (hS : Stab L n H) :
-    ∃ L₁ : Scheme2 Γ ι, ∃ T ∈ Hom L₁ L ⊤, ∃ T' ∈ Hom L L₁ ⊤, T' * T = (n : ℕ) • 1 ∧ T * T' = (n : ℕ) • 1 ∧
+theorem exists_lattice_of_stable_subgroup (hDataZ : ProfiniteIntegerLaws) (L : LatticeRepresentationData Γ ι) (n : ℕ+) (H : AddSubgroup (ι → ZMod n)) (hS : Stab L n H) :
+    ∃ L₁ : LatticeRepresentationData Γ ι, ∃ T ∈ Hom L₁ L ⊤, ∃ T' ∈ Hom L L₁ ⊤, T' * T = (n : ℕ) • 1 ∧ T * T' = (n : ℕ) • 1 ∧
       ∀ m : ι → ℤ, (fun i => (m i : ZMod n)) ∈ H ↔ ∃ q, m = T *ᵥ q := by
   have : NeZero (n : ℕ) := ⟨n.ne_zero⟩
   let f : (ι → ℤ) →+ (ι → ZMod n) :=
@@ -117,7 +117,7 @@ theorem exists_lattice_of_stable_subgroup (hDataZ : ApproximationStatement) (L :
           show intMatrixCast4 ProfiniteIntegers T' * L.ρ s * intMatrixCast4 ProfiniteIntegers T * (intMatrixCast4 ProfiniteIntegers T' * L.ρ t * intMatrixCast4 ProfiniteIntegers T) =
             intMatrixCast4 ProfiniteIntegers T' * L.ρ s * (intMatrixCast4 ProfiniteIntegers T * intMatrixCast4 ProfiniteIntegers T') * L.ρ t * intMatrixCast4 ProfiniteIntegers T by simp only [Matrix.mul_assoc], hMulEqSmul]
         simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_assoc])) }
-  obtain ⟨L₁, hConjJ, hQ⟩ : ∃ L₁ : Scheme2 Γ ι, L₁.j = (1 / (n : ℝ)) • (intMatrixCast4 ℝ T' * L.j * intMatrixCast4 ℝ T) ∧
+  obtain ⟨L₁, hConjJ, hQ⟩ : ∃ L₁ : LatticeRepresentationData Γ ι, L₁.j = (1 / (n : ℝ)) • (intMatrixCast4 ℝ T' * L.j * intMatrixCast4 ℝ T) ∧
       ∀ s, (n : ℕ) • L₁.ρ s = intMatrixCast4 ProfiniteIntegers T' * L.ρ s * intMatrixCast4 ProfiniteIntegers T := ⟨⟨_, ρ₁⟩, rfl, hP⟩
   refine ⟨L₁, T, ⟨?_, fun s _ => ?_⟩, T', ⟨?_, fun s _ => ?_⟩, h2, h1, fun m => ?_⟩
   · rw [hConjJ, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hMatMulReal, Matrix.smul_mul, Matrix.smul_mul,
@@ -131,4 +131,4 @@ end
 
 end TorsionPoints2.P.StableLatticeFactorization
 
-theorem TorsionPoints2.P.shared_intermediate_of_base (hTorsion18 : TorsionPoints2.ApproximationStatement) : TorsionPoints2.StableSublatticeRealization := fun _ _ _ _ _ L n H hS => TorsionPoints2.P.StableLatticeFactorization.exists_lattice_of_stable_subgroup hTorsion18 L n H hS
+theorem TorsionPoints2.P.shared_intermediate_of_base (hProfinite : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.StableSublatticeRealization := fun _ _ _ _ _ L n H hS => TorsionPoints2.P.StableLatticeFactorization.exists_lattice_of_stable_subgroup hProfinite L n H hS

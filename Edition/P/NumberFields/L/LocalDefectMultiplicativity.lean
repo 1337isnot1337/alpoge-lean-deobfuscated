@@ -38,7 +38,7 @@ theorem local_defect_mul_of_lift (placeImage : frobeniusLiftCompat) : LocalDefec
     rw [ArithmeticModel2.localMapDefect, castMatrix_mul, ← SubmoduleModel.Sub.map_map2, ← SubmoduleModel.Sub.map_map2]
     exact (A.B.pl ℓ).T.rel_add (SubmoduleModel.Sub.map_mono2 s hXY) (placeImage A ℓ s (S.map (intMatrixCast A.F t))).2.2.2
   have h₂ := (A.B.pl ℓ).T.rel_eq_rel_map_add_rel_kernel s hXY
-  rw [← (A.B.pl ℓ).T.rel_refl (_ ⊓ _), hK] at h₂
+  rw [← (A.B.pl ℓ).T.rel_inf_right (_ ⊓ _), hK] at h₂
   have h₃ : A.B.localMapDefect ℓ t (S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F (s * t)) (⊥ : A.M.Sub μ)) =
       (A.B.pl ℓ).T.rel (A.B.placeImage ℓ (S.map (intMatrixCast A.F t)) ⊓ SubmoduleModel.Sub.comap2 s ⊥)
         ((A.B.placeImage ℓ S ⊓ SubmoduleModel.Sub.comap2 (s * t) ⊥).map t) := by

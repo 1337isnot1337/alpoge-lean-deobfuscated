@@ -40,7 +40,7 @@ theorem controlled_approx_of_eq {y y' : StructuralData w Γ} (h : ∀ X, Uniform
   fun X hX => by rw [h X hX, dist_self]
 
 theorem chain_controlled_zero {t t' : ℕ → StructuralData w Γ} (h : ∀ i, ControlledApprox (t i) (t' i) 0) (n : ℕ) :
-    ControlledApprox (chain_of_normal t n) (chain_of_normal t' n) 0 := by
+    ControlledApprox (chainPartialSum t n) (chainPartialSum t' n) 0 := by
   induction n with
   | zero => exact controlled_approx_of_eq fun _ _ => rfl
   | succ n ih =>
@@ -117,8 +117,8 @@ theorem shearPair_le_prefix_chain (v : IntegralProjectivePoint) (T : Γ → Φ �
     (h : ∀ i, (Φ × Fin (r + 1) → ℤ) → Θ i) (g : ∀ i, Θ i → Φ × {l : Fin (r + 1) // (l : ℕ) ≤ i} → ℤ)
     (hg : ∀ i x, prefixRows v i x = g i (h i x)) {τ H : ℝ} (hR : TransformedCarryBounds v T q q' τ H) :
     Le (shearPair v T)
-      (chain_of_normal (fun i => fibreReweight 1 fun p : (∀ α, ZMod (q' α)) × (∀ α, ZMod (q α)) => prefixRestrict i p.2) r)
-      (chain_of_normal (fun i => fibreReweight 1 fun γ => h i (T γ)) r : StructuralData w Γ) (r * (2 * hKBound6 τ H)) := by
+      (chainPartialSum (fun i => fibreReweight 1 fun p : (∀ α, ZMod (q' α)) × (∀ α, ZMod (q α)) => prefixRestrict i p.2) r)
+      (chainPartialSum (fun i => fibreReweight 1 fun γ => h i (T γ)) r : StructuralData w Γ) (r * (2 * hKBound6 τ H)) := by
   have := le_compose_of_mostly_eq (shearPair_bijective v T) r fun i _ =>
     shearPair_le_of_factor (w := w) v T (fun j : Φ × {l : Fin (r + 1) // (l : ℕ) ≤ i} => (j.1, j.2.1))
       (fun γ => h i (T γ)) (g i) (fun γ j => by rw [← hg]; rfl) hR.1 hR.2.1 hR.2.2
@@ -162,7 +162,7 @@ theorem shearPair_le_pairedFamily (v : IntegralProjectivePoint) (ρ₀ : ℝ≥0
     (g : ∀ i, Θ i → Φ × {l : Fin (r + 1) // (l : ℕ) ≤ i} → ℤ) (hg : ∀ i x, prefixRows v i x = g i (h i x))
     {τ H : ℝ} (hR : TransformedCarryBounds v T q q' τ H) :
     Le (shearPair v T) (pairedFamily (q' := q') v ρ₀ Y)
-      (add (chain_of_normal (fun i => fibreReweight 1 fun γ => h i (T γ)) r) (fibreReweight ρ₀ T) : StructuralData w Γ)
+      (add (chainPartialSum (fun i => fibreReweight 1 fun γ => h i (T γ)) r) (fibreReweight ρ₀ T) : StructuralData w Γ)
       ((r + ρ₀) * (2 * hKBound6 τ H)) := by
   have hApproxSnd : ∀ i, ControlledApprox (w := w)
       (fibreReweight 1 fun p : (∀ α, ZMod (q' α)) × (∀ α, ZMod (q α)) => prefixRestrict i p.2)
@@ -182,8 +182,8 @@ theorem shearPair_le_pairedFamily (v : IntegralProjectivePoint) (ρ₀ : ℝ≥0
     congr 2
     refine congrArg _ (funext fun i => ?_)
     exact partitionElement_eq_of_refines X _ _ fun a a' => (prefixRestrict_eq_iff_prefixRows i a.2 a'.2).symm
-  have hApproxTotal : ControlledApprox (add (topPath : StructuralData w Γ) (add (chain_of_normal (fun i => fibreReweight 1 fun γ => h i (T γ)) r) (fibreReweight ρ₀ T)))
-      (add (chain_of_normal (fun i => fibreReweight 1 fun γ => h i (T γ)) r) (fibreReweight ρ₀ T)) 0 :=
+  have hApproxTotal : ControlledApprox (add (topPath : StructuralData w Γ) (add (chainPartialSum (fun i => fibreReweight 1 fun γ => h i (T γ)) r) (fibreReweight ρ₀ T)))
+      (add (chainPartialSum (fun i => fibreReweight 1 fun γ => h i (T γ)) r) (fibreReweight ρ₀ T)) 0 :=
     controlled_approx_of_eq fun X _ => by simp [add, StructuralData.addFamily, topPath]
   have hle := add_le_two_pow (shearPair_le_basePullback v T Y) (add_le_two_pow (shearPair_le_prefix_chain v T h g hg hR) (shearPair_le_reweight v T ρ₀ hR))
   have := le_of_close_right (le_of_close_left hle (controlled_trans hApproxAdd hL2)) hApproxTotal

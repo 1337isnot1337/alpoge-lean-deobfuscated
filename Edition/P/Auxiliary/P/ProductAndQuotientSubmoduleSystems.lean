@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs product systems over an index family and subquotient systems between nested
-subobjects, establishing lattice embeddings preserving maps and comaps, and lifting
-homomorphisms and group actions to both constructions.
+Builds products and subquotients of SubmoduleModels. For B ≤ A, quotientEmbed
+identifies subobjects of A/B with the interval between the row products of B and
+A. Lifts homomorphisms and descends group actions fixing both endpoints.
 -/
 
 module
@@ -42,11 +42,11 @@ theorem isSubmoduleSystem_pi {I : Type} (M : I → SubmoduleModel.{u} R) : IsSub
     · choose y hy e using hx
       exact ⟨fun k i => y i k, (hS _).2 hy,
         funext fun k => funext fun i => congrFun ((SubmoduleGraphs.coordinate_action_eq_apply t (fun k i => y i k) i).trans (e i)) k⟩
-  closedUnderReindexing := by
+  comap_mem := by
     rintro ι κ _ _ t B ⟨S, hS⟩
     refine ⟨fun i => (S i).comap2 t, fun x => (hS _).trans (forall_congr' fun i => ?_)⟩
     rw [SubmoduleGraphs.coordinate_action_eq_apply, Sub.mem_comap2]
-def stack {I : Type} (M : I → SubmoduleModel.{u} R) : SubmoduleModel.{u} R := of_dist_le2 (∀ i, (M i).W)
+def stack {I : Type} (M : I → SubmoduleModel.{u} R) : SubmoduleModel.{u} R := ofAxioms (∀ i, (M i).W)
   (fun ι => {A | ∃ S : ∀ i, (M i).Sub ι, ∀ x, x ∈ A ↔ ∀ i, (fun k => x k i) ∈ (S i).1}) (isSubmoduleSystem_pi M)
 def quotientLiftSet (A B : M.Sub κ) {ι : Type} (S : Submodule R (ι → A.1 ⧸ B.1.comap A.1.subtype)) : Set (ι × κ → M.W) :=
   {x | ∃ h : ∀ i, (fun k => x (i, k)) ∈ A.1, (fun i => Submodule.Quotient.mk ⟨_, h i⟩) ∈ S}
@@ -74,7 +74,7 @@ section SubmoduleQuotients
 variable (A B : M.Sub κ) {ι ι' : Type}
 omit [Fintype κ] in
 private theorem quotientLift_eq_comap (S : Submodule R (ι → A.1 ⧸ B.1.comap A.1.subtype)) :
-    quotientLift A B S = SubmoduleGraphs.four_point_height_bound (SubmoduleGraphs.flattenSubmodule A.1 ι)
+    quotientLift A B S = SubmoduleGraphs.liftSubmodule (SubmoduleGraphs.flattenSubmodule A.1 ι)
         ((B.1.comap A.1.subtype).mkQ.compLeft ι) S :=
   Submodule.ext fun _ => ⟨fun ⟨h, hx⟩ => ⟨fun i => ⟨_, h i⟩, hx, rfl⟩, fun ⟨y, hy, e⟩ => e ▸ ⟨fun i => (y i).2, hy⟩⟩
 omit [Fintype κ] in
@@ -83,17 +83,17 @@ private theorem mkQ_compLeft_surjective (ι : Type) : Function.Surjective ((B.1.
 omit [Fintype κ] in
 private theorem quotientLift_le_iff {S T : Submodule R (ι → A.1 ⧸ B.1.comap A.1.subtype)} :
     quotientLift A B S ≤ quotientLift A B T ↔ S ≤ T := by
-  rw [quotientLift_eq_comap, quotientLift_eq_comap, SubmoduleGraphs.graded_lift_le_iff
+  rw [quotientLift_eq_comap, quotientLift_eq_comap, SubmoduleGraphs.liftSubmodule_le_iff
       (SubmoduleGraphs.flatten_submodule_injective _) (mkQ_compLeft_surjective A B ι)]
 omit [Fintype κ] in
 private theorem quotientLift_inf (S T : Submodule R (ι → A.1 ⧸ B.1.comap A.1.subtype)) :
     quotientLift A B (S ⊓ T) = quotientLift A B S ⊓ quotientLift A B T := by
-  rw [quotientLift_eq_comap, quotientLift_eq_comap, quotientLift_eq_comap, SubmoduleGraphs.above_inf
+  rw [quotientLift_eq_comap, quotientLift_eq_comap, quotientLift_eq_comap, SubmoduleGraphs.liftSubmodule_inf
       (SubmoduleGraphs.flatten_submodule_injective _)]
 omit [Fintype κ] in
 private theorem quotientLift_sup (S T : Submodule R (ι → A.1 ⧸ B.1.comap A.1.subtype)) :
     quotientLift A B (S ⊔ T) = quotientLift A B S ⊔ quotientLift A B T := by
-  simp only [quotientLift_eq_comap, SubmoduleGraphs.above_sup (mkQ_compLeft_surjective A B ι)]
+  simp only [quotientLift_eq_comap, SubmoduleGraphs.liftSubmodule_sup (mkQ_compLeft_surjective A B ι)]
 omit [Fintype κ] in
 private theorem mem_quotientLift_top {x : ι × κ → M.W} : x ∈ quotientLift A B ⊤ ↔ ∀ i, (fun k => x (i, k)) ∈ A.1 :=
   ⟨fun h => h.1, fun h => ⟨h, trivial⟩⟩
@@ -113,23 +113,23 @@ private theorem quotientLift_bot [Fintype ι] (hBA : B ≤ A) :
   Submodule.ext fun _ => (mem_quotientLift_bot A B hBA).trans (mem_swapped_stack_iff B).symm
 open Classical in
 private theorem quotientLift_map [Fintype ι] (t : Matrix ι' ι R) (S : Submodule R (ι → A.1 ⧸ B.1.comap A.1.subtype)) :
-    quotientLift A B (S.map (act2 _ t)) =
-      (quotientLift A B S).map (act2 M.W (Matrix.kroneckerMap (· * ·) t (1 : Matrix κ κ R))) ⊔ quotientLift A B ⊥ := by
+    quotientLift A B (S.map (matrixAction _ t)) =
+      (quotientLift A B S).map (matrixAction M.W (Matrix.kroneckerMap (· * ·) t (1 : Matrix κ κ R))) ⊔ quotientLift A B ⊥ := by
   simp only [quotientLift_eq_comap]
-  exact SubmoduleGraphs.interval_lift_map (mkQ_compLeft_surjective A B ι) (SubmoduleGraphs.arithmetic_action_comp_left _ t)
+  exact SubmoduleGraphs.liftSubmodule_map (mkQ_compLeft_surjective A B ι) (SubmoduleGraphs.matrix_action_comp_left _ t)
       (SubmoduleGraphs.kronecker_action_flatten _ t) S
 open Classical in
 private theorem quotientLift_comap [Fintype ι] (t : Matrix ι' ι R) (S : Submodule R (ι' → A.1 ⧸ B.1.comap A.1.subtype)) :
-    quotientLift A B (S.comap (act2 _ t)) =
-      (quotientLift A B S).comap (act2 M.W (Matrix.kroneckerMap (· * ·) t (1 : Matrix κ κ R))) ⊓ quotientLift A B ⊤ := by
+    quotientLift A B (S.comap (matrixAction _ t)) =
+      (quotientLift A B S).comap (matrixAction M.W (Matrix.kroneckerMap (· * ·) t (1 : Matrix κ κ R))) ⊓ quotientLift A B ⊤ := by
   simp only [quotientLift_eq_comap]
-  exact SubmoduleGraphs.interval_lift_comap (SubmoduleGraphs.flatten_submodule_injective _)
-      (SubmoduleGraphs.arithmetic_action_comp_left _ t) (SubmoduleGraphs.kronecker_action_flatten _ t) S
+  exact SubmoduleGraphs.liftSubmodule_comap (SubmoduleGraphs.flatten_submodule_injective _)
+      (SubmoduleGraphs.matrix_action_comp_left _ t) (SubmoduleGraphs.kronecker_action_flatten _ t) S
 omit [Fintype κ] in
 private theorem exists_quotientLift_eq (X : Submodule R (ι × κ → M.W)) :
     ∃ S, quotientLift A B S = X ⊓ quotientLift A B ⊤ ⊔ quotientLift A B ⊥ := by
   simp only [quotientLift_eq_comap]
-  exact ⟨_, SubmoduleGraphs.above_map_comap_eq_inf_sup X⟩
+  exact ⟨_, SubmoduleGraphs.liftSubmodule_map_comap_eq_inf_sup X⟩
 end SubmoduleQuotients
 theorem isSubmoduleSystem_quotient (A B : M.Sub κ) (hBA : B ≤ A) : IsSubmoduleSystem R (A.1 ⧸ B.1.comap A.1.subtype)
     fun ι => {S | quotientLift A B S ∈ M.D (ι × κ)} := by
@@ -143,9 +143,9 @@ theorem isSubmoduleSystem_quotient (A B : M.Sub κ) (hBA : B ≤ A) : IsSubmodul
   · exact quotientLift_inf A B _ _ ▸ M.inf_mem hS hT
   · exact quotientLift_sup A B _ _ ▸ M.sup_mem hS hT
   · exact quotientLift_map A B t _ ▸ M.sup_mem (M.map_mem _ hS) (bot _)
-  · exact quotientLift_comap A B t _ ▸ M.inf_mem (M.closedUnderReindexing _ hS) (top _)
-def exists_lattice_matrix_factorization (A B : M.Sub κ) (hBA : B ≤ A) : SubmoduleModel.{u} R :=
-  of_dist_le2 (A.1 ⧸ B.1.comap A.1.subtype) (fun ι => {S | quotientLift A B S ∈ M.D (ι × κ)}) (isSubmoduleSystem_quotient A B hBA)
+  · exact quotientLift_comap A B t _ ▸ M.inf_mem (M.comap_mem _ hS) (top _)
+def subquotientModel (A B : M.Sub κ) (hBA : B ≤ A) : SubmoduleModel.{u} R :=
+  ofAxioms (A.1 ⧸ B.1.comap A.1.subtype) (fun ι => {S | quotientLift A B S ∈ M.D (ι × κ)}) (isSubmoduleSystem_quotient A B hBA)
 def piSub {I : Type} {M : I → SubmoduleModel.{u} R} {ι : Type} (S : ∀ i, (M i).Sub ι) : (stack M).Sub ι :=
   ⟨(⨅ i, (S i).1.comap ((LinearMap.proj i : (∀ i, (M i).W) →ₗ[R] (M i).W).compLeft ι) :
     Submodule R (ι → ∀ i, (M i).W)), S, fun _ => Submodule.mem_iInf _⟩
@@ -224,52 +224,52 @@ theorem exists_projection_hom (i : I) : ∃ φ : (stack N).Hom (N i), ∀ ι [Fi
 end SubmoduleFamilies
 section SubmoduleSequence
 variable {A B : M.Sub κ} {hBA : B ≤ A}
-def quotientEmbed (S : (exists_lattice_matrix_factorization A B hBA).Sub ι) : M.Sub (ι × κ) := ⟨quotientLift A B S.1, S.2⟩
+def quotientEmbed (S : (subquotientModel A B hBA).Sub ι) : M.Sub (ι × κ) := ⟨quotientLift A B S.1, S.2⟩
 def Sub.rowProductSubmodule (ι : Type) [Fintype ι] (A : M.Sub κ) : M.Sub (ι × κ) := (Sub.stack fun _ : ι =>
     A).comap2 (selectionMatrix R Prod.swap)
 theorem Sub.mem_product_iff {A : M.Sub κ} {x} : x ∈ (A.rowProductSubmodule ι).1 ↔ ∀ i, (fun k => x (i, k)) ∈ A.1 :=
   Sub.mem_comap_reindex.trans Sub.mem_pi2
-theorem quotientEmbed_le_iff {S T : (exists_lattice_matrix_factorization A B hBA).Sub ι} : quotientEmbed S ≤
+theorem quotientEmbed_le_iff {S T : (subquotientModel A B hBA).Sub ι} : quotientEmbed S ≤
     quotientEmbed T ↔ S ≤ T := quotientLift_le_iff A B
-theorem quotientEmbed_inf (S T : (exists_lattice_matrix_factorization A B hBA).Sub ι) : quotientEmbed (S ⊓ T) =
+theorem quotientEmbed_inf (S T : (subquotientModel A B hBA).Sub ι) : quotientEmbed (S ⊓ T) =
     quotientEmbed S ⊓ quotientEmbed T :=
   Subtype.ext (quotientLift_inf A B S.1 T.1)
-theorem quotientEmbed_sup (S T : (exists_lattice_matrix_factorization A B hBA).Sub ι) : quotientEmbed (S ⊔ T) =
+theorem quotientEmbed_sup (S T : (subquotientModel A B hBA).Sub ι) : quotientEmbed (S ⊔ T) =
     quotientEmbed S ⊔ quotientEmbed T :=
   Subtype.ext (quotientLift_sup A B S.1 T.1)
-theorem quotientEmbed_top : quotientEmbed (⊤ : (exists_lattice_matrix_factorization A B hBA).Sub ι) =
+theorem quotientEmbed_top : quotientEmbed (⊤ : (subquotientModel A B hBA).Sub ι) =
     A.rowProductSubmodule ι := Subtype.ext (quotientLift_top A B)
-theorem quotientEmbed_bot : quotientEmbed (⊥ : (exists_lattice_matrix_factorization A B hBA).Sub ι) =
+theorem quotientEmbed_bot : quotientEmbed (⊥ : (subquotientModel A B hBA).Sub ι) =
     B.rowProductSubmodule ι := Subtype.ext (quotientLift_bot A B hBA)
 open Classical in
-theorem quotientEmbed_map {ι' : Type} [Fintype ι'] (t : Matrix ι' ι R) (S : (exists_lattice_matrix_factorization A B hBA).Sub ι) :
+theorem quotientEmbed_map {ι' : Type} [Fintype ι'] (t : Matrix ι' ι R) (S : (subquotientModel A B hBA).Sub ι) :
     quotientEmbed (S.map t) = (quotientEmbed S).map (Matrix.kroneckerMap (· * ·) t (1 : Matrix κ κ R)) ⊔ B.rowProductSubmodule ι' :=
   Subtype.ext ((quotientLift_map A B t S.1).trans (congrArg _ (quotientLift_bot A B hBA)))
 open Classical in
-theorem quotientEmbed_comap {ι' : Type} [Fintype ι'] (t : Matrix ι' ι R) (S : (exists_lattice_matrix_factorization A B hBA).Sub ι') :
+theorem quotientEmbed_comap {ι' : Type} [Fintype ι'] (t : Matrix ι' ι R) (S : (subquotientModel A B hBA).Sub ι') :
     quotientEmbed (S.comap2 t) = (quotientEmbed S).comap2 (Matrix.kroneckerMap (· * ·) t (1 : Matrix κ κ R)) ⊓ A.rowProductSubmodule ι :=
   Subtype.ext ((quotientLift_comap A B t S.1).trans (congrArg _ (quotientLift_top A B)))
 theorem exists_quotientEmbed_eq (hBA : B ≤ A) (X : M.Sub (ι × κ)) :
-    ∃ S : (exists_lattice_matrix_factorization A B hBA).Sub ι, quotientEmbed S = X ⊓ A.rowProductSubmodule ι ⊔
+    ∃ S : (subquotientModel A B hBA).Sub ι, quotientEmbed S = X ⊓ A.rowProductSubmodule ι ⊔
         B.rowProductSubmodule ι := by
   obtain ⟨S, hS⟩ := exists_quotientLift_eq A B X.1
   rw [quotientLift_top, quotientLift_bot A B hBA] at hS
   have mem : quotientLift A B S ∈ M.D (ι × κ) := Set.mem_of_eq_of_mem hS (X ⊓ A.rowProductSubmodule ι ⊔ B.rowProductSubmodule ι).2
   exact ⟨⟨S, mem⟩, Subtype.ext hS⟩
-def quotientOf (hBA : B ≤ A) (X : M.Sub (ι × κ)) : (exists_lattice_matrix_factorization A B hBA).Sub ι :=
+def quotientOf (hBA : B ≤ A) (X : M.Sub (ι × κ)) : (subquotientModel A B hBA).Sub ι :=
     (exists_quotientEmbed_eq hBA X).choose
 theorem quotientEmbed_quotientOf (X : M.Sub (ι × κ)) : quotientEmbed (quotientOf hBA X) =
     X ⊓ A.rowProductSubmodule ι ⊔ B.rowProductSubmodule ι :=
   (exists_quotientEmbed_eq hBA X).choose_spec
-private theorem quotientEmbed_injective : Function.Injective (quotientEmbed : (exists_lattice_matrix_factorization A B hBA).Sub ι → _) :=
+private theorem quotientEmbed_injective : Function.Injective (quotientEmbed : (subquotientModel A B hBA).Sub ι → _) :=
   fun _ _ e => le_antisymm (quotientEmbed_le_iff.1 e.le) (quotientEmbed_le_iff.1 e.ge)
 private theorem quotientEmbed_quotientOf_of_between {X : M.Sub (ι × κ)} (hB : B.rowProductSubmodule ι ≤ X) (hA :
     X ≤ A.rowProductSubmodule ι) :
     quotientEmbed (quotientOf hBA X) = X := by rw [quotientEmbed_quotientOf, inf_eq_left.2 hA, sup_eq_left.2 hB]
-private theorem replicate_le_quotientEmbed (S : (exists_lattice_matrix_factorization A B hBA).Sub ι) :
+private theorem replicate_le_quotientEmbed (S : (subquotientModel A B hBA).Sub ι) :
     B.rowProductSubmodule ι ≤ quotientEmbed S :=
   quotientEmbed_bot.ge.trans (quotientEmbed_le_iff.2 bot_le)
-private theorem quotientEmbed_le_replicate (S : (exists_lattice_matrix_factorization A B hBA).Sub ι) :
+private theorem quotientEmbed_le_replicate (S : (subquotientModel A B hBA).Sub ι) :
     quotientEmbed S ≤ A.rowProductSubmodule ι :=
   (quotientEmbed_le_iff.2 le_top).trans quotientEmbed_top.le
 theorem quotientOf_mono {X Y : M.Sub (ι × κ)} (h : X ≤ Y) : quotientOf hBA X ≤ quotientOf hBA Y :=
@@ -278,12 +278,12 @@ private theorem Hom.app_replicate {N : SubmoduleModel.{u} R} (φ : M.Hom N) (A :
     φ.app _ (A.rowProductSubmodule ι) = (φ.app κ A).rowProductSubmodule ι := by rw [Sub.rowProductSubmodule,
         φ.comapComm, φ.app_pi, Sub.rowProductSubmodule]
 theorem Hom.exists_quotient_lift {N : SubmoduleModel.{u} R} (φ : M.Hom N) (hBA : B ≤ A) {A' B' : N.Sub κ} (hA : φ.app κ A = A')
-    (hB : φ.app κ B = B') (h' : B' ≤ A') : ∃ ψ : (exists_lattice_matrix_factorization A B hBA).Hom
-        (exists_lattice_matrix_factorization A' B' h'),
+    (hB : φ.app κ B = B') (h' : B' ≤ A') : ∃ ψ : (subquotientModel A B hBA).Hom
+        (subquotientModel A' B' h'),
       ∀ ι [Fintype ι] S, quotientEmbed (ψ.app ι S) = φ.app _ (quotientEmbed S) := by
   subst hA hB
-  have trace : ∀ ι [Fintype ι] (S : (exists_lattice_matrix_factorization A B hBA).Sub ι),
-      ∃ T : (exists_lattice_matrix_factorization _ _ h').Sub ι, quotientEmbed T = φ.app _ (quotientEmbed S) :=
+  have trace : ∀ ι [Fintype ι] (S : (subquotientModel A B hBA).Sub ι),
+      ∃ T : (subquotientModel _ _ h').Sub ι, quotientEmbed T = φ.app _ (quotientEmbed S) :=
     fun ι _ S => ⟨_, quotientEmbed_quotientOf_of_between ((φ.app_replicate B).ge.trans (φ.mono (replicate_le_quotientEmbed S)))
       ((φ.mono (quotientEmbed_le_replicate S)).trans (φ.app_replicate A).le)⟩
   choose ψ lift using trace
@@ -301,7 +301,7 @@ theorem Hom.exists_quotient_lift {N : SubmoduleModel.{u} R} (φ : M.Hom N) (hBA 
     rw [quotientEmbed_comap, quotientEmbed_comap, app_inf, φ.comapComm, app_replicate]
     exact congrArg (fun X => Sub.comap2 _ X ⊓ _) (lift _ S).symm
 theorem GroupAction2.exists_quotient_lift {G : Type} [Group G] (a : GroupAction2 G M) (hBA : B ≤ A) (hA : ∀ g, (a.hom g).app κ A = A)
-    (hB : ∀ g, (a.hom g).app κ B = B) : ∃ b : GroupAction2 G (exists_lattice_matrix_factorization A B hBA),
+    (hB : ∀ g, (a.hom g).app κ B = B) : ∃ b : GroupAction2 G (subquotientModel A B hBA),
       ∀ g ι [Fintype ι] S, quotientEmbed ((b.hom g).app ι S) = (a.hom g).app _ (quotientEmbed S) := by
   choose ψ hψ using fun g => (a.hom g).exists_quotient_lift hBA (hA g) (hB g) hBA
   refine ⟨⟨ψ, fun ι _ S => quotientEmbed_injective ?_, fun g h ι _ S => quotientEmbed_injective ?_⟩, hψ⟩

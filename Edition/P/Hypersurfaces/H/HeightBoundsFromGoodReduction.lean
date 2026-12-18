@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace SmoothHypersurfaces2.Vojta
 open MvPolynomial NumberField IsDedekindDomain
 
-theorem hUPowFifteen.discriminant_estimates_le_bound (hHeightScale3 : HeightScaleEstimates) (c : ℕ) {c₁ r b b' P : ℕ} {D : ℝ} (r1 : 1 ≤ r) (D1 : 1 ≤ D) (hbPos7 : 0 < b) (hbPrimePos : 0 < b') (P0 : 0 < P)
+theorem hUPowFifteen.exists_rowSchedule_mul_log_bound (hHeightScale3 : HeightScaleEstimates) (c : ℕ) {c₁ r b b' P : ℕ} {D : ℝ} (r1 : 1 ≤ r) (D1 : 1 ≤ D) (hbPos7 : 0 < b) (hbPrimePos : 0 < b') (P0 : 0 < P)
     (h : (b : ℝ) ≤ rowSchedule c₁ r D) (h' : (b' : ℝ) ≤ rowSchedule c₁ r D) : ∃ H : ℝ, 1 ≤ H ∧ rowSchedule c r ((b * b' * P : ℕ) * D) ≤ H ∧
       r * Real.log H ≤ (2 * r) ^ (c + c + (c₁ + c₁) + 4) * (1 + Real.log P + Real.log D) := by
   have hOneLeP : (1 : ℝ) ≤ P := Nat.one_le_cast.2 P0
@@ -31,19 +31,19 @@ theorem hUPowFifteen.discriminant_estimates_le_bound (hHeightScale3 : HeightScal
 
 theorem szpiro_of_form_size_bound : ArithmeticComputability2 → HeightScaleEstimates → EliminationExists → SubstitutionLaws → GoodReductionCriterion → ValuationIntegralityCriteria → SizeHeightComparison → LocalMatrixApproximationBound → FormSizeBoundOverBase → Szpiro2 := by
   classical
-  intro replaceActivityBit hDegreeInput3 el sixteenSymplecticForm gi interleave sh ⟨cg, hGenericFilter, hGlConj⟩ ⟨cm, km, hDomainMul⟩
+  intro replaceActivityBit hHeightScale el sixteenSymplecticForm gi interleave sh ⟨cg, hCgComp, hLocalApprox⟩ ⟨cm, km, hFormSizeBound⟩
   have ad := fun {f g : ℕ → ℕ} (h : Computable f) (h' : Computable g) => ((replaceActivityBit f g).2 h h').1
-  refine ⟨fun σ => cm σ + cm σ + (cg σ + cg σ) + 4, ad (ad (ad km km) (ad hGenericFilter hGenericFilter)) (.const 4), fun n d d3 K _ _ S F hF hFSpec => ?_⟩
+  refine ⟨fun σ => cm σ + cm σ + (cg σ + cg σ) + 4, ad (ad (ad km km) (ad hCgComp hCgComp)) (.const 4), fun n d d3 K _ _ S F hF hFSpec => ?_⟩
   obtain ⟨e⟩ := el n d
-  have g1 := hGlConj (n + d) n (Nat.le_add_right n d)
-  have g2 := hGlConj (n + d) 1 (by omega)
-  have hc := hDomainMul (n + d) n (Nat.le_add_right n d) d (Nat.le_add_left d n) d3
+  have g1 := hLocalApprox (n + d) n (Nat.le_add_right n d)
+  have g2 := hLocalApprox (n + d) 1 (by omega)
+  have hc := hFormSizeBound (n + d) n (Nat.le_add_right n d) d (Nat.le_add_left d n) d3
   obtain ⟨P0, D1, hD1⟩ := LocalEquivalenceHeightBounds.norm2 S
-  obtain ⟨hInterleaveLeft, hInterleaveRight⟩ := interleave.2 K
+  obtain ⟨hValSubringCases, hInterleaveRight⟩ := interleave.2 K
   have d0 : (d : K) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
   obtain ⟨v₀, n0⟩ : ∃ v, v ∉ S := by_contra fun h => by
     obtain ⟨k, q⟩ := (interleave.1 K _ ((∏ w ∈ S, Ideal.absNorm w.asIdeal + 1 : ℕ) : K)⁻¹ P0).1 fun O o => by
-      obtain rfl | ⟨v, rfl⟩ := hInterleaveLeft O
+      obtain rfl | ⟨v, rfl⟩ := hValSubringCases O
       · exact ValuationSubring.mem_top _
       · exact (hInterleaveRight S v (not_not.1 (not_exists.1 h v)) o).elim
     exact P0.ne' (LocalEquivalenceHeightBounds.eq_zero_of_integral_pow_div_succ q)
@@ -74,7 +74,7 @@ theorem szpiro_of_form_size_bound : ArithmeticComputability2 → HeightScaleEsti
   obtain ⟨α, hα⟩ := hs γ'
   have hG : (C (α : K) * subst γ.val F).IsHomogeneous d := ((sixteenSymplecticForm n K F).2.2.1 _ d hF).C_mul _
   obtain ⟨h, hh⟩ := hc K (b * b' * ∏ w ∈ S, Ideal.absNorm w.asIdeal) _ (Nat.mul_pos (Nat.mul_pos hbPos7 hbPrimePos) P0) hG fun O o => by
-    obtain rfl | ⟨v, rfl⟩ := hInterleaveLeft O
+    obtain rfl | ⟨v, rfl⟩ := hValSubringCases O
     · have t : ∀ x : K, x ≠ 0 → (⊤ : ValuationSubring K).valuation x = 1 := fun x z =>
         LocalEquivalenceHeightBounds.valuation_eq_one_of_mem_of_inv_mem _ z (ValuationSubring.mem_top _) (ValuationSubring.mem_top _)
       exact (gi n d e K _ _ hG (t _ d0)).2 ⟨fun _ => ValuationSubring.mem_top _, (e.ne K _ d0 hG (hScaledSubst α γ)).imp fun _ => t _⟩
@@ -87,11 +87,11 @@ theorem szpiro_of_form_size_bound : ArithmeticComputability2 → HeightScaleEsti
     refine LocalEquivalenceHeightBounds.move sixteenSymplecticForm _ (LocalEquivalenceHeightBounds.valuation_eq_one_of_mem_of_inv_mem _ (Units.ne_zero _) (mm _ w.1) (LocalEquivalenceHeightBounds.mem_of_unit_valuation_mul_mem _ hBranchU1 (mm _ w.2))) (fun i j => ⟨mm _ (hb v i j).1, ?_⟩) (hGSpec24 v fun m => hInterleaveRight S v m hBranchU)
     rw [mul_inv_rev, inv_inv]
     exact LocalEquivalenceHeightBounds.mem_of_unit_valuation_mul_mem _ u1 (mm _ (hb v i j).2)
-  obtain ⟨H, H1, H2, hHSpec⟩ := hUPowFifteen.discriminant_estimates_le_bound hDegreeInput3 (cm (n + d)) Module.finrank_pos D1 hbPos7 hbPrimePos P0 hHeightScale3 bl'
+  obtain ⟨H, H1, H2, hHSpec⟩ := hUPowFifteen.exists_rowSchedule_mul_log_bound hHeightScale (cm (n + d)) Module.finrank_pos D1 hbPos7 hbPrimePos P0 hHeightScale3 bl'
   refine ⟨α, γ * h, fun β => ?_⟩
   have y := (sh K _).2.1 H H1 ⟨(hh β).1, fun ι => ((hh β).2 ι).trans H2⟩
   rw [LocalEquivalenceHeightBounds.subst_const_mul, (sixteenSymplecticForm n K F).2.1] at y
-  rw [discriminantBound5, ← hD1]
+  rw [logConductorSize, ← hD1]
   exact y.trans hHSpec
 
 end SmoothHypersurfaces2.Vojta

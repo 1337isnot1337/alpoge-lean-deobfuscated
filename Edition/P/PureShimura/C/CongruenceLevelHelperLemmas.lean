@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.Lattice3
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius
-open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion ContainsSpecialLinear2 queryKey translateWitt inSomeLocalChart)
+open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion IsAdaptedSelfCentralizingSubspace queryKey translateWitt inSomeLocalChart)
 
 theorem almostAllPrimes_and2 {P Q : ℕ → ValuationSubring ℂ → Prop} (hP : ForAlmostAllPrimes P) (hQ : ForAlmostAllPrimes Q) :
     ForAlmostAllPrimes fun p V => P p V ∧ Q p V := by
@@ -50,7 +50,7 @@ theorem projHeight_mul_degree {D : Datum2} {d e : ℕ} {α : SquareMatrix D.n �
     rw [show ((d * e : ℕ) : ℚ) * β j i = ((e * ((d : ℚ) * β j i).num : ℤ) : ℚ) by push_cast; rw [hq]; ring]
     exact Rat.den_intCast _
 
-theorem diagonalTorsion_three_of_mul {p : ℕ} {v : Place2 p} {D : Datum2} {𝔱 : ShiftedBaseIndex D.n} {h : Vec2 D.n ℂ} {δ : SquareMatrix D.n ℚ} {m₀ : ℕ}
+theorem diagonalTorsion_three_of_mul {p : ℕ} {v : Place2 p} {D : Datum2} {𝔱 : RationalSubspace D.n} {h : Vec2 D.n ℂ} {δ : SquareMatrix D.n ℚ} {m₀ : ℕ}
     (ht : DiagonalTorsion v 𝔱 (3 * m₀) h δ) : DiagonalTorsion v 𝔱 3 h δ := by
   obtain ⟨h1, h2, ⟨k, A, hA⟩, h4⟩ := ht
   refine ⟨h1, h2, ⟨k, (m₀ : ℤ) • A, ?_⟩, h4⟩

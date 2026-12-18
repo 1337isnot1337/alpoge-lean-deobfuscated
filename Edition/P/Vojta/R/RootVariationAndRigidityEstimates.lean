@@ -1,7 +1,11 @@
 /- Reading edition
-Defines coefficient variations induced by moving roots and organizes elimination,
-interpolation, derivative bounds and integrality estimates used to establish minimal
-polynomial rigidity.
+Defines `constraintCoeffs` and `coefficientVariation` for a root tuple, `dualValuation`, and
+`ShiftChainCondition`. It states, as proposition valued definitions, the elimination, dual number,
+separation, interpolation, derivative bound and integrality facts the rigidity argument needs, plus
+implication propositions from `genericRootBound` to `MinimalPolynomialGrowthRigidity` chaining them.
+These statements are bundled as fields of `AuxiliaryEstimates3`. Nothing is proved here. Warning:
+the field `growth3` states a linear form bound implication, not growth, and the field `rootData2`
+states an implication, not data.
 -/
 
 import P.Vojta.M.MinimalPolynomialCoefficientRigidity

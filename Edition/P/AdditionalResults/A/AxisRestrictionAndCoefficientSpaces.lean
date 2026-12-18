@@ -104,7 +104,7 @@ theorem pow_le_span_pow_restrictScalars [IsScalarTower k F K] (j : ℕ) : U ^ j 
     rw [restrictScalars_mem] at this ⊢
     exact mul_mem_mul this (subset_span q)
 end
-theorem ord2 (binomialMatrix : UniformBounds2.TaylorExpansionProperties) (transfer_coefficient_sum_vanishing : UniformBounds2.TaylorVanishingSymmetry) (zeta_zeros_proof : UniformBounds2.ZetaTheory) (polynomialGrowth_proof : UniformBounds2.PowerDimensionGrowth) : UniformBounds2.VanishingOrderBounds := by
+theorem ord2 (binomialMatrix : UniformBounds2.TaylorExpansionProperties) (taylorVanishing : UniformBounds2.TaylorVanishingSymmetry) (zeta_zeros_proof : UniformBounds2.ZetaTheory) (polynomialGrowth_proof : UniformBounds2.PowerDimensionGrowth) : UniformBounds2.VanishingOrderBounds := by
   intro k K _ _ _ _ instField n t D τ U T fU
   have := charZero_of_algebra k K
   have hWindowEq : ∀ {m : ℕ} (u c : Fin m → K), filteredWindow τ u c = ∑ i, C (u i) * τ (c i) := fun u c => by simp [filteredWindow]
@@ -164,7 +164,7 @@ theorem ord2 (binomialMatrix : UniformBounds2.TaylorExpansionProperties) (transf
     · have := congrArg (TensorProduct.comm k K K) ((binomialMatrix.2 k K K T.fg instField n t D τ U T fU _ u c).1 z)
       refine funext (Fintype.linearIndependent_iff.1 (Module.Flat.linearIndependent_one_tmul (S := K) li) c ?_)
       simpa [map_sum, TensorProduct.smul_tmul'] using this
-    · have := transfer_coefficient_sum_vanishing k K K K (Fin n) (Fin n) _ t D τ t D τ (.id k K) (.id k K) c u b T T (fun α lt => ?_) α lt
+    · have := taylorVanishing k K K K (Fin n) (Fin n) _ t D τ t D τ (.id k K) (.id k K) c u b T T (fun α lt => ?_) α lt
       · rw [hWindowEq, map_sum]
         exact (Finset.sum_congr rfl fun i _ => (coeff_C_mul _ _ _).trans (mul_comm _ _)).trans this
       · have := congrFun (LinearMap.mem_ker.1 p) fun y => ⟨α y, (Finsupp.le_degree y α).trans_lt lt⟩

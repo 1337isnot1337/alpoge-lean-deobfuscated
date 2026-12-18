@@ -9,7 +9,7 @@ import P.UniformPoints.P.PlacesResiduesAndInterpolation
 set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.FunctionFieldPlaces
-open MvPolynomial E291425
+open MvPolynomial ArithmeticBackground
 open Filter hiding map
 section
 variable {k K ι τ τ' τ'' : Type} [Field k] [Field K] [Algebra k K] [Fintype ι] {y : ι → K}

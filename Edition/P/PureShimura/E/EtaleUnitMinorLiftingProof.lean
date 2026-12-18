@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hasTranslationInvariantSize
 open Matrix Finset Datum2 PureShimura2.L Complex
-open normProduct (Frame GaussianRayAgreement Over IsBoundedIsogeny translateWitt criterion_of_coordinate_denominators)
+open normProduct (Frame GaussianRayAgreement Over IsBoundedIsogeny translateWitt ratMatrixToComplex)
 open LatticeModel (Environment IsLiftedFrobeniusMatrix IsPrimrecBoundedIndex IsLiftCompatible HasIndexFactorization AsympMonotone isWeightTriangular isLatticeAutomorphism isGaugeCompatible)
 variable {D : Datum2} {y : Vec2 D.n ℝ}
 section

@@ -17,8 +17,8 @@ open PureShimura2 PureShimura2.Z PureShimura2.Z.logT PureShimura2.H PureShimura2
 attribute [local irreducible] scale2
 variable {n k l R X a b q d : ℕ} {F : ℕ → ℕ} {D : Datum2} {L : LieLattice2 n} {M N g g' : SquareMatrix n ℝ} {y : Vec2 n ℝ}
 theorem ack_iterate_mono_index3 (h : k ≤ l) : A k R ≤ A l R := Function.monotone_iterate_of_id_le (f := ack 6) (fun x => (lt_ack_right 6 x).le) h R
-theorem hIndicatorF (g : GroundRelation F) (b : ContainsSpecialLinear2 R) (k : ℕ) (h : k ≤ 99 := by omega) : scale2^[k] R ≤ F R := (iterate_le_A_one_of_large b).trans ((ack_iterate_mono_index3 (by omega)).trans (g.le R))
-theorem growth_iterate_le_enlargement (g : GroundRelation F) (h : k ≤ 99) : F^[k] R ≤ hxPolar F R :=
+theorem hIndicatorF (g : MonotoneWithAckermannLowerBound F) (b : ScaleAtLeast65536 R) (k : ℕ) (h : k ≤ 99 := by omega) : scale2^[k] R ≤ F R := (iterate_le_A_one_of_large b).trans ((ack_iterate_mono_index3 (by omega)).trans (g.le R))
+theorem growth_iterate_le_enlargement (g : MonotoneWithAckermannLowerBound F) (h : k ≤ 99) : F^[k] R ≤ hxPolar F R :=
   Function.monotone_iterate_of_id_le (f := F) (fun x => (ack_iterate_mono_index3 (Nat.zero_le 9)).trans (g.le x)) h R
 theorem bounded_root_of_linear_relation {K : Type} [CommRing K] {z : K} {u v : ℤ} (p : 0 < u) (h : u ≤ b) (h' : |v| ≤ b) (e : u * z = v) : flagWeightsSatisfy b z := by
   have c : ∀ i, (Polynomial.C u * .X + .C (-v)).coeff i = (if i = 1 then u else 0) + if i = 0 then -v else 0 :=

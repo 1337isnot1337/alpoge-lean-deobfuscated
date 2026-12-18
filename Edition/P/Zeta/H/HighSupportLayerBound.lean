@@ -1,6 +1,9 @@
 /- Reading edition
-Rewrites the scaled linear table componentwise and bounds the squared distance between the
-interpolated layer and its high-weight part when weights vanish outside the high range.
+Rewrites the scaled linear table componentwise. Under `1 ≤ n`, `7 ≤ p`, `r < p`, a
+three-point set `N`, uniformity of `Z`, and independence of `Z` and `Z'`, it bounds the
+squared distance between the interpolated layer and the box sum of the high-weight table
+point and the fibre interpolation by `logPrimeErrorBound p r n`, when both tables vanish
+outside the high range. Warning: `hDataZ` states `Uniform2 Z`.
 -/
 
 module

@@ -1,6 +1,11 @@
 /- Reading edition
 Uses polynomial root bounds and analytic density to study vanishing on scaled analytic
 images and obtain differentiable quotients under a division hypothesis.
+Names to read with care: `hom` is homogeneous scaling, not a homomorphism. `all` extends
+vanishing from scaled rational points to scaled complex points. `den` is density of the
+nonvanishing set of a nonzero analytic function. `forall_eval2_smul_eq_zero_or_of_mul_eq_zero` and the
+`exists_torsion_shift_prod_norm_le` hypothesis involve no torsion. The first splits a vanishing
+product of evaluations. The second is the division hypothesis.
 -/
 
 import Mathlib
@@ -85,7 +90,7 @@ theorem hAnalytic2 {Y : E → ι → ℂ} (h : AnalyticOnNhd ℂ Y Set.univ) (P 
   | C a => simpa using analyticOnNhd_const
   | add p q a b => simpa using a.fun_add b
   | mul_X p i a => simpa using a.mul (analyticOnNhd_pi_iff.1 h i)
-theorem exists_torsion_mul_eval_ne_zero {Y : E → ι → ℂ} (h : AnalyticOnNhd ℂ Y Set.univ) (P P' : MvPolynomial ι k) (z : ∀ (t : ℂ) z, eval₂ e (t • Y z) (P * P') = 0) :
+theorem forall_eval2_smul_eq_zero_or_of_mul_eq_zero {Y : E → ι → ℂ} (h : AnalyticOnNhd ℂ Y Set.univ) (P P' : MvPolynomial ι k) (z : ∀ (t : ℂ) z, eval₂ e (t • Y z) (P * P') = 0) :
     (∀ (t : ℂ) z, eval₂ e (t • Y z) P = 0) ∨ ∀ (t : ℂ) z, eval₂ e (t • Y z) P' = 0 := by
   have a : AnalyticOnNhd ℂ (fun p : ℂ × E => p.1 • Y p.2) Set.univ := fun p _ => analyticAt_fst.smul ((h _ trivial).comp analyticAt_snd)
   refine or_iff_not_imp_left.2 fun n t w => ?_

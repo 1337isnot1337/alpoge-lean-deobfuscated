@@ -1,6 +1,6 @@
 /- Reading edition
-Shows the quotient of the bivariate rational polynomial ring by a nonzero principal ideal
-has Krull dimension at most one, then uses this to derive a uniform counting bound.
+A nonzero bivariate polynomial over ℚ cuts the Krull dimension down to at most one. This lets the assumed
+integral point estimate in dimension at most one give a uniform count away from polynomial curves.
 -/
 
 module

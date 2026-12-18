@@ -16,14 +16,14 @@ open Subring (inclusion)
 def heckeOperatorAxioms : Prop := ∀ D : Datum2, (∀ M, ∀ γ ∈ D.level2 M, IsBoundedIsogeny D D 1 (queryKey γ.1) ∧ sameValueAt M γ.1 1 ∧ (∀ y, translateWitt (D := D) (D' := D) (queryKey γ.1) y = act2 γ y) ∧
     ∀ M', sameValueAt M' γ.1 1 → γ ∈ D.level2 M') ∧ (∀ d α, IsBoundedIsogeny D D d α → IsUnit α ∧ IsBoundedIsogeny D D d α⁻¹ ∧ (∀ d' β, IsBoundedIsogeny D D d' β → IsBoundedIsogeny D D (d * d') (α * β)) ∧
     ∀ M, ∀ γ ∈ D.level2 (M * d ^ 2), ∃ γ' ∈ D.level2 M, α * queryKey γ.1 = queryKey γ'.1 * α) ∧
-  (∀ d M, FrobeniusData M → ∃ A : Finset (SquareMatrix D.n ℚ), ∀ α, IsBoundedIsogeny D D d α → ∃ β ∈ A, ∃ γ ∈ D.level2 M, α = queryKey γ.1 * β) ∧
+  (∀ d M, IsPositiveMultipleOfThree M → ∃ A : Finset (SquareMatrix D.n ℚ), ∀ α, IsBoundedIsogeny D D d α → ∃ β ∈ A, ∃ γ ∈ D.level2 M, α = queryKey γ.1 * β) ∧
   ∀ d α, IsBoundedIsogeny D D d α → (∀ x, ∀ y ∈ D.X, LinearGroup.IsKilledByAd D y ((α - 1) *ᵥ x)) → (∀ a, (∀ y ∈ D.X, LinearGroup.IsKilledByAd D y a) → α *ᵥ a = a) → α = 1
 def transferAcrossDomain : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) σ d α y y' u, IsBoundedIsogeny D D d α → C.GaloisCompatibleData σ y y' u →
   (∀ y'' u'', C.GaloisCompatibleData σ (translateWitt α y) y'' u'' → ∃ β, IsBoundedIsogeny D D d β ∧ IsRationallyIntertwined u u'' α β ∧ y'' = translateWitt β y') ∧
   (∀ y'' y₁ u'' β, C.GaloisCompatibleData σ y₁ y'' u'' → IsRationallyIntertwined u u'' α β → (∀ β', IsRationallyIntertwined u u'' α β' → β' = β) ∧
     (∀ a, (∀ x ∈ D.X, LinearGroup.IsKilledByAd D x a) → β *ᵥ a = α *ᵥ a) ∧ (∀ p j M : ℕ, d = p ^ j → M.Coprime p → 0 < M → sameValueAt M (u M) 1 → sameValueAt M (u'' M) 1 →
       Eqv p M β α) ∧ ∀ A B, queryKey A = (d : ℚ) • α → queryKey B = (d : ℚ) • β → ∀ M, 0 < M → sameValueAt M (u'' M * A) (B * u M)) ∧
-  ∀ β A B w M, IsBoundedIsogeny D D d β → queryKey A = (d : ℚ) • α → queryKey B = (d : ℚ) • β → FrobeniusData M → sameValueAt 3 w 1 → sameValueAt (M * d ^ 2) (w * A) (B * u (M * d ^ 2)) →
+  ∀ β A B w M, IsBoundedIsogeny D D d β → queryKey A = (d : ℚ) • α → queryKey B = (d : ℚ) • β → IsPositiveMultipleOfThree M → sameValueAt 3 w 1 → sameValueAt (M * d ^ 2) (w * A) (B * u (M * d ^ 2)) →
     ∃ u'', C.GaloisCompatibleData σ (translateWitt α y) (translateWitt β y') u'' ∧ IsRationallyIntertwined u u'' α β ∧ sameValueAt M (u'' M) w
 def renamingAwayTransfer : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (p : ℕ) [Fact p.Prime] (v : Place2 p) σ d α β y y' x x' u u', fiberTranslationCentralizer p v.V → IsBoundedIsogeny D D d α →
   C.GaloisCompatibleData σ y y' u → C.GaloisCompatibleData σ x x' u' → IsRationallyIntertwined u u' α β → PreservesIntegralityOnKernel v D α → PreservesIntegralityOnKernel v D β
@@ -44,13 +44,13 @@ def GramDeterminantAndGenerationBounds : Prop := ForAllBoundedTuples fun {D _ _ 
 def galoisConjugationCompatibility : Prop := ForAllBoundedTuples fun {D C s K} W _ _ _ => ∀ j j' σ d α β y y' u u', Invariant2 K σ → IsBoundedIsogeny D D d α → C.GaloisCompatibleData σ y y' u →
   C.GaloisCompatibleData σ (translateWitt α y) (translateWitt β y') u' → IsRationallyIntertwined u u' α β → IsBoundedIsogeny D D d β ∧ (∀ a b z, W.consistentBlockSum y (W.c j j' α a b) z → W.consistentBlockSum y' (W.c j j' β a b) (σ z)) ∧
     (∀ i l z, W.consistentBlockSum y (W.ζ α l / W.ζ 1 i) z → W.consistentBlockSum y' (W.ζ β l / W.ζ 1 i) (σ z)) ∧ ∀ (g g' k : SquareMatrix s.N ℂ), W.S j ≤ W.L y →
-      W.S j' ≤ W.L (translateWitt α y) → g' * W.E j' (translateWitt α y) * criterion_of_coordinate_denominators α = k * (g * W.E j y) →
-        g'.map σ * W.E j' (translateWitt β y') * criterion_of_coordinate_denominators β = k.map σ * (g.map σ * W.E j y')
+      W.S j' ≤ W.L (translateWitt α y) → g' * W.E j' (translateWitt α y) * ratMatrixToComplex α = k * (g * W.E j y) →
+        g'.map σ * W.E j' (translateWitt β y') * ratMatrixToComplex β = k.map σ * (g.map σ * W.E j y')
 def projectiveValuationBound : Prop := ForAllThetaCoordinateModels fun {D C _ K} W _ _ _ _ _ v => ∀ j d α (Q : Subring W.F) (G : Fin (C.r 3) → Q) w, IsBoundedIsogeny D D d α → W.S j ≤ Q →
   (∀ l, (G l).1 = w * W.ζ α l) → ∀ (k : Type) [Field k] (O : ValuationSubring k) (z : Q →+* k), (∀ a : Q, a.1 ∈ W.S j → z a ∈ O) →
     (∀ (a : Q) (b : 𝓞 K), a.1 = W.κ b → v.V.valuation (b : K) = 1 → O.valuation (z a) = 1) → (∃ l, z (G l) ≠ 0) →
       ∃ T ∈ C.𝒯 3, ∀ l ∈ T, z (G l) ≠ 0 ∧ ∀ l', z (G l') / z (G l) ∈ O
-def uniformGeneralTypeBound : Prop := ForAllThetaCoordinateModels fun W _ _ _ p _ v => ∀ M j (E : Finset W.F), FrobeniusData M → M.Coprime p → (∀ a ∈ E, a ∈ W.S j ⊔ W.B v.V.toSubring M (W.i j) ∧
+def uniformGeneralTypeBound : Prop := ForAllThetaCoordinateModels fun W _ _ _ p _ v => ∀ M j (E : Finset W.F), IsPositiveMultipleOfThree M → M.Coprime p → (∀ a ∈ E, a ∈ W.S j ⊔ W.B v.V.toSubring M (W.i j) ∧
   ∀ σ, IsProductDecomp v.V σ → W.HasBoundedDuplicationModel σ M 1 a a) → ∃ S, W.AdmissibleSubring v.V M j S ∧ S ≤ W.S j ⊔ W.B v.V.toSubring M (W.i j) ∧ ∀ a ∈ E, a ∈ S
 def smallCols {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} (W : CompatibleTransport D C s K) (j j' : Fin W.n) (α : SquareMatrix D.n ℚ) (S : Subring W.F) : Prop :=
   W.pS α (W.S j') ≤ S ∧ ∀ a b, (W.c j j' α)⁻¹ a b ∈ S ∧ W.c j j' α a b ∈ S
@@ -68,7 +68,7 @@ def chartDataProperties : Prop := forAllPeriodPoints fun {_ C _ _} W p _ v M R _
       LocalAlgebraicChart v C (W.i δ.j) y ∧ ∃ δ' : W.GaussianFiltrationData v M R, δ.Condition δ' (.id R) ∧ δ'.FieldInequalityAt x y) ∧
   (∀ σ y₀ liftedPoint4 u₀, IsProductDecomp v.V σ → C.GaloisCompatibleData σ y₀ liftedPoint4 u₀ → ∃ δ' : W.GaussianFiltrationData v M R, δ.Condition δ' (.id R) ∧ ∀ (x x' : R →+* v.V) y y' u, δ.FieldInequalityAt x y →
     (∀ r, (x' r : ℂ) = σ (x r)) → C.GaloisCompatibleData σ y y' u → sameValueAt M (u M) (u₀ M) → δ'.FieldInequalityAt x' y') ∧
-  ∀ (Q : Type) [CommRing Q] (η : R →+* Q), GroundRelation p (η.comp δ.φ ∘ (W.P δ.j).t) → ∀ r, ¬ (p : Q) ∣ r → ∃ (x : Q →+* v.V) (y : _), δ.FieldInequalityAt (x.comp η) y ∧ IsUnit (x r)
+  ∀ (Q : Type) [CommRing Q] (η : R →+* Q), EtaleCoordsWithDomainQuotient p (η.comp δ.φ ∘ (W.P δ.j).t) → ∀ r, ¬ (p : Q) ∣ r → ∃ (x : Q →+* v.V) (y : _), δ.FieldInequalityAt (x.comp η) y ∧ IsUnit (x r)
 def RelativeScaledBasisBound : Prop := forAllPeriodPoints fun {D _ _ _} W p _ v M R _ δ => ∀ M' (R' : Type) [CommRing R'] (δ' : W.GaussianFiltrationData v M' R'),
   (∀ (A : Type) [CommRing A] (I : Ideal A) (ξ : R →+* A) (baseHom2 : R' →+* A), I.IsPrime → (p : A) ∈ I → (∀ a ∈ I, IsUnit (1 + a)) →
     IsHausdorff (Ideal.span {(p : A)}) A → (∀ l l' (a b : W.S δ.j) (a' b' : W.S δ'.j), a.1 = W.f (W.i δ.j) l → b.1 = W.f (W.i δ.j) l' → a'.1 = W.f (W.i δ'.j) l →
@@ -83,7 +83,7 @@ def exists_canonical_frobenius_evaluation : Prop := ForAllThetaCoordinateModels 
     φ.Etale → EquivariantBasisChanges (W.P j) W.𝒬 φ g → x.comp φ = ε.comp (inclusion h.le) → ∃ (Q : Type) (_ : CommRing Q) (δ : W.GaussianFiltrationData v M Q) (η : R →+* Q)
       (x' : Q →+* v.V) (e : j = δ.j), δ.S = S ∧ δ.g = g.map η ∧ (∀ a, η (φ a) = δ.φ ⟨a.1, e ▸ a.2⟩) ∧ x'.comp η = x ∧ δ.FieldInequalityAt x' y ∧
         ∀ q, ∃ a ∈ η.range ⊔ δ.lam.range, (p : Q) ∣ q - a) ∧
-  ∀ 𝒢, W.isFiniteChartCover N 𝒢 → ∀ M, FrobeniusData M → M.Coprime p → ∃ (n : ℕ) (R : Fin n → Type) (_ : ∀ a, CommRing (R a)) (δ : ∀ a, W.GaussianFiltrationData v M (R a)),
+  ∀ 𝒢, W.isFiniteChartCover N 𝒢 → ∀ M, IsPositiveMultipleOfThree M → M.Coprime p → ∃ (n : ℕ) (R : Fin n → Type) (_ : ∀ a, CommRing (R a)) (δ : ∀ a, W.GaussianFiltrationData v M (R a)),
     (∀ y, inSomeLocalChart v C y → ∃ a x, (δ a).FieldInequalityAt x y) ∧ ∀ j (k : Type) [Field k] [IsAlgClosed k] (ξ : W.S j →+* k),
       (∀ (b : W.S j) (a : 𝓞 K), b.1 = W.κ a → v.V.valuation (a : K) < 1 → ξ b = 0) →
         ∃ a, ∃ (e : j = (δ a).j) (x : R a →+* k), ∀ b, ξ b = x ((δ a).φ ⟨b.1, e ▸ b.2⟩)
@@ -109,25 +109,25 @@ def stabilizerEtaleCover : Prop := ForAllThetaCoordinateModels fun {D C _ _} W _
       ∀ z : Q →+* ℂ, W.CoordinateFamily y (z.comp μ) → ∃ β : 𝓗, ∀ β' : 𝓗, (∀ q : Q, W.consistentBlockSum y (q.1 β') (z q)) ↔ ∃ γ ∈ D.level2 3, β'.1 = queryKey γ.1 * β
 
 def discLiftingCriterion : Prop := ForAllBoundedTuples fun {_ C s _} W _ _ N => W.isogenyIntegralAway N → ∃ 𝒢, W.isFiniteChartCover N 𝒢 ∧ FiniteIntegralCover C s 𝒢
-abbrev IsPrimrecBoundedIndex {A P : Prop} (_ : A → P) : Prop := P
+abbrev ProjectionConclusion {A P : Prop} (_ : A → P) : Prop := P
 def ForAllAdmissibleFamilies (Q : ∀ {D : Datum2} {C : D.ThetaFamilyData} {s : GradedPairingData} {K : TriBits} {N l p : ℕ} [Fact p.Prime] {v : Place2 p} (H : Transfer4.WeightedLieData s.N l)
     (𝒜 : ∀ M, Set (GaussianRayAgreement v C s M)) (𝒢 : Set (GlobalChartModel C s K N)), (BaseFamilyAxioms v C s H 𝒜 𝒢 0 0 0 ⊥ → BaseFamilyAxioms v C s H 𝒜 𝒢 0 0 0 ⊥) → Prop) : Prop :=
   ForAllThetaCoordinateModels fun W _ H N _ _ v => ∀ 𝒢, W.isFiniteChartCover N 𝒢 → Q H (W.chartAlgebraFamily v) 𝒢 id
-def PointMorphisms : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.all) ∧ IsPrimrecBoundedIndex (F · |>.dom) ∧ IsPrimrecBoundedIndex (F · |>.level2) ∧ IsPrimrecBoundedIndex (F · |>.codeBit_zero_of_fixes_uniformizer) ∧ IsPrimrecBoundedIndex (F · |>.inner_frame_apply_eq_matrix_sum) ∧ IsPrimrecBoundedIndex (F · |>.sg) ∧
-  IsPrimrecBoundedIndex (F · |>.compat9)
-def hTwoLeC : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.loc) ∧ IsPrimrecBoundedIndex (F · |>.hGlb) ∧ IsPrimrecBoundedIndex (F · |>.hFrob3) ∧ IsPrimrecBoundedIndex (F · |>.eta)
-def FieldEmbeddingTransfer : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.cover) ∧ IsPrimrecBoundedIndex (F · |>.fin) ∧ IsPrimrecBoundedIndex (F · |>.exists_lift_over) ∧ IsPrimrecBoundedIndex (F · |>.up) ∧ IsPrimrecBoundedIndex (F · |>.meet)
-def DiagonalAbsoluteValueEstimates : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.exists_finite_valuation_conditions) ∧ IsPrimrecBoundedIndex (F · |>.exists_avoiding_lift_maximal) ∧ IsPrimrecBoundedIndex (F · |>.arithmetic_action_preserves_curve)
-def ValuativeCertificate : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.fn)
-def growthStatement : Prop := ForAllAdmissibleFamilies fun _ _ _ F => IsPrimrecBoundedIndex (F · |>.tg)
+def PointMorphisms : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.all) ∧ ProjectionConclusion (F · |>.dom) ∧ ProjectionConclusion (F · |>.level2) ∧ ProjectionConclusion (F · |>.codeBit_zero_of_fixes_uniformizer) ∧ ProjectionConclusion (F · |>.inner_frame_apply_eq_matrix_sum) ∧ ProjectionConclusion (F · |>.sg) ∧
+  ProjectionConclusion (F · |>.compat9)
+def hTwoLeC : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.loc) ∧ ProjectionConclusion (F · |>.hGlb) ∧ ProjectionConclusion (F · |>.hFrob3) ∧ ProjectionConclusion (F · |>.eta)
+def FieldEmbeddingTransfer : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.cover) ∧ ProjectionConclusion (F · |>.fin) ∧ ProjectionConclusion (F · |>.exists_lift_over) ∧ ProjectionConclusion (F · |>.up) ∧ ProjectionConclusion (F · |>.meet)
+def DiagonalAbsoluteValueEstimates : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.exists_finite_valuation_conditions) ∧ ProjectionConclusion (F · |>.exists_avoiding_lift_maximal) ∧ ProjectionConclusion (F · |>.arithmetic_action_preserves_curve)
+def ValuativeCertificate : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.fn)
+def growthStatement : Prop := ForAllAdmissibleFamilies fun _ _ _ F => ProjectionConclusion (F · |>.tg)
 def ConjugateSubvarietyExistence : Prop := ForAllThetaCoordinateModels fun {_ C _ _} W _ _ _ p _ v => ∀ r m c 𝔱, (∀ M : ℕ, M.Coprime p → ∀ U, U = ⊤ ∨ isAdaptedTripleBlock c 𝔱 U →
   commonUnitTranslate v C r m (3 * M) c U) → unitPreservingTranslation (W.chartAlgebraFamily v) r m c 𝔱
 def ConjugateSubvarietyRigidity : Prop := ForAllThetaCoordinateModels fun W _ H N _ _ v => ∀ T o m e, W.shareChannel (T := T) o m e →
-  IsPrimrecBoundedIndex (StructuralData.existsLift (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e))
+  ProjectionConclusion (StructuralData.existsLift (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e))
 def InertiaFiniteness : Prop := ForAllThetaCoordinateModels fun {_ C _ _} W _ H N _ _ v => ∀ T o m e r m₀ c, W.shareChannel (T := T) o m e → Function.Surjective e → ResidueProductClosure v C r m₀ c ⊤ →
   (∀ y I τ, ModPFrobenius.IsGoodPoint4 m v.V y I τ → ∀ i, ModPFrobenius.rescaleRange v.V (τ (m.z i))) →
-  IsPrimrecBoundedIndex (StructuralData.commutant_bound_of_pow_sub (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e)) ∧
-  IsPrimrecBoundedIndex (StructuralData.exp (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e))
+  ProjectionConclusion (StructuralData.commutant_bound_of_pow_sub (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e)) ∧
+  ProjectionConclusion (StructuralData.exp (H := H) (𝒜 := W.chartAlgebraFamily v) (K := ⊥) (N := N) (𝒢 := ∅) (r := 0) (m₀ := 0) (c := 0) (𝔱 := ⊥) (o := o) (m := m) (e₀ := e))
 def firstStageValue (S : Scheme2) : Prop := normalizationMatrix.ForAllModels2 S fun D 𝔱 _ o m x => ∀ ε, normalizationMatrix.IsScaledLinearChange (S.C D) o m ε → ∀ (N : ℕ) (K₁ : TriBits), 0 < N → FiniteDimensional ℚ K₁ →
   ∃ (s : GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ) (N₀ : ℕ) (K : TriBits) (W : CompatibleTransport D (S.C D) s K), normalizationMatrix.IsWeightLabelMatch s H μ ∧ N ∣ N₀ ∧ K₁ ≤ K ∧
     W.FieldOfDefinition H N₀ ∧ W.isogenyIntegralAway N₀ ∧ W.shareChannel o m ε.symm ∧ ∀ p : ℕ, p.Prime → ¬ p ∣ N₀ → ∀ (v : Place2 p) r m₀ δ,

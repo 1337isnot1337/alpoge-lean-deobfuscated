@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.WittConstruction
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.V.AuxiliaryTower ArithmeticCore.V.WittConstruction.GeomLift
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial QuantitativeInputs)
 
 theorem witt_construction_of_fix_and_lift : LiftFromFixedPoint := by
   intro hfix hlift γ Φ B _ s 𝓜 I hH hC
@@ -22,33 +22,33 @@ theorem witt_construction_of_fix_and_lift : LiftFromFixedPoint := by
   classical
   set wittVars := weightFiltration p (fun _ : Φ => m + 1) K (m + 1) Finset.univ
   have hFMono : Monotone wittVars.F := WittAuxiliary.weightFiltration_monotone _
-  set v₀ : CoordinateFamily p Φ (JetCoeffIndex K (m + 1) Φ) := wittVariables p (fun _ : Φ => m + 1) K
-  set c₀ : γ → WittVector p (JetCoeffIndex K (m + 1) Φ) :=
-    fun g => WittVector.map (algebraMap K (JetCoeffIndex K (m + 1) Φ)) (c g) with hcDef5
+  set v₀ : CoordinateFamily p Φ (UniformCoordPolynomial K (m + 1) Φ) := wittVariables p (fun _ : Φ => m + 1) K
+  set c₀ : γ → WittVector p (UniformCoordPolynomial K (m + 1) Φ) :=
+    fun g => WittVector.map (algebraMap K (UniformCoordPolynomial K (m + 1) Φ)) (c g) with hcDef5
   have hv₀ : ∀ f, v₀ f ∈ (shiftedFiltration2 wittVars m).F 1 := fun f =>
     (genericWitt_degreeBound (p := p) (dep := fun _ : Φ => m + 1) (K := K) (n := m + 1) Finset.univ f m).of_eq2 (by simp)
   have hc₀ : ∀ g, c₀ g ∈ (shiftedFiltration2 wittVars m).F 1 := fun g =>
-    shifted_filtration_mono hFMono m zero_le_one (WittAuxiliary.HasWittDegreeBound.constantLift (S := JetCoeffIndex K (m + 1) Φ) (fun x => by
+    shifted_filtration_mono hFMono m zero_le_one (WittAuxiliary.HasWittDegreeBound.constantLift (S := UniformCoordPolynomial K (m + 1) Φ) (fun x => by
       rw [MvPolynomial.algebraMap_eq]; exact WittAuxiliary.C_mem_weightFiltration _ x) (c g))
   have hT₀ : ∀ i, v₀ (𝓜.fr 𝓜.root i) ∈ (shiftedFiltration2 wittVars m).F 1 := fun i => hv₀ _
   have hDiffMem : v₀ fa - v₀ fa' ∈ (shiftedFiltration2 wittVars m).F 1 := sub_mem (hv₀ fa) (hv₀ fa')
-  have hPolyEval : ∀ N : MvPolynomial (Unit ⊕ Fin s) (WittVector p (JetCoeffIndex K (m + 1) Φ)),
+  have hPolyEval : ∀ N : MvPolynomial (Unit ⊕ Fin s) (WittVector p (UniformCoordPolynomial K (m + 1) Φ)),
       N ∈ (weightedFiltration4 (shiftedFiltration2 wittVars m) (fun _ : Unit ⊕ Fin s => 0) 0).F (relationDegreeBound 𝓜) →
         ∀ a, WittAuxiliary.HasWittDegreeBound wittVars (relationDegreeBound 𝓜) m (N.coeff a) := fun N hN a => by
     have := (mem_weighted_filtration_iff _ _ _ N).1 hN a
     rwa [zero_mul, add_zero] at this
-  obtain ⟨η, hη⟩ := hfix p (JetCoeffIndex K (m + 1) Φ) Unit (Fin s) wittVars m (relationDegreeBound 𝓜) t
+  obtain ⟨η, hη⟩ := hfix p (UniformCoordPolynomial K (m + 1) Φ) Unit (Fin s) wittVars m (relationDegreeBound 𝓜) t
     (fun _ => rootRelationPoly 𝓜 c₀ (fun i => v₀ (𝓜.fr 𝓜.root i)) (v₀ fa - v₀ fa') (v₀ hFb)) hFMono
     (fun _ => hPolyEval _ (model_eval_mem_filtration 𝓜 (shiftedFiltration2 wittVars m) (shifted_filtration_mono hFMono m) hc₀ hT₀ hDiffMem (hv₀ hFb)))
     (fun _ a ha => relation_mem_variable_ideal 𝓜 _ _ _ _ a ha)
-  obtain ⟨η', hFixSpec⟩ := hfix p (JetCoeffIndex K (m + 1) Φ) Unit (Fin s) wittVars m (relationDegreeBound 𝓜) t
+  obtain ⟨η', hFixSpec⟩ := hfix p (UniformCoordPolynomial K (m + 1) Φ) Unit (Fin s) wittVars m (relationDegreeBound 𝓜) t
     (fun _ => relationPoly2 𝓜 c₀ (fun i => v₀ (𝓜.fr 𝓜.root i)) (v₀ fb)) hFMono
     (fun _ => hPolyEval _ (relation_poly_mem_filtration 𝓜 (shiftedFiltration2 wittVars m) (shifted_filtration_mono hFMono m) hc₀ hT₀ (hv₀ fb)))
     (fun _ a ha => mem_chartSpace 𝓜 _ _ _ a ha)
-  set baseFamily := wittVariables p (fun _ : Fin s => m + 1) (JetCoeffIndex K (m + 1) Φ) with hCoordDef3
-  set wittMap : WittVector p (JetCoeffIndex K (m + 1) Φ) →+* WittVector p (CoordPolynomial (JetCoeffIndex K (m + 1) Φ) fun _ : Fin s => m + 1) :=
+  set baseFamily := wittVariables p (fun _ : Fin s => m + 1) (UniformCoordPolynomial K (m + 1) Φ) with hCoordDef3
+  set wittMap : WittVector p (UniformCoordPolynomial K (m + 1) Φ) →+* WittVector p (CoordPolynomial (UniformCoordPolynomial K (m + 1) Φ) fun _ : Fin s => m + 1) :=
     WittVector.map C with hEvalEq53
-  set ρ : CoordinateFamily p Φ (CoordPolynomial (JetCoeffIndex K (m + 1) Φ) fun _ : Fin s => m + 1) := fun f => rho2 𝓜 (wittMap ∘ c₀)
+  set ρ : CoordinateFamily p Φ (CoordPolynomial (UniformCoordPolynomial K (m + 1) Φ) fun _ : Fin s => m + 1) := fun f => rho2 𝓜 (wittMap ∘ c₀)
     (fun i => wittMap (v₀ (𝓜.fr 𝓜.root i))) (wittMap (v₀ fa - v₀ fa')) (wittMap (v₀ fb)) (wittMap ∘ v₀) baseFamily (η ()) (η' ()) f
     with hRhoDef2
   refine ⟨ρ, ?_, ?_⟩
@@ -62,7 +62,7 @@ theorem witt_construction_of_fix_and_lift : LiftFromFixedPoint := by
       show (baseFamily i).coeff j ∈ Ψ.F _
       rw [h, zero_mul]
       exact X_mem_weightedFiltration hFMono _ (by positivity) _
-    have hZetaCoeff : ∀ ζ : CoordinateFamily p Unit (CoordPolynomial (JetCoeffIndex K (m + 1) Φ) fun _ : Fin s => m + 1), (∀ j ≤ m, ∀ J,
+    have hZetaCoeff : ∀ ζ : CoordinateFamily p Unit (CoordPolynomial (UniformCoordPolynomial K (m + 1) Φ) fun _ : Fin s => m + 1), (∀ j ≤ m, ∀ J,
         ((ζ ()).coeff j).coeff J ∈ wittVars.F (2 * (relationDegreeBound 𝓜 : ℤ) * ∑ k, (slotDegree p J k : ℤ))) →
           ζ () ∈ (shiftedFiltration2 Ψ m).F 0 := fun ζ h j hj J => by
       have hs : (∑ k, (slotDegree p J k : ℤ)) = (Finsupp.weight (pPowerWeight2 p) J : ℤ) := by
@@ -74,12 +74,12 @@ theorem witt_construction_of_fix_and_lift : LiftFromFixedPoint := by
       model_value_mem_filtration 𝓜 (shiftedFiltration2 Ψ m) (shifted_filtration_mono hΨ m) (fun g => hC' (hc₀ g)) (fun i => hC' (hT₀ i)) (hC' hDiffMem)
         (hC' (hv₀ fb)) (fun f => hC' (hv₀ f)) hUnitCoordMem (hZetaCoeff η fun j hj => (hη () j hj).2.1)
         (hZetaCoeff η' fun j hj => (hFixSpec () j hj).2.1) f
-    set G := wittWeightFiltration p (JetCoeffIndex K (m + 1) Φ) (Fin s) (m + 1) with hGDef
+    set G := wittWeightFiltration p (UniformCoordPolynomial K (m + 1) Φ) (Fin s) (m + 1) with hGDef
     have htop : ∀ w, w ∈ (shiftedFiltration2 (p := p) G m).F 0 := fun w j _ => by simpa using witt_polynomial_expansion (w.coeff j)
     set shiftedFiltration := filtrationIdeal (shiftedFiltration2 G m) htop (-1)
     have hUnitCoordShifted : ∀ i, baseFamily i ∈ shiftedFiltration := fun i j hj => coeff_wittVariables_mem i hj
-    have hZetaLow2 : ∀ ζ : CoordinateFamily p Unit (CoordPolynomial (JetCoeffIndex K (m + 1) Φ) fun _ : Fin s => m + 1), (∀ j ≤ m,
-        (ζ ()).coeff j ∈ weightAtLeast p (fun _ : Fin s => m + 1) (JetCoeffIndex K (m + 1) Φ) 1 ((p : ℝ) ^ j / p ^ m)) →
+    have hZetaLow2 : ∀ ζ : CoordinateFamily p Unit (CoordPolynomial (UniformCoordPolynomial K (m + 1) Φ) fun _ : Fin s => m + 1), (∀ j ≤ m,
+        (ζ ()).coeff j ∈ weightAtLeast p (fun _ : Fin s => m + 1) (UniformCoordPolynomial K (m + 1) Φ) 1 ((p : ℝ) ^ j / p ^ m)) →
           ζ () ∈ shiftedFiltration := fun ζ h j hj => mem_shiftedFiltration (h j hj)
     have hRhoShifted : ∀ f, ρ f ∈ shiftedFiltration := fun f => relation_mem_ideal 𝓜 shiftedFiltration _ _ _ _ _ hUnitCoordShifted
       (hZetaLow2 η fun j hj => (hη () j hj).1) (hZetaLow2 η' fun j hj => (hFixSpec () j hj).1) f
@@ -87,7 +87,7 @@ theorem witt_construction_of_fix_and_lift : LiftFromFixedPoint := by
     have hj' : j ≤ m := Nat.le_of_lt_succ hj
     have hG : ∀ a ∈ ((ρ f).coeff j).support, p ^ j ≤ Finsupp.weight (pPowerWeight2 p) a := by
       have h1 := hRhoShifted f j hj'
-      have h2 : (ρ f).coeff j ∈ (WittAuxiliary.weightFiltration2 (JetCoeffIndex K (m + 1) Φ) fun v : CoordIndex (fun _ : Fin s => m + 1) =>
+      have h2 : (ρ f).coeff j ∈ (WittAuxiliary.weightFiltration2 (UniformCoordPolynomial K (m + 1) Φ) fun v : CoordIndex (fun _ : Fin s => m + 1) =>
           -(pPowerWeight2 p v : ℤ)).F (-((p ^ j : ℕ) : ℤ)) := by simpa [hGDef, wittWeightFiltration] using h1
       exact (WittAuxiliary.mem_negWeightFiltration_iff_order).1 h2
     have hpj : 0 < p ^ j := pow_pos (Fact.out : p.Prime).pos j
@@ -137,8 +137,8 @@ theorem witt_construction_of_fix_and_lift : LiftFromFixedPoint := by
         fun _ _ _ => Subsingleton.elim _ _⟩
     haveI : CharP A p := charP_of_injective_algebraMap (algebraMap K A).injective p
     set mappedCoeffs : γ → WittVector p A := fun g => WittVector.map (algebraMap K A) (c g) with hCombinedEq2
-    set evalHom : JetCoeffIndex K (m + 1) Φ →+* A := (ev K (fun _ : Φ => m + 1) v).toRingHom with hEvalDef8
-    set E : (CoordPolynomial (JetCoeffIndex K (m + 1) Φ) fun _ : Fin s => m + 1) →+* A := eval₂Hom evalHom fun x => (ε x.1.1).coeff x.1.2 with hE
+    set evalHom : UniformCoordPolynomial K (m + 1) Φ →+* A := (ev K (fun _ : Φ => m + 1) v).toRingHom with hEvalDef8
+    set E : (CoordPolynomial (UniformCoordPolynomial K (m + 1) Φ) fun _ : Fin s => m + 1) →+* A := eval₂Hom evalHom fun x => (ε x.1.1).coeff x.1.2 with hE
     set tr : WittVector p A →+* TruncatedWittVector p (m + 1) A := WittVector.truncate (m + 1)
     have hOffsetProp : VanishesOnIdeal I mappedCoeffs := fun q hq => by
       have h := congrArg (WittVector.map (algebraMap K A)) (hc q hq)
@@ -156,7 +156,7 @@ theorem witt_construction_of_fix_and_lift : LiftFromFixedPoint := by
     have hTraceUnitCoord : ∀ i, tr (WittVector.map E (baseFamily i)) = tr (ε i) := fun i =>
       eval_witt_variable evalHom ε i
     have hTraceDiff : tr (v fa) - tr (v fa') = tr Θ := by rw [← map_sub, hCompat]
-    have hVanish : ∀ P ∈ weightAtLeast p (fun _ : Fin s => m + 1) (JetCoeffIndex K (m + 1) Φ) 1 t, E P = 0 := fun P hP => by
+    have hVanish : ∀ P ∈ weightAtLeast p (fun _ : Fin s => m + 1) (UniformCoordPolynomial K (m + 1) Φ) 1 t, E P = 0 := fun P hP => by
       rw [P.as_sum, map_sum]
       refine Finset.sum_eq_zero fun J hIndexJ => ?_
       have hWeightBound : (t : ℝ) ≤ indexWeight p 1 J := ((mem_restrictSupport_iff _).1 hP) (Finset.mem_coe.2 hIndexJ)
@@ -165,7 +165,7 @@ theorem witt_construction_of_fix_and_lift : LiftFromFixedPoint := by
       rw [hE, eval₂Hom_monomial, h0, mul_zero]
     have hCoeffNilpotent : ∀ x : CoordIndex (fun _ : Fin s => m + 1), IsNilpotent ((ε x.1.1).coeff x.1.2) :=
       weight_of_unit_family (K := K) ε hε
-    have hNoConst : ∀ P : CoordPolynomial (JetCoeffIndex K (m + 1) Φ) (fun _ : Fin s => m + 1), (∀ a ∈ P.support, a ≠ 0) →
+    have hNoConst : ∀ P : CoordPolynomial (UniformCoordPolynomial K (m + 1) Φ) (fun _ : Fin s => m + 1), (∀ a ∈ P.support, a ≠ 0) →
         IsNilpotent (E P) := fun P hP => by
       have hMemSpanX : P ∈ Ideal.span (X '' Set.univ) := mem_ideal_span_X_image.2 fun a ha => by
         obtain ⟨i, hi⟩ := Finsupp.ne_iff.1 (hP a ha)
@@ -186,9 +186,9 @@ theorem witt_construction_of_fix_and_lift : LiftFromFixedPoint := by
       have : (0 : ℝ) < (p : ℝ) ^ 0 / p ^ m := div_pos (by simp) (pow_pos hp0 m)
       simp only [Set.mem_setOf_eq, hWeightZero] at h
       linarith
-    have hZetaEval : ∀ (ζ : CoordinateFamily p Unit (CoordPolynomial (JetCoeffIndex K (m + 1) Φ) fun _ : Fin s => m + 1))
-        (N : MvPolynomial (Unit ⊕ Fin s) (WittVector p (JetCoeffIndex K (m + 1) Φ))),
-        (∀ j ≤ m, (ζ () - eval₂ wittMap (Sum.elim ζ baseFamily) N).coeff j ∈ weightAtLeast p _ (JetCoeffIndex K (m + 1) Φ) 1 t) →
+    have hZetaEval : ∀ (ζ : CoordinateFamily p Unit (CoordPolynomial (UniformCoordPolynomial K (m + 1) Φ) fun _ : Fin s => m + 1))
+        (N : MvPolynomial (Unit ⊕ Fin s) (WittVector p (UniformCoordPolynomial K (m + 1) Φ))),
+        (∀ j ≤ m, (ζ () - eval₂ wittMap (Sum.elim ζ baseFamily) N).coeff j ∈ weightAtLeast p _ (UniformCoordPolynomial K (m + 1) Φ) 1 t) →
           tr (WittVector.map E (ζ ())) =
             eval₂Hom ((tr.comp (WittVector.map E)).comp wittMap) (fun i => (tr.comp (WittVector.map E)) (Sum.elim ζ baseFamily i)) N :=
       fun ζ N h => by

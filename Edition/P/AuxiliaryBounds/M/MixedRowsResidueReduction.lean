@@ -54,7 +54,7 @@ theorem residue_lift_indep_and_mutual (w : Setup2 L) (p : Place2 L) {κ : Type} 
     (hP : underlyingPrime p ∣ ω) (s : (∀ γ, ResidueVector w.D (AlgNumbers γ)) → κ → 𝓞 L) :
     Indep (fun o α => p.1.ι (s (fun γ => X γ o) α) + residueLiftMap p (W α) o) (fun o γ => X γ o) ∧
       mutuallyIndep (fun α o => p.1.ι (s (fun γ => X γ o) α) + residueLiftMap p (W α) o) := by
-  obtain ⟨R, _, e, he⟩ := ZeroEstimates.Field.IntegerLiftResidues.exists_equiv_quotient_prod (w.right_independent_of_basis_change 1) p.1.ι hP
+  obtain ⟨R, _, e, he⟩ := ZeroEstimates.Field.IntegerLiftResidues.exists_equiv_quotient_prod (w.galoisConjugateBasis 1) p.1.ι hP
   classical
   letI : Fintype (𝓞 L ⧸ RingHom.ker p.1.ι) := Fintype.ofSurjective (fun x => (e x).1) fun c => by
     obtain ⟨x, hx⟩ := e.surjective (c, (e 0).2)
@@ -93,7 +93,7 @@ theorem reduce_mix_rows_add_top {w : Setup2 L} {c cF : ℕ} {sc : InfiniteDepthS
     w.toLocalExpansionData.restrictValue p (mixRows w.W Y t ⊞₂ blockX.top w.W) = mixRows (w.A.res p.1.P) Y t ⊞₂ blockX.top (w.A.res p.1.P) := by
   have hIndepLoc : Indep (fun o α => Y α o) (fun o γ => X γ o) ∧ mutuallyIndep Y := by
     rcases hY with rfl | rfl
-    · have := residue_lift_indep_and_mutual w p hG.nondegeneratePair hG.dvd fun x α => lift2 (w.right_independent_of_basis_change 1) (x (pos α))
+    · have := residue_lift_indep_and_mutual w p hG.nondegeneratePair hG.dvd fun x α => lift2 (w.galoisConjugateBasis 1) (x (pos α))
       simpa only [residueLiftMap, Setup2.galoisIntegerLift] using this
     · have := residue_lift_indep_and_mutual w p hG.nondegeneratePair hG.dvd fun _ _ => 0
       simpa only [map_zero, zero_add] using this

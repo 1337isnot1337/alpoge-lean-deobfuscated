@@ -59,7 +59,7 @@ theorem automorphism_sub_mem_localEigenSpace {g : SquareMatrix D.n ℂ} (a : N.i
   have z := k.self_of_nhds
   rw [u0] at z t
   have l := congrArg (· *ᵥ (g *ᵥ permutationTags Z - permutationTags Z)) (weight_relations (tripotent_of_mem_period (mem_periods_of_mem_domain m)) (W := ad D.L ℂ (permutationTags x - g *ᵥ permutationTags x)) (by
-    rw [← ad_iad_mulVec_commutator, scaling_zero_iff_components, smul_mulVec, z, ad_neg])).2.1
+    rw [← ad_iad_mulVec_commutator, iSmulAd, smul_mulVec, z, ad_neg])).2.1
   have r : I • ad D.L ℂ (permutationTags x) *ᵥ ad D.L ℂ (g *ᵥ permutationTags Z - permutationTags Z) *ᵥ g *ᵥ permutationTags x = -(ad D.L ℂ (g *ᵥ permutationTags Z - permutationTags Z) *ᵥ g *ᵥ permutationTags x) := by
     have z := congrArg (ad D.L ℂ (permutationTags Z) *ᵥ ·) z
     simp only [ad_bracket_eq_commutator, ad_sub, harm.monoElt a.2, sub_mulVec, ← mulVec_mulVec, mulVec_sub, mulVec_smul, mulVec_neg] at t z ⊢
@@ -69,7 +69,7 @@ theorem automorphism_sub_mem_localEigenSpace {g : SquareMatrix D.n ℂ} (a : N.i
     rw [ad_sub, sub_mulVec, ad_mul_vec_antisymm w]; abel] at r
   have r := congrArg (ad D.L ℂ (permutationTags x) *ᵥ ·) r
   have c := congrArg (· *ᵥ w) (ad_complex_cube (mem_periods_of_mem_domain m))
-  simp only [posProj, scaling_zero_iff_components, smul_mulVec, add_mulVec, ← mulVec_mulVec, mulVec_smul, zero_mulVec, mulVec_sub, mulVec_neg, pow_three,
+  simp only [posProj, iSmulAd, smul_mulVec, add_mulVec, ← mulVec_mulVec, mulVec_smul, zero_mulVec, mulVec_sub, mulVec_neg, pow_three,
     neg_mulVec] at l r c
   generalize ad D.L ℂ (permutationTags x - g *ᵥ permutationTags x) *ᵥ w = q at l r
   have l' := (smul_eq_zero.1 (show (2⁻¹ * I) • (ad D.L ℂ (permutationTags x) *ᵥ q + I • ad D.L ℂ (permutationTags x) *ᵥ ad D.L ℂ (permutationTags x) *ᵥ q) = 0 by

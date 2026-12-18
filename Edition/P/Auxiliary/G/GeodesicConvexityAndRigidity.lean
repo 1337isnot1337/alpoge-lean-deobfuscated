@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes distance inequalities, continuity and rigidity for geodesic interpolation, and
-derives convexity properties and a criterion using midpoints on a dense subset.
+In complete CAT(0) spaces, distance is convex along pairs of geodesics and satisfies a
+four-point Cauchy–Schwarz inequality. Nonempty closed convex subsets inherit this structure.
 -/
 
 module
@@ -23,9 +23,9 @@ variable {X : Type*} [MetricSpace X] [CompleteCATZeroSpace X]
 theorem dist_geodesic_le (x y x' y' : X) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) :
     dist (interp x y t) (interp x' y' t) ≤ (1 - t) * dist x x' + t * dist y y' :=
   GeodesicGeometry.dist_geodesic_le x y x' y' ht
-theorem normalize_to_quadric (x x' y y' : X) : dist x y' ^ 2 + dist x' y ^ 2 - dist x y ^ 2 - dist x' y' ^ 2
+theorem four_point_cauchy_schwarz_inequality (x x' y y' : X) : dist x y' ^ 2 + dist x' y ^ 2 - dist x y ^ 2 - dist x' y' ^ 2
     ≤ 2 * dist x x' * dist y y' :=
-  GeodesicGeometry.normalize_to_quadric x x' y y'
+  GeodesicGeometry.four_point_cauchy_schwarz_inequality x x' y y'
 theorem map_geodesic_of_dist_eq {Y : Type*} [MetricSpace Y] [CompleteCATZeroSpace Y] {f : X → Y} (hf : LipschitzWith 1 f) {x y : X}
     (h : dist (f x) (f y) = dist x y) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) : f (interp x y t) = interp (f x) (f y) t :=
   GeodesicGeometry.map_geodesic_of_dist_eq hf h ht
@@ -64,25 +64,25 @@ theorem isGeodesicConvex.iInter2 {ι : Sort*} {K : ι → Set X} (h : ∀ i, isG
   fun x hx y hy t ht => Set.mem_iInter.2 fun i => h i x (Set.mem_iInter.1 hx i) y (Set.mem_iInter.1 hy i) t ht
 theorem isGeodesicConvex.inter2 {K K' : Set X} (h : isGeodesicConvex K) (h' : isGeodesicConvex K') : isGeodesicConvex (K ∩ K') :=
   fun x hx y hy t ht => ⟨h x hx.1 y hy.1 t ht, h' x hx.2 y hy.2 t ht⟩
-theorem ClosedConvexSet.univ2 [Nonempty X] : ClosedConvexSet (Set.univ : Set X) := ⟨isClosed_univ, fun _ _ _ _ _ _ => trivial, by simp⟩
-theorem ClosedConvexSet.inter2 {K K' : Set X} (h : ClosedConvexSet K) (h' : ClosedConvexSet K') (ne :
-    (K ∩ K').Nonempty) : ClosedConvexSet (K ∩ K') :=
+theorem NonemptyClosedConvexSet.univ2 [Nonempty X] : NonemptyClosedConvexSet (Set.univ : Set X) := ⟨isClosed_univ, fun _ _ _ _ _ _ => trivial, by simp⟩
+theorem NonemptyClosedConvexSet.inter2 {K K' : Set X} (h : NonemptyClosedConvexSet K) (h' : NonemptyClosedConvexSet K') (ne :
+    (K ∩ K').Nonempty) : NonemptyClosedConvexSet (K ∩ K') :=
   ⟨h.closed.inter h'.closed, h.convex.inter2 h'.convex, ne⟩
-theorem ClosedConvexSet.iInter2 {ι : Sort*} {K : ι → Set X} (h : ∀ i, ClosedConvexSet (K i)) (ne : (⋂ i, K i).Nonempty) :
-    ClosedConvexSet (⋂ i, K i) := ⟨isClosed_iInter fun i => (h i).closed, .iInter2 fun i => (h i).convex, ne⟩
+theorem NonemptyClosedConvexSet.iInter2 {ι : Sort*} {K : ι → Set X} (h : ∀ i, NonemptyClosedConvexSet (K i)) (ne : (⋂ i, K i).Nonempty) :
+    NonemptyClosedConvexSet (⋂ i, K i) := ⟨isClosed_iInter fun i => (h i).closed, .iInter2 fun i => (h i).convex, ne⟩
 theorem convex_equalizer_isometries {Y : Type*} [MetricSpace Y] [CompleteCATZeroSpace Y] {f g : X → Y} (hf : Isometry f)
     (hg : Isometry g) : isGeodesicConvex {x | f x = g x} := fun x hx y hy t ht => by
   simp only [Set.mem_setOf_eq] at hx hy ⊢
   rw [isometry_map_geodesic hf x y ht, isometry_map_geodesic hg x y ht, hx, hy]
 theorem closed_convex_nonempty_range_isometry {Y : Type*} [MetricSpace Y] [CompleteCATZeroSpace Y] [Nonempty X] {f : X →
     Y} (hf : Isometry f) :
-    ClosedConvexSet (Set.range f) :=
+    NonemptyClosedConvexSet (Set.range f) :=
   GeodesicGeometry.closed_convex_nonempty_range_isometry hf
-theorem ClosedConvexSet.filtration_box_structure {K : Set X} (h : ClosedConvexSet K) : CompleteCATZeroSpace K :=
+theorem NonemptyClosedConvexSet.toCompleteCATZeroSpace {K : Set X} (h : NonemptyClosedConvexSet K) : CompleteCATZeroSpace K :=
   GeodesicGeometry.completeCATZeroSpace_subtype h
-theorem ClosedConvexSet.coe_geodesic {K : Set X} (h : ClosedConvexSet K) (x y : K) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) :
-    ((haveI := h.filtration_box_structure; interp x y t : K) : X) = interp (x : X) y t :=
-  haveI := h.filtration_box_structure; isometry_map_geodesic isometry_subtype_coe x y ht
+theorem NonemptyClosedConvexSet.coe_geodesic {K : Set X} (h : NonemptyClosedConvexSet K) (x y : K) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) :
+    ((haveI := h.toCompleteCATZeroSpace; interp x y t : K) : X) = interp (x : X) y t :=
+  haveI := h.toCompleteCATZeroSpace; isometry_map_geodesic isometry_subtype_coe x y ht
 omit [CompleteCATZeroSpace X] in
 theorem of_dense_midpoint_inequality [CompleteSpace X] {D : Set X} (hD : Dense D) (h : ∀ x ∈ D, ∀ y ∈ D, ∃ m, ∀ z ∈ D,
     dist z m ^ 2 ≤ (dist z x ^ 2 + dist z y ^ 2) / 2 - dist x y ^ 2 / 4) : CompleteCATZeroSpace X :=

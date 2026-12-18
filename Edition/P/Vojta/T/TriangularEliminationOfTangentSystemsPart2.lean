@@ -1,7 +1,15 @@
 /- Reading edition
-Uses the chain rule for derivations of polynomial relations and a triangular matrix
-factorization to eliminate dependent variables in a tangent system, producing
-algebraically independent coordinates with bounded defining polynomials.
+Selects a maximal linearly independent set of derivative columns and
+proves the corresponding coordinates are algebraically independent. For
+each unselected coordinate, it gives a Small2-bounded polynomial relation
+over the selected coordinates, with nonzero derivative in the unselected
+variable. It also factors the derivative matrix through the selected
+columns and V, with an identity submatrix on the selected columns.
+Warning: weightedSimplex is not a simplex.
+Warning: derivationEvalMatrix is a matrix, not a numerical
+bound.
+Warning: exists_triangular_factorization states no triangular zero
+pattern.
 -/
 
 import P.Vojta.L.LogJacobianPlaceSumBoundStatements
@@ -57,7 +65,7 @@ theorem tangent_vector_eq_sum {σ ν F : Type} [Fintype σ] [DecidableEq σ] [Fi
     (hT : ArithmeticCore.V.Vojta.IsTangentData ρ x V) (r : σ ⊕ ν → F)
     (hr : ∀ i, ∑ l, r l * aeval x (pderiv l (ρ i)) = 0) (l : σ ⊕ ν) :
     r l = ∑ t, r (.inl t) * V t l := by
-  obtain ⟨-, hRank, hV, hSpanV⟩ := hT
+  obtain ⟨-, hRank, hV, hVPderivSumEqZero⟩ := hT
   set w : σ ⊕ ν → F := fun l => r l - ∑ t, r (.inl t) * V t l with hw
   have hwl : ∀ t, w (.inl t) = 0 := by
     intro t
@@ -67,7 +75,7 @@ theorem tangent_vector_eq_sum {σ ν F : Type} [Fintype σ] [DecidableEq σ] [Fi
     have h2 : ∑ l, (∑ t, r (.inl t) * V t l) * aeval x (pderiv l (ρ i)) = 0 := by
       simp_rw [Finset.sum_mul, mul_assoc]
       rw [Finset.sum_comm]
-      simp [← Finset.mul_sum, hSpanV]
+      simp [← Finset.mul_sum, hVPderivSumEqZero]
     simp only [hw, sub_mul, Finset.sum_sub_distrib, hr i, h2, sub_zero]
   have hwr : (fun j => w (.inr j)) = 0 := by
     apply Matrix.eq_zero_of_mulVec_eq_zero hRank
@@ -134,7 +142,7 @@ theorem exists_triangular_factorization {m σ ν F : Type} [Fintype m] [Fintype 
 end TriangularEliminationAssembly
 open TriangularEliminationAssembly in
 theorem triangular_elimination_exists : TriangularEliminationAssembly := by
-  intro hWeight hHoms hSize F σ ν _ _ _ _ _ _ 𝒢 a X L ρ ξ V hRInput hσ hξ hρ hT
+  intro hWeight hHoms hAlgIndepAndDefiningPoly F σ ν _ _ _ _ _ _ 𝒢 a X L ρ ξ V hRInput hσ hξ hρ hT
   classical
   obtain ⟨-, hCoord, hsum, -, -, hCoordAux, -⟩ := hWeight F 𝒢 a X L
   have hX : 2 ≤ X := hRInput.2.2.1
@@ -144,11 +152,11 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
     refine small_mono10 (by omega) le_rfl (size_mono10 ?_) hs
     have : 2 * endpointCutWeight a 2 ≤ endpointCutWeight a 3 := two_mul_endpointCutWeight_le_succ a 2
     omega
-  have hSimplexT : ∀ k i, 𝒢.weightedSimplex X L (𝒢.D k (𝒢.T i)) := (hCoord hX).1.2
-  have hSimplexXi : ∀ k l, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (𝒢.D k (ξ l)) := fun k l =>
-    hCoordAux (ξ l) (𝒢.D k) hLocalReal (hξ l) (hSimplexT k)
+  have hWeightedT : ∀ k i, 𝒢.weightedSimplex X L (𝒢.D k (𝒢.T i)) := (hCoord hX).1.2
+  have hWeightedXi : ∀ k l, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (𝒢.D k (ξ l)) := fun k l =>
+    hCoordAux (ξ l) (𝒢.D k) hLocalReal (hξ l) (hWeightedT k)
   let col : σ → Fin 𝒢.s → 𝒢.K := fun b k => 𝒢.D k (ξ (.inl b))
-  obtain ⟨S, hSSub, hSMax⟩ := exists_maximal_linearIndepOn 𝒢.K col
+  obtain ⟨S, hLinIndepS, hSMax⟩ := exists_maximal_linearIndepOn 𝒢.K col
   let eqv : Fin (card S) ≃ S := (Fintype.equivFin S).symm
   let e : Fin (card S) ↪ σ := ⟨fun j => (eqv j : σ), fun j k h => eqv.injective (Subtype.ext h)⟩
   have hrange : Set.range e = S := by
@@ -160,7 +168,7 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
       refine ⟨eqv.symm ⟨b, hb⟩, ?_⟩
       show ((eqv (eqv.symm ⟨b, hb⟩) : S) : σ) = b
       simp
-  have hind : LinearIndependent 𝒢.K (col ∘ e) := hSSub.comp eqv eqv.injective
+  have hind : LinearIndependent 𝒢.K (col ∘ e) := hLinIndepS.comp eqv eqv.injective
   have hColSpan : ∀ b, col b ∈ Submodule.span 𝒢.K (Set.range (col ∘ e)) := by
     intro b
     rw [Set.range_comp, hrange]
@@ -168,7 +176,7 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
     · exact Submodule.subset_span ⟨b, hb, rfl⟩
     · obtain ⟨c, hc, hmem⟩ := hSMax b hb
       exact (Submodule.smul_mem_iff _ hc).mp hmem
-  have hy : AlgebraicIndependent ℚ (ξ ∘ .inl ∘ e) := ((hSize F 𝒢 _ (ξ ∘ .inl ∘ e)).1).mpr hind
+  have hy : AlgebraicIndependent ℚ (ξ ∘ .inl ∘ e) := ((hAlgIndepAndDefiningPoly F 𝒢 _ (ξ ∘ .inl ∘ e)).1).mpr hind
   let M : Matrix (Fin 𝒢.s) σ 𝒢.K := Matrix.of fun k b => col b k
   have hRankM : M.rank = card S := by
     rw [Matrix.rank_eq_finrank_span_cols]
@@ -183,11 +191,11 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
   have hcard : card (Fin (card S)) ≤ a := by
     rw [Fintype.card_fin]
     exact (Fintype.card_subtype_le _).trans hσ
-  set R := 𝒢.importedIteratedJumpAckermannBound 𝒢.D ξ with hRDef
+  set R := 𝒢.derivationEvalMatrix 𝒢.D ξ with hRDef
   have hRankRLeft : (R.submatrix id .inl).rank = card S := by
-    exact (hrk _ _ M hσ fun k b => hSimplexXi k (.inl b)).trans hRankM
+    exact (hrk _ _ M hσ fun k b => hWeightedXi k (.inl b)).trans hRankM
   have hRankEq : ((R.submatrix id .inl).submatrix id e).rank = card S := by
-    exact (hrk _ _ (M.submatrix id e) hcard fun k j => hSimplexXi k (.inl (e j))).trans hRankMSub
+    exact (hrk _ _ (M.submatrix id e) hcard fun k j => hWeightedXi k (.inl (e j))).trans hRankMSub
   have hLinIndep : LinearIndependent F ((R.submatrix id .inl).submatrix id e).col := by
     rw [linearIndependent_iff_card_eq_finrank_span, Fintype.card_fin, Set.finrank,
       ← Matrix.rank_eq_finrank_span_cols, hRankEq]
@@ -195,8 +203,8 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
     ext k l
     rw [Matrix.mul_apply]
     exact tangent_vector_eq_sum hT (R k) (fun i => sum_val_deriv_pderiv_eq_zero 𝒢.z (𝒢.D k) ξ
-      (fun l => (hξ l).1) (fun l => (hSimplexXi k l).1) (ρ i) (hρ i)) l
-  obtain ⟨A, hfac, hTri, hFacSpec⟩ := exists_triangular_factorization (R.submatrix id .inl) V e hT.2.2.1 hRankRLeft hLinIndep
+      (fun l => (hξ l).1) (fun l => (hWeightedXi k l).1) (ρ i) (hρ i)) l
+  obtain ⟨A, hfac, hAFactorThroughV, hFacSpec⟩ := exists_triangular_factorization (R.submatrix id .inl) V e hT.2.2.1 hRankRLeft hLinIndep
   have hP : ∀ i, ∃ Q : MvPolynomial (Option (Fin (card S))) ℤ, i ∉ Set.range e →
       Small2 X (size (L + endpointCutWeight a 2)) Q ∧
       aeval (fun o : Option (Fin (card S)) => o.elim (ξ (.inl i)) (ξ ∘ .inl ∘ e)) Q = 0 ∧
@@ -226,20 +234,20 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
       rw [show ∑ k, d (𝒢.T k) * (c j * 𝒢.D k (ξ (.inl (e j)))) =
           c j * ∑ k, d (𝒢.T k) * 𝒢.D k (ξ (.inl (e j))) by
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring, h, mul_zero]
-    obtain ⟨Q, hQs, hQDeg9, hQVal⟩ := (hSize F 𝒢 _ (ξ ∘ .inl ∘ e)).2 a X L (ξ (.inl i)) hLocalReal hy
+    obtain ⟨Q, hQs, hQAevalEqZero, hQVal⟩ := (hAlgIndepAndDefiningPoly F 𝒢 _ (ξ ∘ .inl ∘ e)).2 a X L (ξ (.inl i)) hLocalReal hy
       (fun j => hξ (.inl (e j))) (hξ _) hd
-    exact ⟨Q, fun _ => ⟨hQs, hQDeg9, hQVal⟩⟩
+    exact ⟨Q, fun _ => ⟨hQs, hQAevalEqZero, hQVal⟩⟩
   choose P hP using hP
-  refine ⟨card S, e, P, A, (R.submatrix id .inl).submatrix id e, hy, hRFactor.trans hfac, hRankEq, hTri,
+  refine ⟨card S, e, P, A, (R.submatrix id .inl).submatrix id e, hy, hRFactor.trans hfac, hRankEq, hAFactorThroughV,
     hFacSpec, ?_⟩
   intro i hi c x
-  obtain ⟨hQs, hQDeg9, hQVal⟩ := hP i hi
+  obtain ⟨hQs, hQAevalEqZero, hQVal⟩ := hP i hi
   let g : Option (Fin (card S)) → 𝒢.K := fun o => ξ (c o)
   have hg : g = fun o => o.elim (ξ (.inl i)) (ξ ∘ .inl ∘ e) := by
     funext o
     cases o <;> rfl
   have hgA : ∀ o, g o ∈ 𝒢.z.A := fun o => (hξ (c o)).1
-  have hg0 : aeval g (P i) = 0 := by rw [hg]; exact hQDeg9
+  have hg0 : aeval g (P i) = 0 := by rw [hg]; exact hQAevalEqZero
   have hxc : x ∘ c = 𝒢.z.val ∘ g := rfl
   refine ⟨hQs, ?_, ?_, ?_⟩
   · rw [hxc, ← (aeval_mem_and_val_aeval12 𝒢.z g hgA (P i)).2, hg0, val_zero2]
@@ -249,7 +257,7 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
     have hw : (R.submatrix id .inl).submatrix id e *ᵥ
         (fun k => ∑ o, aeval (x ∘ c) (pderiv o (P i)) * A k (c o)) = 0 := by
       funext k'
-      have h0 := sum_val_deriv_pderiv_eq_zero 𝒢.z (𝒢.D k') g hgA (fun o => (hSimplexXi k' (c o)).1) (P i) hg0
+      have h0 := sum_val_deriv_pderiv_eq_zero 𝒢.z (𝒢.D k') g hgA (fun o => (hWeightedXi k' (c o)).1) (P i) hg0
       have hR' : ∀ o, 𝒢.z.val (𝒢.D k' (g o)) =
           ∑ k, (R.submatrix id .inl).submatrix id e k' k * A k (c o) := by
         intro o

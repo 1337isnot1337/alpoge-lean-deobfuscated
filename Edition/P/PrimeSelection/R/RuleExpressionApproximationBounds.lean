@@ -243,7 +243,7 @@ theorem weighted_rule_gain_le (hH : satisfiesStageHypotheses T s m) (hl : ∀ r 
   linarith
 
 theorem abs_rel_sub_rel_le {𝒲 : List (LatticeExpression (FieldInequalityAt T))} (hε : 0 ≤ ε) (hw : ∀ x ∈ 𝒲, atomCount x ≤ w) {p : ℕ} [Fact p.Prime]
-    [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ)
+    [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} (ζ : GrowthScaleModels.PrimePowerCombination W T.n) (σ : ℝ)
     (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)) (y' : T.V → T.ι → ℤ)
     (hy : ∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0)
     (hDecomp31 : L.approximatesStageValues T 𝒲 ζ σ E (fun v l => ((y' v l : ℤ) : ZMod (p ^ T.n))))
@@ -299,7 +299,7 @@ theorem goodPrimeLift_of_primeFilter {Q : ℕ} {J : ℝ} (hH : satisfiesStageHyp
   rw [sub_zero]
   exact ht.trans (add_le_add le_rfl he)
 
-theorem goodPrimeLift_of_frameReduction {A : ArithmeticModel} {d : DegreeTheory A} {S : FrobeniusData d T.n} {b C Q : ℕ} {J t : ℝ}
+theorem goodPrimeLift_of_frameReduction {A : ArithmeticModel} {d : DegreeTheory A} {S : PrimePowerApproximationData d T.n} {b C Q : ℕ} {J t : ℝ}
     (pre : InfiniteDepthScaling.FrameReduction S b C J t (100 * m ^ 3)) (hH : satisfiesStageHypotheses T s m) (hl : ∀ r ∈ T.rules, 0 ≤ grading_rep r.z ∧ grading_rep r.z ≤ T.k)
     (hJNonneg : 0 ≤ J) (tol : (100 * m ^ 3) ^ 12 ≤ Q) : goodPrimeLift T grading_rep s m Q J :=
   have ok := ruleLatticeList_properties hH hl

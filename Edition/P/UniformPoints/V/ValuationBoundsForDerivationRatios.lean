@@ -25,11 +25,11 @@ theorem curve_valuation_ratio_cases {S τ : Type} [Field S] [Fintype τ] {v : τ
   simp only [div_mul_cancel₀ _ hThetaNe13, pow_succ, Finset.prod_mul_distrib]
   ring
 variable (conductor_bounds_of_weight_zero_quotient : localJacobianBoundProperties) {k L σ : Type} [Field k] [CharZero k] [Field L] [Algebra k L] [Fintype σ] [DecidableEq σ] {u : σ → L} {E : σ → Derivation k L L}
-  (f : hFLe3 u E) {U : ValuationSubring L} (d : RelativeDerivation k U) {Θ a b m : L} (hThetaNe14 : Θ ≠ 0) (hThetaMax : ∀ g, FieldInequalityAt E U 1 g 1 → U.valuation g ≤ U.valuation Θ) {n r : ℕ}
-  (H : ∀ β ≠ (0 : L), U.valuation a < U.valuation β ^ n ∨ U.valuation a ≤ U.valuation β ^ n ∧ FieldInequalityAt E U 1 (b * Θ) (U.valuation β ^ r) →
-    FieldInequalityAt E U 1 m (U.valuation β))
+  (f : TranscendenceBasisWithDualDerivations u E) {U : ValuationSubring L} (d : IsDiscreteValuationRingOver k U) {Θ a b m : L} (hThetaNe14 : Θ ≠ 0) (hThetaMax : ∀ g, HasLogJacobianValuationBound E U 1 g 1 → U.valuation g ≤ U.valuation Θ) {n r : ℕ}
+  (H : ∀ β ≠ (0 : L), U.valuation a < U.valuation β ^ n ∨ U.valuation a ≤ U.valuation β ^ n ∧ HasLogJacobianValuationBound E U 1 (b * Θ) (U.valuation β ^ r) →
+    HasLogJacobianValuationBound E U 1 m (U.valuation β))
 include conductor_bounds_of_weight_zero_quotient f d hThetaNe14 hThetaMax
-theorem valuation_div_le_of_height_conductor_bound {β : L} (hBetaNe16 : β ≠ 0) (h : FieldInequalityAt E U 1 m (U.valuation β)) : U.valuation (m / Θ) ≤ U.valuation β := by
+theorem valuation_div_le_of_height_conductor_bound {β : L} (hBetaNe16 : β ≠ 0) (h : HasLogJacobianValuationBound E U 1 m (U.valuation β)) : U.valuation (m / Θ) ≤ U.valuation β := by
   have p := (Valuation.pos_iff U.valuation).2 hBetaNe16
   have := hThetaMax _ (((conductor_bounds_of_weight_zero_quotient k L f.fg σ u E f U d).2.2 _ _ _ h).2.2 β⁻¹ 1 (by rw [map_inv₀, inv_mul_cancel₀ p.ne']))
   rw [map_mul, map_inv₀, inv_mul_le_iff₀ p] at this
@@ -44,7 +44,7 @@ theorem b2 (hJacobianOrBasis : jacobianBoundOrAdaptedBasis) (n0 : 0 < n) {γ : U
   obtain ⟨β, rfl⟩ := U.valuation_surjective γ
   have hBetaNe16 := (Valuation.ne_zero_iff _).1 hGammaNe
   obtain ⟨-, hCondLower, hCondUpper⟩ := conductor_bounds_of_weight_zero_quotient k L f.fg σ u E f U d
-  by_cases c : FieldInequalityAt E U 1 Θ 1
+  by_cases c : HasLogJacobianValuationBound E U 1 Θ 1
   · exact valuation_div_le_of_height_conductor_bound conductor_bounds_of_weight_zero_quotient f d hThetaNe14 hThetaMax hBetaNe16 (H β hBetaNe16 (.inr ⟨h, (hCondUpper _ _ _ c).2.2 b _ (by rwa [mul_one])⟩))
   obtain ⟨z, i, hiSpec, un⟩ := (hJacobianOrBasis k L f.fg σ u E f U d).resolve_left fun x => c (x Θ)
   have p := (Valuation.pos_iff U.valuation).2 un.1

@@ -1,6 +1,9 @@
 /- Reading edition
-Constructs a lattice of mixed embeddings satisfying finite-place constraints and bounds
-its covolume using congruence kernel indices and the field discriminant.
+Constructs a lattice of mixed embeddings satisfying finite place constraints. The
+finite matrices are assumed integral. The covolume is at most the product of the place
+norms raised to the given exponents, times the square root of the absolute discriminant
+raised to `n`. Warning: `hLambdaLe` is the defining equation for the congruence
+kernel, not an inequality.
 -/
 
 module
@@ -13,7 +16,7 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField NumberField.mixedEmbedding Matrix Finset MeasureTheory
 open scoped Classical Kronecker
 
-section AuxiliaryLemmas6
+section AuxiliaryLemmas
 
 variable (K : Type) [Field K] [NumberField K] (n : ℕ)
 
@@ -25,27 +28,27 @@ def mixedEmbeddingCoords : (Fin n → K) →+ (index K × Fin n → ℝ) where
 theorem mixed_coordinates_apply (z : Fin n → K) (p : index K × Fin n) :
     mixedEmbeddingCoords K n z p = (mixedEmbedding.stdBasis K).repr (mixedEmbedding K (z p.2)) p.1 := rfl
 
-private def integralBasisIndexEquiv2 : Module.Free.ChooseBasisIndex ℤ (𝓞 K) ≃ index K :=
+private def integralBasisIndexEquiv : Module.Free.ChooseBasisIndex ℤ (𝓞 K) ≃ index K :=
   Fintype.equivOfCardEq (by
     rw [← Module.finrank_eq_card_chooseBasisIndex, RingOfIntegers.rank,
       ← NumberField.mixedEmbedding.finrank (K := K), Module.finrank_eq_card_basis (mixedEmbedding.stdBasis K)])
 
-private def latticeBasisMatrix2 : Matrix (index K) (index K) ℝ :=
-  (mixedEmbedding.stdBasis K).toMatrix ((latticeBasis K).reindex (integralBasisIndexEquiv2 K))
+private def latticeBasisMatrix : Matrix (index K) (index K) ℝ :=
+  (mixedEmbedding.stdBasis K).toMatrix ((latticeBasis K).reindex (integralBasisIndexEquiv K))
 
 private theorem abs_det_lattice_matrix_eq :
-    |(latticeBasisMatrix2 K).det| = (2⁻¹ : ℝ) ^ InfinitePlace.nrComplexPlaces K * Real.sqrt |(discr K : ℝ)| := by
-  have h := ZSpan.measure_fundamentalDomain ((latticeBasis K).reindex (integralBasisIndexEquiv2 K))
+    |(latticeBasisMatrix K).det| = (2⁻¹ : ℝ) ^ InfinitePlace.nrComplexPlaces K * Real.sqrt |(discr K : ℝ)| := by
+  have h := ZSpan.measure_fundamentalDomain ((latticeBasis K).reindex (integralBasisIndexEquiv K))
     volume (mixedEmbedding.stdBasis K)
   rw [ZSpan.fundamentalDomain_reindex, volume_fundamentalDomain_latticeBasis,
     volume_fundamentalDomain_stdBasis, mul_one] at h
   have h2 := congrArg ENNReal.toReal h
   rw [ENNReal.toReal_ofReal (abs_nonneg _)] at h2
-  rw [latticeBasisMatrix2, ← Module.Basis.det_apply, ← h2, ENNReal.toReal_mul, ENNReal.toReal_pow,
+  rw [latticeBasisMatrix, ← Module.Basis.det_apply, ← h2, ENNReal.toReal_mul, ENNReal.toReal_pow,
     ENNReal.toReal_inv, ENNReal.toReal_ofNat, ENNReal.coe_toReal, Real.coe_sqrt, coe_nnnorm,
     Int.norm_eq_abs]
 
-private theorem det_lattice_basis_matrix_ne_zero2 : (latticeBasisMatrix2 K).det ≠ 0 := by
+private theorem det_lattice_basis_matrix_ne_zero : (latticeBasisMatrix K).det ≠ 0 := by
   intro h
   have h1 := abs_det_lattice_matrix_eq K
   rw [h, abs_zero] at h1
@@ -56,27 +59,27 @@ private theorem det_lattice_basis_matrix_ne_zero2 : (latticeBasisMatrix2 K).det 
   linarith
 
 private def mixedLatticeVector (p : index K × Fin n) : index K × Fin n → ℝ :=
-  mixedEmbeddingCoords K n (Pi.single p.2 (integralBasis K ((integralBasisIndexEquiv2 K).symm p.1)))
+  mixedEmbeddingCoords K n (Pi.single p.2 (integralBasis K ((integralBasisIndexEquiv K).symm p.1)))
 
 private theorem mixed_lattice_matrix_eq_kronecker :
-    Matrix.of (mixedLatticeVector K n) = (latticeBasisMatrix2 K)ᵀ ⊗ₖ (1 : Matrix (Fin n) (Fin n) ℝ) := by
+    Matrix.of (mixedLatticeVector K n) = (latticeBasisMatrix K)ᵀ ⊗ₖ (1 : Matrix (Fin n) (Fin n) ℝ) := by
   ext ⟨τ, k⟩ ⟨τ', k'⟩
   simp only [Matrix.of_apply, mixedLatticeVector, mixed_coordinates_apply, Matrix.kroneckerMap_apply,
-    Matrix.transpose_apply, Matrix.one_apply, latticeBasisMatrix2, Module.Basis.toMatrix_apply, Module.Basis.reindex_apply,
+    Matrix.transpose_apply, Matrix.one_apply, latticeBasisMatrix, Module.Basis.toMatrix_apply, Module.Basis.reindex_apply,
     latticeBasis_apply, Pi.single_apply]
   by_cases h : k' = k
   · subst h
     simp
   · simp [h, Ne.symm h]
 
-private theorem det_mixed_lattice_matrix : (Matrix.of (mixedLatticeVector K n)).det = (latticeBasisMatrix2 K).det ^ n := by
+private theorem det_mixed_lattice_matrix : (Matrix.of (mixedLatticeVector K n)).det = (latticeBasisMatrix K).det ^ n := by
   rw [mixed_lattice_matrix_eq_kronecker, det_kronecker, det_transpose, det_one, one_pow, mul_one, Fintype.card_fin]
 
 private def mixedLatticeBasis : Module.Basis (index K × Fin n) ℝ (index K × Fin n → ℝ) :=
   (Pi.basisFun ℝ _).map (Matrix.toLinearEquiv' (Matrix.of (mixedLatticeVector K n))ᵀ
     (Matrix.invertibleOfIsUnitDet _ (by
       rw [det_transpose, det_mixed_lattice_matrix]
-      exact (pow_ne_zero _ (det_lattice_basis_matrix_ne_zero2 K)).isUnit)))
+      exact (pow_ne_zero _ (det_lattice_basis_matrix_ne_zero K)).isUnit)))
 
 private theorem mixed_lattice_basis_apply (p : index K × Fin n) : mixedLatticeBasis K n p = mixedLatticeVector K n p := by
   rw [mixedLatticeBasis, Module.Basis.map_apply, Pi.basisFun_apply]
@@ -85,7 +88,7 @@ private theorem mixed_lattice_basis_apply (p : index K × Fin n) : mixedLatticeB
   simp
 
 private theorem covolume_mixed_lattice_basis_span :
-    ZLattice.covolume (Submodule.span ℤ (Set.range (mixedLatticeBasis K n))) = |(latticeBasisMatrix2 K).det| ^ n := by
+    ZLattice.covolume (Submodule.span ℤ (Set.range (mixedLatticeBasis K n))) = |(latticeBasisMatrix K).det| ^ n := by
   rw [ZLattice.covolume_eq_measure_fundamentalDomain _ volume
     (ZSpan.isAddFundamentalDomain (mixedLatticeBasis K n) volume), ZSpan.volume_real_fundamentalDomain]
   have h : Matrix.of ⇑(mixedLatticeBasis K n) = Matrix.of (mixedLatticeVector K n) := by
@@ -111,7 +114,7 @@ private theorem integral_mixed_embedding_injective : Function.Injective (integra
     rwa [map_eq_zero_iff _ (mixedEmbedding K).injective] at hEmbeddingZero
   exact (FaithfulSMul.algebraMap_eq_zero_iff (𝓞 K) K).1 h0
 
-private theorem algebra_map_pi_single2 (k : Fin n) (x : 𝓞 K) :
+private theorem algebra_map_pi_single (k : Fin n) (x : 𝓞 K) :
     (fun j => algebraMap (𝓞 K) K ((Pi.single k x : Fin n → 𝓞 K) j)) =
       Pi.single k (algebraMap (𝓞 K) K x) := by
   funext j
@@ -127,37 +130,37 @@ private theorem range_integral_mixed_embedding :
     rw [← integerBasis.sum_repr y, map_sum]
     refine Submodule.sum_mem _ fun q _ => ?_
     rw [map_smul]
-    refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨(integralBasisIndexEquiv2 K q.2, q.1), ?_⟩)
-    rw [mixed_lattice_basis_apply, mixedLatticeVector, integral_mixed_embedding_apply, Pi.basis_apply, algebra_map_pi_single2,
+    refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨(integralBasisIndexEquiv K q.2, q.1), ?_⟩)
+    rw [mixed_lattice_basis_apply, mixedLatticeVector, integral_mixed_embedding_apply, Pi.basis_apply, algebra_map_pi_single,
       Equiv.symm_apply_apply, integralBasis_apply]
   · rw [Submodule.span_le]
     rintro _ ⟨p, rfl⟩
-    refine ⟨Pi.single p.2 (RingOfIntegers.basis K ((integralBasisIndexEquiv2 K).symm p.1)), ?_⟩
-    rw [mixed_lattice_basis_apply, mixedLatticeVector, integral_mixed_embedding_apply, algebra_map_pi_single2, integralBasis_apply]
+    refine ⟨Pi.single p.2 (RingOfIntegers.basis K ((integralBasisIndexEquiv K).symm p.1)), ?_⟩
+    rw [mixed_lattice_basis_apply, mixedLatticeVector, integral_mixed_embedding_apply, algebra_map_pi_single, integralBasis_apply]
 
-end AuxiliaryLemmas6
+end AuxiliaryLemmas
 
-section Preliminaries8
+section Preliminaries
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-private def integralMatrix3 (M : Matrix (Fin n) (Fin n) K) (hM : ∀ i j, IsIntegral ℤ (M i j)) :
+private def integralMatrix (M : Matrix (Fin n) (Fin n) K) (hM : ∀ i j, IsIntegral ℤ (M i j)) :
     Matrix (Fin n) (Fin n) (𝓞 K) :=
   Matrix.of fun i j => ⟨M i j, hM i j⟩
 
 private theorem integral_matrix_map_algebra_map (M : Matrix (Fin n) (Fin n) K) (hM : ∀ i j, IsIntegral ℤ (M i j)) :
-    (integralMatrix3 M hM).map (algebraMap (𝓞 K) K) = M := by
+    (integralMatrix M hM).map (algebraMap (𝓞 K) K) = M := by
   ext i j
   rfl
 
 private def finiteCongruenceMap (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (hA : ∀ v ∈ A.T, ∀ i j, IsIntegral ℤ (A.fin v i j)) :
     (Fin n → 𝓞 K) →+ ((p : A.T × Fin n) → 𝓞 K ⧸ p.1.1.maximalIdeal.asIdeal ^ a p.1.1 p.2) where
-  toFun z p := Ideal.Quotient.mk _ ((integralMatrix3 (A.fin p.1.1) (hA p.1.1 p.1.2) *ᵥ z) p.2)
+  toFun z p := Ideal.Quotient.mk _ ((integralMatrix (A.fin p.1.1) (hA p.1.1 p.1.2) *ᵥ z) p.2)
   map_zero' := by funext p; simp
   map_add' z z' := by funext p; simp [Matrix.mulVec_add]
 
-private theorem finite_place_le_of_mem_ideal_pow2 (v : FinitePlace K) (y : 𝓞 K) (a : ℕ)
+private theorem finite_place_le_of_mem_ideal_pow (v : FinitePlace K) (y : 𝓞 K) (a : ℕ)
     (hy : y ∈ v.maximalIdeal.asIdeal ^ a) :
     v (algebraMap (𝓞 K) K y) ≤ placeNorm2 v ^ (-(a : ℤ)) := by
   have he : (1 : NNReal) < (Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) :=
@@ -177,14 +180,14 @@ private theorem mem_local_shift_point_of_mem_ker (A : LocalFormMatrices K n) (a 
   refine ⟨fun j => RingOfIntegers.isIntegral_coe (z j), fun v hvMem i => ?_⟩
   have h := congrFun ((finiteCongruenceMap A a hA).mem_ker.1 hz) ⟨⟨v, hvMem⟩, i⟩
   simp only [finiteCongruenceMap, AddMonoidHom.coe_mk, ZeroHom.coe_mk, Pi.zero_apply] at h
-  have hmem : (integralMatrix3 (A.fin v) (hA v hvMem) *ᵥ z) i ∈ v.maximalIdeal.asIdeal ^ a v i :=
+  have hmem : (integralMatrix (A.fin v) (hA v hvMem) *ᵥ z) i ∈ v.maximalIdeal.asIdeal ^ a v i :=
     Ideal.Quotient.eq_zero_iff_mem.1 h
   have hMulVecEq : (A.fin v *ᵥ fun k => algebraMap (𝓞 K) K (z k)) i =
-      algebraMap (𝓞 K) K ((integralMatrix3 (A.fin v) (hA v hvMem) *ᵥ z) i) := by
+      algebraMap (𝓞 K) K ((integralMatrix (A.fin v) (hA v hvMem) *ᵥ z) i) := by
     rw [RingHom.map_mulVec, integral_matrix_map_algebra_map]
     rfl
   rw [hMulVecEq]
-  exact finite_place_le_of_mem_ideal_pow2 v _ _ hmem
+  exact finite_place_le_of_mem_ideal_pow v _ _ hmem
 
 private theorem card_quotient_maximal_ideal_pow (v : FinitePlace K) (e : ℕ) :
     Nat.card (𝓞 K ⧸ v.maximalIdeal.asIdeal ^ e) = Ideal.absNorm v.maximalIdeal.asIdeal ^ e := by
@@ -278,6 +281,6 @@ theorem exists_local_shift_lattice_covolume_le (A : LocalFormMatrices K n) (a : 
     exact mul_le_mul hIndexLeProd hD (by positivity)
       (prod_nonneg fun v _ => prod_nonneg fun i _ => pow_nonneg (Nat.cast_nonneg _) _)
 
-end Preliminaries8
+end Preliminaries
 
 end ArithmeticCore.Roth2.Subspace2

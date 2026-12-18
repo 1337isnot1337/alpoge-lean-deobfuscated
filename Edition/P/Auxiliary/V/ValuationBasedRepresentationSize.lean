@@ -41,14 +41,14 @@ def LocalRelation.ev (f : LocalRelation) (v : RelationInput → F) : LaurentPoly
     if c.2.1 (v (.inl 0)) = 1 then mono (V.var c.1) (V.φ c.1 fun k => c.2.2 k (v (.inr k))) else 1
 
 def hasSizeBound {ι : Type} (s : ℕ) (Φ : (ι → F) → LaurentPoly) : Prop :=
-  ∃ (A natSmulCancels : Type) (_ : Fintype A) (_ : Fintype natSmulCancels) (arg : natSmulCancels → RelationInput →
-      ι ⊕ A) (rel : natSmulCancels → LocalRelation),
-    card A ≤ s ∧ card natSmulCancels ≤ s ∧ ∀ x, Φ x = ∑ a : A → F, ∏ c, (rel c).ev fun t => Sum.elim x a (arg c t)
+  ∃ (A RelIdx : Type) (_ : Fintype A) (_ : Fintype RelIdx) (arg : RelIdx → RelationInput →
+      ι ⊕ A) (rel : RelIdx → LocalRelation),
+    card A ≤ s ∧ card RelIdx ≤ s ∧ ∀ x, Φ x = ∑ a : A → F, ∏ c, (rel c).ev fun t => Sum.elim x a (arg c t)
 
 def hasTranslationInvariantSize {T : ℕ} {ι : Type} (s : ℕ) (Θ : (BinaryVector T → ι → F) → LaurentPoly) : Prop :=
-  ∃ (A natSmulCancels : Type) (_ : Fintype A) (_ : Fintype natSmulCancels) (arg : natSmulCancels → RelationInput →
-      BinaryVector T × (ι ⊕ A)) (rel : natSmulCancels → LocalRelation),
-    card A ≤ s ∧ card natSmulCancels ≤ s ∧ ∀ x, Θ x = ∑ u : BinaryVector T → A → F, ∏ g, ∏ c, (rel c).ev fun t =>
+  ∃ (A RelIdx : Type) (_ : Fintype A) (_ : Fintype RelIdx) (arg : RelIdx → RelationInput →
+      BinaryVector T × (ι ⊕ A)) (rel : RelIdx → LocalRelation),
+    card A ≤ s ∧ card RelIdx ≤ s ∧ ∀ x, Θ x = ∑ u : BinaryVector T → A → F, ∏ g, ∏ c, (rel c).ev fun t =>
       Sum.elim (x (g + (arg c t).1)) (u (g + (arg c t).1)) (arg c t).2
 
 def hasFamilySizeWithAdvice {T : ℕ} {ι I : Type} (s α : ℕ) (Φ : I → (BinaryVector T → ι → F) → LaurentPoly) : Prop :=
@@ -58,8 +58,8 @@ def hasFamilySizeWithAdvice {T : ℕ} {ι I : Type} (s α : ℕ) (Φ : I → (Bi
 abbrev hasSizeWithAdvice {T : ℕ} {ι : Type} (s α : ℕ) (Φ : (BinaryVector T → ι → F) → LaurentPoly) : Prop :=
     hasFamilySizeWithAdvice s α fun _ : Unit => Φ
 
-abbrev LatticeExpression (l : ℕ) := BinaryVector l → F
-def hasCubeInputSize {ι : Type} {l : ℕ} (s : ℕ) (f : (ι → LatticeExpression l) → LaurentPoly) : Prop :=
+abbrev BinaryVectorFn (l : ℕ) := BinaryVector l → F
+def hasCubeInputSize {ι : Type} {l : ℕ} (s : ℕ) (f : (ι → BinaryVectorFn l) → LaurentPoly) : Prop :=
   hasSizeBound s fun x : ι × BinaryVector l → F => f fun i p => x (i, p)
 end
 

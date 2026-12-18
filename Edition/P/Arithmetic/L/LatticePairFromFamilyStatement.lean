@@ -103,7 +103,7 @@ theorem Datum3.lattice_pair_of_family_statement {G : ℕ → ℕ} (hG : Good G) 
     · obtain ⟨l₁, l₂, hfp, h₁, h₂⟩ := Datum3.exists_reduced_four_canonical_pair hg hX he hl
       refine ⟨Sum.inr l₁, Sum.inr l₂, ?_⟩
       simpa [γ, h₁, h₂] using hfp
-  have hSizeLe : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size E₀ ≤ G^[5 + 30] b :=
+  have hSizeLe : (scaledHeightSize X.F J).bivariatePolySize.size E₀ ≤ G^[5 + 30] b :=
     Datum3.IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq hG hg (hG.up hg₀ (by omega)) (hG.up hd₀ (by omega)) (eight_mul_degree_fourth_le_iterate hG hg₀)
       he.toIsHeightBoundedBasis hELeft
   obtain ⟨hπ, hUpSpec⟩ := iterated_critical_resultant_size_le (F := X.F) (J := J) hG (hG.up hn (by omega))

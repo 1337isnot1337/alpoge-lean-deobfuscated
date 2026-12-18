@@ -49,7 +49,7 @@ theorem IsValuationUniformizer.exists_eq_add_uniformizer_mul_of_residue_eq (h : 
   obtain ⟨D, hD⟩ := Ideal.mem_span_singleton'.mp (hle hmem)
   exact ⟨D, by rw [mul_comm] at hD; rw [hD]; ring⟩
 
-theorem IsValuationUniformizer.exists_power_series_correction (h : IsValuationUniformizer v ι ϖ) (hy : v y ≤ 1) {f : O[X]} (hf : f.eval₂ ι y = 0)
+theorem IsValuationUniformizer.exists_eval_mul_eq_uniformizer_mul (h : IsValuationUniformizer v ι ϖ) (hy : v y ≤ 1) {f : O[X]} (hf : f.eval₂ ι y = 0)
     (hf' : v ((derivative f).eval₂ ι y) = 1) {a : O[X]} (ha : v (a.eval₂ ι y) < 1) :
     ∃ a₁ b₁ : O[X], v (b₁.eval₂ ι y) = 1 ∧ a.eval₂ ι y * b₁.eval₂ ι y = ι ϖ * a₁.eval₂ ι y := by
   classical
@@ -106,7 +106,7 @@ theorem IsValuationUniformizer.exists_eval_mul_unit_eq_pow_mul_unit (h : IsValua
   | zero => exact absurd (h.valuation_eval_le_one3 y hy a) (not_le.mpr (by simpa using hN))
   | succ N ih =>
     rcases (h.valuation_eval_le_one3 y hy a).lt_or_eq with hlt | heq
-    · obtain ⟨a₁, b₁, hb₁, e⟩ := h.exists_power_series_correction y hy hf hf' hlt
+    · obtain ⟨a₁, b₁, hb₁, e⟩ := h.exists_eval_mul_eq_uniformizer_mul y hy hf hf' hlt
       have h1 : v (a.eval₂ ι y) = v (ι ϖ) * v (a₁.eval₂ ι y) := by
         have := congrArg v e; rwa [map_mul, map_mul, hb₁, mul_one] at this
       have ha₁ : v (ι ϖ) ^ N < v (a₁.eval₂ ι y) := by

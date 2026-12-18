@@ -67,18 +67,18 @@ theorem aeval_mulVec_eigen_field {K : Type} [Field K] [Algebra K ℂ] {m : ℕ} 
   · have e : C c * Polynomial.X ^ (k + 1) = (C c * Polynomial.X ^ k) * Polynomial.X := by ring
     rw [e, map_mul, map_mul (aeval b), aeval_X, aeval_X, ← mulVec_mulVec, h, mulVec_smul, ih, smul_smul, mul_comm]
 
-theorem complexMap_aeval {m : ℕ} (M : SquareMatrix m ℚ) (Q : ℚ[X]) : normProduct.criterion_of_coordinate_denominators (aeval M Q) = aeval (normProduct.criterion_of_coordinate_denominators M) Q := by
-  have h : ∀ N : SquareMatrix m ℚ, normProduct.criterion_of_coordinate_denominators N = (Algebra.ofId ℚ ℂ).mapMatrix N := fun N => by
+theorem complexMap_aeval {m : ℕ} (M : SquareMatrix m ℚ) (Q : ℚ[X]) : normProduct.ratMatrixToComplex (aeval M Q) = aeval (normProduct.ratMatrixToComplex M) Q := by
+  have h : ∀ N : SquareMatrix m ℚ, normProduct.ratMatrixToComplex N = (Algebra.ofId ℚ ℂ).mapMatrix N := fun N => by
     ext i j; exact (eq_ratCast (algebraMap ℚ ℂ) (N i j)).symm
   rw [h, h, aeval_algHom_apply]
 
-theorem exists_eigenvector_of_root {m : ℕ} (δ₀ : SquareMatrix m ℚ) {b : ℂ} (hb : b ∈ mem_roots_map_of_eval_eq_zero δ₀) : ∃ z : Vec2 m ℂ, z ≠ 0 ∧ normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ z = b • z := by
+theorem exists_eigenvector_of_root {m : ℕ} (δ₀ : SquareMatrix m ℚ) {b : ℂ} (hb : b ∈ minpolyRootSet δ₀) : ∃ z : Vec2 m ℂ, z ≠ 0 ∧ normProduct.ratMatrixToComplex δ₀ *ᵥ z = b • z := by
   have hm : aeval b (minpoly ℚ δ₀) = 0 := (mem_rootSet.1 hb).2
   have hc : aeval b (charpoly δ₀) = 0 := by
     obtain ⟨r, hr⟩ := Matrix.minpoly_dvd_charpoly δ₀
     rw [hr, map_mul, hm, zero_mul]
-  have e1 : δ₀.map (algebraMap ℚ ℂ) = normProduct.criterion_of_coordinate_denominators δ₀ := Matrix.ext fun i j => eq_ratCast (algebraMap ℚ ℂ) (δ₀ i j)
-  have : (scalar (Fin m) b - normProduct.criterion_of_coordinate_denominators δ₀).det = 0 := by
+  have e1 : δ₀.map (algebraMap ℚ ℂ) = normProduct.ratMatrixToComplex δ₀ := Matrix.ext fun i j => eq_ratCast (algebraMap ℚ ℂ) (δ₀ i j)
+  have : (scalar (Fin m) b - normProduct.ratMatrixToComplex δ₀).det = 0 := by
     rw [← eval_charpoly, ← e1, Matrix.charpoly_map, ← hc, aeval_def, eval_map]
   obtain ⟨z, hz, e⟩ := exists_mulVec_eq_zero_iff.2 this
   refine ⟨z, hz, ?_⟩
@@ -95,7 +95,7 @@ theorem ad_complexify_eq_map (D : Datum2) (x : Vec2 D.n ℝ) : ad D.L ℂ (permu
   ext i j
   simp [ad, permutationTags, Matrix.sum_apply, Matrix.map_apply]
 
-theorem realMap_fixes_of_fixes_torus (D : Datum2) {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (hx : x ∈ project2 𝔱) {δ : SquareMatrix D.n ℚ} (h : ∀ a ∈ 𝔱, δ *ᵥ a = a) :
+theorem realMap_fixes_of_fixes_torus (D : Datum2) {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (hx : x ∈ project2 𝔱) {δ : SquareMatrix D.n ℚ} (h : ∀ a ∈ 𝔱, δ *ᵥ a = a) :
     realMatrix δ *ᵥ x = x := by
   have e : ∀ a, realMatrix δ *ᵥ countable_algebraicClosure_rat a = countable_algebraicClosure_rat (δ *ᵥ a) := fun a =>
     funext fun i => (RingHom.map_mulVec (Rat.castHom ℝ) δ a i).symm
@@ -105,7 +105,7 @@ theorem realMap_fixes_of_fixes_torus (D : Datum2) {𝔱 : ShiftedBaseIndex D.n} 
       exact LinearMap.mem_eqLocus.2 ((e a).trans (congrArg countable_algebraicClosure_rat (h a ha))))
   exact LinearMap.mem_eqLocus.1 (this hx)
 
-theorem isSpecialPoint_of_admissible (D : Datum2) {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (h : LatticeModel.isAdmissibleTorusPoint D 𝔱 x) : D.IsSpecialPoint x := by
+theorem isSpecialPoint_of_admissible (D : Datum2) {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (h : LatticeModel.isAdmissibleTorusPoint D 𝔱 x) : D.IsSpecialPoint x := by
   have le : D.partner x ≤ 𝔱 := sInf_le ⟨h.1.2.1, h.1.2.2⟩
   refine ⟨h.1.1, Submodule.span_eq_bot.2 ?_⟩
   rintro z ⟨a, ha, b, hb, rfl⟩
@@ -115,7 +115,7 @@ def fixedField2 (τ : IsIntegralAutomorph) : IntermediateField ℚ ℂ where
   carrier := {a | τ a = a}
   mul_mem' {a b} ha hb := by simp only [Set.mem_ofPred_eq] at *; rw [map_mul, ha, hb]
   add_mem' {a b} ha hb := by simp only [Set.mem_ofPred_eq] at *; rw [map_add, ha, hb]
-  algebraMap_mem' r := (paired_bounds_of_height_and_growth τ).commutes r
+  algebraMap_mem' r := (asRatAlgebraEnd τ).commutes r
   inv_mem' a ha := by simp only [Set.mem_ofPred_eq] at *; rw [map_inv₀, ha]
 
 theorem fixedBy_iff_le_fixedField {k : TriBits} {τ : IsIntegralAutomorph} : Invariant2 k τ ↔ k ≤ fixedField2 τ := ⟨fun h _ m => h _ m, fun h a m => h m⟩
@@ -126,7 +126,7 @@ theorem card_roots_le {m : ℕ} (δ₀ : SquareMatrix m ℚ) : ((minpoly ℚ δ�
     exact (natDegree_le_of_dvd (Matrix.minpoly_dvd_charpoly δ₀) (Matrix.charpoly_monic δ₀).ne_zero).trans
       ((Matrix.charpoly_natDegree_eq_dim δ₀).trans (Fintype.card_fin m)).le))
 
-theorem factorial_pow_fixes_root_field {m : ℕ} (δ₀ : SquareMatrix m ℚ) (σ : IsIntegralAutomorph) : Invariant2 (IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀)) (σ ^ m.factorial) := by
+theorem factorial_pow_fixes_root_field {m : ℕ} (δ₀ : SquareMatrix m ℚ) (σ : IsIntegralAutomorph) : Invariant2 (IntermediateField.adjoin ℚ (minpolyRootSet δ₀)) (σ ^ m.factorial) := by
   refine fixedBy_iff_le_fixedField.2 (IntermediateField.adjoin_le_iff.2 fun b hb => ?_)
   have hS : ∀ a ∈ ((minpoly ℚ δ₀).aroots ℂ).toFinset, σ a ∈ ((minpoly ℚ δ₀).aroots ℂ).toFinset := fun a ha => by
     have h1 : a ∈ (minpoly ℚ δ₀).rootSet ℂ := by rw [rootSet_def]; exact_mod_cast ha
@@ -139,15 +139,15 @@ theorem factorial_pow_fixes_root_field {m : ℕ} (δ₀ : SquareMatrix m ℚ) (�
 
 abbrev rootFinset {m : ℕ} (δ₀ : SquareMatrix m ℚ) : Finset ℂ := ((minpoly ℚ δ₀).aroots ℂ).toFinset
 
-theorem mem_rootFinset_iff {m : ℕ} {δ₀ : SquareMatrix m ℚ} {b : ℂ} : b ∈ rootFinset δ₀ ↔ b ∈ mem_roots_map_of_eval_eq_zero δ₀ := by
+theorem mem_rootFinset_iff {m : ℕ} {δ₀ : SquareMatrix m ℚ} {b : ℂ} : b ∈ rootFinset δ₀ ↔ b ∈ minpolyRootSet δ₀ := by
   show _ ↔ b ∈ (minpoly ℚ δ₀).rootSet ℂ
   rw [rootSet_def]; exact_mod_cast Iff.rfl
 
 def conjugatePoly {m : ℕ} (δ₀ : SquareMatrix m ℚ) (Q : ℚ[X]) : ℂ[X] := ∏ b ∈ rootFinset δ₀, (Polynomial.X - C (aeval b Q))
 
 theorem aeval_conjugatePoly_eq_zero {m : ℕ} (δ₀ : SquareMatrix m ℚ) (hs : (minpoly ℚ δ₀).Separable) (Q : ℚ[X]) :
-    aeval (normProduct.criterion_of_coordinate_denominators (aeval δ₀ Q)) (conjugatePoly δ₀ Q) = 0 := by
-  set A := normProduct.criterion_of_coordinate_denominators δ₀
+    aeval (normProduct.ratMatrixToComplex (aeval δ₀ Q)) (conjugatePoly δ₀ Q) = 0 := by
+  set A := normProduct.ratMatrixToComplex δ₀
   set minpolyC := (minpoly ℚ δ₀).map (algebraMap ℚ ℂ)
   have hA : aeval A minpolyC = 0 := by
     rw [aeval_map_algebraMap, ← complexMap_aeval, minpoly.aeval]; exact Matrix.map_zero _ Rat.cast_zero
@@ -164,15 +164,15 @@ theorem aeval_conjugatePoly_eq_zero {m : ℕ} (δ₀ : SquareMatrix m ℚ) (hs :
     refine Finset.prod_eq_zero hb ?_
     rw [eval_sub, eval_X, eval_C, eval_map_algebraMap, sub_self]
   obtain ⟨r, hr⟩ := coordWeight
-  rw [complexMap_aeval, ← aeval_map_algebraMap ℂ (normProduct.criterion_of_coordinate_denominators δ₀) Q, ← aeval_comp, hr, map_mul, hA, zero_mul]
+  rw [complexMap_aeval, ← aeval_map_algebraMap ℂ (normProduct.ratMatrixToComplex δ₀) Q, ← aeval_comp, hr, map_mul, hA, zero_mul]
 
 theorem det_aeval_ne_zero {m : ℕ} (δ₀ : SquareMatrix m ℚ) (hs : (minpoly ℚ δ₀).Separable) (P : ℚ[X])
-    (h : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ₀, aeval b P ≠ 0) : (aeval δ₀ P).det ≠ 0 := by
+    (h : ∀ b ∈ minpolyRootSet δ₀, aeval b P ≠ 0) : (aeval δ₀ P).det ≠ 0 := by
   intro hd
-  have : (normProduct.criterion_of_coordinate_denominators (aeval δ₀ P)).det = 0 := by
-    rw [show normProduct.criterion_of_coordinate_denominators (aeval δ₀ P) = (Rat.castHom ℂ).mapMatrix (aeval δ₀ P) from rfl, ← RingHom.map_det, hd, map_zero]
+  have : (normProduct.ratMatrixToComplex (aeval δ₀ P)).det = 0 := by
+    rw [show normProduct.ratMatrixToComplex (aeval δ₀ P) = (Rat.castHom ℂ).mapMatrix (aeval δ₀ P) from rfl, ← RingHom.map_det, hd, map_zero]
   obtain ⟨z, hz, e⟩ := exists_mulVec_eq_zero_iff.2 this
-  have e2 := aeval_mulVec_eigen_field (K := ℂ) (show normProduct.criterion_of_coordinate_denominators (aeval δ₀ P) *ᵥ z = (0 : ℂ) • z by rw [e, zero_smul]) (conjugatePoly δ₀ P)
+  have e2 := aeval_mulVec_eigen_field (K := ℂ) (show normProduct.ratMatrixToComplex (aeval δ₀ P) *ᵥ z = (0 : ℂ) • z by rw [e, zero_smul]) (conjugatePoly δ₀ P)
   rw [aeval_conjugatePoly_eq_zero δ₀ hs P, zero_mulVec] at e2
   have e3 : aeval (0 : ℂ) (conjugatePoly δ₀ P) = 0 := by
     by_contra ne
@@ -200,7 +200,7 @@ theorem int_of_rat_integral {c : ℂ} (h1 : ∃ r : ℚ, (r : ℂ) = c) (h2 : Is
   exact ⟨y, by rw [← hy]; simp⟩
 
 theorem isIntegral_aeval_of_roots {m : ℕ} (δ₀ : SquareMatrix m ℚ) (hs : (minpoly ℚ δ₀).Separable) (Q : ℚ[X])
-    (h : ∀ b ∈ mem_roots_map_of_eval_eq_zero δ₀, IsIntegral ℤ (aeval b Q)) : IsIntegral ℤ (aeval δ₀ Q) := by
+    (h : ∀ b ∈ minpolyRootSet δ₀, IsIntegral ℤ (aeval b Q)) : IsIntegral ℤ (aeval δ₀ Q) := by
   set G := conjugatePoly δ₀ Q
   have mon : G.Monic := monic_prod_of_monic _ _ fun b _ => monic_X_sub_C _
   have hCoeffIntegral : ∀ n, IsIntegral ℤ (G.coeff n) := by
@@ -224,15 +224,15 @@ theorem isIntegral_aeval_of_roots {m : ℕ} (δ₀ : SquareMatrix m ℚ) (hs : (
   obtain ⟨H, hH, -, hHMonic⟩ := lifts_and_natDegree_eq_and_monic hGLiftsInt mon
   refine ⟨H, hHMonic, ?_⟩
   rw [← aeval_def]
-  have inj : Function.Injective (normProduct.criterion_of_coordinate_denominators : SquareMatrix m ℚ → SquareMatrix m ℂ) := Matrix.map_injective Rat.cast_injective
+  have inj : Function.Injective (normProduct.ratMatrixToComplex : SquareMatrix m ℚ → SquareMatrix m ℂ) := Matrix.map_injective Rat.cast_injective
   refine inj ?_
-  calc normProduct.criterion_of_coordinate_denominators (aeval (aeval δ₀ Q) H) = normProduct.criterion_of_coordinate_denominators (aeval (aeval δ₀ Q) (H.map (algebraMap ℤ ℚ))) :=
-        congrArg normProduct.criterion_of_coordinate_denominators (aeval_map_algebraMap ℚ (aeval δ₀ Q) H).symm
-    _ = aeval (normProduct.criterion_of_coordinate_denominators (aeval δ₀ Q)) ((H.map (algebraMap ℤ ℚ)).map (algebraMap ℚ ℂ)) :=
+  calc normProduct.ratMatrixToComplex (aeval (aeval δ₀ Q) H) = normProduct.ratMatrixToComplex (aeval (aeval δ₀ Q) (H.map (algebraMap ℤ ℚ))) :=
+        congrArg normProduct.ratMatrixToComplex (aeval_map_algebraMap ℚ (aeval δ₀ Q) H).symm
+    _ = aeval (normProduct.ratMatrixToComplex (aeval δ₀ Q)) ((H.map (algebraMap ℤ ℚ)).map (algebraMap ℚ ℂ)) :=
         (complexMap_aeval _ _).trans (aeval_map_algebraMap ℂ _ _).symm
-    _ = aeval (normProduct.criterion_of_coordinate_denominators (aeval δ₀ Q)) G := by
+    _ = aeval (normProduct.ratMatrixToComplex (aeval δ₀ Q)) G := by
         rw [Polynomial.map_map, ← hH, show (algebraMap ℚ ℂ).comp (algebraMap ℤ ℚ) = Int.castRingHom ℂ from RingHom.ext_int _ _]
-    _ = normProduct.criterion_of_coordinate_denominators 0 := by rw [aeval_conjugatePoly_eq_zero δ₀ hs Q]; exact (Matrix.map_zero _ Rat.cast_zero).symm
+    _ = normProduct.ratMatrixToComplex 0 := by rw [aeval_conjugatePoly_eq_zero δ₀ hs Q]; exact (Matrix.map_zero _ Rat.cast_zero).symm
 
 
 theorem eq_zero_of_coprime_divisibility {p : ℕ} (hp : p.Prime) {r : ℚ}
@@ -404,7 +404,7 @@ theorem fixes_int_vector_of_congruences {n p : ℕ} (hp : p.Prime) {δ : SquareM
   linear_combination e2 + (p : ℚ) ^ j * hw'
 
 
-theorem ad_kills_torus (D : Datum2) {𝔱 : ShiftedBaseIndex D.n} {x : Vec2 D.n ℝ} (h : isAdmissibleTorusPoint D 𝔱 x) {t : Vec2 D.n ℚ} (ht : t ∈ 𝔱) :
+theorem ad_kills_torus (D : Datum2) {𝔱 : RationalSubspace D.n} {x : Vec2 D.n ℝ} (h : isAdmissibleTorusPoint D 𝔱 x) {t : Vec2 D.n ℚ} (ht : t ∈ 𝔱) :
     ad D.L ℝ x *ᵥ countable_algebraicClosure_rat t = 0 := by
   let f : Vec2 D.n ℝ →ₗ[ℝ] Vec2 D.n ℝ :=
     { toFun := fun y => ad D.L ℝ y *ᵥ countable_algebraicClosure_rat t
@@ -450,8 +450,8 @@ theorem conj_eigenvector {m : ℕ} {A : SquareMatrix m ℂ} (hA : A.map (starRin
   rw [hA, h] at this
   exact this.symm.trans (by simp)
 
-theorem complexMap_conj {m : ℕ} (δ : SquareMatrix m ℚ) : (normProduct.criterion_of_coordinate_denominators δ).map (starRingEnd ℂ) = normProduct.criterion_of_coordinate_denominators δ := by
-  ext i j; simp [normProduct.criterion_of_coordinate_denominators]
+theorem complexMap_conj {m : ℕ} (δ : SquareMatrix m ℚ) : (normProduct.ratMatrixToComplex δ).map (starRingEnd ℂ) = normProduct.ratMatrixToComplex δ := by
+  ext i j; simp [normProduct.ratMatrixToComplex]
 
 theorem ad_complexify_conj (D : Datum2) (x : Vec2 D.n ℝ) : (ad D.L ℂ (permutationTags x)).map (starRingEnd ℂ) = ad D.L ℂ (permutationTags x) := by
   rw [ad_complexify_eq_map]; ext i j; simp
@@ -460,10 +460,10 @@ theorem inv_eq_conj_of_norm_one {b : ℂ} (h : ‖b‖ = 1) : b⁻¹ = starRingE
   rw [Complex.inv_def, Complex.normSq_eq_norm_sq, h]; simp
 
 theorem ad_eigen_weight_of_polynomial (D : Datum2) {x : Vec2 D.n ℝ} (hx : x ∈ D.X) {δ₀ : SquareMatrix D.n ℚ} {charPoly2 : ℂ[X]}
-    (hP : D.complexAdjoint x = aeval (normProduct.criterion_of_coordinate_denominators δ₀) charPoly2) {z : Vec2 D.n ℂ} {b : ℂ} (hz : z ≠ 0) (h : normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ z = b • z) :
+    (hP : D.complexAdjoint x = aeval (normProduct.ratMatrixToComplex δ₀) charPoly2) {z : Vec2 D.n ℂ} {b : ℂ} (hz : z ≠ 0) (h : normProduct.ratMatrixToComplex δ₀ *ᵥ z = b • z) :
     ad D.L ℂ (Complex.I • permutationTags x) *ᵥ z = (signOfUnit (Complex.I * eval b charPoly2) : ℂ) • z ∧
       signOfUnit (Complex.I * eval (starRingEnd ℂ b) charPoly2) = -signOfUnit (Complex.I * eval b charPoly2) := by
-  have ev : ∀ {w : Vec2 D.n ℂ} {c : ℂ}, normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ w = c • w → ad D.L ℂ (permutationTags x) *ᵥ w = eval c charPoly2 • w := fun {w c} hw => by
+  have ev : ∀ {w : Vec2 D.n ℂ} {c : ℂ}, normProduct.ratMatrixToComplex δ₀ *ᵥ w = c • w → ad D.L ℂ (permutationTags x) *ᵥ w = eval c charPoly2 • w := fun {w c} hw => by
     have := aeval_mulVec_eigen_field (K := ℂ) hw charPoly2
     rw [← hP, coe_aeval_eq_eval] at this
     exact this
@@ -484,11 +484,11 @@ theorem ad_eigen_weight_of_polynomial (D : Datum2) {x : Vec2 D.n ℝ} (hx : x �
 
 
 theorem aeval_eigen_and_root {m : ℕ} {δ₀ ψ : SquareMatrix m ℚ} {P : ℚ[X]} (hψ : ψ = aeval δ₀ P) {z : Vec2 m ℂ} {b : ℂ} (hz : z ≠ 0)
-    (h : normProduct.criterion_of_coordinate_denominators δ₀ *ᵥ z = b • z) : normProduct.criterion_of_coordinate_denominators ψ *ᵥ z = aeval b P • z ∧ aeval b P ∈ mem_roots_map_of_eval_eq_zero ψ := by
-  have e1 : normProduct.criterion_of_coordinate_denominators ψ *ᵥ z = aeval b P • z := by rw [hψ, complexMap_aeval]; exact aeval_mulVec_eigen_field h P
+    (h : normProduct.ratMatrixToComplex δ₀ *ᵥ z = b • z) : normProduct.ratMatrixToComplex ψ *ᵥ z = aeval b P • z ∧ aeval b P ∈ minpolyRootSet ψ := by
+  have e1 : normProduct.ratMatrixToComplex ψ *ᵥ z = aeval b P • z := by rw [hψ, complexMap_aeval]; exact aeval_mulVec_eigen_field h P
   refine ⟨e1, mem_rootSet.2 ⟨minpoly.ne_zero (Matrix.isIntegral ψ), ?_⟩⟩
   have e2 := aeval_mulVec_eigen_field e1 (minpoly ℚ ψ)
-  rw [← complexMap_aeval, minpoly.aeval, show normProduct.criterion_of_coordinate_denominators (0 : SquareMatrix m ℚ) = 0 from Matrix.map_zero _ Rat.cast_zero, zero_mulVec] at e2
+  rw [← complexMap_aeval, minpoly.aeval, show normProduct.ratMatrixToComplex (0 : SquareMatrix m ℚ) = 0 from Matrix.map_zero _ Rat.cast_zero, zero_mulVec] at e2
   by_contra ne
   exact hz (smul_right_injective _ ne (e2.symm.trans (smul_zero _).symm))
 
@@ -519,19 +519,19 @@ theorem main_assembly_holds2 : GeneralFrobReductionAssembly := by
   obtain ⟨δ₀, hsep, hSepAux, charPoly2, hPc⟩ := sep D 𝔱 x hPoint
   obtain ⟨N, hPos13, hN⟩ := hOrderSpec 𝔱 x δ₀ hPoint hsep
   obtain ⟨-, -, hTranslateDelta, -⟩ := hTranslation D x hPoint.1.1 δ₀ hsep.1.1.1 hsep.1.2.1 (realMap_fixes_of_fixes_torus D hPoint.1.2.2 hsep.1.2.2)
-  haveI : Finite (mem_roots_map_of_eval_eq_zero δ₀) := (rootSet_finite _ _).to_subtype
-  haveI : FiniteDimensional ℚ (IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀)) :=
+  haveI : Finite (minpolyRootSet δ₀) := (rootSet_finite _ _).to_subtype
+  haveI : FiniteDimensional ℚ (IntermediateField.adjoin ℚ (minpolyRootSet δ₀)) :=
     IntermediateField.finiteDimensional_adjoin fun b hb =>
       (show IsAlgebraic ℚ b from ⟨_, (mem_rootSet.1 hb).1, (mem_rootSet.1 hb).2⟩).isIntegral
-  set k' : TriBits := k ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) ⊔ pointIndex
+  set k' : TriBits := k ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ₀) ⊔ pointIndex
   have hTauFixZeta : τ ((S.C D).ζ 3) = (S.C D).ζ 3 := pow_mem (S := MulAction.stabilizer IsIntegralAutomorph ((S.C D).ζ 3)) hζ f
   have hTauRestrict : Invariant2 k' τ := by
     obtain ⟨s, hs⟩ := (Dvd.intro _ rfl : iteratedBound ∣ iteratedBound * D.n.factorial).trans cf
     obtain ⟨s', hs'⟩ := (Dvd.intro_left _ rfl : D.n.factorial ∣ iteratedBound * D.n.factorial).trans cf
     have h1 : Invariant2 k τ := by
-      show Invariant2 k (v.σ ^ f); rw [hs, pow_mul]; exact (smul_up_eq_self k).pow_mem (hNLeK v.σ) s
-    have h2 : Invariant2 (IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀)) τ := by
-      show Invariant2 _ (v.σ ^ f); rw [hs', pow_mul]; exact (smul_up_eq_self _).pow_mem (factorial_pow_fixes_root_field δ₀ v.σ) s'
+      show Invariant2 k (v.σ ^ f); rw [hs, pow_mul]; exact (fixingSubgroup k).pow_mem (hNLeK v.σ) s
+    have h2 : Invariant2 (IntermediateField.adjoin ℚ (minpolyRootSet δ₀)) τ := by
+      show Invariant2 _ (v.σ ^ f); rw [hs', pow_mul]; exact (fixingSubgroup _).pow_mem (factorial_pow_fixes_root_field δ₀ v.σ) s'
     exact fixedBy_iff_le_fixedField.2 (sup_le (sup_le (fixedBy_iff_le_fixedField.1 h1) (fixedBy_iff_le_fixedField.1 h2)) (fixedBy_iff_le_fixedField.1 (hkx τ u hTauFixZeta hAuxBound)))
   let mk : IsIntegralAutomorph → ℕ → SquareMatrix D.n ℤ := fun σ => if σ = τ then u else if h : ∃ w, (S.C D).GaloisCompatibleData σ x x w then h.choose else 1
   have hMkRelation : ∀ σ, Invariant2 k' σ → (S.C D).GaloisCompatibleData σ x x (mk σ) := fun σ hσ => by
@@ -548,14 +548,14 @@ theorem main_assembly_holds2 : GeneralFrobReductionAssembly := by
   have hMkTau : mk τ = u := if_pos rfl
   let wt : ℂ → ℤ := fun b => signOfUnit (Complex.I * eval b charPoly2)
   obtain ⟨P, hPb, hPe⟩ := hPolyExists D.n N δ₀ wt k' mk hPos13 hsep.2.2.1 inferInstance
-    (fun b hb => ⟨(le_sup_left : k ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) ≤ k') ((le_sup_right : IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) ≤ k ⊔ IntermediateField.adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀))
-        (IntermediateField.subset_adjoin ℚ (mem_roots_map_of_eval_eq_zero δ₀) hb)), hTranslateDelta b hb, abs_signOfUnit_le_one _, by
+    (fun b hb => ⟨(le_sup_left : k ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ₀) ≤ k') ((le_sup_right : IntermediateField.adjoin ℚ (minpolyRootSet δ₀) ≤ k ⊔ IntermediateField.adjoin ℚ (minpolyRootSet δ₀))
+        (IntermediateField.subset_adjoin ℚ (minpolyRootSet δ₀) hb)), hTranslateDelta b hb, abs_signOfUnit_le_one _, by
       obtain ⟨z, hz, hzb⟩ := exists_eigenvector_of_root δ₀ hb
       show signOfUnit (Complex.I * eval b⁻¹ charPoly2) = -signOfUnit (Complex.I * eval b charPoly2)
       rw [inv_eq_conj_of_norm_one (hTranslateDelta b hb)]; exact (ad_eigen_weight_of_polynomial D hPoint.1.1 hPc hz hzb).2⟩)
     (fun M hM => by
       obtain ⟨hf1, E, hFiniteAux, hE⟩ := fin D (S.C D) pointIndex x hIn M hM
-      refine ⟨fun σ σ' hσ hσ' => hf1 _ _ _ (hMkRelation _ ((smul_up_eq_self k').mul_mem hσ hσ'))
+      refine ⟨fun σ σ' hσ hσ' => hf1 _ _ _ (hMkRelation _ ((fixingSubgroup k').mul_mem hσ hσ'))
           ((S.C D).mul σ' σ x x x _ _ (hMkRelation σ' hσ') (hMkRelation σ hσ)), fun σ M' hσ hd =>
           ((S.C D).wf _ x x _ (hMkRelation σ hσ)).2.2.2.1 M' M hM hd, E, hFiniteAux, fun σ hσ => ?_⟩
       rcases hMkRelationOrOne σ with hm | e

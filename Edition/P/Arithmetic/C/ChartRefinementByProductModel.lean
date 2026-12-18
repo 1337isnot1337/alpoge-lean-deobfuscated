@@ -31,8 +31,8 @@ def appendScaledCoordinates (Y : ImportedModel L K) (z : K) (hz : z ≠ 0) : Imp
       (motive := fun j => Fin.append Y.x (fun i => Y.x i * z) j ≠ 0) (fun i => ?_) (fun i => ?_) j
     · rw [Fin.append_left]; exact Y.x_ne i
     · rw [Fin.append_right]; exact mul_ne_zero (Y.x_ne i) hz
-  auxProof := by
-    rw [eq_top_iff, ← Y.auxProof]
+  coordinatesGenerateField := by
+    rw [eq_top_iff, ← Y.coordinatesGenerateField]
     refine IntermediateField.adjoin_le_iff.2 ?_
     rintro _ ⟨i, rfl⟩
     refine IntermediateField.subset_adjoin _ _ ⟨Fin.castAdd (Y.M + 1) i, ?_⟩

@@ -25,10 +25,10 @@ structure GridApproximation (d : DegreeTheory A) (C₀ : ℕ) (s : Sc) (y G : A.
   low : R + 3 * s.lam * s.t ≤ r * s.exceptionRateNNReal 16
   high : (r : ℝ) * s.exceptionRateNNReal 16 ≤ R + 3 * s.lam * s.t + s.invLambdaPow 16
   fin : A.isFiniteBasic z₀
-  clippedFloor : IsDiscreteBounded z₀ (s.exceptionRateNNReal 16) (r * s.exceptionRateNNReal 16)
+  discreteBounded : IsDiscreteBounded z₀ (s.exceptionRateNNReal 16) (r * s.exceptionRateNNReal 16)
   ht : d.D z₀ ≤ D
   mean : |z₀.mean2| ≤ 2 * s.invLambdaPow 16
-  controlled_approx_of_same_point : dist z₀ (y ⊞₂ upperScaleNN s.etaOfScale s.lam • G) ≤ 3 * s.invLambdaPow 16
+  dist_le : dist z₀ (y ⊞₂ upperScaleNN s.etaOfScale s.lam • G) ≤ 3 * s.invLambdaPow 16
   red : ForMostGoodPrimes (s.invLambdaPow 16) fun p : PowerOfTwoConstraints C₀ s.J =>
     dist (A.restrictValue p.1 z₀) (A.restrictValue p.1 y ⊞₂ upperScaleNN s.etaOfScale s.lam • A.restrictValue p.1 G) ≤ 3 * s.invLambdaPow 16
 
@@ -94,7 +94,7 @@ theorem orbit_interpolation_degree_reduction (hA : DegreeEstimates d C) (h₀ : 
           s.invLambdaPow 21 := by
   filter_upwards [eventually_forward_sample_bounds h₀, reduction_genericFiber_close hA h₀ 21, eventually_scale_pos, eventually_le_lambda (4 * C), eventually_invPowers_pos_antitone,
     eventually_mul_lambda_pow_le_J 1 16] with s hs hNormConst3 hp hBaseLe10 hti hIndexJ
-  intro r z₀ g σ fin clippedFloor hr hD hinj
+  intro r z₀ g σ fin hDiscreteBounded hr hD hinj
   obtain ⟨hRadialSpec, hRadialBound, -, -⟩ := hs r hr
   have hl : 0 < s.lam := by linarith
   have hCoeCutWeight := coe_cut_weight hl.le 16
@@ -102,7 +102,7 @@ theorem orbit_interpolation_degree_reduction (hA : DegreeEstimates d C) (h₀ : 
   have hInvLambdaPowNonneg := (hti.2.2.1 16).le
   have hOneLeT5 : s.invLambdaPow 16 ≤ 1 := by simpa [Sc.invLambdaPow] using hti.2.2.2 (Nat.zero_le 16)
   have hScalePowPos : 0 < s.exceptionRateNNReal 16 := by rw [← NNReal.coe_pos, hCoeCutWeight]; exact hti.2.2.1 16
-  obtain ⟨hfin, hFiniteAux⟩ := interpolation_zero_finite_degree g hA hScalePowPos fin clippedFloor hinj
+  obtain ⟨hfin, hFiniteAux⟩ := interpolation_zero_finite_degree g hA hScalePowPos fin hDiscreteBounded hinj
   refine ⟨hfin, hFiniteAux.trans ?_, ?_⟩
   · have h₁ : C * (2 * r) ^ 2 * Real.log (2 * (s.floorJPower C₀ + 1) * (2 * r)) ≤
         C * (2 * s.lam ^ 20) ^ 2 * s.lam :=
@@ -112,7 +112,7 @@ theorem orbit_interpolation_degree_reduction (hA : DegreeEstimates d C) (h₀ : 
     nlinarith [mul_le_mul_of_nonneg_left h₁ hInvLambdaPowNonneg, congrArg (4 * C * s.lam ^ 25 * ·) hT,
       mul_le_mul_of_nonneg_right (hBaseLe10.trans (le_self_pow₀ (by linarith) (by norm_num : 17 ≠ 0)))
         (pow_pos hl 25).le]
-  obtain ⟨hU, hsum⟩ := shifted_steps_finite_and_degree g (σ := σ) hA hScalePowPos fin clippedFloor
+  obtain ⟨hU, hsum⟩ := shifted_steps_finite_and_degree g (σ := σ) hA hScalePowPos fin hDiscreteBounded
   obtain ⟨E, hE, hH, hESpec⟩ := exists_integral_successor_data hinj hU
   have hTotalRadius : E.degree2 = 2 * r := by simp [LocalModels.Data2.degree2, hE, chartData3]
   refine (hNormConst3 E ?_ ?_ ?_).mono le_rfl fun p hq h' x hx => ?_

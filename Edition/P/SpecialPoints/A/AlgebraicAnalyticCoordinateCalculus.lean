@@ -51,7 +51,7 @@ theorem bounded_poly_of_expression (h : HasExpressionDepth (parameterVariableGen
     (by rintro _ ⟨i, rfl⟩; exact ⟨X i, ⟨i, rfl⟩, aeval_X _ i⟩)
   have := le_and_two_pow_le_succ_level l (k := 2 ^ n) (by omega)
   exact ⟨P, ⟨p.budget.1.trans (this.1.trans (L.inducedMap.le R)), fun m => (p.budget.2 m).trans (Nat.cast_le.2 (this.2.trans (L.inducedMap.le R)))⟩, e.symm⟩
-theorem expression_of_bounded_poly (B : ContainsSpecialLinear2 R) {Q : MvPolynomial (Option (Fin r)) ℂ} (h : isDefinable ζ R Q) (l : r ≤ R) : HasExpressionDepth (parameterVariableGenerators ζ _) (A 3 (F R)) Q := by
+theorem expression_of_bounded_poly (B : ScaleAtLeast65536 R) {Q : MvPolynomial (Option (Fin r)) ℂ} (h : isDefinable ζ R Q) (l : r ≤ R) : HasExpressionDepth (parameterVariableGenerators ζ _) (A 3 (F R)) Q := by
   obtain ⟨P, p, rfl⟩ := h
   have h0 := hClose L R
   have h1 := L.up.1.trans (L.inducedMap.mono R.zero_le)
@@ -143,7 +143,7 @@ theorem algebraic_of_fiber_relation : scaledIntegralityTransitivity := fun s ζ 
     have := k.lt_two_pow_self; omega
   · exact (generic_fiber_eval _ _ _).symm.trans ((ev_parameter_fiber_eval ξ ⟨x, hx⟩ ⟨_, h, hh, rfl⟩).symm.trans ((congrArg _ hPolyConclusion).trans (map_zero _)))
 
-theorem algebraic_of_exists_fiber_relation (L : AdmissibleGrowthFunction ζ F) (B : ContainsSpecialLinear2 R) {g : V a → V r} {h : V a → ℂ} (la : a ≤ R) (hrLe6 : r ≤ R) (hg : AnalyticOnNhd ℂ g (isChartPlace ρ a))
+theorem algebraic_of_exists_fiber_relation (L : AdmissibleGrowthFunction ζ F) (B : ScaleAtLeast65536 R) {g : V a → V r} {h : V a → ℂ} (la : a ≤ R) (hrLe6 : r ≤ R) (hg : AnalyticOnNhd ℂ g (isChartPlace ρ a))
     (hh : AnalyticOnNhd ℂ h (isChartPlace ρ a)) (algebraic_coord : ∀ i, IsRelated2 ζ R (isChartPlace ρ a) (g · i)) (z : (isChartPlace ρ a).Nonempty → ∃ Q, isDefinable ζ R Q ∧
       (∀ x ∈ isChartPlace ρ a, (eval2 Q (g x)).eval (h x) = 0) ∧ ∃ x ∈ isChartPlace ρ a, eval2 Q (g x) ≠ 0) : IsRelated2 ζ (F (F R)) (isChartPlace ρ a) h := by
   rcases (isChartPlace ρ a).eq_empty_or_nonempty with e | e

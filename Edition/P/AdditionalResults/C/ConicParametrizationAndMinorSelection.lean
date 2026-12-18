@@ -14,7 +14,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.T
 open SupplementaryConditions.K
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open MvPolynomial hiding funext
 open Matrix
 open Module (finrank)
@@ -89,10 +89,10 @@ theorem exists_nonzero_product_minor {y : Fin 2 → CoordSpace L 2} (h : LinearI
   simp only [Fin.prod_univ_one] at z
   exact (det_permute ρ.equivOfFiniteSelfEmbedding _).trans (mul_eq_zero_of_right _ z)
 section
-variable {σ : K →+* Qbar} (C : Orthogonal2 σ m)
+variable {σ : K →+* Qbar} (C : ParametrizedPlaneCurve σ m)
 theorem eval_bind_parametrization (t : CoordSpace Qbar 1) (A : ProjPolynomial Qbar 2) : eval t (bind₁ (fun i => map σ (C.ι i)) A) = eval (C.point2 t) A := by
   simp only [eval_compose, eval_map]; rfl
-theorem map_q_homogeneous_degree : E291425.CoordDual (map σ C.q) ∧ (map σ C.q).totalDegree = m := E291425.CoordDual.of_homogeneous_ne_zero (C.hom.2.map σ) C.prime.ne_zero
+theorem map_q_homogeneous_degree : ArithmeticBackground.CoordDual (map σ C.q) ∧ (map σ C.q).totalDegree = m := ArithmeticBackground.CoordDual.of_homogeneous_ne_zero (C.hom.2.map σ) C.prime.ne_zero
 include C in
 theorem degree_pos6 : 0 < m := Nat.pos_of_ne_zero fun z => by
   have e := totalDegree_eq_zero_iff_eq_C.1 ((map_q_homogeneous_degree C).2.trans z)
@@ -114,11 +114,11 @@ theorem q_dvd_of_pullback_zero {A : ProjPolynomial Qbar 2} (h : A.IsHomogeneous 
   have i0 : φ (map σ (C.ι i)) ≠ 0 := (map_ne_zero_iff _ inj).2 (by simpa using hi)
   have v : ∀ {B : ProjPolynomial Qbar 2} {l}, B.IsHomogeneous l → bind₁ (fun i => map σ (C.ι i)) B = 0 →
       aeval ((φ (map σ (C.ι i)))⁻¹ • fun j => φ (map σ (C.ι j))) B = 0 := fun a b => by
-    rw [E291425.aeval_smul_of_is_homogeneous a, ← comp_aeval_apply, aeval_eq_bind₁, b, map_zero, mul_zero]
+    rw [ArithmeticBackground.aeval_smul_of_is_homogeneous a, ← comp_aeval_apply, aeval_eq_bind₁, b, map_zero, mul_zero]
   have : ∀ j, ∃ y, algebraMap Qbar _ y = (φ (map σ (C.ι i)))⁻¹ * φ (map σ (C.ι j)) := fun j => by
     obtain rfl | e := eq_or_ne i j
     · exact ⟨1, by rw [map_one, inv_mul_cancel₀ i0]⟩
-    obtain ⟨ρ, U, V, hRho, w⟩ := E291425.elim (map_q_homogeneous_degree C).1 (E291425.CoordDual.of_homogeneous_ne_zero h fun a => n (a ▸ dvd_zero _)).1
+    obtain ⟨ρ, U, V, hRho, w⟩ := ArithmeticBackground.elim (map_q_homogeneous_degree C).1 (ArithmeticBackground.CoordDual.of_homogeneous_ne_zero h fun a => n (a ▸ dvd_zero _)).1
       (C.prime.irreducible.isRelPrime_iff_not_dvd.2 n) i j e
     have := w _ ((φ (map σ (C.ι i)))⁻¹ • fun j => φ (map σ (C.ι j))) (inv_mul_cancel₀ i0)
     rw [v h z, v (C.hom.2.map σ) (by rw [← map_bind₁, C.on, map_zero]), mul_zero, mul_zero, add_zero] at this
@@ -131,7 +131,7 @@ theorem q_dvd_of_pullback_zero {A : ProjPolynomial Qbar 2} (h : A.IsHomogeneous 
 theorem exists_det_ne_zero_monomial_minor (n : ℕ) {t : Fin ((n + m) * m + 1) → CoordSpace Qbar 1} (a : ∀ i j, i ≠ j → cross3 (t i) (t j) ≠ 0) (V : GL (Fin 3) Qbar) :
     ∃ (ρ : Fin (m * n) ↪ _) (col : Fin (m * n) → Fin (n + m) → Fin 3),
       (of fun i j => ∏ a, (V.1 *ᵥ C.point2 (t (ρ i))) (col j a)).det ≠ 0 := by
-  have := E291425.exists_independent_forms_mod (map_q_homogeneous_degree C).1 n
+  have := ArithmeticBackground.exists_independent_forms_mod (map_q_homogeneous_degree C).1 n
   rw [(map_q_homogeneous_degree C).2] at this
   obtain ⟨A, A1, A2⟩ := this
   refine exists_submatrix_det_ne_zero_of_le_rank2 (of fun i (j : Fin (n + m) → Fin 3) => ∏ a, (V.1 *ᵥ C.point2 (t i)) (j a)) ?_
@@ -158,7 +158,7 @@ theorem ImagesIndependent.cross3 {s t : CoordSpace K 1} (h : ImagesIndependent C
     rw [div_mul_eq_mul_div, eq_div_iff s0]
     fin_cases j
     exacts [rfl, (mul_comm _ _).trans ((sub_eq_zero.1 z).trans (mul_comm _ _))])).trans (map_mul _ _ _)]
-  simp only [Orthogonal2.point2, ← eval_map, eval_smul_of_isHomogeneous2 ((C.hom.1 i).map σ), Pi.smul_apply, smul_eq_mul, cons_val_zero]
+  simp only [ParametrizedPlaneCurve.point2, ← eval_map, eval_smul_of_isHomogeneous2 ((C.hom.1 i).map σ), Pi.smul_apply, smul_eq_mul, cons_val_zero]
 theorem selectionMatrix {X : Set (CoordSpace K 1)} (n : ℕ) (g : GeneralPosition2 (n * m + 1) X) :
     ∃ s : Finset (CoordSpace K 1), s.card = n ∧ ∀ x ∈ s, (x ∈ X ∧ x 0 ≠ 0) ∧ ∀ y ∈ s, x ≠ y → ImagesIndependent C x y := by
   induction n with
@@ -258,7 +258,7 @@ theorem gradingPoly : OrthogonalHeightReduction := by
       (congrArg j w)).trans (map_zero j)
     rw [← logHouse_comp_ringHom τ, show τ ∘ (u.1 *ᵥ t) = ![τ ((u.1 *ᵥ q none) 0), τ ((u.1 *ᵥ q none) 1)] from
       funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩)]
-    refine (normalize_with_positions (U := (2 + (2 * m + 3) ^ 2 + 1 : ℕ) * U) (κ := n + m) (one_le_mul_of_one_le_of_one_le
+    refine (logHouse_le_of_rowColumnSelection_D_ne_zero (U := (2 + (2 * m + 3) ^ 2 + 1 : ℕ) * U) (κ := n + m) (one_le_mul_of_one_le_of_one_le
       (Nat.one_le_cast.2 (by omega)) hU) (by ring) hr r2 some ((ZMod.card p).symm ▸ p2.le) (pa := some a) (pb := some b)
       (pc := none) (pd := some d) ((congrArg τ h1).trans (map_zero τ)) (congrArg τ h2) ((congrArg τ h3).trans (map_zero τ))
       (fun o w w' => (HomogeneousSelfMap.ratio_scalar_descends u).arithmeticAction_ne_zero (hqMem o).2 ((HomogeneousSelfMap.arithmeticAction_of_gl _ _).trans (funext (Fin.forall_fin_two.2

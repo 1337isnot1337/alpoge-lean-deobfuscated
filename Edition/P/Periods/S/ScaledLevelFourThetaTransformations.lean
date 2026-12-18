@@ -12,7 +12,7 @@ open Transcendence.K Torsion5 AbelianVarietyGalois
 variable {g : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
 theorem scaled_theta_add_integral_shift (h : CellAssignment Ω) (a : V (Fin g)) (l : (Fin g → ℤ) × (Fin g → ℤ)) :
-    mul_vec_eq_of_cm_fixed_torsion 4 Ω (4 • (a + localShiftPoint l)) = ex (256 * sym a (localShiftPoint l)) • mul_vec_eq_of_cm_fixed_torsion 4 Ω (4 • a) := by
+    scaledTranslatedThetaChar 4 Ω (4 • (a + localShiftPoint l)) = ex (256 * sym a (localShiftPoint l)) • scaledTranslatedThetaChar 4 Ω (4 • a) := by
   have e1 : 4 • localShiftPoint l = localShiftPoint (4 • l) := by
     ext i <;> simp [localShiftPoint]
   have e2 : ∀ x : V (Fin g), 4 • x = (4 : ℝ) • x := fun x => by
@@ -22,12 +22,12 @@ theorem scaled_theta_add_integral_shift (h : CellAssignment Ω) (a : V (Fin g)) 
   congr 2
   push_cast; ring
 
-theorem scaled_theta_holomorphic_weight_256 (h : CellAssignment Ω) (b : LayeredIndex (Fin g) 4) : IsHolomorphicAtIdentity Ω 256 fun a => mul_vec_eq_of_cm_fixed_torsion 4 Ω (4 • a) b := by
+theorem scaled_theta_holomorphic_weight_256 (h : CellAssignment Ω) (b : LayeredIndex (Fin g) 4) : IsHolomorphicAtIdentity Ω 256 fun a => scaledTranslatedThetaChar 4 Ω (4 • a) b := by
   obtain ⟨f, hf, e⟩ := h.holomorphic.translateWitt h (point2 b)
   refine ⟨fun z => f ((16 : ℂ) • z), by fun_prop, fun a => ?_⟩
   have hSmulSixteen : ((4 : ℕ) : ℝ) • (4 • a) = (16 : ℝ) • a := by
     rw [← Nat.cast_smul_eq_nsmul ℝ, smul_smul]; norm_num
-  simp only [mul_vec_eq_of_cm_fixed_torsion]
+  simp only [scaledTranslatedThetaChar]
   rw [hSmulSixteen, e, Prod.smul_fst, complexify_smul, periodMap_smul, smul_dotProduct, dotProduct_smul,
     smul_eq_mul, smul_eq_mul]
   congr 2

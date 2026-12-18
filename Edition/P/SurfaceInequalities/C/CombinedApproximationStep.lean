@@ -26,7 +26,7 @@ theorem combined_approx_step_proof : CombinedApproxStep := by
   obtain ⟨f, f1, f2, hfSpec⟩ := h3 L Ω F t₀ hB hg X b S M hM hE.base23 E hE.filtration11 A hA (μ • φ)
     ((hb L Ω F t₀ hB X b S M hM.pre 2).2.2.1 (smul_mem_integral_span hE.small.2.le (subset_integralSpan ((mem_congruenceSubspace_iff ..).mp hφ).1)))
     (hSMSpec φ hφ) g hg'
-  convert add_mem_integral_span (integralSpan_mono_of_subset (fun _ h => subset_integralSpan (Set.mem_union_left (setProduct A (forall_mem_countable X b.1 30)) h))
+  convert add_mem_integral_span (integralSpan_mono_of_subset (fun _ h => subset_integralSpan (Set.mem_union_left (setProduct A (gaussSupNormUnitBall X b.1 30)) h))
     (h2 L Ω F t₀ hB hg X b S M hM E μ hE f f1 f2))
     (smul_mem_integral_span (μ1 2) (integralSpan_mono_of_subset (fun _ h => subset_integralSpan (Set.mem_union_right _ h)) hfSpec)) using 1
   simp only [Algebra.smul_def, map_pow]

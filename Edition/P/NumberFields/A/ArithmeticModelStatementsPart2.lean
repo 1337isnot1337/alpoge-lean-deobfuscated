@@ -56,13 +56,13 @@ structure ModelOperatorLaws (B : ArithmeticModel2 A F) : Prop where
     (B.pl ℓ).T.rel (B.op ℓ t X) (B.op ℓ t Y) ≤ (B.pl ℓ).T.rel X Y
   map_sub_of_mul_eq_one : ∀ ℓ {ι} [Fintype ι] [DecidableEq ι] (t t' : Matrix ι ι (𝓞 F)) (S : B.M.Sub ι) (n : B.X ℓ), t' * t = 1 →
     B.IsStableUnderIntegers ℓ n → B.localHeight ℓ (S.map (toFieldMatrix t) : B.M.Sub ι) n = B.localHeight ℓ S n
-  nu : ∀ ℓ (y : B.M.F), B.isFiniteBasic y → B.IsStableUnderIntegers ℓ ((B.pl ℓ).nu2 y)
+  nu : ∀ ℓ (y : B.M.F), B.isFiniteBasic y → B.IsStableUnderIntegers ℓ ((B.pl ℓ).centeredLift y)
 
 def satisfiesDegreeBound {d : DegreeTheory A} {B : ArithmeticModel2 A F} (dg : ArithmeticDegreeTheory d B) : Prop :=
   ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι (𝓞 F)) (S : B.M.Sub ι) (c : ℝ) (s : Finset Nat.Primes), B.Generated S →
     0 ≤ c → (∀ k i, logHouse (t k i) ≤ c) → (∀ ℓ, B.opDefect ℓ t S ≠ ∞) ∧
     dg.deg S - dg.deg (S ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix t) (⊥ : B.M.Sub κ)) - dg.deg (S.map (toFieldMatrix t) : B.M.Sub κ) +
-      ∑ ℓ ∈ s, Real.log ℓ * (B.opDefect ℓ t S).toReal ≤ FiniteRankModel.size2 (S.map (toFieldMatrix t) : B.M.Sub κ) * (c + degreeErrorConstant2 F) +
+      ∑ ℓ ∈ s, Real.log ℓ * (B.opDefect ℓ t S).toReal ≤ FiniteRankModel.relativeDimension (S.map (toFieldMatrix t) : B.M.Sub κ) * (c + degreeErrorConstant2 F) +
       2 * (sizeLogCost (Fintype.card ι + Fintype.card κ) + (Fintype.card ι + Fintype.card κ) * (1 + Real.log (finrank ℚ F)))
 end Laws
 
@@ -81,7 +81,7 @@ def DegreeTheoryFromBasisChange : Prop := ∀ (A : ArithmeticModel) (d : DegreeT
   (ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F)) (e : Basis (Fin (finrank ℚ F) ⊕ Fin (finrank ℚ F)) ℤ (𝓞 F × 𝓞 F))
   (B : ArithmeticModel2 A F), isHouseBoundedBasis e → IntegralBasisChange2 (ω := ω) B → ∃ dg : ArithmeticDegreeTheory d B, satisfiesDegreeBound dg
 
-theorem arithmetic_model_exists_of_inputs (importedPlaneHeightTheorem : BoundedPlaneBasisExistence) (power : ClosedSystemPowerExistence) (act : PowerActionLift) (bounded_images_form_sublattice : ScalarExtensionExistence)
+theorem arithmetic_model_exists_of_inputs (hPlaneBasis : BoundedPlaneBasisExistence) (power : ClosedSystemPowerExistence) (act : PowerActionLift) (bounded_images_form_sublattice : ScalarExtensionExistence)
     (scaledPartitionFamily : EquivariantScalarExtensionExistence) (char : LogNormCharacterization) (prime : WittResidueKernelAndUniqueness) (cmFieldPropertiesProof : GeneratedExtensionAndDensity) (swapLabel : GeneratedScalarDefectFromLogNorm)
     (toRatSubalgebra : ScalarDefectExtensionByDensity) (progression2 : ReductionDimensionFromScalarDefect) (rw : ScalarExtensionReductionCompatibility) (project2 : ReductionDefectBoundFromWittResidues) (powers : ScalarExtensionExistenceReduction)
     (hFrob6 : IntegralBasisChangeLaws) (degree : DegreeTheoryFromBasisChange) : ArithmeticModelExistence := by
@@ -91,7 +91,7 @@ theorem arithmetic_model_exists_of_inputs (importedPlaneHeightTheorem : BoundedP
   have index := toRatSubalgebra cmFieldPropertiesProof (swapLabel char cmFieldPropertiesProof)
   obtain ⟨B, ⟨powerData⟩⟩ := powers power act A F ω E (cmFieldPropertiesProof A F ω E) (index A F ω E) (progression2 prime index A F ω E frob)
     (rw A F ω E) (project2 prime A F ω E)
-  obtain ⟨e, he⟩ := importedPlaneHeightTheorem F
+  obtain ⟨e, he⟩ := hPlaneBasis F
   obtain ⟨dg, hDegree⟩ := degree A d F ω e B he powerData
   exact ⟨B, dg, hFrob6 A F ω B powerData, hDegree⟩
 

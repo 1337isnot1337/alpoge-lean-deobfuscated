@@ -1,7 +1,9 @@
 /- Reading edition
-Counts roots of integer polynomials with bounded degree and coefficients to derive a
-degree-dependent positive height lower bound for nonzero elements of infinite
-multiplicative order.
+Counts roots of integer polynomials with bounded degree and coefficients. It derives a degree-
+dependent positive lower bound for `formHeight2 ![γ]` when γ is nonzero and not a root of unity. One
+case uses finite places to get integrality. The other uses a finite place where γ has value at least
+two. The name `formHeight2` states a projective log height of the pair (1, γ). The name `hWitness`
+carries two different facts.
 -/
 
 module
@@ -75,14 +77,14 @@ private theorem nat_degree_le_of_mem_bounded_polys2 {d C : ℕ} {p : ℤ[X]} (hp
   refine natDegree_sum_le_of_forall_le _ _ fun i _ => (natDegree_monomial_le _).trans ?_
   exact Nat.lt_succ_iff.mp i.isLt
 
-private theorem mem_bounded_integer_polynomials {d C : ℕ} (p : ℤ[X]) (hIndexWeightEq : p.natDegree ≤ d)
+private theorem mem_bounded_integer_polynomials {d C : ℕ} (p : ℤ[X]) (hNatDegreeLe : p.natDegree ≤ d)
     (hc : ∀ i, |p.coeff i| ≤ C) : p ∈ boundedIntegerPolynomials d C := by
   unfold boundedIntegerPolynomials
   refine Finset.mem_image.mpr ⟨fun i => p.coeff i, ?_, ?_⟩
   · simp only [Fintype.mem_piFinset, Finset.mem_Icc]
     exact fun i => abs_le.mp (hc i)
   · rw [Fin.sum_univ_eq_sum_range (fun i => monomial i (p.coeff i)) (d + 1)]
-    exact (p.as_sum_range' (d + 1) (Nat.lt_succ_of_le hIndexWeightEq)).symm
+    exact (p.as_sum_range' (d + 1) (Nat.lt_succ_of_le hNatDegreeLe)).symm
 
 open scoped Classical in
 private def boundedPolynomialRoots (K : Type) [Field K] (d C : ℕ) : Finset K :=
@@ -134,7 +136,7 @@ private theorem pow_sub_eq_one_of_pow_eq {γ : K} (h0 : γ ≠ 0) {a b : ℕ} (h
 
 theorem height_gap_of_not_root_of_unity : NonTorsionHeightLowerBound heightGapDenominator := by
   classical
-  intro K _ _ d hd γ hIntegral hBounded
+  intro K _ _ d hd γ hGammaNeZero hNotRootOfUnity
   subst hd
   have hDegPos : (0 : ℝ) < (Module.finrank ℚ K : ℝ) := Nat.cast_pos.mpr Module.finrank_pos
   have hHeightNonneg : 0 ≤ formHeight2 ![γ] := form_height_nonneg _
@@ -149,7 +151,7 @@ theorem height_gap_of_not_root_of_unity : NonTorsionHeightLowerBound heightGapDe
     unfold heightGapDenominator; push_cast; ring
   by_cases hint : ∀ v : FinitePlace K, v γ ≤ 1
   ·
-    have hNormBound := is_integral_of_finite_place_le_one γ hint
+    have hGammaIntegral := is_integral_of_finite_place_le_one γ hint
     by_contra hlt
     push_neg at hlt
     have hHeightNonneg13 : 0 ≤ (Module.finrank ℚ K : ℝ) * formHeight2 ![γ] := mul_nonneg hDegPos.le hHeightNonneg
@@ -179,13 +181,13 @@ theorem height_gap_of_not_root_of_unity : NonTorsionHeightLowerBound heightGapDe
       by_contra hNonzero
       have hne' : (a : ℕ) ≠ b := fun h => hNonzero (Fin.ext h)
       rcases lt_or_gt_of_ne hne' with hab' | hab'
-      · exact hBounded _ (by omega) (pow_sub_eq_one_of_pow_eq hIntegral (by omega) hab)
-      · exact hBounded _ (by omega) (pow_sub_eq_one_of_pow_eq hIntegral (by omega) hab.symm)
+      · exact hNotRootOfUnity _ (by omega) (pow_sub_eq_one_of_pow_eq hGammaNeZero (by omega) hab)
+      · exact hNotRootOfUnity _ (by omega) (pow_sub_eq_one_of_pow_eq hGammaNeZero (by omega) hab.symm)
     have hcard : powerCountThreshold (Module.finrank ℚ K) ≤
         (boundedPolynomialRoots K (Module.finrank ℚ K) (6 ^ Module.finrank ℚ K)).card := by
       have := Finset.card_le_card_of_injOn (s := Finset.univ)
         (fun k : Fin (powerCountThreshold (Module.finrank ℚ K)) => γ ^ ((k : ℕ) + 1))
-        (fun k _ => mem_bounded_roots_of_small_conjugates (hNormBound.pow _) (hConjBound k)) hinj.injOn
+        (fun k _ => mem_bounded_roots_of_small_conjugates (hGammaIntegral.pow _) (hConjBound k)) hinj.injOn
       simpa using this
     have hle := card_bounded_polynomial_roots_le (K := K) (Module.finrank ℚ K) (6 ^ Module.finrank ℚ K)
     unfold powerCountThreshold at hcard

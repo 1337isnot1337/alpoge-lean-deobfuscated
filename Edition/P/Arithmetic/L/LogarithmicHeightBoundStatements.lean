@@ -1,6 +1,6 @@
 /- Reading edition
-Defines nonzero common zeros of parameterized forms and formulates logarithmic height
-bounds involving sections, general type, exceptional specializations, and entire curves.
+Defines nonzero common zeros of parameterized forms and states projective height
+bounds involving sections, general type, exceptional specializations and entire curves.
 -/
 
 import P.Arithmetic.V.VolumeAndHyperbolicHeightStatements
@@ -23,15 +23,15 @@ def importedProjectiveLevelWith : Prop := ∀ (g M r m : ℕ) (B : Fin r → MvP
   ∀ (F : Type) [Field F] [NumberField F] (y : Fin (M + 1) → F), Specialises2 X.x y → Exceptional2 (G g) (y ∘ X.T) ∨
     logHeight y ≤ G g * count2 B e y + G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
-def importedLogarithmicGeneralWith : Prop := ∀ (g M : ℕ) (X : ImportedHeightTransferSite M), M ≤ g → X.Size2 g → IsGeneralType2 ℚ X.K X.n →
+def projectiveGeneralWith : Prop := ∀ (g M : ℕ) (X : ImportedHeightTransferSite M), M ≤ g → X.Size2 g → IsGeneralType2 ℚ X.K X.n →
   ∀ (F : Type) [Field F] [NumberField F] (y : Fin (M + 1) → F), Specialises2 X.x y → Exceptional2 (G g) (y ∘ X.T) ∨
     logHeight y ≤ G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
-def importedLogarithmicSpecialWith : Prop := ∀ g M : ℕ, M ≤ g → ∀ (F : Type) [Field F] [NumberField F] (y : Fin (M + 1) → F), y 0 = 1 →
+def projectiveSpecialWith : Prop := ∀ g M : ℕ, M ≤ g → ∀ (F : Type) [Field F] [NumberField F] (y : Fin (M + 1) → F), y 0 = 1 →
   logHeight y ≤ G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) ∨ ∃ X : ImportedHeightTransferSite M, 0 < X.n ∧ X.Size2 (G g) ∧
     Specialises2 X.x y ∧ (∀ ρ, Bounded2 g ρ → aeval y ρ = 0 → aeval X.x ρ = 0) ∧ ¬ IsGeneralType2 ℚ X.K X.n
 
-def importedLogarithmicHyperbolicWith : Prop := ∀ (g M : ℕ) (E : Set (MvPolynomial (Option (Fin (M + 1))) ℤ)), M ≤ g →
+def projectiveHyperbolicWith : Prop := ∀ (g M : ℕ) (E : Set (MvPolynomial (Option (Fin (M + 1))) ℤ)), M ≤ g →
   (∀ P ∈ E, ∃ a, IsForm2 g a P) → ∀ (F : Type) [Field F] [NumberField F] (σ : F →+* ℂ) (θ : F), Exceptional2 g ![θ] →
     ∀ y ∈ zerosAt2 θ E, (NoEntireCurve2 (zerosAt2 (σ θ) E) ∨ ∃ (s a : ℕ) (h : MvPolynomial (Option (Fin (M + 1))) ℤ),
       IsForm2 s a h ∧ value2 θ y h ≠ 0 ∧ importedHyperbolicModulo (zerosAt2 (σ θ) E) {x | value2 (σ θ) x h = 0}) →
@@ -39,10 +39,10 @@ def importedLogarithmicHyperbolicWith : Prop := ∀ (g M : ℕ) (E : Set (MvPoly
 
 def recursiveStep : Prop := importedProjectiveLevelWith fun g => ack 19 (g + 5)
 
-def ImportedGeneralCase : Prop := importedLogarithmicGeneralWith fun g => ack 19 (g + 5)
+def ImportedGeneralCase : Prop := projectiveGeneralWith fun g => ack 19 (g + 5)
 
-def ImportedLogarithmicSpecialAck : Prop := importedLogarithmicSpecialWith fun g => ack 21 (g + 5)
+def ImportedProjectiveSpecialAck : Prop := projectiveSpecialWith fun g => ack 21 (g + 5)
 
-def Hyperbolic2 : Prop := importedLogarithmicHyperbolicWith fun g => ack 21 (g + 6)
+def Hyperbolic2 : Prop := projectiveHyperbolicWith fun g => ack 21 (g + 6)
 
 end ArithmeticCore.ProjectiveHeights2

@@ -24,23 +24,23 @@ theorem exists_residue_derivation {d : Derivation K L L} (hd : d ≠ 0) (h : Has
   obtain ⟨δ, h1, h2⟩ := (H.h.derive K L W H.rat d hd V x h).2.2
   exact ⟨δ, h1, fun e => by simp [e] at h1, h2⟩
 
-theorem only (hb : b.1 ∈ residualTranscendenceLocus W f) (n : b ∉ ν.N) (hb' : b'.1 ∈ residualTranscendenceLocus W f) (e : b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f) : b' = b :=
+theorem only (hb : b.1 ∈ residualTranscendenceLocus W f) (n : b ∉ ν.N) (hb' : b'.1 ∈ residualTranscendenceLocus W f) (e : b'.localizedCoordinateSubring f = b.localizedCoordinateSubring f) : b' = b :=
   by_contra fun c => n (nodal_pair_unique ν hb hb' e.symm (Ne.symm c)).1
 
-theorem place_val_le_one_and_ev_mem (hf : Transcendental K f) {P : Place2 K L} (e : compare_of_coordinate_dependence W f (compositeValuationSubring W P) = compare_of_coordinate_dependence W f U) (h : x ∈ compare_of_coordinate_dependence W f U) :
+theorem place_val_le_one_and_ev_mem (hf : Transcendental K f) {P : Place2 K L} (e : localizedCoordinateSubring W f (compositeValuationSubring W P) = localizedCoordinateSubring W f U) (h : x ∈ localizedCoordinateSubring W f U) :
     P.1 x ≤ 1 ∧ P.ev x ∈ W := mem_placeRing_iff2.1 (mem_valuation_subring_of_mem_local_ring hf (placeRing_above W P) (e ▸ h))
 
-theorem sub_ev_mem_and_lt_one (hf : Transcendental K f) (hr : f ∈ b.ring) {P : Place2 K L} (e : compare_of_coordinate_dependence W f (compositeValuationSubring W P) = b.compare_of_coordinate_dependence f)
-    (h : x ∈ b.compare_of_coordinate_dependence f) : x - algebraMap K L (P.ev x) ∈ b.compare_of_coordinate_dependence f ∧ P.1 (x - algebraMap K L (P.ev x)) < 1 ∧
+theorem sub_ev_mem_and_lt_one (hf : Transcendental K f) (hr : f ∈ b.ring) {P : Place2 K L} (e : localizedCoordinateSubring W f (compositeValuationSubring W P) = b.localizedCoordinateSubring f)
+    (h : x ∈ b.localizedCoordinateSubring f) : x - algebraMap K L (P.ev x) ∈ b.localizedCoordinateSubring f ∧ P.1 (x - algebraMap K L (P.ev x)) < 1 ∧
       b.ring.valuation (x - algebraMap K L (P.ev x)) < 1 := by
   obtain ⟨h1, h2⟩ := place_val_le_one_and_ev_mem hf e h
   have m := sub_mem h (closure_le_localRing hf (branch_ring_above b) hr (algebra_map_mem_integral_closure2 h2))
   exact ⟨m, P.valuation_sub_ev_lt_one h1, val_lt_one_of_same_localRing hf (placeRing_above W P) (branch_ring_above b) e (e ▸ m) (placeRing_val_lt_one (P.valuation_sub_ev_lt_one h1))⟩
 
-theorem div_mem_local_ring_of_simple_zero (hb : b.1 ∈ residualTranscendenceLocus W f) (n : b ∉ ν.N) {P : Place2 K L} (e : compare_of_coordinate_dependence W f (compositeValuationSubring W P) = b.compare_of_coordinate_dependence f) {u : L}
-    (hu : u ∈ b.compare_of_coordinate_dependence f) (o : b.2.ord2 (b.1.reduce2 u) = 1) (l : P.1 u < 1) (hx : x ∈ b.compare_of_coordinate_dependence f) (l' : P.1 x < 1) :
-    x / u ∈ b.compare_of_coordinate_dependence f := by
-  obtain ⟨hSubGtOne, hSubEqOne⟩ := ((H.h.surjective_to_field K L W H.rat f m Q ν).2 b hb n P e).2 u hu o l
+theorem div_mem_local_ring_of_simple_zero (hb : b.1 ∈ residualTranscendenceLocus W f) (n : b ∉ ν.N) {P : Place2 K L} (e : localizedCoordinateSubring W f (compositeValuationSubring W P) = b.localizedCoordinateSubring f) {u : L}
+    (hu : u ∈ b.localizedCoordinateSubring f) (o : b.2.ord2 (b.1.reduce2 u) = 1) (l : P.1 u < 1) (hx : x ∈ b.localizedCoordinateSubring f) (l' : P.1 x < 1) :
+    x / u ∈ b.localizedCoordinateSubring f := by
+  obtain ⟨hSubGtOne, hSubEqOne⟩ := ((H.h.residueGluingAndLifting K L W H.rat f m Q ν).2 b hb n P e).2 u hu o l
   refine H.h.locality K L W H.rat f ν.tr b.ring (branch_ring_above b) (branch_ring_not_symmetric b f) _ (fun b' h1 h2 => ?_) fun P' h => ?_
   · obtain rfl := only ν hb n h1 h2
     rw [← valuation_le_one_iff_mem, map_div₀, b'.1.reduce_ne_zero_iff.1 (order_one_properties o).1, div_one, valuation_le_one_iff_mem]
@@ -56,7 +56,7 @@ include c ν
 theorem valuation_le_one_of_mem_gen (y : L) (hy : y ∈ gen W.toSubring {f, z}) : b.ring.valuation y ≤ 1 :=
   valuation_le_one_iff_mem.2 (mem_valuation_subring_of_mem_local_ring ν.tr (branch_ring_above b) (closure_le_localRing ν.tr (branch_ring_above b) c.generator_mem_ring (gen_pair_le_integral_closure c.mem hy)))
 
-theorem clear (hx : x ∈ b.compare_of_coordinate_dependence f) :
+theorem clear (hx : x ∈ b.localizedCoordinateSubring f) :
     ∃ s ∈ gen W.toSubring {f, z}, b.ring.valuation s = 1 ∧ s * x ∈ gen W.toSubring {f, z} := by
   obtain ⟨s, h1, h2, h3⟩ := (mem_local_ring_iff_exists_denominator2 ν.tr (branch_ring_above b) c.generator_mem_ring).1 hx
   exact ⟨_, c.denom s h1, by rw [map_mul, c.hunit, h2, one_mul], mul_assoc _ s x ▸ c.denom _ h3⟩
@@ -102,7 +102,7 @@ theorem curveParamPoint_eq_zero_iff (hp : p ∈ bivariatePolynomialSubring W.toS
 theorem residue_eval_ne_zero_iff_valuation_eq_one (hp : p ∈ bivariatePolynomialSubring W.toSubring) : residueEval3 f z b p ≠ 0 ↔ b.ring.valuation (aevalAeval f z p) = 1 := by
   rw [Ne, curveParamPoint_eq_zero_iff ν c hp, not_lt, (valuation_le_one_of_mem_gen ν c _ (aeval_aeval_mem_gen hp)).ge_iff_eq]
 
-theorem exists_tangent_slope (hd : d ≠ 0) (hb : b'.1 ∈ residualTranscendenceLocus W f) (e : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f)
+theorem exists_tangent_slope (hd : d ≠ 0) (hb : b'.1 ∈ residualTranscendenceLocus W f) (e : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f)
     (o : b'.2.ord2 (b'.1.reduce2 (f - algebraMap K L a)) = 1) : ∃ σ, (b'.2.ord2 (b'.1.reduce2 z) = 1 ↔ σ ≠ 0) ∧
     residueEval3 f z b (coeffDerivative5 G) + residueEval3 f z b (derivative G) * σ = 0 ∧ (residueEval3 f z b (derivative G) = 0 →
       residueEval3 f z b (coeffDerivative5 (coeffDerivative5 G)) + residueEval3 f z b (coeffDerivative5 (derivative G)) * σ +
@@ -154,7 +154,7 @@ theorem second_derivative_ne_zero (o : b.2.ord2 (b.1.reduce2 (f - algebraMap K L
     have hProductReduction := branch_residue_le_one ν.tr k m
     rw [b'.1.residue_mul2 (mem_component_of_mem_integral_closure ν.tr hSubGtOne (mul_mem m c.mem)) (mem_component_of_mem_integral_closure ν.tr hSubGtOne c.mem),
       b'.1.residue_mul2 (mem_component_of_mem_integral_closure ν.tr hSubGtOne m) (mem_component_of_mem_integral_closure ν.tr hSubGtOne c.mem), map_mul, map_mul]
-    by_cases i : b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f
+    by_cases i : b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f
     · rcases eq_or_ne b' b with rfl | ne
       · rw [(order_one_properties o).2.1, ← (order_one_properties c.one).2.1]
         exact mul_lt_of_lt_one_left (by simpa [zero_lt_iff] using (order_one_properties c.one).1)
@@ -172,7 +172,7 @@ theorem second_derivative_ne_zero (o : b.2.ord2 (b.1.reduce2 (f - algebraMap K L
   rw [map_mul, map_mul, two, c.hunit, Valuation.map_sub_swap, Valuation.map_one_sub_of_lt _ c.val_coordinate_lt_one, mul_one, mul_one]
 
 theorem hessian_unit_and_marked_fiber (hd : d ≠ 0) (n : b ∈ ν.N) : b.ring.valuation (aevalAeval f z (hessianDet G)) = 1 ∧ ∀ b' : GoodReductionData L W,
-    b'.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f → b'.2.ord2 (b'.1.reduce2 (aevalAeval f z (derivative G))) = 1 ∧
+    b'.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f → b'.2.ord2 (b'.1.reduce2 (aevalAeval f z (derivative G))) = 1 ∧
       b'.2.ord2 (b'.1.reduce2 (f - algebraMap K L a)) = 1 ∧ b' ∈ ν.N := by
   obtain ⟨b₂, n₂, ne, e⟩ := ν.pair b n
   obtain ⟨l, o₂, o⟩ := c.two b₂ (ν.on _ n₂) ne e.symm

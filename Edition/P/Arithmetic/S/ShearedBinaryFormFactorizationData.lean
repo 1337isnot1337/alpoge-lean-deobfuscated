@@ -12,7 +12,7 @@ namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.F
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
-def shearMatrix {R : Type} [CommRing R] (j : R) (G : MvPolynomial (Fin 2) R) : MvPolynomial (Fin 2) R :=
+def shearPoly {R : Type} [CommRing R] (j : R) (G : MvPolynomial (Fin 2) R) : MvPolynomial (Fin 2) R :=
   aeval ![X 0 - C j * X 1, X 1] G
 
 def factorizationConstant (d q r : ℕ) : ℕ := 100 * (q + 1) ^ 3 * (d + q + 2) ^ 2 + 100 * d * (r + 1) ^ 4 + cubicDegreeBound2 d
@@ -37,11 +37,11 @@ structure ShearedFormData (F : Type) [Field F] [NumberField F] (r : ℕ) where
 namespace ShearedFormData
 variable {F : Type} [Field F] [NumberField F] {r : ℕ}
 
-def tripleForm (R : ShearedFormData F r) (G : MvPolynomial (Fin 2) (𝓞 F)) : MvPolynomial (Fin 2) (𝓞 F) := shearMatrix (R.shift : 𝓞 F) G
+def tripleForm (R : ShearedFormData F r) (G : MvPolynomial (Fin 2) (𝓞 F)) : MvPolynomial (Fin 2) (𝓞 F) := shearPoly (R.shift : 𝓞 F) G
 
 def value2 (R : ShearedFormData F r) (G : MvPolynomial (Fin 2) (𝓞 F)) : 𝓞 F := evalBinaryForm (R.tripleForm G) R.num R.den
 
-def auxiliary_structure_of_components (R : ShearedFormData F r) : 𝓞 F := ∏ j, R.part j ^ (ex r j - 1)
+def reducedPartPowerProduct (R : ShearedFormData F r) : 𝓞 F := ∏ j, R.part j ^ (ex r j - 1)
 
 structure Good (R : ShearedFormData F r) (q : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F)) (a b : 𝓞 F) (B : ℝ) : Prop where
   numEq : ((R.num : 𝓞 F) - R.shift * R.den) * b = R.den * a
@@ -70,7 +70,7 @@ structure Good (R : ShearedFormData F r) (q : ℕ) (G : MvPolynomial (Fin 2) (�
   absLogLe : Real.log |(R.intCoeff2 : ℝ)| ≤ (r : ℝ) ^ 4 * Module.finrank ℚ F * onePlusLogAbsDiscriminant F
   monomialBound : ∀ k : Fin (r ^ 2 + 1) → ℕ, (∀ j, k j ≤ ex r j) →
     logHouse (∏ j, R.part j ^ k j) ≤ logHouse (R.value2 G) + (r : ℝ) ^ 4 * onePlusLogAbsDiscriminant F
-  radicalLower : (1 - 2 / (r : ℝ)) * logNorm2 (R.value2 G) - logRadical (Ideal.span {R.value2 G}) ≤ logNorm2 R.auxiliary_structure_of_components
+  radicalLower : (1 - 2 / (r : ℝ)) * logNorm2 (R.value2 G) - logRadical (Ideal.span {R.value2 G}) ≤ logNorm2 R.reducedPartPowerProduct
   radical : logRadical (Ideal.span {R.value2 G}) ≤
     Module.finrank ℚ F * normalizedValuationLoss q G a b + Real.log (Ideal.absNorm (Ideal.span {R.num, R.den}) : ℝ)
   denIntLogLe : Real.log |(R.denInt : ℝ)| ≤
@@ -78,7 +78,7 @@ structure Good (R : ShearedFormData F r) (q : ℕ) (G : MvPolynomial (Fin 2) (�
   auxLogLe : logHouse R.bezoutFirst ≤ Module.finrank ℚ F * logHouse R.den + cubicDegreeBound2 (Module.finrank ℚ F) * onePlusLogAbsDiscriminant F
 
 def constraintValues (R : ShearedFormData F r) (G : MvPolynomial (Fin 2) (𝓞 F)) (K' : ℕ) : Constraint r → 𝓞 F :=
-  Sum.elim ![R.num, R.den, R.beta, R.value2 G * R.zeta ^ r, R.zeta, R.combined_hypotheses, R.num ^ K' * R.auxiliary_structure_of_components, R.bezoutFirst,
+  Sum.elim ![R.num, R.den, R.beta, R.value2 G * R.zeta ^ r, R.zeta, R.combined_hypotheses, R.num ^ K' * R.reducedPartPowerProduct, R.bezoutFirst,
     R.bezoutSecond] R.part
 
 def scaledLeadingCoefficient (R : ShearedFormData F r) (G : MvPolynomial (Fin 2) (𝓞 F)) : 𝓞 F := evalBinaryForm (R.tripleForm G) 0 1 * R.baseInt

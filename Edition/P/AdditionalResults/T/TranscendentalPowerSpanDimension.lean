@@ -18,7 +18,7 @@ theorem valuation_le_of_mem_span3 {A : Type} [CommRing A] [Algebra A K] (O : Val
   beta_reduce
   rw [Algebra.smul_def, map_mul]
   exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (h _))).trans (hs i)
-theorem normalize_with_positions [Finite ι] (s : ι → K) (t : K) (m : ℕ) (ht : Transcendental k t) : ∃ W ≤ span k (range s),
+theorem exists_subspace_pow_mul_finrank_span_le [Finite ι] (s : ι → K) (t : K) (m : ℕ) (ht : Transcendental k t) : ∃ W ≤ span k (range s),
     (∀ f ∈ W, ∃ g ∈ span (Algebra.adjoin k {t}) (range s), f = t ^ m * g) ∧ finrank k (span k (range s)) ≤ finrank k W + m * finrank k⟮t⟯ (span k⟮t⟯ (range s)) := by
   let e := Polynomial.algEquivOfTranscendental k t ht
   have : IsPrincipalIdealRing (Algebra.adjoin k {t}) := .of_surjective e e.surjective
@@ -46,7 +46,7 @@ end UniformBounds2.DerivationValuationDichotomy.PowerSpanDimension
 open UniformBounds2.DerivationValuationDichotomy.PowerSpanDimension IntermediateField in
 theorem UniformBounds2.DerivationValuationDichotomy.bound_of_inverse_algebraicity : UniformBounds2.valuationBoundedSubspaceEstimate := by
   intro k K _ _ _ _ ι _ s u m hu
-  obtain ⟨W, le, h, d⟩ := normalize_with_positions s u⁻¹ m fun q => hu (IsAlgebraic.inv_iff.1 q)
+  obtain ⟨W, le, h, d⟩ := exists_subspace_pow_mul_finrank_span_le s u⁻¹ m fun q => hu (IsAlgebraic.inv_iff.1 q)
   have e : k⟮u⁻¹⟯ = k⟮u⟯ := le_antisymm (adjoin_simple_le_iff.2 (inv_mem (mem_adjoin_simple_self k u)))
     (adjoin_simple_le_iff.2 (inv_mem_iff.1 (mem_adjoin_simple_self k u⁻¹)))
   rw [e] at d

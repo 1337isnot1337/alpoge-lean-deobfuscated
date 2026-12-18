@@ -12,16 +12,16 @@ set_option autoImplicit false
 
 open Transcendence.K
 
-theorem CanonicalHeights2.ThetaAdditionLaw.continuous_level_four_map {g : ℕ} {W : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment W) : Continuous (mul_vec_eq_of_cm_fixed_torsion 4 W) := by
+theorem CanonicalHeights2.ThetaAdditionLaw.continuous_level_four_map {g : ℕ} {W : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment W) : Continuous (scaledTranslatedThetaChar 4 W) := by
   have d : Differentiable ℂ (thetaLevel 4 W) := differentiableOn_univ.1
     (analyticOnNhd_thetaLevel (Ω := fun _ => W) (z := fun u : Fin g → ℂ => u) isOpen_univ (fun _ _ => differentiableOn_const _) differentiableOn_id (fun _ _ => h) 4).differentiableOn
   refine continuous_pi fun b => IsHolomorphicAtIdentity.continuous2 (Ω := W) (k := ((4 : ℕ) : ℝ) ^ 2) ⟨fun z => thetaLevel 4 W z b, differentiable_pi.1 d b, fun a => ?_⟩
   rw [Complex.ofReal_pow, Complex.ofReal_natCast]
   exact congrFun (h.shifted_eq_exp_smul 4 a) b
 
-theorem CanonicalHeights2.P.periodPoints2 : CanonicalHeights2.MainStatement2 := by
+theorem CanonicalHeights2.P.theta_addition_law_and_point_data : CanonicalHeights2.MainStatement2 := by
   intro h e W c ε θ hTheta
-  obtain ⟨⟨L, hL⟩, T, x, τ, h1, h2, h3⟩ := CanonicalHeights2.ThetaAdditionLaw.normalize_with_positions e (AddMonoidHom.mk' Torsion5.withTensor Jacobian2.withTensor_add) Jacobian2.denseRange_withTensor (CanonicalHeights2.ThetaAdditionLaw.continuous_level_four_map hTheta.sg) (ThetaArithmetic.T.level_four_addition_law hTheta.sg).ne (diagonalEqualizer.RowIndex.level_four_coord_eq_embedded_value hTheta)
+  obtain ⟨⟨L, hL⟩, T, x, τ, h1, h2, h3⟩ := CanonicalHeights2.ThetaAdditionLaw.exists_descended_addition_law_and_subgroup e (AddMonoidHom.mk' Torsion5.withTensor Jacobian2.withTensor_add) Jacobian2.denseRange_withTensor (CanonicalHeights2.ThetaAdditionLaw.continuous_level_four_map hTheta.sg) (ThetaArithmetic.T.level_four_addition_law hTheta.sg).ne (diagonalEqualizer.RowIndex.level_four_coord_eq_embedded_value hTheta)
     (fun i i' => by
       obtain ⟨P, p, q⟩ := (ThetaArithmetic.T.level_four_addition_law hTheta.sg).law i i' Fin.elim0
       obtain ⟨M, hM⟩ := CanonicalHeights2.ThetaAdditionLaw.eval_eq_sum_of_bihomogeneous_bidegree_two p

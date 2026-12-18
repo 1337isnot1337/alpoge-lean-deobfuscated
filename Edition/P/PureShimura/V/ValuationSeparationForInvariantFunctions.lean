@@ -34,7 +34,7 @@ theorem exists_field_factorization_by_fractions {R L : Type} [CommRing R] [Field
       obtain ⟨_, u, _, v, z⟩ := Subfield.mem_closure_iff.1 b.2
       rw [Subring.closure_eq] at u v
       exact u.imp fun _ u => v.imp fun _ v => Subtype.ext (z.symm.trans (congrArg₂ _ u.symm v.symm))⟩
-theorem mem_top_of_mem_bot (G : TaggedIndex m V p) (h : f ∈ m.B V ⊥) (a : f ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) : f ∈ m.A V ⊤ := G.2.elim fun _ ⟨_, _, k⟩ => k.2.inv2 a (mem_B_bot_iff_isIntegral.1 h)
+theorem mem_top_of_mem_bot (G : TaggedIndex m V p) (h : f ∈ m.B V ⊥) (a : f ∈ T.fixedPoints m.Γ) : f ∈ m.A V ⊤ := G.2.elim fun _ ⟨_, _, k⟩ => k.2.inv2 a (mem_B_bot_iff_isIntegral.1 h)
 theorem isIntegral_of_conjugates_mem (G : TaggedIndex m V p) (u : m.IsAdaptedValuation2 V w) (h : ∀ γ ∈ m.Γ, T.ι (T.ρ γ f) ∈ w) : IsIntegral (m.A V ⊤) f := by
   obtain ⟨-, _, _, _, -, G⟩ := G
   obtain ⟨P, a, b, c⟩ := m.exists_polynomial_simple_root f
@@ -64,10 +64,10 @@ theorem isAdmissible.sector_and_auxiliary_inputs (d : isAdmissible m V w A) (u :
 namespace SeparatedByPoints
 variable (S : SeparatedByPoints m V e w A) (G : TaggedIndex m V p)
 include S G
-theorem scale2 (binaryEncode : totalVGram) (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) (h : T.ι f ∈ w) : ∃ N : ℕ, e ^ N * f ∈ m.B V A := by
+theorem scale2 (binaryEncode : totalVGram) (a : f ∈ T.fixedPoints A) (h : T.ι f ∈ w) : ∃ N : ℕ, e ^ N * f ∈ m.B V A := by
   obtain ⟨N, k⟩ := ((binaryEncode T m V p G).2.1 e).2.2 (m.mem_integral_iff.1 S.mem).2
   obtain ⟨n, r⟩ := ((binaryEncode T m V p G).2.1 f).1
-  have b : e ^ (N * n) * f ∈ T.perm_apply_eq_of_fixes_torsion A := (IsTrivialOn A).mul_mem ((IsTrivialOn A).pow_mem (m.mem_integral_iff.1 S.mem).1 _) a
+  have b : e ^ (N * n) * f ∈ T.fixedPoints A := (IsTrivialOn A).mul_mem ((IsTrivialOn A).pow_mem (m.mem_integral_iff.1 S.mem).1 _) a
   refine ⟨N * n, m.mem_integral_iff.2 ⟨b, isIntegral_of_conjugates_mem G S.hModel14 fun γ l => ?_⟩⟩
   by_cases c : γ ∈ A
   · rw [b γ c, map_mul, map_pow]; exact mul_mem (pow_mem (mem_of_valuation_eq_one2 S.one) _) h
@@ -77,12 +77,12 @@ theorem scale2 (binaryEncode : totalVGram) (a : f ∈ T.perm_apply_eq_of_fixes_t
   simp only [map_mul, map_pow, map_natCast, div_pow, pow_mul]; field_simp
 theorem point2 (k : m.CoordinateFamily V y) (u : V.valuation (T.ev y e) = 1) (l : γ ∈ m.Γ) (n : γ ∉ A) : V.valuation (T.ev y (T.ρ γ e)) < 1 := by
   rw [← valuation_mul_of_valuation_eq_one u, ← map_mul]
-  refine empty2 G S.hModel14 (mul_mem (importedConstantZero S.mem) (rho_mem_B_bot l S.mem)) (fun a b => ?_) k
+  refine empty2 G S.hModel14 (mul_mem (mem_B_bot S.mem) (rho_mem_B_bot l S.mem)) (fun a b => ?_) k
   rw [map_mul, map_mul, ← rho_mul_apply]
   by_cases c : a ∈ A
   exacts [valuation_mul_lt_one_right (mem_of_integral3 S.hModel14 (rho_mem_B_bot b S.mem)) (S.off _ (mul_mem b l) fun z => n ((A.mul_mem_cancel_left c).1 z)),
     small (S.off a b c) (mem_of_integral3 S.hModel14 (rho_mem_B_bot (mul_mem b l) S.mem))]
-theorem integral_and_block_of_mem (binaryEncode : totalVGram) (hInjective28 : GoodPointStatement) (c : IsGoodPoint4 m V y I τ) (u : V.valuation (T.ev y e) = 1) (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) (h : T.ι f ∈ w) :
+theorem integral_and_block_of_mem (binaryEncode : totalVGram) (hInjective28 : GoodPointStatement) (c : IsGoodPoint4 m V y I τ) (u : V.valuation (T.ev y e) = 1) (a : f ∈ T.fixedPoints A) (h : T.ι f ∈ w) :
     rescaleRange V (τ f) ∧ (w.valuation (T.ι f) < 1 → Condition V (τ f)) := by
   classical
   have := finite_quotient_of_open (m := m) le_rfl S.lv.1
@@ -104,19 +104,19 @@ theorem integral_and_block_of_mem (binaryEncode : totalVGram) (hInjective28 : Go
         simp [Polynomial.map_prod], Polynomial.coeff_map]
       exact Subtype.property _
     · rw [map_prod, map_prod]
-      refine Finset.prod_eq_one fun q n => controlled_approx_of_same_point v ?_
+      refine Finset.prod_eq_one fun q n => valuation_eq_one_of_sub_lt_one v ?_
       rw [map_add, l, t, t, add_sub_cancel_left, map_neg, map_neg, Valuation.map_neg, map_mul, map_mul]
       exact small (S.point2 G c.1 u q.out.2 (out_not_mem_of_ne_one (Finset.ne_of_mem_erase n))) (termModel.ev_mem c.1.1 (rho_mem_B_bot q.out.2 a))
   have h0 : rescaleRange V (τ e) := mul_one e ▸ h1 1 (one_mem _) (by simp)
   have h2 : ∀ (N : ℕ) f, rescaleRange V (τ (e ^ N * f)) → rescaleRange V (τ f) := fun N f k => integral_of_mul_of_unit_constantCoeff (E := τ e ^ N) (integral_iff_mem.2 (pow_mem (integral_iff_mem.1 h0) N))
     (by simp [t, u]) (by simpa using k)
-  have h3 : ∀ f ∈ T.perm_apply_eq_of_fixes_torsion A, T.ι f ∈ w → rescaleRange V (τ f) := fun f a h => by
+  have h3 : ∀ f ∈ T.fixedPoints A, T.ι f ∈ w → rescaleRange V (τ f) := fun f a h => by
     obtain ⟨N, k⟩ := S.scale2 G binaryEncode a h
     refine h2 N f (h2 1 _ ?_)
     rw [pow_one]
     by_cases v : V.valuation (T.ev y (e ^ N * f)) = 1
     · exact h1 _ k v
-    · have := integral_sub6 (h1 _ (add_mem k (one_mem _)) (controlled_approx_of_same_point (a := 1) (map_one _) (by
+    · have := integral_sub6 (h1 _ (add_mem k (one_mem _)) (valuation_eq_one_of_sub_lt_one (a := 1) (map_one _) (by
         rw [map_add, map_one, add_sub_cancel_right]; exact valuation_lt_one_of_ne_one (termModel.ev_mem c.1.1 k) v))) h0
       rwa [← map_sub, mul_add, mul_one, add_sub_cancel_right] at this
   refine ⟨h3 f a h, fun l => ?_⟩
@@ -165,7 +165,7 @@ end SeparatedByPoints
 theorem exists_valuation_eval_eq_one (h : m.CoordinateFamily V x) : ∃ i, V.valuation (T.ev x (m.z i)) = 1 := let ⟨_, k, e⟩ := (termModel.membership_iff.1 h).2; (termModel.support_nonempty4 k).imp e
 theorem valuation_eq_one_of_frobenius_congr {L : Type} [Field L] {O : ValuationSubring L} {a b a' b' : L} (p0 : p ≠ 0) (h : O.valuation (a * b ^ p - a' * b' ^ p) < 1)
     (u : a ∈ O) (v : b ∈ O) (u' : O.valuation a' = 1) (v' : O.valuation b' = 1) : O.valuation a = 1 ∧ O.valuation b = 1 :=
-  (valuation_eq_one_of_mul_eq_one5 u (pow_mem v p) (controlled_approx_of_same_point (by simp [u', v']) h)).imp_right fun z => modular_uniform_below_budget v fun n => ((map_pow O.valuation b p).trans_lt (pow_lt_one₀ zero_le n p0)).ne z
+  (valuation_eq_one_of_mul_eq_one5 u (pow_mem v p) (valuation_eq_one_of_sub_lt_one (by simp [u', v']) h)).imp_right fun z => modular_uniform_below_budget v fun n => ((map_pow O.valuation b p).trans_lt (pow_lt_one₀ zero_le n p0)).ne z
 theorem sum_product_of_injective_placement (G : TaggedIndex m V p) (b : encodedChartWitness s g Φ) (Y : Set T.X) (h : ∀ y ∈ Y, m.CoordinateFamily V y ∧ m.CoordinateFamily V (s • g • y) ∧
     ∀ i l : m.κ, V.valuation (T.ev y (frobeniusCrossTerm p Φ i l)) < 1) (d : ∀ a : m.A V ⊤, (∀ y ∈ Y, V.valuation (T.ev y a.1) < 1) → a ∈ m.toFamily2 V ⊤) :
     ∃ w, IsFrobeniusLiftAt m V p Φ w ∧ ∀ f ∈ m.B V ⊥, w.valuation (T.ι f) = 1 → ∃ y ∈ Y, V.valuation (T.ev y f) = 1 := by
@@ -215,7 +215,7 @@ theorem adapted_of_equivariant_transport (G : TaggedIndex m V p) (i : m.Equivari
     refine (k a).1 ((Ideal.span_le.2 ?_ : m.toFamily2 V ⊤ ≤ q) l)
     rintro a ⟨c, l, r⟩
     exact (k a).2 (valuation_scaled_lt_one_iff.2 (by rw [show (m.A V ⊤).subtype a = _ from r, AlgEquiv.commutes]; exact (u.valuation_const_lt_one_iff c).2 l))
-theorem ev_smul_of_mem_invariants (a : f ∈ T.perm_apply_eq_of_fixes_torsion A) (l : γ ∈ A) (x : T.X) : T.ev (γ • x) f = T.ev x f := (congrArg _ (a γ l).symm).trans (T.ev_smul_action γ f x)
+theorem ev_smul_of_mem_invariants (a : f ∈ T.fixedPoints A) (l : γ ∈ A) (x : T.X) : T.ev (γ • x) f = T.ev x f := (congrArg _ (a γ l).symm).trans (T.ev_smul_action γ f x)
 theorem chart_smul (G : TaggedIndex m V p) (c : IsGoodPoint4 m V x I τ) (l : γ ∈ m.Γ) : IsGoodPoint4 m V (γ • x) I (τ.comp (T.ρ γ⁻¹)) :=
   ⟨c.1.smul l, c.2.1.imp fun a k => ⟨k.1, (ev_smul_of_mem_invariants (m.mem_invariants_of_mem_A (monomial_mem3 G a I)) l x).symm ▸ k.2⟩,
     fun f => (c.2.2.1 _).trans (by simpa using ev_rho γ⁻¹ x f), fun b =>

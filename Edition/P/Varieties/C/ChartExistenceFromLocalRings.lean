@@ -46,7 +46,7 @@ theorem rep {x : Fin N → R} {O : ValuationSubring R} {l : Fin N} (x0 : x l ≠
 theorem valuation_jacobian_le_coordinate {c : ℕ} {J : Type} {G : J → Poly2 N K} {z : Fin N → R} {l : Fin N} {S : Fin n → Fin N} {ι : Fin c → J} {κ : Fin c → Fin N}
     (D : Fin n → Derivation K R R) (hZOne : z l = 1) (hEvalGZero : ∀ j, eval₂ (algebraMap K R) z (G j) = 0)
     (r : ∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S) (V : ValuationSubring R) (hV : ∀ t, algebraMap K R t ∈ V) (hMemV2 : ∀ j, z j ∈ V)
-    (δ : V.valuation (eval₂ (algebraMap K R) z (exists_eval_det_ne_zero_of_indep G ι κ)) = 1) (u : Fin n → R) (hu : ∀ i, ∃ f g : Poly2 N K,
+    (δ : V.valuation (eval₂ (algebraMap K R) z (jacobianMinor G ι κ)) = 1) (u : Fin n → R) (hu : ∀ i, ∃ f g : Poly2 N K,
       V.valuation (eval₂ (algebraMap K R) z g) = 1 ∧ u i = eval₂ (algebraMap K R) z f / eval₂ (algebraMap K R) z g) :
     V.valuation (map_log_jacobian_det D u) ≤ V.valuation (map_log_jacobian_det D fun k => z (S k)) := bound D fun i => by
   have k := derivative_vector_mem_of_unit_jacobian D (algebraMap K R) hV (fun t b => (D b).map_algebraMap _) hMemV2 (fun i => G (ι i)) κ (fun i => hEvalGZero _) δ
@@ -68,7 +68,7 @@ theorem taggedIndex_const_one_transfer {D : Fin n → Derivation K R R} {m : ℕ
 end NormNormalization
 open NormNormalization in
 theorem chart_exists_of_local_ring : GeometricInputs → LocalRingExists → ChartExists := by
-  intro o hPowLeLam N n K R _ _ _ _ x y D O ⟨d, I, scaleChain, cut, thetaProducts⟩ homogeneousCoefficients_comp_equiv hO
+  intro o hLocalRingExists N n K R _ _ _ _ x y D O ⟨d, I, scaleChain, cut, thetaProducts⟩ homogeneousCoefficients_comp_equiv hO
   have m₀ : importedIsModel n d 0 0 I := ⟨cut, scaleChain.integral, 0, fun _ _ => 1, fun _ _ => by simpa using isHomogeneous_one _ _, fun k _ φ x a b =>
     (scaleChain.smooth k φ x a b).elim fun w h => ⟨w, 1, h.1, h.2, one_ne_zero, fun _ _ => by simp⟩⟩
   obtain ⟨q, G, hG⟩ := B.IntegralGenerators.weightedColumnBlocks I d
@@ -77,14 +77,14 @@ theorem chart_exists_of_local_ring : GeometricInputs → LocalRingExists → Cha
   have nN : n + 1 ≤ N := ((o.additionLawsExistIff N n K _).2 scaleChain).2.2 inferInstance
   have hXNeZero : x ≠ 0 := fun z => (ProjectiveVarieties2.W.ModelReduction.isPrime_saturated_of_isModel o.sat m₀).2.2 ⟨0, by omega⟩
     ((thetaProducts.1 _ 1 (isHomogeneous_X K _)).2 ((aeval_X x _).trans (congrFun z _)))
-  obtain ⟨B, hB, dom, ⟨l, x0, hX0Spec⟩, h4⟩ := hPowLeLam N K R x O hXNeZero hO
+  obtain ⟨B, hB, dom, ⟨l, x0, hX0Spec⟩, h4⟩ := hLocalRingExists N K R x O hXNeZero hO
   have hAux := (h4 l x0).1 hX0Spec
   have hMemLocalIff : ∀ a, a ∈ Local2 K x O ↔ a ∈ B := fun a => by rw [← hB]; rfl
   have hEvalZero : ∀ j, aeval x (G j) = 0 := fun j => (thetaProducts.1 _ _ (hd j)).1 (g1 j).1
   have hZOne : (fun j => x j / x l) l = 1 := div_self x0
   have hEvalGZero : ∀ j, eval₂ (algebraMap K R) (fun j => x j / x l) (G j) = 0 := fun j => by rw [eval2_smul_of_isHomogeneous2 l (hd j), hEvalZero, zero_div]
   obtain ⟨S, ι, κ, hSelect, r⟩ : ∃ (S : Fin n → Fin N) (ι : Fin (N - (n + 1)) → Fin q) (κ : Fin (N - (n + 1)) → Fin N),
-      O.valuation (eval₂ (algebraMap K R) (fun j => x j / x l) (exists_eval_det_ne_zero_of_indep G ι κ)) = 1 ∧ ∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S := by
+      O.valuation (eval₂ (algebraMap K R) (fun j => x j / x l) (jacobianMinor G ι κ)) = 1 ∧ ∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S := by
     obtain ⟨φ, w, -, b, e⟩ := exists_restriction_to_valuationSubring (algebraMap K R) hO hX0Spec
     obtain ⟨S, ι, κ, -, u, r⟩ := o.patchData N n 0 0 _ d K O _ φ G _ l w hd can (Subtype.ext ((b l).trans hZOne)) fun j => Subtype.ext ((e _).trans (hEvalGZero j))
     exact ⟨S, ι, κ, (congrArg O.valuation (e _)).symm.trans ((O.valuation_eq_one_iff _).1 u), r⟩
@@ -121,10 +121,10 @@ theorem chart_exists_of_local_ring : GeometricInputs → LocalRingExists → Cha
   refine ⟨⟨fun k => x (S k) / x l, ⟨fun k => (hMemLocalIff _).2 (hAux _), hJacNeZero, fun u hu => valuation_jacobian_le_coordinate D hZOne hEvalGZero r O hO hX0Spec hSelect u fun i => rep x0 hX0Spec (hu i)⟩,
     fun M g hMemW => hMemLocal _ fun W hW => (valuation_le_pow_iff_div_mem hJacNeZero M).1 ?_⟩, hMemLocal⟩
   have hBSubW : ∀ a ∈ B, a ∈ W := fun a m => hW ((hMemLocalIff a).2 m)
-  have hValAux2 := AB ((hMemAdjoinIff _).2 ⟨exists_eval_det_ne_zero_of_indep G ι κ, rfl⟩)
-  have hValOne : W.valuation (eval₂ (algebraMap K R) (fun j => x j / x l) (exists_eval_det_ne_zero_of_indep G ι κ)) = 1 := valuation_eq_one_iff7.2 ⟨δ0, hBSubW _ hValAux2, hBSubW _ ((dom _ hValAux2).2 hSelect)⟩
+  have hValAux2 := AB ((hMemAdjoinIff _).2 ⟨jacobianMinor G ι κ, rfl⟩)
+  have hValOne : W.valuation (eval₂ (algebraMap K R) (fun j => x j / x l) (jacobianMinor G ι κ)) = 1 := valuation_eq_one_iff7.2 ⟨δ0, hBSubW _ hValAux2, hBSubW _ ((dom _ hValAux2).2 hSelect)⟩
   rw [show (fun j => x j / x l) = (x l)⁻¹ • x from funext fun j => div_eq_inv_mul _ _] at hValOne
-  have hFrames : UniformBounds2.hFLe3 (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ GenericPointBounds.emptySumUnitProdFinEquiv n) := by
+  have hFrames : UniformBounds2.TranscendenceBasisWithDualDerivations (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ GenericPointBounds.emptySumUnitProdFinEquiv n) := by
     have := GenericPointBounds.homogeneousCoefficients_comp_equiv (GenericPointBounds.emptySumUnitProdFinEquiv n) homogeneousCoefficients_comp_equiv
     rwa [show y ∘ GenericPointBounds.emptySumUnitProdFinEquiv n = Sum.elim Empty.elim fun u : Unit × Fin n => y u.2 from funext (by rintro (⟨⟨⟩⟩ | _); rfl)] at this
   exact (o.baseExport N n d 0 M K K R _ Empty Unit (algebraMap K R) G Empty.elim _ Fin.elim0 (fun _ => x) _ g hd

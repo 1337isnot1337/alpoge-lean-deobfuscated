@@ -27,23 +27,23 @@ theorem le_iff_pointwise {A B : M.Sub ι} : A ≤ B ↔ A.1 ≤ B.1 := Iff.rfl
 @[simp] theorem val_sup (A B : M.Sub ι) : (A ⊔ B).1 = A.1 ⊔ B.1 := rfl
 @[simp] theorem val_top : (⊤ : M.Sub ι).1 = ⊤ := rfl
 @[simp] theorem val_bot2 : (⊥ : M.Sub ι).1 = ⊥ := rfl
-@[simp] theorem val_map (t : Matrix κ ι R) (A : M.Sub ι) : (A.map t).1 = A.1.map (act2 M.W t) := rfl
-@[simp] theorem val_comap (t : Matrix κ ι R) (B : M.Sub κ) : (B.comap2 t).1 = B.1.comap (act2 M.W t) := rfl
-theorem mem_map2 {t : Matrix κ ι R} {A : M.Sub ι} {y} : y ∈ (A.map t).1 ↔ ∃ x ∈ A.1, act2 M.W t x = y := Iff.rfl
-theorem mem_comap2 {t : Matrix κ ι R} {B : M.Sub κ} {x} : x ∈ (B.comap2 t).1 ↔ act2 M.W t x ∈ B.1 := Iff.rfl
+@[simp] theorem val_map (t : Matrix κ ι R) (A : M.Sub ι) : (A.map t).1 = A.1.map (matrixAction M.W t) := rfl
+@[simp] theorem val_comap (t : Matrix κ ι R) (B : M.Sub κ) : (B.comap2 t).1 = B.1.comap (matrixAction M.W t) := rfl
+theorem mem_map2 {t : Matrix κ ι R} {A : M.Sub ι} {y} : y ∈ (A.map t).1 ↔ ∃ x ∈ A.1, matrixAction M.W t x = y := Iff.rfl
+theorem mem_comap2 {t : Matrix κ ι R} {B : M.Sub κ} {x} : x ∈ (B.comap2 t).1 ↔ matrixAction M.W t x ∈ B.1 := Iff.rfl
 theorem mem_prod2 {A : M.Sub ι} {B : M.Sub κ} {x} :
     x ∈ (A.blockSum B).1 ↔ (fun i => x (.inl i)) ∈ A.1 ∧ (fun k => x (.inr k)) ∈ B.1 := Iff.rfl
 theorem mem_pi2 {A : J → M.Sub ι} {x} : x ∈ (Sub.stack A).1 ↔ ∀ j, (fun i => x (i, j)) ∈ (A j).1 :=
   Submodule.mem_iInf _
-theorem mem_step_iff_fixed {U : M.Sub Unit} {x} : x ∈ (U.pow ι).1 ↔ ∀ i, (fun _ : Unit => x i) ∈ U.1 :=
+theorem mem_pow {U : M.Sub Unit} {x} : x ∈ (U.pow ι).1 ↔ ∀ i, (fun _ : Unit => x i) ∈ U.1 :=
   Submodule.mem_iInf _
 theorem mem_vectorImage {v : ι → R} {U : M.Sub Unit} {x} :
     x ∈ (U.mapVector v).1 ↔ ∃ w : M.W, (fun _ : Unit => w) ∈ U.1 ∧ x = fun i => v i • w := by
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨y (), hy, funext fun i => by simp [arithmeticAction_apply]⟩
+    exact ⟨y (), hy, funext fun i => by simp [matrixAction_apply]⟩
   · rintro ⟨w, hw, rfl⟩
-    exact ⟨_, hw, funext fun i => by simp [arithmeticAction_apply]⟩
+    exact ⟨_, hw, funext fun i => by simp [matrixAction_apply]⟩
 instance : IsModularLattice (M.Sub ι) := ⟨fun {x} y {z} h => sup_inf_le_assoc_of_le (x := x.1) y.1 (z := z.1) h⟩
 theorem val_finset_sup (s : Finset J) (A : J → M.Sub ι) : (s.sup A).1 = s.sup fun j => (A j).1 :=
   Finset.apply_sup_eq_sup_comp (fun A : M.Sub ι => A.1) (fun _ _ => rfl) rfl
@@ -64,9 +64,9 @@ theorem comap_inf2 (t : Matrix κ ι R) (A B : M.Sub κ) : (A ⊓ B).comap2 t = 
 @[simp] theorem map_bot2 (t : Matrix κ ι R) : (⊥ : M.Sub ι).map t = ⊥ := (gc_map_comap2 t).l_bot
 @[simp] theorem comap_top2 (t : Matrix κ ι R) : (⊤ : M.Sub κ).comap2 t = ⊤ := (gc_map_comap2 t).u_top
 theorem map_map2 (s : Matrix μ κ R) (t : Matrix κ ι R) (A : M.Sub ι) : (A.map t).map s = A.map (s * t) :=
-  Subtype.ext <| by simp [arithmeticAction_mul, Submodule.map_comp]
+  Subtype.ext <| by simp [matrixAction_mul, Submodule.map_comp]
 theorem comap_comap2 (s : Matrix μ κ R) (t : Matrix κ ι R) (C : M.Sub μ) : (C.comap2 s).comap2 t = C.comap2 (s * t) :=
-  Subtype.ext <| by simp [arithmeticAction_mul, Submodule.comap_comp]
+  Subtype.ext <| by simp [matrixAction_mul, Submodule.comap_comp]
 @[simp] theorem map_one2 [DecidableEq ι] (A : M.Sub ι) : A.map (1 : Matrix ι ι R) = A := Subtype.ext <| by simp
 @[simp] theorem comap_one [DecidableEq ι] (A : M.Sub ι) : A.comap2 (1 : Matrix ι ι R) = A := Subtype.ext <| by simp
 @[simp] theorem map_zero2 (A : M.Sub ι) : A.map (0 : Matrix κ ι R) = ⊥ := Subtype.ext <| by simp
@@ -82,11 +82,11 @@ theorem map_eq_comap_of_inverse [DecidableEq ι] [DecidableEq κ] {t : Matrix κ
   refine le_antisymm (map_le_iff_le_comap2.2 ?_) ?_
   · rw [comap_comap2, h', comap_one]
   · intro y hy
-    exact ⟨_, hy, by rw [arithmeticAction_comp_apply, h, arithmeticAction_one_apply]⟩
+    exact ⟨_, hy, by rw [matrixAction_comp_apply, h, matrixAction_one_apply]⟩
 theorem mem_comap_reindex {f : κ → ι} {B : M.Sub κ} {x} : x ∈ (B.comap2 (selectionMatrix R f)).1 ↔ x ∘ f ∈ B.1 := by
-  rw [mem_comap2, arithmeticAction_selection_apply]
+  rw [mem_comap2, matrixAction_selection_apply]
 theorem mem_map_reindex {f : κ → ι} {A : M.Sub ι} {y} : y ∈ (A.map (selectionMatrix R f)).1 ↔ ∃ x ∈ A.1, x ∘ f = y := by
-  simp only [mem_map2, arithmeticAction_selection_apply]
+  simp only [mem_map2, matrixAction_selection_apply]
 theorem prod_eq_inf_comap (A : M.Sub ι) (B : M.Sub κ) : A.blockSum B = A.comap2 (selectionMatrix R Sum.inl) ⊓
     B.comap2 (selectionMatrix R Sum.inr) :=
   Sub.ext fun _ => mem_prod2.trans (and_congr mem_comap_reindex.symm mem_comap_reindex.symm)
@@ -97,18 +97,18 @@ theorem pi_eq_finset_inf_comap (A : J → M.Sub ι) : Sub.stack A = Finset.univ.
     rfl
 theorem pow_eq_finset_inf_comap (U : M.Sub Unit) : U.pow ι = Finset.univ.inf fun i => U.comap2 (selectionMatrix R fun _ : Unit => i) :=
   Sub.ext fun x => by
-    simp only [mem_step_iff_fixed, val_finset_inf, Submodule.mem_finsetInf, Finset.mem_univ, forall_const, mem_comap_reindex]
+    simp only [mem_pow, val_finset_inf, Submodule.mem_finsetInf, Finset.mem_univ, forall_const, mem_comap_reindex]
     rfl
 theorem prod_mono2 {A A' : M.Sub ι} {B B' : M.Sub κ} (h : A ≤ A') (h' : B ≤ B') : A.blockSum B ≤ A'.blockSum B' :=
   fun _ hx => ⟨h hx.1, h' hx.2⟩
 theorem pi_mono2 {A B : J → M.Sub ι} (h : ∀ j, A j ≤ B j) : Sub.stack A ≤ Sub.stack B :=
   fun _ hx => mem_pi2.2 fun j => h j (mem_pi2.1 hx j)
 theorem pow_mono {U V : M.Sub Unit} (h : U ≤ V) : U.pow ι ≤ V.pow ι :=
-  fun _ hx => mem_step_iff_fixed.2 fun j => h (mem_step_iff_fixed.1 hx j)
+  fun _ hx => mem_pow.2 fun j => h (mem_pow.1 hx j)
 theorem vectorImage_mono (v : ι → R) {U V : M.Sub Unit} (h : U ≤ V) : U.mapVector v ≤ V.mapVector v := map_mono2 _ h
 @[simp] theorem prod_top_top : (⊤ : M.Sub ι).blockSum (⊤ : M.Sub κ) = ⊤ := by simp [prod_eq_inf_comap]
 @[simp] theorem pi_top : Sub.stack (fun _ : J => (⊤ : M.Sub ι)) = ⊤ := top_unique fun _ _ => mem_pi2.2 fun _ => trivial
-@[simp] theorem pow_top : (⊤ : M.Sub Unit).pow ι = ⊤ := top_unique fun _ _ => mem_step_iff_fixed.2 fun _ => trivial
+@[simp] theorem pow_top : (⊤ : M.Sub Unit).pow ι = ⊤ := top_unique fun _ _ => mem_pow.2 fun _ => trivial
 @[simp] theorem prod_bot_bot : (⊥ : M.Sub ι).blockSum (⊥ : M.Sub κ) = ⊥ := bot_unique fun x hx => by
   funext k; cases k with
   | inl i => exact congrFun (show x ∘ Sum.inl = 0 from hx.1) i
@@ -116,13 +116,13 @@ theorem vectorImage_mono (v : ι → R) {U V : M.Sub Unit} (h : U ≤ V) : U.map
 @[simp] theorem pi_bot : Sub.stack (fun _ : J => (⊥ : M.Sub ι)) = ⊥ := bot_unique fun x hx => by
   funext p; exact congrFun (show (fun i => x (i, p.2)) = 0 from mem_pi2.1 hx p.2) p.1
 @[simp] theorem pow_bot : (⊥ : M.Sub Unit).pow ι = ⊥ := bot_unique fun x hx => by
-  funext i; exact congrFun (show (fun _ : Unit => x i) = 0 from mem_step_iff_fixed.1 hx i) ()
+  funext i; exact congrFun (show (fun _ : Unit => x i) = 0 from mem_pow.1 hx i) ()
 theorem prod_inf_prod (A A' : M.Sub ι) (B B' : M.Sub κ) : A.blockSum B ⊓ A'.blockSum B' = (A ⊓ A').blockSum (B ⊓ B') := by
   simp only [prod_eq_inf_comap, comap_inf2]; ac_rfl
 theorem pi_inf (A B : J → M.Sub ι) : (Sub.stack fun j => A j ⊓ B j) = Sub.stack A ⊓ Sub.stack B :=
   Sub.ext fun x => by simp only [val_inf, Submodule.mem_inf, mem_pi2, forall_and]
 theorem pow_inf (U V : M.Sub Unit) : (U ⊓ V).pow ι = U.pow ι ⊓ V.pow ι :=
-  Sub.ext fun x => by simp only [val_inf, Submodule.mem_inf, mem_step_iff_fixed, forall_and]
+  Sub.ext fun x => by simp only [val_inf, Submodule.mem_inf, mem_pow, forall_and]
 theorem pi_sup (A B : J → M.Sub ι) : (Sub.stack fun j => A j ⊔ B j) = Sub.stack A ⊔ Sub.stack B := by
   refine le_antisymm (fun x hx => ?_) (sup_le (pi_mono2 fun _ => le_sup_left) (pi_mono2 fun _ => le_sup_right))
   choose a ha b hb e using fun j => Submodule.mem_sup.1 (mem_pi2.1 hx j)
@@ -130,8 +130,8 @@ theorem pi_sup (A B : J → M.Sub ι) : (Sub.stack fun j => A j ⊔ B j) = Sub.s
     funext fun p => congrFun (e p.2) p.1⟩
 theorem pow_sup (U V : M.Sub Unit) : (U ⊔ V).pow ι = U.pow ι ⊔ V.pow ι := by
   refine le_antisymm (fun x hx => ?_) (sup_le (pow_mono le_sup_left) (pow_mono le_sup_right))
-  choose a ha b hb e using fun j => Submodule.mem_sup.1 (mem_step_iff_fixed.1 hx j)
-  exact Submodule.mem_sup.2 ⟨fun i => a i (), mem_step_iff_fixed.2 ha, fun i => b i (), mem_step_iff_fixed.2 hb,
+  choose a ha b hb e using fun j => Submodule.mem_sup.1 (mem_pow.1 hx j)
+  exact Submodule.mem_sup.2 ⟨fun i => a i (), mem_pow.2 ha, fun i => b i (), mem_pow.2 hb,
     funext fun i => congrFun (e i) ()⟩
 theorem prod_sup (A A' : M.Sub ι) (B B' : M.Sub κ) : (A ⊔ A').blockSum (B ⊔ B') = A.blockSum B ⊔ A'.blockSum B' := by
   refine le_antisymm (fun x hx => ?_)

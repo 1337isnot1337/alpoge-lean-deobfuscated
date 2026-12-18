@@ -9,38 +9,38 @@ import P.SpecialPoints.C.ComplexityBoundBookkeeping
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hBetaLe5.IntegralityBounds
-open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.hPowDiv2.A PureShimura2.hDivMulLe.logDisc Function
-open W (isIrreducibleDatum AdmissibleExtension expTwoPiIDeriv reindexRat)
-open hPowDiv2 (queryKey coefficientSpace GradingRep ModelDimensionFormula)
+namespace PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds
+open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.SubdataAndModularForms.A PureShimura2.ModularFunctionBounds.logDisc Function
+open W (isIrreducibleDatum AdmissibleExtension domainComplexDimension reindexRat)
+open SubdataAndModularForms (queryKey coefficientSpace GradingRep ModelDimensionFormula)
 open EntrywiseAnalyticAt (domainActionMatrix ProjectiveThetaImageInvariance)
 open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms)
 open Setup6 (standardProductBasis constantLift scale2 segmentProfile toPoint2)
 variable {F : ℕ → ℕ}
 
-theorem singleton_base_criterion (g : GroundRelation F) (dec : BoundedIrreducibleDecomposition F) {D : Datum2} {R : ℕ} (sd : isBoundedDatum D R) : ∃ (m : ℕ) (E : Fin m → Datum2) (π : _) (ι : _), IsProductDecomp D E π ι ∧
+theorem singleton_base_criterion (g : MonotoneWithAckermannLowerBound F) (dec : BoundedIrreducibleDecomposition F) {D : Datum2} {R : ℕ} (sd : isBoundedDatum D R) : ∃ (m : ℕ) (E : Fin m → Datum2) (π : _) (ι : _), IsProductDecomp D E π ι ∧
     ∀ j, isBoundedDatum (E j) (A 2 (F R)) ∧ ReducedFourVertexData (F R) (π j) ∧ ReducedFourVertexData (F R) (ι j) ∧ (E j).n ≤ F R := by
   obtain ⟨m, E, π, ι, a, b⟩ := dec D R sd
   choose a1 a2 a3 hMulLeftLe ack_iterate_bound hGrowth10 a7 using a
   have s := isBoundedDatum_mono3 sd (le_apply_of_ground_relation g R)
   refine ⟨m, fun j => EntrywiseAnalyticAt.P.channelSide (smooth_hypersurfaces_result (ack_iterate_bound j) base_point_mem_domain), π, ι, ⟨fun j => ⟨fun e => (a2 j).1 ?_, (a2 j).2⟩, fun j => ⟨(ack_iterate_bound j).1, fun y u =>
     (EntrywiseAnalyticAt.P.rebased_domain_eq _).ge (smooth_hypersurfaces_result (ack_iterate_bound j) u)⟩, hGrowth10, fun i j => a7 j i, fun y u => (Finset.sum_congr rfl fun j _ =>
-      (hDivMulLe.GradedRelations.reindexRat_mul _ _ _).symm).trans (b y u), fun _ => rfl⟩, fun j => ⟨⟨Setup6.hundred_le_lam s.1, (isBoundedDatum_mono3 (a1 j) (le_ack_iterate2 2 _)).2.1,
+      (ModularFunctionBounds.GradedRelations.reindexRat_mul _ _ _).symm).trans (b y u), fun _ => rfl⟩, fun j => ⟨⟨Setup6.hundred_le_lam s.1, (isBoundedDatum_mono3 (a1 j) (le_ack_iterate2 2 _)).2.1,
         bounded_coords_map s.1 s.2.1.1 (a3 j) s.2.2⟩, a3 j, hMulLeftLe j, (a1 j).2.1.1⟩⟩
   obtain ⟨v, -, k, -⟩ := ((fourPermutations (E j)).2.2.2.2 _ (smooth_hypersurfaces_result (ack_iterate_bound j) base_point_mem_domain)).2.2.1 _ base_point_mem_domain
   rw [k, show realMatrix (π j) *ᵥ D.y₀ = 0 from e, mulVec_zero]
 
 variable {D : Datum2} {m : ℕ} {E : Fin m → Datum2} {π : ∀ j, Matrix (Fin (E j).n) (Fin D.n) ℚ} {ι : ∀ j, Matrix (Fin D.n) (Fin (E j).n) ℚ}
-  {B : ℕ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (g : GroundRelation F) (c : IsProductDecomp D E π ι) (sd : isBoundedDatum D B)
+  {B : ℕ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (g : MonotoneWithAckermannLowerBound F) (c : IsProductDecomp D E π ι) (sd : isBoundedDatum D B)
   (h : ∀ j, BoundedFormData F (E j) (F (F B)) ∧ ReducedFourVertexData (F B) (π j) ∧ ReducedFourVertexData (F B) (ι j) ∧ (E j).n ≤ F B)
-theorem bounded_coords_of_sum_embedding {R} {x : ∀ j, Vec2 (E j).n ℝ} (b : ContainsSpecialLinear2 R) (l : m ≤ R) (h : ∀ j, hasBoundedCoords ℝ (A 2 R) (realMatrix (ι j) *ᵥ x j)) :
+theorem bounded_coords_of_sum_embedding {R} {x : ∀ j, Vec2 (E j).n ℝ} (b : ScaleAtLeast65536 R) (l : m ≤ R) (h : ∀ j, hasBoundedCoords ℝ (A 2 R) (realMatrix (ι j) *ᵥ x j)) :
     hasBoundedCoords ℝ (A 3 R) (toOptionMvPolynomial ι x) := fun i => by
   have := weight_sum (f := fun j => (realMatrix (ι j) *ᵥ x j) i.1) (Setup6.hundred_le_lam (j := 2) b) (standardProductBasis ((Fintype.card_fin _).trans_le l)) fun j => h j i
   rwa [ack_iterate_comp, ← Finset.sum_apply] at this
 section
 include cn tensor2 g c sd h
 theorem exists_finite_expansion {Γ} (l : GradingRep D Γ B) (k j) : ∃ (Γ' : _) (T : Finset _) (s : _ → _ → ℂ), GradingRep (E j) Γ' (F (F B)) ∧ ↑T ⊆ (E j).X ∧
-    T.card ≤ F (F (F B)) * (k + 1) ^ expTwoPiIDeriv (E j) ∧ (∀ t, s t ∈ CorrespondenceActsOnThetaBases (E j) Γ' k) ∧ ∀ f ∈ CorrespondenceActsOnThetaBases D Γ k, ∀ x, (∀ i, x i ∈ (E i).X) →
+    T.card ≤ F (F (F B)) * (k + 1) ^ domainComplexDimension (E j) ∧ (∀ t, s t ∈ CorrespondenceActsOnThetaBases (E j) Γ' k) ∧ ∀ f ∈ CorrespondenceActsOnThetaBases D Γ k, ∀ x, (∀ i, x i ∈ (E i).X) →
       (fun t => f (toOptionMvPolynomial ι (update x j t))) ∈ CorrespondenceActsOnThetaBases (E j) Γ' k ∧ f (toOptionMvPolynomial ι x) = ∑ t ∈ T, f (toOptionMvPolynomial ι (update x j t)) * s t (x j) := by
   have b := (isBoundedDatum_mono3 sd (le_apply_of_ground_relation g B)).1
   obtain ⟨Γ', l', t⟩ := c.certificateBoxes (fun j => factorial_mul_mem_int (h j).2.1) (fun j => factorial_mul_mem_int (h j).2.2.1) cn tensor2 (Nat.factorial_pos _) l j
@@ -50,7 +50,7 @@ theorem exists_finite_expansion {Γ} (l : GradingRep D Γ B) (k j) : ∃ (Γ' : 
   obtain ⟨T, s, t1, t2, hEstimate13, zilber_pink_of_orthogonal_to_both⟩ := wittVariables (CorrespondenceActsOnThetaBases (E j) Γ' k) (E j).X fun n f p q => (h j).1.dim _ le_rfl Γ' k n f l' (fun i => swapLabel.2 (p i)) q
   exact ⟨Γ', T, s, l', t1, t2, hEstimate13, fun f p x q => ⟨t k f p x q, by simpa only [update_eq_self] using zilber_pink_of_orthogonal_to_both _ (t k f p x q) _ (q j)⟩⟩
 theorem dimension_bound_of_independent_forms {Γ k n} {f : _ → Fin n → ℂ} (l : GradingRep D Γ B) (p : ∀ i, coefficientSpace D Γ 1 k (f · i)) (q : LinearIndependentCoords D f) :
-    n ≤ hxPolar F B * (k + 1) ^ expTwoPiIDeriv D := by
+    n ≤ hxPolar F B * (k + 1) ^ domainComplexDimension D := by
   choose Γ' T s _ t1 t2 _ zilber_pink_of_orthogonal_to_both using exists_finite_expansion cn tensor2 g c sd h l k
   have b := isBoundedDatum_mono3 sd ((le_apply_of_ground_relation g B).trans ((le_apply_of_ground_relation g _).trans (le_apply_of_ground_relation g _)))
   have : LinearIndependent ℂ fun i (t : ∀ j, T j) => f (toOptionMvPolynomial ι fun j => t j) i := Fintype.linearIndependent_iff.2 fun a z =>
@@ -76,7 +76,7 @@ theorem vanishing_of_vanish_on_small_points {Γ k f} (a : k ≤ B) (l : GradingR
       bounded_coords_map b.1 ((h j).2.2.2.trans e) (rational_matrix_bound_mono (h j).2.2.1 e) (u j).2) (le_iter_ninety_nine_of_le_iter g (j := 3) le_rfl)⟩) _ fun j => smooth_hypersurfaces_result (c.h j) hy
   simpa only [update_eq_self] using (h j).1.growthBound_scale _ le_rfl _ k (a.trans ((le_apply_of_ground_relation g B).trans (le_apply_of_ground_relation g _))) _ (t0 j)
     (swapLabel.2 (zilber_pink_of_orthogonal_to_both j f (swapLabel.1 p) x u).1) v _ (u j)
-theorem exists_subgroup_with_columns (hOrderAux : EntrywiseAnalyticAt.HasPermutationExpansion) (fg : hDivMulLe.ProjectiveEmbeddingFromForms) (sr : ∀ j, HasCoordinateColumns F (E j) (F (F B))) {M} (lv : logT M B) :
+theorem exists_subgroup_with_columns (hOrderAux : EntrywiseAnalyticAt.HasPermutationExpansion) (fg : ModularFunctionBounds.ProjectiveEmbeddingFromForms) (sr : ∀ j, HasCoordinateColumns F (E j) (F (F B))) {M} (lv : logT M B) :
     ∃ Γ ≤ D.level2 M, ∃ k r u, ModularEmbeddingData (r := r) (hxPolar F) D B Γ k u := by
   have b := (isBoundedDatum_mono3 sd (le_apply_of_ground_relation g B)).1
   have hd := fun j => factorial_mul_mem_int (h j).2.1
@@ -122,7 +122,7 @@ theorem exists_subgroup_with_columns (hOrderAux : EntrywiseAnalyticAt.HasPermuta
     have hEstimate13 := g.mono (g.mono t1)
     choose n z z0 w using fun j => (s j).sz.2.2 _ (g.mono t1) _ ⟨map6 (c.h j) p.1, bounded_coords_mono (bounded_coords_map (b.trans t1)
       (sd.2.1.1.trans (t.trans (le_apply_of_ground_relation g _))) (rational_matrix_bound_mono (h j).2.1 t1) (bounded_coords_mono p.2 (le_apply_of_ground_relation g _))) (toF g (j := 2) le_rfl)⟩
-    have b' : ContainsSpecialLinear2 (F (F (F B'))) := hSdProp.1.trans hEstimate13
+    have b' : ScaleAtLeast65536 (F (F (F B'))) := hSdProp.1.trans hEstimate13
     refine ⟨fun v => tensor_ne_zero3 n (e.surjective.injective_comp_right v), _, Finset.prod_ne_zero_iff.2 fun j (_ : j ∈ Finset.univ) =>
       pow_ne_zero (a j) (z0 j), fun i => ?_⟩
     beta_reduce
@@ -155,7 +155,7 @@ theorem exists_subgroup_with_columns (hOrderAux : EntrywiseAnalyticAt.HasPermuta
     (congrArg (toOptionMvPolynomial ι) (funext t2))).trans (c.action_eq_product (la v) w hy).symm⟩
 end
 include cn tensor2 g in
-theorem levelPowerOperator_prod (hOrderAux : EntrywiseAnalyticAt.HasPermutationExpansion) (fg : hDivMulLe.ProjectiveEmbeddingFromForms) : BlockDiagonalFactorization F := fun dec red hs D R sd => by
+theorem levelPowerOperator_prod (hOrderAux : EntrywiseAnalyticAt.HasPermutationExpansion) (fg : ModularFunctionBounds.ProjectiveEmbeddingFromForms) : BlockDiagonalFactorization F := fun dec red hs D R sd => by
   obtain ⟨m, E, π, ι, c, h⟩ := singleton_base_criterion g dec sd
   have l : ∀ B ≥ R, A 2 (F R) ≤ F (F B) := fun B b => (toF g (j := 2) le_rfl).trans (g.mono (g.mono b))
   have k := fun B (b : B ≥ R) j => And.intro ((hs _ _ (h j).1 (c.s j)).1.mono le_rfl (l B b)) (And.intro (rational_matrix_bound_mono (h j).2.1 (g.mono b))
@@ -164,4 +164,4 @@ theorem levelPowerOperator_prod (hOrderAux : EntrywiseAnalyticAt.HasPermutationE
     fun B b M v => congruence_generation_mono ((red D B (isBoundedDatum_mono3 sd b)).2.2 M v.1 v.2.2) (ground_iterate_mono_index g (j := 1) (k := 99) (by omega) B)⟩,
     fun B b _ => exists_subgroup_with_columns cn tensor2 g c (isBoundedDatum_mono3 sd b) (k B b) hOrderAux fg fun j => (hs _ _ (h j).1 (c.s j)).2.mono le_rfl (l B b)⟩
 
-end PureShimuraBounds2.hBetaLe5.IntegralityBounds
+end PureShimuraBounds2.ThetaCoordinateBounds.IntegralityBounds

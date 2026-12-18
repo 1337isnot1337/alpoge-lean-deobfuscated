@@ -47,8 +47,8 @@ theorem exists_product_character (c d : HeckeCharacter K) :
   refine ⟨{
     toFun := fun I => c.toFun I * d.toFun I
     modulus := c.modulus * d.modulus
-    supportSet2 := (c.supportSet2 \ d.supportSet2) ∪ (d.supportSet2 \ c.supportSet2)
-    mapBot := fun h => (Ideal.mul_eq_bot.1 h).elim c.mapBot d.mapBot
+    realSignPlaces := (c.realSignPlaces \ d.realSignPlaces) ∪ (d.realSignPlaces \ c.realSignPlaces)
+    modulus_ne_bot := fun h => (Ideal.mul_eq_bot.1 h).elim c.modulus_ne_bot d.modulus_ne_bot
     map_top := by simp [c.map_top, d.map_top]
     map_mul := fun I J => by rw [c.map_mul, d.map_mul]; ring
     norm_le_one := fun I => by

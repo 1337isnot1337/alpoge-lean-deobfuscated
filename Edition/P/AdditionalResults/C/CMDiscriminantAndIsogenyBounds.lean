@@ -64,10 +64,10 @@ theorem one_le_level_step {A : ℝ} (hA1 : 1 ≤ A) (B m : ℕ) : 1 ≤ ModularU
   linarith
 
 theorem pre_finiteness_le_pow {V A : ℝ} (hV : 2 ≤ V) (hA1 : 1 ≤ A) (hALeV : A ≤ V) (B : ℕ) :
-    ModularUnlikelyIntersections.G.PolynomialBounds10.coeff_succ_two_mul_X_mul_derivative A B ≤
+    ModularUnlikelyIntersections.G.PolynomialBounds10.boundConstantCoeff A B ≤
       V ^ (3 + 14400 + 360 * (9 + (12 + 6 * (B + 4)) * (CyclicIsogenyBounds.k1_2 + 2))) := by
   have hV1 := one_le_of_two_le hV
-  unfold ModularUnlikelyIntersections.G.PolynomialBounds10.coeff_succ_two_mul_X_mul_derivative
+  unfold ModularUnlikelyIntersections.G.PolynomialBounds10.boundConstantCoeff
   have hk := level_step_six_le_pow hV hALeV B
   have hStepCountNonneg : 0 ≤ ModularUnlikelyIntersections.G.PolynomialBounds10.levelStepCount A B 6 := by linarith [one_le_level_step hA1 B 6]
   have hSixLeCube : (6 : ℝ) ≤ V ^ 3 := by
@@ -209,13 +209,13 @@ theorem cm_discriminant_bound_of_field (hW : EffectiveZilberPink.generatedLieSub
     (hsq : ∃ r ∈ hFirstFamily, r ^ 2 = ((b ^ 2 - 4 * c : ℤ) : ℂ)) :
     ((|b ^ 2 - 4 * c| : ℤ) : ℝ) ≤
       (8 * (6 * (Module.finrank ℚ hFirstFamily : ℝ)) *
-        (CyclicIsogenyBounds.stripRegion A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 + 15) ^ 4 := by
+        (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 + 15) ^ 4 := by
   obtain ⟨r, hrSpec3, hRSq3⟩ := hsq
   have hRankPos : 1 ≤ Module.finrank ℚ hFirstFamily := Module.finrank_pos
-  have hOneLeK : (1 : ℝ) ≤ (CyclicIsogenyBounds.stripRegion A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 :=
-    one_le_pow₀ (by exact_mod_cast (show 1 ≤ CyclicIsogenyBounds.stripRegion A B (6 * Module.finrank ℚ hFirstFamily) by
+  have hOneLeK : (1 : ℝ) ≤ (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 :=
+    one_le_pow₀ (by exact_mod_cast (show 1 ≤ CyclicIsogenyBounds.isogenyBoundFactor A B (6 * Module.finrank ℚ hFirstFamily) by
       have := CyclicIsogenyBounds.auxiliary_bound_ge_1024 hA B (show 1 ≤ 6 * Module.finrank ℚ hFirstFamily by omega); omega))
-  set K' : ℝ := (CyclicIsogenyBounds.stripRegion A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 with hK'
+  set K' : ℝ := (CyclicIsogenyBounds.isogenyBoundFactor A B (6 * Module.finrank ℚ hFirstFamily) : ℝ) ^ CyclicIsogenyBounds.k1_2 with hK'
   set d0 : ℝ := (Module.finrank ℚ hFirstFamily : ℝ) with hD0Def
   have hOneLeD0 : (1 : ℝ) ≤ d0 := by rw [hD0Def]; exact_mod_cast hRankPos
   set Z : ℝ := 8 * (6 * d0) * K' + 15 with hDataZ
@@ -245,12 +245,12 @@ theorem cm_discriminant_bound_of_field (hW : EffectiveZilberPink.generatedLieSub
     have hNLeX : (N : ℝ) ≤ X := by rw [hX]; exact_mod_cast hNX
     have hOneLeN : (1 : ℝ) ≤ N := by exact_mod_cast hN1
     have hX1 : 1 ≤ X := le_trans hOneLeN hNLeX
-    have hKLe : (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤ K' :=
+    have hKLe : (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤ K' :=
       pow_le_pow_left₀ (Nat.cast_nonneg _)
         (by exact_mod_cast ModularUnlikelyIntersections.G.Bounds20.bound_mono5 (by linarith) B hasDerivAt_weighted_term) _
-    have hK0 : (0 : ℝ) ≤ (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := pow_nonneg (Nat.cast_nonneg _) _
+    have hK0 : (0 : ℝ) ≤ (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := pow_nonneg (Nat.cast_nonneg _) _
     rcases hNSpec with hc1 | hCoeffLe13
-    · have h1 : (N : ℝ) ≤ (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := by exact_mod_cast hc1
+    · have h1 : (N : ℝ) ≤ (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := by exact_mod_cast hc1
       have hXLeFourNReal : X ≤ 4 * (N : ℝ) := by rw [hX]; exact_mod_cast              hXLeFourN
       have hOneLeZ : 1 ≤ Z := by linarith
       have hXZ : X ≤ Z := by nlinarith
@@ -259,18 +259,18 @@ theorem cm_discriminant_bound_of_field (hW : EffectiveZilberPink.generatedLieSub
     · have hLogLe : Real.log (6 * N) ≤ Real.log (6 * X) :=
         Real.log_le_log (by positivity) (by linarith)
       have hq4 := ModularUnlikelyIntersections.G.log_six_mul_le_quartic_root X hX1
-      have hProdNonneg : 0 ≤ (d1 : ℝ) * (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := mul_nonneg (Nat.cast_nonneg _) hK0
-      have hProdLe : (d1 : ℝ) * (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤ 6 * d0 * K' :=
+      have hProdNonneg : 0 ≤ (d1 : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 := mul_nonneg (Nat.cast_nonneg _) hK0
+      have hProdLe : (d1 : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 ≤ 6 * d0 * K' :=
         mul_le_mul (by rw [hD0Def]; exact_mod_cast hasDerivAt_weighted_term) hKLe hK0 (by positivity)
-      have h2 : (d1 : ℝ) * ((CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 * Real.log (6 * N)) ≤
-          (d1 : ℝ) * (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 * (8 * X ^ ((1 : ℝ) / 4)) := by
+      have h2 : (d1 : ℝ) * ((CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 * Real.log (6 * N)) ≤
+          (d1 : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2 * (8 * X ^ ((1 : ℝ) / 4)) := by
         rw [← mul_assoc]
         exact mul_le_mul_of_nonneg_left (le_trans hLogLe hq4) hProdNonneg
       have hImSubTenBound : 2 * Real.pi * tauPoint.im - 10 ≤
-          8 * ((d1 : ℝ) * (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2) * X ^ ((1 : ℝ) / 4) := by
+          8 * ((d1 : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2) * X ^ ((1 : ℝ) / 4) := by
         have := le_trans (le_trans hTauBound hCoeffLe13) h2
         linarith
-      have hCoeffAddLeZ : 8 * ((d1 : ℝ) * (CyclicIsogenyBounds.stripRegion A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2) + 15 ≤ Z := by
+      have hCoeffAddLeZ : 8 * ((d1 : ℝ) * (CyclicIsogenyBounds.isogenyBoundFactor A B d1 : ℝ) ^ CyclicIsogenyBounds.k1_2) + 15 ≤ Z := by
         rw [hDataZ]
         linarith
       exact ModularUnlikelyIntersections.G.Bounds20.quartic_bound_of_log_estimate X tauPoint.im 10 _ Z 15 hy hAbsDiscriminantEq hX1 hProdNonneg hCoeffAddLeZ (by norm_num)

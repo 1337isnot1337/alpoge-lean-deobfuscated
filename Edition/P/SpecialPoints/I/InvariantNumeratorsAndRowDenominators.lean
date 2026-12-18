@@ -10,23 +10,23 @@ noncomputable section
 namespace PureShimuraBounds2.C.DifferentialLifts
 open Matrix Finset Filter Topology PureShimura2 PureShimura2.matrixSubring2 PureShimura2.matrixSubring2.P
 open scaleFactor5 (LocalAlgebraicChart)
-open normProduct (criterion_of_coordinate_denominators)
+open normProduct (ratMatrixToComplex)
 open MatrixGroup (AlgNumbers AuxiliaryBounds TorsionExponents Is)
 variable {D : Datum2} {K : LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {T : AuxiliaryBounds} {o : TorsionExponents T D} {C : D.ThetaFamilyData} {m : T.termModel} {ψ : T.F →+* μ.M}
   (hm : Is o 1 C 3 m) (hIgnore : hasSplitHeight μ o m ψ)
 local notation "complexScalarMap" => algebraMap ℂ (DifferentialFieldModel.M μ)
 include hm hIgnore
 
-theorem valuation_condition_algebraic_iff (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) {u : T.R} (hMemGamma : u ∈ T.perm_apply_eq_of_fixes_torsion m.Γ) {j : ℕ} (du : T.extendedDegree j u) {U : μ.M} (hu : HasCompatibleGaloisLift μ (sectionEval o u) U) {f : T.F}
+theorem valuation_condition_algebraic_iff (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) {u : T.R} (hMemGamma : u ∈ T.fixedPoints m.Γ) {j : ℕ} (du : T.extendedDegree j u) {U : μ.M} (hu : HasCompatibleGaloisLift μ (sectionEval o u) U) {f : T.F}
     (fx : ∀ g ∈ m.Γ, ∀ π, μ.IsPullback2 (o.mat g) π → π (ψ f) = ψ f) (h : U * ψ f ∈ polynomialGrowthLiftSubring μ) :
-    ∃ Φ ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree j Φ ∧ T.φ f * T.ι u = T.ι Φ := by
+    ∃ Φ ∈ T.fixedPoints m.Γ, T.extendedDegree j Φ ∧ T.φ f * T.ι u = T.ι Φ := by
   obtain ⟨G, hG, hGRest⟩ := h
-  have coordForm : D.hFLe3 3 (T.k * j) G := ⟨hG, fun γ k y hy => by
+  have coordForm : D.IsAutomorphicForm 3 (T.k * j) G := ⟨hG, fun γ k y hy => by
     obtain ⟨g, hg⟩ := (o.inj.2 _).2 (isBoundedMeasurable2.exists_denomIso_of_mem_congruence k)
     have hGMemGamma : g ∈ m.Γ := (hm.level2 g).2 ⟨γ, k, by rw [Matrix.one_mul, Matrix.mul_one]; exact hg⟩
     obtain ⟨π₀, p₀, -⟩ := (discrete_value_height_bounds_holds T).2.1 g
     obtain ⟨π, p, -⟩ := hIgnore.pull g π₀ p₀
-    obtain ⟨J, hj⟩ := HasCompatibleGaloisLift.ex μ (EntrywiseAnalyticAt.P.matrixPointMap_mem_polyGrowth cn (criterion_of_coordinate_denominators (o.mat g)))
+    obtain ⟨J, hj⟩ := HasCompatibleGaloisLift.ex μ (EntrywiseAnalyticAt.P.matrixPointMap_mem_polyGrowth cn (ratMatrixToComplex (o.mat g)))
     have pl : ∀ {f a}, HasCompatibleGaloisLift μ f a → HasCompatibleGaloisLift μ (fun y => f (realMatrix (o.mat g) *ᵥ y)) (π a) := fun h y hy =>
       have y' := (mat_equivariant_basis_change o g).2.2.2 y hy
       have mm := ((p _).2 y hy).1.2 (h _ y').1
@@ -36,14 +36,14 @@ theorem valuation_condition_algebraic_iff (cn : EntrywiseAnalyticAt.ProjectiveTh
     have v := (pl hGRest y hy).2
     rw [map_mul, e, fx g hGMemGamma π p, mul_right_comm, (hGRest.mul (hj.pow _) y hy).2] at v
     have a1 : act2 γ y = realMatrix (o.mat g) *ᵥ y := by rw [hg]; exact (isBoundedMeasurable2.mulVec_castInt_eq γ y).symm
-    have a2 : γ.1.map (Int.cast : ℤ → ℂ) = criterion_of_coordinate_denominators (o.mat g) := by rw [hg]; exact Matrix.ext fun _ _ => (Rat.cast_intCast _).symm
+    have a2 : γ.1.map (Int.cast : ℤ → ℂ) = ratMatrixToComplex (o.mat g) := by rw [hg]; exact Matrix.ext fun _ _ => (Rat.cast_intCast _).symm
     rw [a1, a2]
     exact v.symm.trans (mul_comm _ _)⟩
   obtain ⟨l, c, g, hg, e⟩ := (o.coordForm 3 j G three_pos).1 coordForm
   obtain ⟨j', A, B, dA, hBSpec, q⟩ := (T.mem_const_range_iff _).1 ⟨f, rfl⟩
-  by_cases importedConstantZero : B = 0
-  · exact ⟨0, fun _ _ => map_zero _, homogeneous_of_zero j, by rw [q, importedConstantZero, map_zero, div_zero, zero_mul]⟩
-  have hIotaBNeZero : T.ι B ≠ 0 := (map_ne_zero_iff _ iota_injective).2 importedConstantZero
+  by_cases hBEqZero : B = 0
+  · exact ⟨0, fun _ _ => map_zero _, homogeneous_of_zero j, by rw [q, hBEqZero, map_zero, div_zero, zero_mul]⟩
+  have hIotaBNeZero : T.ι B ≠ 0 := (map_ne_zero_iff _ iota_injective).2 hBEqZero
   have q' : T.φ f * T.ι B = T.ι A := by rw [q]; exact div_mul_cancel₀ _ hIotaBNeZero
   obtain ⟨A', hA⟩ := HasCompatibleGaloisLift.ex μ (sectionEval_mem_growth_class o (j := j') dA)
   obtain ⟨B', hB⟩ := HasCompatibleGaloisLift.ex μ (sectionEval_mem_growth_class o (j := j') hBSpec)
@@ -109,7 +109,7 @@ theorem exists_scaled_derivations (hFinMod : FunctionalTranscendence.DefiningMat
     ((Nat.add_le_add_left (Nat.mul_le_mul_right _ l) 2).trans (by omega))⟩
 omit hm hIgnore
 
-theorem assemble_differential_row_bounds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (ge : PureShimura2.matrixSubring2.PrimeToPTorsionGeneration) (ta : SemisimpleTorsionApproximation) (powAct : jacobianPowerRepresentation) (hInvLeft3 : realizedFrameIdentities) (F : ℕ → ℕ) (inducedMap : GroundRelation F) : shortJetRepresentations F := by
+theorem assemble_differential_row_bounds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (ge : PureShimura2.matrixSubring2.PrimeToPTorsionGeneration) (ta : SemisimpleTorsionApproximation) (powAct : jacobianPowerRepresentation) (hInvLeft3 : realizedFrameIdentities) (F : ℕ → ℕ) (inducedMap : MonotoneWithAckermannLowerBound F) : ShortRowPairingAndTransformRepresentations F := by
   have hMainClaim : forCompatibleChartFrames fun {T D} o m R s E₀ _ μ ψ a c => ∃ (S : Subfield μ.M) (U : μ.M) (n : ℕ) (L : Subring T.F) (P : isChartPlace L s.N s.m)
       (𝓔 : Matrix (Fin s.N) (Fin D.n) μ.M), U ∈ polynomialGrowthLiftSubring μ ∧ (n * R ≤ F R ∧ n + n ≤ F R) ∧ Real c P (ψ.comp L.subtype) 𝓔 ∧
       (∀ f, ψ.comp L.subtype f ∈ S) ∧ (∀ i j, (𝓔 * (killingMatrix2 D.L μ.M)⁻¹ * 𝓔ᵀ) i j ∈ S) ∧ (∀ i j, (killingMatrix2 D.L μ.M)⁻¹ i j ∈ polynomialGrowthLiftSubring μ) ∧

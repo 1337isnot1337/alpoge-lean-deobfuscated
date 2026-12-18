@@ -18,7 +18,7 @@ import P.GeometricBounds.C.CoordinateChangeTransportProof
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.AuxiliaryEstimates6
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem presentation_tower_steps : PresentationTowerSteps where
   certificate := separability_polynomial_exists
   modelData6 := quotient_rank_and_ramification
   coordinateData2 := uniform_family_step_holds

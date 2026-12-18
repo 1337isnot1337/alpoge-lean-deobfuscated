@@ -87,7 +87,7 @@ theorem coeffValLe_map_linear_form [Fintype ν] (y : ι → K) (s : K →+* L) (
   · exact Finset.le_sup (f := fun α => (O.comap s).valuation ((μ j).coeff α)) m
   · rw [notMem_support_iff.1 m, map_zero]
     exact zero_le
-theorem normalize_with_positions (exists_polynomial_of_height_bound : UniformPoints2.degreeBoundFromValuations) [CharZero k] [Nonempty ι] [Fintype ν] (S : Finset J) {y : ι → K} (hy : AlgebraicIndependent k y') (s : J → K →+* L)
+theorem exists_poly_prod_map_linear_comb (exists_polynomial_of_height_bound : UniformPoints2.degreeBoundFromValuations) [CharZero k] [Nonempty ι] [Fintype ν] (S : Finset J) {y : ι → K} (hy : AlgebraicIndependent k y') (s : J → K →+* L)
     (sk : ∀ j a, s j (algebraMap k K a) = algebraMap k L a) (hCompEq19 : ∀ j, s j ∘ y = y') {μ : ν → MvPolynomial τ K} {c n : ℕ}
     (h : ∀ j, (μ j).totalDegree ≤ 1 ∧ ∀ O, Over k O → hNormSmul O (μ j) ≤ ht y O ^ c) (cd : S.card ≤ n)
     (mem : ∀ (G : MvPolynomial (τ ⊕ ν) K) α, (∏ j ∈ S, map (s j) G).coeff α ∈ adjoin k (range y')) :
@@ -129,7 +129,7 @@ theorem conjugate_product_bound_of_inputs (norm_descent_input : UniformPoints2.n
   have : Module.Finite (adjoin k (range y)) K := Algebra.finite_of_essFiniteType_of_isAlgebraic
   have mem := fun G => (norm_descent_input k K fg ι ac ne (τ ⊕ ν) y hy G).1
   simp only [numeral, finprod_eq_prod_of_fintype] at mem ⊢
-  exact normalize_with_positions (algebraMap K (AlgebraicClosure K) ∘ y) exists_polynomial_of_height_bound Finset.univ (hy.1.map' (f := IsScalarTower.toAlgHom k K (AlgebraicClosure K)) (algebraMap K _).injective)
+  exact exists_poly_prod_map_linear_comb (algebraMap K (AlgebraicClosure K) ∘ y) exists_polynomial_of_height_bound Finset.univ (hy.1.map' (f := IsScalarTower.toAlgHom k K (AlgebraicClosure K)) (algebraMap K _).injective)
     (fun s : K →ₐ[adjoin k (range y)] AlgebraicClosure K => s.toRingHom) (fun s => (s.restrictScalars k).commutes) (fun s => funext fun i => s.commutes ⟨y i, subset_adjoin k _ ⟨i, rfl⟩⟩) h
     (Nat.card_eq_fintype_card.symm.trans_le (card_algHom_le_finrank (adjoin k (range y)) K (AlgebraicClosure K))) mem
 end UniformPoints2.CoefficientValuation

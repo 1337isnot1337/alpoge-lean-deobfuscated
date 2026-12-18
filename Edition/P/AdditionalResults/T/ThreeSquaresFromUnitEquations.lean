@@ -1,7 +1,7 @@
 /- Reading edition
-Proves the height bound for x with x − eᵢ all squares from an effective S-unit equation
-bound, using that a²−b² being a local unit forces a−b to be a local unit, with constant
-28c+20.
+For locally integral a and b, if a² − b² is a local unit
+then so is a − b. Use this step and the S-unit equation
+bound to bound the height of x when each x − eᵢ is a square.
 -/
 
 module
@@ -71,15 +71,15 @@ theorem three_squares_family_of_unit_equation {c : ℕ → ℕ} (hc : unitEquati
       v.valuation F (α₂ - α₃) = 1 := by
     intro v hWitness
     simp only [hTDef, Finset.mem_union, not_or] at hWitness
-    obtain ⟨⟨⟨hMem, hValEq⟩, hRatioUnit⟩, hLastPair⟩ := hWitness
+    obtain ⟨⟨⟨hvNotMemS, hvNotMemSupp12⟩, hvNotMemSupp13⟩, hLastPair⟩ := hWitness
     refine ⟨?_, ?_, ?_⟩
-    · refine valuation_sub_eq_one_of_sq_sub_sq (hα₁ v hMem) (hα₂ v hMem)
+    · refine valuation_sub_eq_one_of_sq_sub_sq (hα₁ v hvNotMemS) (hα₂ v hvNotMemS)
         (e := -(e₁ - e₂)) ?_ (by rw [hx₁, hx₂]; ring)
-      rw [Valuation.map_neg, valuation_eq_one_of_not_mem_support hE12 hValEq]
-    · refine valuation_sub_eq_one_of_sq_sub_sq (hα₁ v hMem) (hα₃ v hMem)
+      rw [Valuation.map_neg, valuation_eq_one_of_not_mem_support hE12 hvNotMemSupp12]
+    · refine valuation_sub_eq_one_of_sq_sub_sq (hα₁ v hvNotMemS) (hα₃ v hvNotMemS)
         (e := -(e₁ - e₃)) ?_ (by rw [hx₁, hx₃]; ring)
-      rw [Valuation.map_neg, valuation_eq_one_of_not_mem_support hE13 hRatioUnit]
-    · refine valuation_sub_eq_one_of_sq_sub_sq (hα₂ v hMem) (hα₃ v hMem)
+      rw [Valuation.map_neg, valuation_eq_one_of_not_mem_support hE13 hvNotMemSupp13]
+    · refine valuation_sub_eq_one_of_sq_sub_sq (hα₂ v hvNotMemS) (hα₃ v hvNotMemS)
         (e := -(e₂ - e₃)) ?_ (by rw [hx₂, hx₃]; ring)
       rw [Valuation.map_neg, valuation_eq_one_of_not_mem_support hE23 hLastPair]
   have hFactor12 : (α₁ - α₂) * (α₁ + α₂) = e₂ - e₁ := by linear_combination hx₁ - hx₂

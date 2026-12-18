@@ -12,10 +12,10 @@ public import P.Arithmetic.H.HeightAndFinitenessInputs
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open NumberField Height Module
 
-def HasGaussianFiltrationModel : Prop := ∀ g : ℕ, 2 ≤ g → ∃ n : ℕ, ∀ (F : Type) [Field F] [CharZero F] (K : Type) [Field K]
+def HasUniformPlaneModelsByGenus : Prop := ∀ g : ℕ, 2 ≤ g → ∃ n : ℕ, ∀ (F : Type) [Field F] [CharZero F] (K : Type) [Field K]
   [Algebra F K], IsOneVarFunctionField F K → genus2 F K = g → ∃ (t y : K) (c : Fin (n + 1) × Fin (n + 1) → F), importedIsModel F K n t y c
 
 def DegreeBoundOfPlaneModel : Prop := ∀ (F K : Type) [Field F] [Field K] [Algebra F K] (n : ℕ) (t y : K)
@@ -44,9 +44,9 @@ def NearPlaceCountBound : Prop := ∀ (F K : Type) [Field F] [Field K] [Algebra 
 
 def NearPlaceCountOfSingle : Prop := NearPlaceCountSingle → NearPlaceCountBound
 
-def RationalPlaceBoundAssembly : Prop := HasGaussianFiltrationModel → DegreeBoundOfPlaneModel → SmallModelMono → NearPlaceCountBound → ArithmeticCore.UniformDegreeBound2.BoundedHeightFiniteness2 →
+def RationalPlaceBoundAssembly : Prop := HasUniformPlaneModelsByGenus → DegreeBoundOfPlaneModel → SmallModelMono → NearPlaceCountBound → ArithmeticCore.UniformDegreeBound2.BoundedHeightFiniteness2 →
   (∀ d : ℕ, FarPlacesFew {d}) → (∀ d : ℕ, ManyNearPlacesSmallModel {d}) → UniformPointBoundPerField
 
-def SmallModelAssembly : Prop := HasGaussianFiltrationModel → SmallModelMono → FarPlacesFew Set.univ → ManyNearPlacesSmallModel Set.univ → ManyPointsSmallModel
+def SmallModelAssembly : Prop := HasUniformPlaneModelsByGenus → SmallModelMono → FarPlacesFew Set.univ → ManyNearPlacesSmallModel Set.univ → ManyPointsSmallModel
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

@@ -84,7 +84,7 @@ theorem local_up_count_identity : LocalUpCountStep := by
     Finset.filter_true_of_mem fun y hy => (hFull.fin β).mem_toFinset.1 hy
   rw [finsum_cond_eq_finset_sum_filter _ _ fin.toFinset fun y h h' => fin.mem_toFinset.2 ⟨h, h'⟩,
     finsum_cond_eq_finset_sum_filter (V.Auxiliary3 Ω f β) _ _ fun y h _ => (hFull.fin β).mem_toFinset.2 h, e1, e2] at slope
-  rw [ReductionData5.up, ReductionData5.descentMultiplicity, ReductionData5.o097893,
+  rw [ReductionData5.up, ReductionData5.descentMultiplicity, ReductionData5.identifiedPlaceCount,
     finsum_cond_eq_finset_sum_filter _ _ fin.toFinset fun y h h' => fin.mem_toFinset.2 ⟨h, fun h0 => h' (up y h h0)⟩,
     finsum_cond_eq_finset_sum_filter (V.Auxiliary3 Ω f β) _ _ fun y h _ => (hFull.fin β).mem_toFinset.2 h, e1, e2,
     Set.ncard_eq_toFinset_card _ fin, Set.ncard_eq_toFinset_card _ (hFull.fin β),

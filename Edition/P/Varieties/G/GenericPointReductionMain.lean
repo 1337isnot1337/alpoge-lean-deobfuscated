@@ -126,7 +126,7 @@ theorem finiteness_over_closure_of_laws (specializeParams4 : SaturationLaws) (gb
   classical
   obtain ⟨c, hc⟩ := sz N n d (finrank ℚ K)
   let Ω := AlgebraicClosure K
-  obtain ⟨Z, f, hZSpec⟩ := finite_images_of_size_bounded Ω c (Real.exp (c * EffectiveCase2.discriminantBound5 S))
+  obtain ⟨Z, f, hZSpec⟩ := finite_images_of_size_bounded Ω c (Real.exp (c * EffectiveCase2.logConductorSize S))
   let Q := fun (P : Ideal (MvPolynomial (Fin (n + 1)) Ω)) (I : Ideal (Poly2 N K)) => ∃ (R : Type) (_ : Field R) (_ : Algebra Ω R) (x : Fin N → R) (t : Fin (n + 1) → R),
     IsHomogeneousGenericPoint (I.map (map (algebraMap K Ω))) x ∧ adjoin Ω (Set.range t) = ⊤ ∧ RingHom.ker (aeval t : _ →ₐ[Ω] R) = P
   have F := ((right_base_of_compatible_forms (m := n + 1) c f).biUnion fun χ _ => (Ideal.span {χ}).finite_minimalPrimes_of_isNoetherianRing).image fun P => Classical.epsilon (Q P)

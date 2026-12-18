@@ -28,23 +28,23 @@ private theorem total_degree_aeval_linear_le3 (L : Fin 2 → BinaryPolynomial2) 
 
 private def inverseLinearSubstitution (a b : ℚ) : BinaryPolynomial2 →ₐ[ℚ] BinaryPolynomial2 := aeval ![C a⁻¹ * (X 0 + C b * X 1), X 1]
 
-private def inverseShearMatrix (a b : ℚ) : BinaryPolynomial2 →ₐ[ℚ] BinaryPolynomial2 := aeval ![C a * X 0 - C b * X 1, X 1]
+private def inverseShearHom (a b : ℚ) : BinaryPolynomial2 →ₐ[ℚ] BinaryPolynomial2 := aeval ![C a * X 0 - C b * X 1, X 1]
 
 private theorem inverse_shear_comp_shear {a b : ℚ} (ha : a ≠ 0) :
-    (inverseShearMatrix a b).comp (inverseLinearSubstitution a b) = AlgHom.id ℚ BinaryPolynomial2 := by
+    (inverseShearHom a b).comp (inverseLinearSubstitution a b) = AlgHom.id ℚ BinaryPolynomial2 := by
   refine MvPolynomial.algHom_ext fun i => ?_
   fin_cases i
-  · simp [inverseLinearSubstitution, inverseShearMatrix, ← C_mul, ← mul_assoc, ha]
-  · simp [inverseLinearSubstitution, inverseShearMatrix]
+  · simp [inverseLinearSubstitution, inverseShearHom, ← C_mul, ← mul_assoc, ha]
+  · simp [inverseLinearSubstitution, inverseShearHom]
 
 private theorem shear_comp_inverse_shear {a b : ℚ} (ha : a ≠ 0) :
-    (inverseLinearSubstitution a b).comp (inverseShearMatrix a b) = AlgHom.id ℚ BinaryPolynomial2 := by
+    (inverseLinearSubstitution a b).comp (inverseShearHom a b) = AlgHom.id ℚ BinaryPolynomial2 := by
   refine MvPolynomial.algHom_ext fun i => ?_
   fin_cases i
-  · simp [inverseLinearSubstitution, inverseShearMatrix]
+  · simp [inverseLinearSubstitution, inverseShearHom]
     rw [← mul_assoc, ← C_mul, mul_inv_cancel₀ ha, C_1, one_mul]
     ring
-  · simp [inverseLinearSubstitution, inverseShearMatrix]
+  · simp [inverseLinearSubstitution, inverseShearHom]
 
 private theorem inverse_shear_coord_degree_le_one (a b : ℚ) (i : Fin 2) :
     (![C a * X 0 - C b * X 1, X 1] i : BinaryPolynomial2).totalDegree ≤ 1 := by
@@ -54,13 +54,13 @@ private theorem inverse_shear_coord_degree_le_one (a b : ℚ) (i : Fin 2) :
   · simp
 
 theorem rational_sector_dichotomy_of_shear : RationalSectorDichotomyReduction := by
-  intro hT hM f q hq hqBound
+  intro hT hM f q hq hfDegGeThree
   set a : ℚ := (q.num : ℚ) with haDef
   set b : ℚ := (q.den : ℚ) with hbDef2
   have ha : 0 < a := by rw [haDef]; exact_mod_cast Rat.num_pos.mpr hq
   have hb : 0 < b := by rw [hbDef2]; exact_mod_cast q.den_pos
   have hqEq : q = a / b := (Rat.num_div_den q).symm
-  let σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2 := AlgEquiv.ofAlgHom (inverseLinearSubstitution a b) (inverseShearMatrix a b)
+  let σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2 := AlgEquiv.ofAlgHom (inverseLinearSubstitution a b) (inverseShearHom a b)
     (shear_comp_inverse_shear ha.ne') (inverse_shear_comp_shear ha.ne')
   have hTransformApply : ∀ z, automorphismPointMap σ z = (a⁻¹ * (z.1 + b * z.2), z.2) := by
     intro z
@@ -90,8 +90,8 @@ theorem rational_sector_dichotomy_of_shear : RationalSectorDichotomyReduction :=
       ring
     · rfl
   have hDegreeGe : 3 ≤ (σ f).totalDegree := by
-    refine hqBound.trans ?_
-    calc f.totalDegree = (inverseShearMatrix a b (inverseLinearSubstitution a b f)).totalDegree := by
+    refine hfDegGeThree.trans ?_
+    calc f.totalDegree = (inverseShearHom a b (inverseLinearSubstitution a b f)).totalDegree := by
           rw [← AlgHom.comp_apply, inverse_shear_comp_shear ha.ne', AlgHom.id_apply]
       _ ≤ (inverseLinearSubstitution a b f).totalDegree :=
           total_degree_aeval_linear_le3 _ (inverse_shear_coord_degree_le_one a b) _

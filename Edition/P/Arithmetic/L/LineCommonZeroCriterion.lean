@@ -11,7 +11,7 @@ public import P.Arithmetic.T.TaylorHankelAndResultantStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hData34
+namespace ArithmeticCore.HankelDeterminantsAndCurves
 open Polynomial
 
 namespace LineCommonZeroCriterion
@@ -217,4 +217,4 @@ theorem line_common_zero_criterion : LineCommonZeroCriterion := by
     · rw [hz, hEvalFamily2]
       simp [hwz]
 
-end ArithmeticCore.hData34
+end ArithmeticCore.HankelDeterminantsAndCurves

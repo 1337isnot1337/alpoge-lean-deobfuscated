@@ -156,11 +156,11 @@ theorem quadratic_log_root_discriminant_bound (W : FinitePlaceFacts2) (E : Ext) 
       (t0 w).imp (fun z => (one_pos.trans_le (z ▸ hBadValLe w e c)).ne') fun z => (one_pos.trans_le (z ▸ hBadValLe w e c)).ne'
   have kf' : ∀ e, (fun w => (k e w : ℝ)).support.Finite := fun e => (kf e).subset fun w c =>
     by_contra fun n => c (Nat.cast_eq_zero.2 (if_neg n))
-  obtain ⟨b, hScaledBound, hTagCapacity, hFirstInd, hBRest⟩ := exists_local_weight_sum_le_log_sq_height W pp hp hd (f ι j)
+  obtain ⟨b, hbSupportFinite, hTagCapacity, hbHeightSumLe, hBRest⟩ := exists_local_weight_sum_le_log_sq_height W pp hp hd (f ι j)
   have pl := (W L).2.2.1 K
   have sf := (Set.Finite.biUnion (Finset.univ).finite_toSet fun e _ => kf' e).subset
     (Finset.support_sum Finset.univ fun e w => (k e w : ℝ))
-  have := hDiscBound7 L K (fun w => ∑ e, (k e w : ℝ) + b w) ((sf.union hScaledBound).subset (Function.support_add _ _)) fun w => by
+  have := hDiscBound7 L K (fun w => ∑ e, (k e w : ℝ) + b w) ((sf.union hbSupportFinite).subset (Function.support_add _ _)) fun w => by
     by_cases g : isGoodPlace w
     swap
     · exact .inl ((hBRest w g).trans (le_add_of_nonneg_left (by positivity)))
@@ -188,8 +188,8 @@ theorem quadratic_log_root_discriminant_bound (W : FinitePlaceFacts2) (E : Ext) 
       by_cases z : f e (t w) - f ι (t w) = 0
       · simp [z, projectiveVanishingOrder]
       · exact (congrArg Nat.cast (if_pos ⟨g, z, (Finset.mem_filter.1 m).2⟩)).ge
-  rw [average_add sf hScaledBound, average_finset_sum _ fun e _ => kf' e] at this
-  refine this.trans (add_le_add ?_ (pl _ p j ▸ hFirstInd))
+  rw [average_add sf hbSupportFinite, average_finset_sum _ fun e _ => kf' e] at this
+  refine this.trans (add_le_add ?_ (pl _ p j ▸ hbHeightSumLe))
   have hLogPNonneg := log_natCast_nonneg p
   have p0 : 0 ≤ badReductionHeight p j := average_nonneg fun w => ite_nonneg (Int.cast_nonneg (by linarith [((W K).1 w).1])) le_rfl
   have h0 : 0 ≤ ht j := ht_nonneg j
@@ -248,7 +248,7 @@ theorem quadratic_log_root_discriminant_bound (W : FinitePlaceFacts2) (E : Ext) 
       ⟨by rw [projectiveVanishingOrder, c.1.2.2.1]; simp, vanishingOrder_nonneg_iff.2 c.1.2.2.2, vanishingOrder_nonneg_iff.2 (by
         simpa [z] using Valuation.map_add_le _ (i _ c.1.2.2.2).le c.1.2.2.2), by exact_mod_cast ke ▸ hBadValLe w e c,
         ⟨_, by rw [map_sub, hC4Image e, hf, h4, r2 w c], v.1⟩, ⟨_, by rw [map_sub, hC6Image e, hf, hSqRootEq, hImageEq2 w c], v.2⟩, evalFour w c⟩⟩
-  have level_three_bound_of_box_bound : 0 < primeWeight2 φ := rpow_pos_of_pos (Nat.cast_pos.2 pp.pos) _
+  have hPrimeWeightPos : 0 < primeWeight2 φ := rpow_pos_of_pos (Nat.cast_pos.2 pp.pos) _
   refine (Finset.sum_le_sum fun e _ => one e _ (by positivity)
     (pair2 hp st.ne st.tr st.cm (hM e).2.2.1.ne_zero (hX e))).trans ?_
   simp only [← mul_ite_zero, ← Finset.mul_sum, ← Finset.sum_mul, Finset.sum_add_distrib, Finset.sum_const,

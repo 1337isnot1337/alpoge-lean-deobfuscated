@@ -15,11 +15,11 @@ abbrev countable4 {n : ℕ} (γ : SquareMatrix n ℤ) : SquareMatrix n ℚ := γ
 
 def OrbitDensityOnSubvarieties : Prop := ForAllThetaBases fun D M _ _ θ => (∀ x ∈ D.X, ∀ P : MvPolynomial (Fin D.n) ℂ,
     (∀ γ ∈ D.level2 M, eval (D.co D.y₀ (act2 γ x)) P = 0) → ∀ y ∈ D.X, eval (D.co D.y₀ y) P = 0) ∧
-  ∀ W, Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) W → ∃ (B : Set (Vec2 D.n ℝ)) (h : Vec2 D.n ℝ → ℂ) (U : ShiftedBaseIndex D.n), B ⊆ W ∧ h ∈ Siegel2.F.coordForm θ ∧
-    (∃ y ∈ W, h y ≠ 0) ∧ (∀ y ∈ W, h y ≠ 0 → y ∈ relfinrank_bounds_of_orbit_card (D.level2 M) B) ∧
+  ∀ W, Siegel2.F.Subvariety2 D.X (Siegel2.F.coordForm θ) W → ∃ (B : Set (Vec2 D.n ℝ)) (h : Vec2 D.n ℝ → ℂ) (U : RationalSubspace D.n), B ⊆ W ∧ h ∈ Siegel2.F.coordForm θ ∧
+    (∃ y ∈ W, h y ≠ 0) ∧ (∀ y ∈ W, h y ≠ 0 → y ∈ orbitSet (D.level2 M) B) ∧
     (∀ f f', D.IsHolomorphicAtIdentity f → D.IsHolomorphicAtIdentity f' → (∀ y ∈ B, f y * f' y = 0) → (∀ y ∈ B, f y = 0) ∨ ∀ y ∈ B, f' y = 0) ∧
-    ∀ y ∈ B, D.IsMinimalLie U y ∧ B ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ (∀ f, D.IsHolomorphicAtIdentity f → (∀ᶠ x in nhdsWithin y B, f x = 0) → ∀ x ∈ B, f x = 0) ∧
-      ∀ P : MvPolynomial (Fin D.n) ℂ, (∀ x ∈ B, eval (D.co D.y₀ x) P = 0) → ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, eval (D.co D.y₀ x) P = 0
+    ∀ y ∈ B, D.IsMinimalLie U y ∧ B ⊆ D.subspaceSlice U y ∧ (∀ f, D.IsHolomorphicAtIdentity f → (∀ᶠ x in nhdsWithin y B, f x = 0) → ∀ x ∈ B, f x = 0) ∧
+      ∀ P : MvPolynomial (Fin D.n) ℂ, (∀ x ∈ B, eval (D.co D.y₀ x) P = 0) → ∀ x ∈ D.subspaceSlice U y, eval (D.co D.y₀ x) P = 0
 def boundedRepresentatives : Prop := ∀ (D : Datum2) (c : D.NilpotentConeData), ∃ π : Fin 5 → SquareMatrix D.n ℚ, (∀ j, π 4 *ᵥ matrixCentralizer (c.N j) = matrixCentralizer (c.N j)) ∧
   (∀ a b, π a * π b = if a = b then π a else 0) ∧ ∑ a, π a = 1 ∧
   ∀ s : ℚ, 0 < s → D.EquivariantBasisChanges D (∑ a : Fin 5, s ^ (2 - (a.val : ℤ)) • π a)
@@ -29,7 +29,7 @@ def SaturationStatement : Prop := boundedRepresentatives → ExponentialThetaLow
 
 variable {D : Datum2} (C : D.ThetaFamilyData)
 structure HasCompatibleGaloisLift (k j l q Y : ℕ) (ζ : ℂ) (𝒜 : Set (SquareMatrix D.n ℚ)) {m : ℕ} (b : Fin m → SquareMatrix D.n ℚ → Vec2 D.n ℝ → ℂ) : Prop where
-  den : ∀ α ∈ 𝒜, HasBoundedDenominator D q α ∧ HasBoundedDenominator D q α⁻¹ ∧ ∀ a, D.hFLe3 (3 * q ^ 2) (k * j) (b a α)
+  den : ∀ α ∈ 𝒜, HasBoundedDenominator D q α ∧ HasBoundedDenominator D q α⁻¹ ∧ ∀ a, D.IsAutomorphicForm (3 * q ^ 2) (k * j) (b a α)
   sigma_equivariant : ∀ α ∈ 𝒜, ∀ γ ∈ D.level2 3, α * countable4 γ.1 ∈ 𝒜 ∧ countable4 γ.1 * α ∈ 𝒜 ∧ ∀ a, ∀ x ∈ D.X, b a (countable4 γ.1 * α) x = b a α x ∧
     b a α (act2 γ x) = D.idx5 (γ.1.map Int.cast) x ^ (k * j) * b a (α * countable4 γ.1) x
   is_galois_of_algebraic_alg_closed : ∀ σ x x' u, σ ζ = ζ → C.GaloisCompatibleData σ x x' u → ∀ α ∈ 𝒜, ∃ β ∈ 𝒜, (∃ x'' u'', C.GaloisCompatibleData σ (modularAction D α x) x'' u'' ∧ IsRationallyIntertwined u u'' α β) ∧
@@ -42,8 +42,8 @@ structure HasCompatibleGaloisLift (k j l q Y : ℕ) (ζ : ℂ) (𝒜 : Set (Squa
   core : ∀ U, D.IsMinimalLie U D.y₀ → ∀ w : SquareMatrix D.n ℤ, IsCoprime w.det q →
     (∀ x, sameValueAt (q ^ 2) (w * ad D.L ℤ x) (ad D.L ℤ (w *ᵥ x) * w)) →
     (∀ α ∈ 𝒜, ∀ v, matrixCentralizer v ∈ U.map α.mulVecLin → ∃ v', (α * countable4 w * α⁻¹) *ᵥ matrixCentralizer v = matrixCentralizer v') →
-      D.scheme_bound_of_auxiliary_inputs U D.y₀ = D.X → ∀ v, matrixCentralizer v ∈ U → ∀ i, (l : ℤ) ∣ (w *ᵥ v - v) i
-def boundedFamilyEquationReplacement (S : Scheme2) : Prop := ∀ D : Datum2, ∃ (c k j m : ℕ) (ζ : ℂ), IsAlgebraic ℚ ζ ∧ (∀ i, D.hFLe3 3 k fun y => (S.C D).θ 3 y i) ∧
+      D.subspaceSlice U D.y₀ = D.X → ∀ v, matrixCentralizer v ∈ U → ∀ i, (l : ℤ) ∣ (w *ᵥ v - v) i
+def boundedFamilyEquationReplacement (S : Scheme2) : Prop := ∀ D : Datum2, ∃ (c k j m : ℕ) (ζ : ℂ), IsAlgebraic ℚ ζ ∧ (∀ i, D.IsAutomorphicForm 3 k fun y => (S.C D).θ 3 y i) ∧
   ∀ (Z : ℕ) (N : ℤ), 2 ≤ Z → N ≠ 0 → |N| ≤ 2 ^ Z → ∃ (l q : ℕ) (𝒜 : Set (SquareMatrix D.n ℚ)) (b : Fin m → _), l.Prime ∧ Z ≤ l ∧
     ¬ (l : ℤ) ∣ N ∧ l ∣ q ∧ 0 < q ∧ q ≤ Z ^ c ∧ HasCompatibleGaloisLift (S.C D) k j l q (Z ^ c) ζ 𝒜 b
 def BoundedFamilyAssembly : Prop := GaloisTransportOfHomomorphisms → OrbitDensityOnSubvarieties → LargePrimeDividesPolyValue → N.GaloisAnnihilatorHeightBound → N.cuspFactorCountingBound → ∀ S, boundedFamilyEquationReplacement S

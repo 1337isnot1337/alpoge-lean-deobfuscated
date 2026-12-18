@@ -45,9 +45,9 @@ structure FiniteIntegralCover (𝒢 : Set (GlobalChartModel C s K N)) : Prop whe
   cast_val_of_dvd : ∀ p : ℕ, p.Prime → ¬ p ∣ N → ∀ (v : Place2 p) y, inSomeLocalChart v C y → ∃ g ∈ 𝒢, ∃ x E, g.On2 x y E ∧ ∀ r, x r ∈ v.V
   is_galois_of_algebraic_alg_closed : ∀ g ∈ 𝒢, ∀ g' ∈ 𝒢, ∀ (σ : ℂ ≃+* ℂ) d α β x x' y y' E E' F F' u u' (c : SquareMatrix s.N ℂ), (∀ a ∈ K, σ a = a) → IsBoundedIsogeny D D d α →
     C.GaloisCompatibleData σ y y' u → C.GaloisCompatibleData σ (translateWitt α y) (translateWitt β y') u' → IsRationallyIntertwined u u' α β → g.On2 x y E → g'.On2 x' (translateWitt α y) E' →
-    g.On2 (σ.toRingHom.comp x) y' F → g'.On2 (σ.toRingHom.comp x') (translateWitt β y') F' → E' * criterion_of_coordinate_denominators α = c * E → F' * criterion_of_coordinate_denominators β = c.map σ * F
+    g.On2 (σ.toRingHom.comp x) y' F → g'.On2 (σ.toRingHom.comp x') (translateWitt β y') F' → E' * ratMatrixToComplex α = c * E → F' * ratMatrixToComplex β = c.map σ * F
   int : ∀ p : ℕ, p.Prime → ¬ p ∣ N → ∀ (v : Place2 p), ∀ d ∈ coprimeLevelSet D.n p, ∀ g ∈ 𝒢, ∀ g' ∈ 𝒢, ∀ α x x' y E E' (c : SquareMatrix s.N ℂ),
-    IsBoundedIsogeny D D d α → g.On2 x y E → g'.On2 x' (translateWitt α y) E' → (∀ r, x r ∈ v.V) → (∀ r, x' r ∈ v.V) → E' * criterion_of_coordinate_denominators α = c * E → ∀ i j, c i j ∈ v.V
+    IsBoundedIsogeny D D d α → g.On2 x y E → g'.On2 x' (translateWitt α y) E' → (∀ r, x r ∈ v.V) → (∀ r, x' r ∈ v.V) → E' * ratMatrixToComplex α = c * E → ∀ i j, c i j ∈ v.V
 variable {p : ℕ} [Fact p.Prime] (v : Place2 p) {l : ℕ} (H : Transfer4.WeightedLieData s.N l)
 structure AdicReductionOfGlobalCharts (𝒢 : Set (GlobalChartModel C s K N)) (δ : SquareMatrix D.n ℚ) (𝒜 : ∀ M, Set (GaussianRayAgreement v C s M))
     (Φ : ∀ {M} (a : GaussianRayAgreement v C s M), (a.R →+* a.R) → SquareMatrix s.N a.R) : Prop extends ChartMeetExtensionData v C s H δ 𝒜 Φ where
@@ -57,7 +57,7 @@ structure AdicReductionOfGlobalCharts (𝒢 : Set (GlobalChartModel C s K N)) (�
   exists_finite_valuation_conditions : ∀ a ∈ 𝒜 3, ∀ b ∈ 𝒜 3, ∀ i f f', ThetaRatioCoordinates a i f → ThetaRatioCoordinates b i f' → ∀ (A : Type) [CommRing A] (ξ : a.R →+* A) (baseHom2 : b.R →+* A),
     IsAdicComplete (Ideal.span {(p : A)}) A → IsDomain (A ⧸ Ideal.span {(p : A)}) → (∀ j, ξ (f j) = baseHom2 (f' j)) →
     ∃ c ∈ 𝒜 3, ∃ η η' g g' ζ, Over c a η g 1 ∧ Over c b η' g' 1 ∧ RingHom.comp ζ η = ξ ∧ RingHom.comp ζ η' = baseHom2
-def globalChartModelStatement (S : Scheme2) : Prop := ∀ D c 𝔱, ContainsSpecialLinear2 D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ)
+def globalChartModelStatement (S : Scheme2) : Prop := ∀ D c 𝔱, IsAdaptedSelfCentralizingSubspace D c 𝔱 → ∀ m : ℕ, 0 < m → ∃ (s : GradedPairingData) (l : ℕ) (H : Transfer4.WeightedLieData s.N l) (μ : Fin l → ℤ)
   (r N₀ : ℕ) (K : IntermediateField ℚ ℂ) (𝒢 : Set (GlobalChartModel (S.C D) s K N₀)), s.L = H.L ∧ FiniteGrowthAlgebra.Std H ∧
   (∀ i, H.wt i ⬝ᵥ μ + 1 = (s.w i : ℕ)) ∧ r.Prime ∧ ¬ r ∣ 3 * m ∧ 0 < N₀ ∧ 3 * m * r ∣ N₀ ∧ FiniteIntegralCover (S.C D) s 𝒢 ∧
   ∀ (p : ℕ) [Fact p.Prime], ¬ p ∣ N₀ → ∀ v : Place2 p, (∀ M ∈ coprimeLevelSet D.n p, IsFixedByInertia v (S.C D) M 0) ∧

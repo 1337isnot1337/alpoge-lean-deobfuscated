@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace GrowthBounds.RegularZeroBounds
 
 open EffectiveZilberPink.K EffectiveZilberPink.K.ChartCalculus EffectiveZilberPink.K.AckermannDomination EffectiveZilberPink.K.AdjointBasics EffectiveZilberPink.K.FrameStability EffectiveZilberPink.K.StripCoordinates Set Module Function
-open PfaffianCounting (hasGraphSizeBound W pull posDef_succ_smul_sub_of_form_le Condition HasBoundedPartials IsPfaffianChain)
+open PfaffianCounting (hasGraphSizeBound W pull partialDeriv Condition HasBoundedPartials IsPfaffianChain)
 
 variable {I κ : Type} {n d : ℕ} {L : List (hasGraphSizeBound I)}
 
@@ -149,9 +149,9 @@ theorem scheme_class_from_zero_bound : SchemeClassFromZeroBound := by
   exact or_congr ⟨fun ⟨_, ⟨i, g, u, v⟩, w⟩ => ⟨i, g, u, w ▸ v ▸ rfl⟩, fun ⟨i, g, u, w⟩ => ⟨_, ⟨i, g, u, rfl⟩, w⟩⟩
     ⟨fun ⟨_, ⟨i, g, u, v⟩, w⟩ => ⟨i, g, u, w ▸ v ▸ rfl⟩, fun ⟨i, g, u, w⟩ => ⟨_, ⟨i, g, u, rfl⟩, w⟩⟩
 
-theorem partial_linear_map_comp_complex (l : ℂ →L[ℝ] ℝ) {f : ComplexFunction I} (h : IsSmoothComplexFunction f) (j : I) : posDef_succ_smul_sub_of_form_le j (fun x => l (f x)) = fun x => l (complexPartial j f x) :=
+theorem partial_linear_map_comp_complex (l : ℂ →L[ℝ] ℝ) {f : ComplexFunction I} (h : IsSmoothComplexFunction f) (j : I) : partialDeriv j (fun x => l (f x)) = fun x => l (complexPartial j f x) :=
   funext fun x => by
-    rw [posDef_succ_smul_sub_of_form_le, HasFDerivAt.fderiv (f := fun x => l (f x))
+    rw [partialDeriv, HasFDerivAt.fderiv (f := fun x => l (f x))
       (l.hasFDerivAt.comp x ((h 1).differentiable (by simp) x).hasFDerivAt)]; rfl
 
 theorem complex_degree_closure_rules : ComplexDegreeClosureRules := by

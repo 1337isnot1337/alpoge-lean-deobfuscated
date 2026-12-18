@@ -286,7 +286,7 @@ private theorem base_proof_preserves_bound (𝒜 : PeriodRepresentation γ (σ �
   refine ⟨?_, univariate_coeff_bound_X (by nlinarith), fun f w => univariate_coeff_bound_C ?_, fun f => univariate_coeff_bound_C ?_⟩
   · exact bounded_mono28 (bounded_mul15 (bounded_mul15 (bounded_mul15 hBoundedD (hBoundedPow _ le_rfl)) hBoundedAll) hBoundedTau)
       (by nlinarith)
-  · rcases w with j | ⟨_ | i, j⟩ | ⟨⟩ <;> simp only [discriminant_estimates_le_bound]
+  · rcases w with j | ⟨_ | i, j⟩ | ⟨⟩ <;> simp only [reductionNumerator]
     · exact bounded_mono28 (bounded_mul15 (bounded_mul15 (bounded_mul15 (bounded_mul15 hBoundedD
         (hBoundedPow _ (Nat.sub_le _ _))) hBoundedAll) hBoundedTau) (hnum j)) (by nlinarith)
     · exact bounded_mono28 (bounded_mul15 (bounded_mul15 (bounded_mul15 (bounded_mul15 (bounded_mul15 hBoundedD

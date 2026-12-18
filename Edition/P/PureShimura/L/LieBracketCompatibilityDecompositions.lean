@@ -210,7 +210,7 @@ theorem intersection_le_and_normalizer : intersectionSubmodule Z E H V ≤ H ∧
   exact sub_add_cancel x (u + 0) ▸ add_mem b.2 (Submodule.mem_sup_right (add_mem p Z.zero_mem))
 end HasLocalProductExpansion
 
-theorem normalize_with_positions (fx : UniformConjugationBound) [FiniteDimensional ℂ 𝔤] [IsKilling ℂ V] (s : HasLocalProductExpansion Z E H V)
+theorem intersectionSubmodule_centralizer_and_adjoin (fx : UniformConjugationBound) [FiniteDimensional ℂ 𝔤] [IsKilling ℂ V] (s : HasLocalProductExpansion Z E H V)
     (rk : E ≤ Submodule.span ℂ {b | ∃ (ω : End ℂ 𝔤), ∃ a ∈ H, (∀ x w : 𝔤, ⁅x, ω w⁆ = ω ⁅x, w⁆) ∧ b = ω a})
     {T : Type} {μ : T → 𝔤} {a : T → V} {R : V →ₗ⁅ℂ⁆ Matrix ι ι ℂ} (i : Function.Injective R) {j : Matrix ι ι ℂ} {c : T → Matrix ι ι ℂ}
     (m1 : ∀ t, μ t - a t ∈ Z ⊔ E ∧ ∀ y : 𝔤, ⁅μ t, ⁅μ t, ⁅μ t, y⁆⁆⁆ = ⁅μ t, y⁆)

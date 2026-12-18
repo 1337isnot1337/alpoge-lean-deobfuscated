@@ -10,7 +10,7 @@ import P.Periods.T.ThetaVanishingSubgroupIndexBound
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Torsion5 Matrix
+open Transcendence.K Transcendence.K.PiIExponential Torsion5 Matrix
 
 theorem ArithmeticThetaSystem.exists_projection_of_not_separates {g k r t : ℕ} {Γ : Subgroup (RingAut ℂ)} (X : ArithmeticThetaSystem g k Γ)
     (ht : g + k + r ≤ t) (r₀ : r ≠ 0) (hr : Even r) (h : ¬ X.VanishingOnFixedImpliesZero r) :

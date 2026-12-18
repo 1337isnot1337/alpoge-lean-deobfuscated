@@ -1,6 +1,6 @@
 /- Reading edition
-Combines integral polynomial relations, explicit polynomial size bounds, and matrix
-selection hypotheses to obtain a bounded positive-dimensional site of general type.
+Use the dual basis and algebraic relation estimates with a curve example and the general type hypothesis on
+its model. Construct a positive-dimensional site of bounded size with function field of general type over ℚ.
 -/
 
 import P.Arithmetic.P.ProjectiveHeightReductionCriteria
@@ -43,7 +43,7 @@ theorem exists_bounded_general_type_site (dual : SearchHeights2.DualBasisAndAlge
   have hG := h' ℚ K 1 Y hY
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap ℚ K).injective
   obtain rfl : inst = DivisionRing.toRatAlgebra := Subsingleton.elim _ _
-  have top := Y.auxProof
+  have top := Y.coordinatesGenerateField
   have : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range Y.x)) K :=
     isAlgebraic_adjoin_iff_top.1 ⟨fun a => isAlgebraic_algebraMap (⟨a, top.ge trivial⟩ : adjoin ℚ (Set.range Y.x))⟩
   obtain ⟨t, sub, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (Set.range Y.x)

@@ -1,7 +1,16 @@
 /- Reading edition
-Constructs integer endomorphisms commuting with a complex structure that kill a rational
-subspace and act as multiplication by N modulo it, using trace pairings and positive
-definite forms.
+Builds integral projectors in two directions. The lemma `proj` projects onto a
+real subspace `U` spanned by its integral points: the integral matrix `q` sends
+every vector into `U` and fixes `U` pointwise. The later theorems produce an
+integral endomorphism `y` commuting with a complex structure `j` that kills `U`
+and acts as multiplication by `N` modulo `U`, under the extra hypothesis that
+`j` preserves `U`. The trace pairing and positive definite form are assumed
+hypotheses, not constructed here. The mechanism is the integral projector,
+adjugate and determinant scaling, then trace projection of `1 - q`. Warning:
+`z` is the entrywise cast from integer to real matrices, and
+`exists_scaled_projector_mod_subspace` projects along `U`, opposite to `proj`.
+In `det_ne_zero_and_scaled_projector_laws` the determinant is `G.det`, and `p`
+is a scaled projector only under its stated hypotheses.
 -/
 
 import Mathlib
@@ -78,12 +87,12 @@ theorem det_ne_zero_and_scaled_projector_laws {E q j G : Matrix ι ι ℝ} (hG :
     have := pd.1.eq
     rw [conjTranspose_eq_transpose_of_trivial, transpose_mul, transpose_transpose, sk, neg_mul] at this
     rw [← this, neg_neg]
-  have hConjSwap : qᵀ * E * j = -(qᵀ * jᵀ) * (qᵀ * E) := by
+  have hQtEMulJEq : qᵀ * E * j = -(qᵀ * jᵀ) * (qᵀ * E) := by
     have := congrArg transpose st
     simp only [transpose_mul] at this
     rw [mul_assoc, e2, neg_mul, mul_neg, ← mul_assoc, ← mul_assoc, mul_assoc qᵀ jᵀ qᵀ, this]
   have hQFixes : q * (j * p) = j * p := by rw [← qp, ← mul_assoc, ← mul_assoc, st, mul_assoc]
-  rw [← hQFixes, ← mul_assoc G q, hGMulQ, mul_assoc _ q, hQFixes, ← mul_assoc, ← mul_assoc, e, smul_mul_assoc, hConjSwap, mul_assoc _ _ p, e1,
+  rw [← hQFixes, ← mul_assoc G q, hGMulQ, mul_assoc _ q, hQFixes, ← mul_assoc, ← mul_assoc, e, smul_mul_assoc, hQtEMulJEq, mul_assoc _ _ p, e1,
     mul_smul_comm]
 
 variable {j : Matrix ι ι ℝ} {E : Matrix ι ι ℤ} {O : AddSubgroup (Matrix ι ι ℤ)} {N : ℕ}
@@ -91,13 +100,13 @@ theorem exists_scaled_projector_mod_subspace (hO : ∀ a, a ∈ O ↔ z a * j = 
     (pr : ∀ x, ∃ y ∈ O, ∀ w ∈ O, ((N • x - y) * w).trace = 0) (nd : ∀ y ∈ O, (∀ w ∈ O, (y * w).trace = 0) → y = 0)
     (U : Submodule ℝ (ι → ℝ)) (hU : ∀ v ∈ U, v ∈ Submodule.span ℝ {w | w ∈ U ∧ ∃ m : ι → ℤ, w = fun i => (m i : ℝ)})
     (hj : ∀ v ∈ U, j *ᵥ v ∈ U) : ∃ y ∈ O, (∀ v ∈ U, z y *ᵥ v = 0) ∧ ∀ v, z y *ᵥ v - N • v ∈ U := by
-  obtain ⟨q, hQIdem, hQRange⟩ := proj U hU
+  obtain ⟨q, hQMemU, hQFixesU⟩ := proj U hU
   have hTransposeCommute : ∀ a : Matrix ι ι ℤ, z aᵀ = (z a)ᵀ := fun _ => rfl
   have inj : Function.Injective (z (ι := ι)) := Matrix.map_injective Int.cast_injective
   obtain ⟨d, H⟩ := det_ne_zero_and_scaled_projector_laws (G := z (qᵀ * E * q + (1 - q)ᵀ * (1 - q))) (q := z q) (E := z E) (j := j)
     (by simp only [map_add, map_mul, hTransposeCommute, map_sub, map_one])
-    (ext_iff_mulVec.2 fun v => by rw [← mulVec_mulVec, hQRange _ (hQIdem v)]) (by rw [← hTransposeCommute, sk, map_neg]) pd
-    (ext_iff_mulVec.2 fun v => by rw [← mulVec_mulVec, ← mulVec_mulVec, hQRange _ (hj _ (hQIdem v)), mulVec_mulVec])
+    (ext_iff_mulVec.2 fun v => by rw [← mulVec_mulVec, hQFixesU _ (hQMemU v)]) (by rw [← hTransposeCommute, sk, map_neg]) pd
+    (ext_iff_mulVec.2 fun v => by rw [← mulVec_mulVec, ← mulVec_mulVec, hQFixesU _ (hj _ (hQMemU v)), mulVec_mulVec])
   generalize qᵀ * E * q + (1 - q)ᵀ * (1 - q) = G at d H
   rw [← RingHom.map_det, eq_intCast] at d
   obtain ⟨a1, a2, a3⟩ := H G.det (z (G.adjugate * (qᵀ * E))) (by
@@ -111,20 +120,20 @@ theorem exists_scaled_projector_mod_subspace (hO : ∀ a, a ∈ O ↔ z a * j = 
   have mu : ∀ {a b}, a ∈ O → b ∈ O → a * b ∈ O := fun {a b} ha hb => (hO _).2 (by
     rw [map_mul, mul_assoc, (hO _).1 hb, ← mul_assoc, (hO _).1 ha, mul_assoc])
   have o : 1 ∈ O := (hO _).2 (by rw [map_one, one_mul, mul_one])
-  have hMem := (hO _).2 a3
-  have hSubMem := O.sub_mem (O.zsmul_mem o m) hMem
-  obtain ⟨y, hYMem29, hy⟩ := pr (1 - q)
-  have e1 : y * p = 0 := nd _ (mu hYMem29 hMem) fun w hWMem21 => by
-    have := hy _ (mu hMem hWMem21)
+  have hpMemO := (hO _).2 a3
+  have hSubMem := O.sub_mem (O.zsmul_mem o m) hpMemO
+  obtain ⟨y, hyMemO, hy⟩ := pr (1 - q)
+  have e1 : y * p = 0 := nd _ (mu hyMemO hpMemO) fun w hwMemO => by
+    have := hy _ (mu hpMemO hwMemO)
     rwa [← mul_assoc, sub_mul _ y, smul_mul_assoc, sub_mul 1, one_mul, qp, sub_self, smul_zero, zero_sub, neg_mul, trace_neg,
       neg_eq_zero] at this
-  have e2 : (m • 1 - p) * (N • 1 - y) = 0 := nd _ (mu hSubMem (O.sub_mem (O.nsmul_mem o N) hYMem29)) fun w hWMem21 => by
-    have := hy _ (mu hWMem21 hSubMem)
+  have e2 : (m • 1 - p) * (N • 1 - y) = 0 := nd _ (mu hSubMem (O.sub_mem (O.nsmul_mem o N) hyMemO)) fun w hwMemO => by
+    have := hy _ (mu hwMemO hSubMem)
     rwa [← mul_assoc, trace_mul_cycle, mul_sub _ _ y, mul_smul_comm, mul_sub _ 1, hMulZero, sub_zero, ← mul_smul_comm, ← mul_sub] at this
-  refine ⟨y, hYMem29, fun v hWitness => (smul_eq_zero_iff_right d).1 ?_, fun v => ?_⟩
-  · rw [← hQRange v hWitness, ← mulVec_smul, ← smul_mulVec, ← a2, mulVec_mulVec, ← mul_assoc, ← map_mul, e1, map_zero, zero_mul, zero_mulVec]
+  refine ⟨y, hyMemO, fun v hWitness => (smul_eq_zero_iff_right d).1 ?_, fun v => ?_⟩
+  · rw [← hQFixesU v hWitness, ← mulVec_smul, ← smul_mulVec, ← a2, mulVec_mulVec, ← mul_assoc, ← map_mul, e1, map_zero, zero_mul, zero_mulVec]
   · rw [sub_mul, smul_mul_assoc, one_mul, sub_eq_zero, ← qp, mul_assoc] at e2
-    have := hQIdem (z (p * (N • 1 - y)) *ᵥ v)
+    have := hQMemU (z (p * (N • 1 - y)) *ᵥ v)
     rw [mulVec_mulVec, ← map_mul, ← e2, map_zsmul, ← Int.cast_smul_eq_zsmul ℝ, smul_mulVec, U.smul_mem_iff d, map_sub, map_nsmul,
       map_one, sub_mulVec, smul_mulVec, one_mulVec] at this
     exact neg_sub _ (z y *ᵥ v) ▸ U.neg_mem this
@@ -135,12 +144,12 @@ theorem exists_endo_kill_complex_subspace {n : Type} (hO : ∀ a, a ∈ O ↔ z 
     (U : Submodule ℂ (n → ℂ)) {T : Set (n → ℂ)} (hT : ∀ w ∈ T, ∃ m : ι → ℤ, (om fun i => m i) = w)
     (hU : ∀ w ∈ U, w ∈ Submodule.span ℝ (U ∩ T : Set _)) : ∃ y ∈ O, ∀ f : (n → ℂ) → n → ℂ,
       (∀ v, om (z y *ᵥ v) = f (om v)) → (∀ w ∈ U, f w = 0) ∧ ∀ w, f w - N • w ∈ U := by
-  obtain ⟨y, hYMem29, h1, h2⟩ := exists_scaled_projector_mod_subspace hO sk pd pr nd ((U.restrictScalars ℝ).comap om) (fun v hWitness => by
+  obtain ⟨y, hyMemO, h1, h2⟩ := exists_scaled_projector_mod_subspace hO sk pd pr nd ((U.restrictScalars ℝ).comap om) (fun v hWitness => by
     refine (Submodule.apply_mem_span_image_iff_mem_span bij.1).1 (Submodule.span_mono ?_ (hU _ hWitness))
-    rintro w ⟨hwMem, hwRange⟩
-    obtain ⟨m, rfl⟩ := hT w hwRange
-    exact ⟨_, ⟨hwMem, m, rfl⟩, rfl⟩) fun v hWitness => show om _ ∈ U from hComplexStruct v ▸ U.smul_mem _ hWitness
-  refine ⟨y, hYMem29, fun f hf => ⟨bij.2.forall.2 fun v hWitness => ?_, bij.2.forall.2 fun v => ?_⟩⟩
+    rintro w ⟨hwMemU, hwMemT⟩
+    obtain ⟨m, rfl⟩ := hT w hwMemT
+    exact ⟨_, ⟨hwMemU, m, rfl⟩, rfl⟩) fun v hWitness => show om _ ∈ U from hComplexStruct v ▸ U.smul_mem _ hWitness
+  refine ⟨y, hyMemO, fun f hf => ⟨bij.2.forall.2 fun v hWitness => ?_, bij.2.forall.2 fun v => ?_⟩⟩
   · rw [← hf, h1 v hWitness, map_zero]
   · rw [← hf, ← map_nsmul, ← map_sub]
     exact h2 v

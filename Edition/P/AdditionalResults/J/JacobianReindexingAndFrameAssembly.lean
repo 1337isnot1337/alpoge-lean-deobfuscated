@@ -36,8 +36,8 @@ theorem main_of_frame_inputs : UniformBounds2.GeneralTypeSubfieldBoundStep := by
   have hRel := isTranscendenceBasis_sum_elim hz hs
   have e := transcendenceBasis_card_add hy hRel
   obtain ⟨ε⟩ : Nonempty (Fin d ⊕ Fin l ≃ Fin n) := ⟨finSumFinEquiv.trans (finCongr e)⟩
-  have hDiag : hFLe3 z D₀ := ⟨bound, hz, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
-  have f1 : hFLe3 (y ∘ ε) (D ∘ ε) := ⟨fg, hy.comp_equiv ε, fun a b => (hD.dual (ε a) (ε b)).trans (by simp)⟩
+  have hDiag : TranscendenceBasisWithDualDerivations z D₀ := ⟨bound, hz, fun a b => (congrFun (congrFun du a) b).trans Matrix.one_apply⟩
+  have f1 : TranscendenceBasisWithDualDerivations (y ∘ ε) (D ∘ ε) := ⟨fg, hy.comp_equiv ε, fun a b => (hD.dual (ε a) (ε b)).trans (by simp)⟩
   obtain ⟨⟨D', f2, -⟩, charZero_of_field⟩ := hBase k K fg _ _ hRel
   obtain ⟨J, hJNeZero, ch⟩ : ∃ J : K, J ≠ 0 ∧ ∀ u, map_log_jacobian_det (D ∘ ε) u = J * map_log_jacobian_det D' u := ⟨_, (charZero_of_field _ _ f1).1, (charZero_of_field _ _ f1).2 D' f2⟩
   refine ⟨_, Submodule.span_le.2 ?_, embed2 W (Regular2 D₀ m) (hm d m (le d (by omega)) k W z D₀ mem_bot_of_isAlgebraic3 gt hz du) (pow_ne_zero m hJNeZero)⟩

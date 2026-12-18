@@ -1,7 +1,7 @@
 /- Reading edition
-Studies lattice expressions built from atoms by sup and inf, listing their atom values,
-relating the list length to the atom count, and transferring atomwise predicates to the
-whole expression.
+Lists the atoms of a lattice expression and bounds their number. With
+Q = 100 m³ these counts control the signed digits, the number and
+parameters of the rules, and the list of vertices needed to cover them.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

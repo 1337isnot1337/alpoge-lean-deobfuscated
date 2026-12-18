@@ -16,7 +16,7 @@ variable {K L : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field L] [Algebra 
 
 theorem exists_integral_lift_of_residues (h : HypFinitePoints) (hW : ∀ q : ℚ, (q : K) ∈ W) (ν : MarkedReductionData W f Q₀) (y : ∀ V : ResidualTranscendentalValuation L W, V.residueField4)
     (h1 : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → f ∈ b.ring → b.2.1 (y b.1) ≤ 1)
-    (h2 : ∀ b ∈ ν.N, ∀ b' ∈ ν.N, f ∈ b.ring → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f → b.2.ev (y b.1) = b'.2.ev (y b'.1)) :
+    (h2 : ∀ b ∈ ν.N, ∀ b' ∈ ν.N, f ∈ b.ring → b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f → b.2.ev (y b.1) = b'.2.ev (y b'.1)) :
     ∃ x ∈ hScaleBound10 W.toSubring f, ∀ V ∈ residualTranscendenceLocus W f, V.reduce2 x = y V := by
   obtain ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two, hV, hb, -⟩ := h.basic K L W hW
   have one_le_second_constant : ∀ V : ResidualTranscendentalValuation L W, hasGraphSizeBound (ResidueField W) V.residueField4 := fun V => (hV V).1
@@ -29,8 +29,8 @@ theorem exists_integral_lift_of_residues (h : HypFinitePoints) (hW : ∀ q : ℚ
     (eventually_mem_space_nsmul_pole_divisor (φ := V.reduce2 f) (y := y V) fun P e => h1 ⟨V, P⟩ on (ring ⟨V, P⟩ on e)).and
       (eventually_le_degree_add_smul_pole (((hV V).2.2.1 f).1 on) (2 * V.g - 1 + ν.componentBranchCount V))).exists
   obtain ⟨c, hcSpec, hDivisor4, hDegBound40⟩ := hSections8 c₀ c₀ n
-  have pole : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → f ∉ b.compare_of_coordinate_dependence f →
-      b.2.ev (y b.1 / b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f))) = 0 := fun b on e => by
+  have pole : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → f ∉ b.localizedCoordinateSubring f →
+      b.2.ev (y b.1 / b.1.reduce2 (c.t (b.localizedCoordinateSubring f))) = 0 := fun b on e => by
     have := one_le_pole_divisor_of_not_le_one fun s => e (mem_local_ring_of_mem_gen (.inl rfl) (ring b on s) (mem_gen_of_mem rfl))
     refine b.2.ev_eq_of_residue ?_
     rw [map_zero, sub_zero]
@@ -41,10 +41,10 @@ theorem exists_integral_lift_of_residues (h : HypFinitePoints) (hW : ∀ q : ℚ
     (fun V on _ => by rw [hDegBound40, E₀ _ on]; exact (hn V on).2) y ⟨fun V on => by
       rw [hDegBound40, E₀ _ on]
       exact divisor_space_mono (le_add_of_nonneg_left (negPart_nonneg _)) (hn V on).1, fun b b' on hbMem29 e => by
-      by_cases s : f ∈ b.compare_of_coordinate_dependence f
+      by_cases s : f ∈ b.localizedCoordinateSubring f
       · by_cases ne : b = b'
         · rw [ne]
-        have t1 : c.t (b.compare_of_coordinate_dependence f) = 1 := by rw [hcSpec, t₀, ite_eq_left s, one_zpow, mul_one]
+        have t1 : c.t (b.localizedCoordinateSubring f) = 1 := by rw [hcSpec, t₀, ite_eq_left s, one_zpow, mul_one]
         rw [← e, t1, ResidualTranscendentalValuation.reduce_one4, ResidualTranscendentalValuation.reduce_one4, div_one, div_one]
         exact h2 b (huniq b b' on hbMem29 e ne).1 b' (huniq b' b hbMem29 on e.symm (Ne.symm ne)).1
           ((h.valuationBounds K L W hW f ν.tr _ (hb b).1).2.2.1 s) e
@@ -53,21 +53,21 @@ theorem exists_integral_lift_of_residues (h : HypFinitePoints) (hW : ∀ q : ℚ
   simpa [hDivisor4, D₀, pole_divisor_eq_zero_of_le_one e] using mem_riemann_roch_iff_valuation_le.1 hx Q
 
 theorem divisor_order_and_unique_zero (h : HypFinitePoints) (hW : ∀ q : ℚ, (q : K) ∈ W) (ν : MarkedReductionData W f Q₀) (b : GoodReductionData L W)
-    (on : b.1 ∈ residualTranscendenceLocus W f) (off : b ∉ ν.N) (Q : Place2 K L) (hQ : compare_of_coordinate_dependence W f (compositeValuationSubring W Q) = b.compare_of_coordinate_dependence f) (u : L)
-    (hu : u ∈ b.compare_of_coordinate_dependence f) (o : b.2.ord2 (b.1.reduce2 u) = 1) (z : Q.1 u < 1) :
+    (on : b.1 ∈ residualTranscendenceLocus W f) (off : b ∉ ν.N) (Q : Place2 K L) (hQ : localizedCoordinateSubring W f (compositeValuationSubring W Q) = b.localizedCoordinateSubring f) (u : L)
+    (hu : u ∈ b.localizedCoordinateSubring f) (o : b.2.ord2 (b.1.reduce2 u) = 1) (z : Q.1 u < 1) :
     (∃ c : Preliminaries5 W f, c.D = point2 Q ∧ c.E b.1 = point2 b.2 ∧ ∀ V ≠ b.1, c.E V = 0) ∧ Q.ord2 u = 1 ∧
-      ∀ Q' : Place2 K L, compare_of_coordinate_dependence W f (compositeValuationSubring W Q') = b.compare_of_coordinate_dependence f → Q'.1 u < 1 → Q' = Q := by
+      ∀ Q' : Place2 K L, localizedCoordinateSubring W f (compositeValuationSubring W Q') = b.localizedCoordinateSubring f → Q'.1 u < 1 → Q' = Q := by
   obtain ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two, hV, hb, hs⟩ := h.basic K L W hW
   have one_le_second_constant : ∀ V : ResidualTranscendentalValuation L W, hasGraphSizeBound (ResidueField W) V.residueField4 := fun V => (hV V).1
   obtain ⟨-, huniq, hExact, -⟩ := h.exact K L W hW f m Q₀ ν
-  have only : ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f → b' = b := fun b' hbMem29 e =>
+  have only : ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b'.localizedCoordinateSubring f = b.localizedCoordinateSubring f → b' = b := fun b' hbMem29 e =>
     by_contra fun ne => off (huniq b b' on hbMem29 e.symm (Ne.symm ne)).1
   have hbNeZero : b.1.reduce2 u ≠ 0 := fun e => by simp [e, Place2.ord2] at o
   have v1 := b.1.reduce_ne_zero_iff.1 hbNeZero
   have u0 : u ≠ 0 := fun e => hbNeZero (e ▸ b.1.residue_zero)
   let c : Preliminaries5 W f :=
-    { t := fun O => if O = b.compare_of_coordinate_dependence f then u⁻¹ else 1
-      D := (principalDivisorOfFunction K u).filter fun Q' => compare_of_coordinate_dependence W f (compositeValuationSubring W Q') = b.compare_of_coordinate_dependence f
+    { t := fun O => if O = b.localizedCoordinateSubring f then u⁻¹ else 1
+      D := (principalDivisorOfFunction K u).filter fun Q' => localizedCoordinateSubring W f (compositeValuationSubring W Q') = b.localizedCoordinateSubring f
       E := Pi.single b.1 (point2 b.2)
       unit := fun b' hbMem29 => by
         split_ifs with e
@@ -89,14 +89,14 @@ theorem divisor_order_and_unique_zero (h : HypFinitePoints) (hW : ∀ q : ℚ, (
             exact Finsupp.single_eq_of_ne fun e' : P' = P => e (by rw [e'])
           · rw [Pi.single_eq_of_ne s]
             rfl }
-  have hDivisor4 : ∀ Q', c.D Q' = if compare_of_coordinate_dependence W f (compositeValuationSubring W Q') = b.compare_of_coordinate_dependence f then Q'.ord2 u else 0 := fun Q' => by
+  have hDivisor4 : ∀ Q', c.D Q' = if localizedCoordinateSubring W f (compositeValuationSubring W Q') = b.localizedCoordinateSubring f then Q'.ord2 u else 0 := fun Q' => by
     rw [← principal_divisor_apply]; rfl
   have c1 : c.E b.1 = point2 b.2 := by simp only [c, Pi.single_eq_same]
   have c0 : ∀ V ≠ b.1, c.E V = 0 := fun V ne => Pi.single_eq_of_ne ne _
   have deg : c.D.degree = 1 := by
     rw [hExact c, finsum_eq_single _ b.1 fun V ne => by simp [c0 V ne], c1]
     simp [on]
-  have key : ∀ Q' : Place2 K L, compare_of_coordinate_dependence W f (compositeValuationSubring W Q') = b.compare_of_coordinate_dependence f → Q'.1 u < 1 → point2 Q' = c.D := fun Q' e z' =>
+  have key : ∀ Q' : Place2 K L, localizedCoordinateSubring W f (compositeValuationSubring W Q') = b.localizedCoordinateSubring f → Q'.1 u < 1 → point2 Q' = c.D := fun Q' e z' =>
     divisor_eq_of_le_of_degree_ge (fun R => by
       rw [hDivisor4, Finsupp.single_apply]
       split_ifs with e1 e2 e2
@@ -111,8 +111,8 @@ theorem divisor_order_and_unique_zero (h : HypFinitePoints) (hW : ∀ q : ℚ, (
   · exact Finsupp.single_left_injective one_ne_zero ((key Q' e z').trans (key Q hQ z).symm)
 
 theorem exists_uniformizer_vanishing_at_point (h : HypFinitePoints) (hW : ∀ q : ℚ, (q : K) ∈ W) (ν : MarkedReductionData W f Q₀) (b : GoodReductionData L W)
-    (on : b.1 ∈ residualTranscendenceLocus W f) (off : b ∉ ν.N) (Q : Place2 K L) (hQ : compare_of_coordinate_dependence W f (compositeValuationSubring W Q) = b.compare_of_coordinate_dependence f) :
-    ∃ u ∈ b.compare_of_coordinate_dependence f, b.2.ord2 (b.1.reduce2 u) = 1 ∧ Q.1 u < 1 := by
+    (on : b.1 ∈ residualTranscendenceLocus W f) (off : b ∉ ν.N) (Q : Place2 K L) (hQ : localizedCoordinateSubring W f (compositeValuationSubring W Q) = b.localizedCoordinateSubring f) :
+    ∃ u ∈ b.localizedCoordinateSubring f, b.2.ord2 (b.1.reduce2 u) = 1 ∧ Q.1 u < 1 := by
   obtain ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two, hV, hb, hs⟩ := h.basic K L W hW
   have one_le_second_constant : ∀ V : ResidualTranscendentalValuation L W, hasGraphSizeBound (ResidueField W) V.residueField4 := fun V => (hV V).1
   have hfin := (h.closure K L W hW f ν.tr).1
@@ -125,7 +125,7 @@ theorem exists_uniformizer_vanishing_at_point (h : HypFinitePoints) (hW : ∀ q 
     rw [hDegBound40, E₀ _ on]; exact hn V on
   obtain ⟨y, hy, hySpec, hyProp⟩ := exists_mem_space_val_eq_sub_one h.hCombination4 (c.E b.1) (componentPlaces ν.N b.1) (P := b.2) (mt mem_component_places_iff.1 off)
     (le_trans (add_le_add_right (card_stableLead_le ν b.1) _) (hd _ on))
-  have zero : ∀ b' ∈ ν.N, b'.2.ev ((Pi.single b.1 y : ∀ V : ResidualTranscendentalValuation L W, V.residueField4) b'.1 / b'.1.reduce2 (c.t (b'.compare_of_coordinate_dependence f))) = 0 := by
+  have zero : ∀ b' ∈ ν.N, b'.2.ev ((Pi.single b.1 y : ∀ V : ResidualTranscendentalValuation L W, V.residueField4) b'.1 / b'.1.reduce2 (c.t (b'.localizedCoordinateSubring f))) = 0 := by
     obtain ⟨V, P⟩ := b
     rintro ⟨V', P'⟩ hN
     by_cases s : V' = V
@@ -147,9 +147,9 @@ theorem exists_uniformizer_vanishing_at_point (h : HypFinitePoints) (hW : ∀ q 
       by_cases ne : b₁ = b₂
       · rw [ne]
       · rw [zero _ (huniq _ _ hbOne hbTwo e ne).1, zero _ (huniq _ _ hbTwo hbOne e.symm (Ne.symm ne)).1]⟩
-  have mem : x / c.t (b.compare_of_coordinate_dependence f) ∈ b.compare_of_coordinate_dependence f :=
+  have mem : x / c.t (b.localizedCoordinateSubring f) ∈ b.localizedCoordinateSubring f :=
     ((hSecProp c).2 x hx fun V on => (hx' V on).1).1 _ (hb b).1 ((hb b).2 f).1
-  generalize hu : x / c.t (b.compare_of_coordinate_dependence f) = u at mem
+  generalize hu : x / c.t (b.localizedCoordinateSubring f) = u at mem
   have o : b.2.1 (b.1.reduce2 u) = WithZero.exp (-1) := by
     rw [← hu, b.1.reduce_div (hx' _ on).1 (c.unit b on), (hx' _ on).2, Pi.single_eq_same, map_div₀, hySpec,
       b.2.v_eq_sum_V (b.1.reduce_ne_zero_iff.2 (c.unit b on)), ← c.closed b on, ← WithZero.exp_sub, sub_sub_cancel_left]

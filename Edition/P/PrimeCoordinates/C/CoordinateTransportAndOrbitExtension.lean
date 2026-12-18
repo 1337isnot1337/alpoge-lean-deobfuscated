@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs transported vector and hyperplane families from coordinate embeddings and
-proves that their measures and orbit extensions are independent of the embedding.
+For dense W, builds coordinateTransport W ι, proves by renaming limits its measure is
+independent of ι, and equates F γ d at ι' (admissible γ, d ≠ 0) to orbitExtension.
 -/
 
 module
@@ -19,8 +19,8 @@ namespace VectorHyperplaneConstruction
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {ι ι' : ℕ ↪ ℕ}
 
 theorem triple_form_eq_fin_sum {n : ℕ} {d : CoordSpace p} (hd : supportBelow p n d) :
-    tripleForm p ι d = fun ω => ∑ α : Fin n, d α * coord2 p (ι α) ω := funext fun ω => by
-  rw [tripleForm, Finsupp.sum_of_support_subset _ hd _ (by simp), Finset.sum_range]
+    coordLinearForm p ι d = fun ω => ∑ α : Fin n, d α * coord2 p (ι α) ω := funext fun ω => by
+  rw [coordLinearForm, Finsupp.sum_of_support_subset _ hd _ (by simp), Finset.sum_range]
 theorem eventually_support_below (d : CoordSpace p) : ∀ᶠ n in atTop, supportBelow p n d :=
   (eventually_gt_atTop (d.support.sup id)).mono fun _ hn _ hl =>
     Finset.mem_range.2 ((Finset.le_sup (f := id) hl).trans_lt hn)
@@ -32,15 +32,15 @@ theorem eventually_digit_index_not_mem (ι : ℕ ↪ ℕ) (I : Finset CoordSlot)
   have inj : Function.Injective fun l => digitIndex p (ι l) := fun _ _ h => ι.injective (congrArg Prod.snd h)
   exact Nat.cofinite_eq_atTop ▸ inj.tendsto_cofinite.eventually I.eventually_cofinite_notMem
 
-theorem exists_renaming_of_digit_expansion (ι : ℕ ↪ ℕ) {n : ℕ} {B : SignedDigitExpansion} {E : Fin n → SampleDomain → ZMod p} (hE : Uniform2 fun ω α => E α ω)
+theorem exists_renaming_of_digit_expansion (ι : ℕ ↪ ℕ) {n : ℕ} {B : CoordBlock} {E : Fin n → SampleDomain → ZMod p} (hE : Uniform2 fun ω α => E α ω)
     (hB : B.Is fun ω α => E α ω) : ∃ g : RenamingGroup,
-      (∀ d, supportBelow p n d → rename2 g (tripleForm p ι d) = fun ω => ∑ α : Fin n, d α * E α ω) ∧
+      (∀ d, supportBelow p n d → rename2 g (coordLinearForm p ι d) = fun ω => ∑ α : Fin n, d α * E α ω) ∧
         g • indexElement W (copySupport p ι (Finset.range n)) = B.neg2 W := by
-  obtain ⟨g, hg, hgSpec⟩ := SignedDigitExpansion.exists_coordinate_realization twice_last_radius_le_twice_total hB hE (Fin.valEmbedding.trans ι)
+  obtain ⟨g, hg, hgSpec⟩ := CoordBlock.exists_coordinate_realization two_le_prime hB hE (Fin.valEmbedding.trans ι)
   refine ⟨g, fun d hd => ?_, ?_⟩
   · simp only [triple_form_eq_fin_sum hd, ← hg]
     rfl
-  · rw [← SignedDigitExpansion.neg_eq_of_agreeOff_eq hgSpec, SignedDigitExpansion.neg2]
+  · rw [← CoordBlock.neg_eq_of_agreeOff_eq hgSpec, CoordBlock.neg2]
     congr 2
     ext m
     simp [copySupport, Fin.exists_iff]
@@ -73,11 +73,11 @@ def coordinateTransport (W : ResidueClosureModel p) [W.IsDense] (ι : ℕ ↪ �
   M₀ := W.M
   mass := W.mass
   a := act2 W ι
-  X := final_consequence W ι
-  B := (nonempty_profile_realization W.mass (final_consequence W ι)).some
+  X := filtrationPair W ι
+  B := (nonempty_profile_realization W.mass (filtrationPair W ι)).some
   φ := SubmoduleModel.Hom.id2 _
   size2 _ _ _ := rfl
-theorem coordinate_transport_F_one {d : CoordSpace p} (hd : d ≠ 0) : (coordinateTransport W ι).F 1 d = partitionValue W (tripleForm p ι d) := (coordinateTransport W ι).F_one_eq hd
+theorem coordinate_transport_F_one {d : CoordSpace p} (hd : d ≠ 0) : (coordinateTransport W ι).F 1 d = partitionValue W (coordLinearForm p ι d) := (coordinateTransport W ι).F_one_eq hd
 theorem coordinate_transport_H_one {φ : CoordDual p} (h₀ : φ ≠ 0) {s : Finset ℕ} (hs : SupportedIn s φ) :
     (coordinateTransport W ι).H 1 φ = hyperplaneElement2 W ι s φ := ((coordinateTransport W ι).H_one_eq (hs.admissible_of_ne_zero h₀)).trans (hyperplaneElement_eq_of_support hs)
 
@@ -85,9 +85,9 @@ variable {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ)
 include hγ
 theorem reindex_smul_F (g : finitaryGL p) {d : CoordSpace p} (hd : d ≠ 0) : reindex2 ι g • (coordinateTransport W ι).F γ d = (coordinateTransport W ι).F γ (g.1 d) := by
   rw [TransportedFamily.F, TransportedFamily.F, dite_eq_left hγ, dite_eq_left hγ]
-  exact ((coordinateTransport W ι).B.weight3 ⟨γ, hγ⟩).F_equivariant g d hd
+  exact ((coordinateTransport W ι).B.realize ⟨γ, hγ⟩).F_equivariant g d hd
 
-theorem F_fixed_by_triple_form_stabilizer {d₀ : CoordSpace p} (h₀ : d₀ ≠ 0) : Invariant2 (tripleForm p ι d₀) ((coordinateTransport W ι).F γ d₀) := fun g hg => by
+theorem F_fixed_by_triple_form_stabilizer {d₀ : CoordSpace p} (h₀ : d₀ ≠ 0) : Invariant2 (coordLinearForm p ι d₀) ((coordinateTransport W ι).F γ d₀) := fun g hg => by
   obtain ⟨I, hI⟩ := g.2
   obtain ⟨i, hi, hForallGe⟩ :=
     ((eventually_support_below d₀).and (eventually_forall_ge_atTop.2 (eventually_digit_index_not_mem (p := p) ι I))).exists
@@ -97,7 +97,7 @@ theorem F_fixed_by_triple_form_stabilizer {d₀ : CoordSpace p} (h₀ : d₀ ≠
       obtain ⟨l, mem⟩ := Finsupp.support_nonempty_iff.2 hd
       have zero : d₀ l = 0 := Finsupp.notMem_support_iff.1 fun h => (Finset.mem_range.1 (hi h)).not_ge (hl l mem)
       exact Finsupp.mem_support_iff.1 mem (by simpa [zero] using DFunLike.congr_fun h l)
-    have fix : rename2 g (tripleForm p ι d) = tripleForm p ι d :=
+    have fix : rename2 g (coordLinearForm p ι d) = coordLinearForm p ι d :=
       Renaming.rename_eq_of_disjoint hI (copy_support_disjoint fun l mem => hForallGe l (hl l mem)).symm (triple_form_depends_on subset_rfl)
     rw [coordinate_transport_F_one ne]
     refine partitionElement_fixedByStabilizer (triple_form_loc _) g (funext fun ω => ?_)
@@ -112,11 +112,11 @@ theorem F_fixed_by_triple_form_stabilizer {d₀ : CoordSpace p} (h₀ : d₀ ≠
 
 omit hγ in
 theorem exists_renamings_tendsto_coord_transport (W : ResidueClosureModel p) [W.IsDense] (ι ι' : ℕ ↪ ℕ) : ∃ g : ℕ → RenamingGroup,
-    (∀ d, ∀ᶠ n in atTop, rename2 (g n) (tripleForm p ι d) = tripleForm p ι' d) ∧ ∀ γ, isAdmissibleWeight p γ → ∀ d, d ≠ 0 →
+    (∀ d, ∀ᶠ n in atTop, rename2 (g n) (coordLinearForm p ι d) = coordLinearForm p ι' d) ∧ ∀ γ, isAdmissibleWeight p γ → ∀ d, d ≠ 0 →
       Tendsto (fun n => g n • (coordinateTransport W ι).F γ d) atTop (𝓝 ((coordinateTransport W ι').F γ d)) := by
   choose g hg neg using fun n =>
-    exists_renaming_of_digit_expansion (W := W) ι (nondegenerate_coord_family twice_last_radius_le_twice_total (Fin.valEmbedding.trans ι')) (initial_coords_is_copySupport ι' (twice_last_radius_le_twice_total (p := p)) n)
-  have carry : ∀ n d, supportBelow p n d → rename2 (g n) (tripleForm p ι d) = tripleForm p ι' d := fun n d hd =>
+    exists_renaming_of_digit_expansion (W := W) ι (uniform_coord_family two_le_prime (Fin.valEmbedding.trans ι')) (initial_coords_is_coordBlock ι' (two_le_prime (p := p)) n)
+  have carry : ∀ n d, supportBelow p n d → rename2 (g n) (coordLinearForm p ι d) = coordLinearForm p ι' d := fun n d hd =>
     (hg n d hd).trans (triple_form_eq_fin_sum hd).symm
   refine ⟨g, fun d => (eventually_support_below d).mono fun n => carry n d, fun γ hγ => ?_⟩
   refine ((coordinateTransport W ι).pair_cone_extend (coordinateTransport W ι') (action_limit_graph_closed g) 1 0 (fun d hd => ?_) (fun φ hφ _ => ?_) hγ).1
@@ -147,7 +147,7 @@ theorem transport_measure_eq (W : ResidueClosureModel p) [W.IsDense] (ι ι' : �
     (tendsto_nhds_unique tendsto_const_nhds hTendstoProd)
 
 theorem F_eq_orbit_extension (ι ι' : ℕ ↪ ℕ) {d : CoordSpace p} (hd : d ≠ 0) :
-    (coordinateTransport W ι').F γ d = orbitExtension (tripleForm p ι (e p 0)) ((coordinateTransport W ι).F γ (e p 0)) (tripleForm p ι' d) := by
+    (coordinateTransport W ι').F γ d = orbitExtension (coordLinearForm p ι (e p 0)) ((coordinateTransport W ι).F γ (e p 0)) (coordLinearForm p ι' d) := by
   have h₀ : e p 0 ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
   have fix := F_fixed_by_triple_form_stabilizer (W := W) (ι := ι) hγ h₀
   obtain ⟨h, rfl⟩ := exists_automorphism_map_basis_zero hd

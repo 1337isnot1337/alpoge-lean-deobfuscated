@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.T
 open MvPolynomial Filter Topology Set Siegel2.F
-open Siegel2 (Orthogonal2)
+open Siegel2 (NonzeroScalarProportional)
 open MixedShimura3.T (closed_iff2 mem_of_proportional)
 open MixedShimura3.M (homogeneous_zero_iff_of_proportional)
 open MixedShimura3.LevelStructure4 (projectively_equivalent_symm ne_zero_of_proportional_right projectively_equivalent_trans proportional_of_chart_eq mem_chart_ideal_iff)
@@ -60,14 +60,14 @@ theorem chart2 (sp : LevelThreeSpecialSetSpec) (down2 : PrimePowerOrbitLocalSpec
     refine (RingHom.congr_fun (f := ψ.comp φ) (ringHom_ext (fun z => ((congrArg ψ (cc z)).trans (e _)).trans
       ((eval_C z).trans (eval_C z).symm)) fun i => ((key ψ x e).2 i).trans (by rw [eval_X])) f).symm.trans ?_
     exact (congrArg ψ z).trans (map_zero _)
-theorem orthogonal_refl (v : κ → ℂ) : Orthogonal2 v v := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
+theorem orthogonal_refl (v : κ → ℂ) : NonzeroScalarProportional v v := ⟨1, one_ne_zero, (one_smul _ _).symm⟩
 theorem hyp (X : Set A) (Θ : A → κ → ℂ) {n : ℕ} {P : MvPolynomial κ ℂ} (h : P.IsHomogeneous n) :
     Closed2 X (coordForm Θ) {p ∈ X | eval (Θ p) P = 0} :=
   closed_iff2.2 ⟨fun _ u => u.1, fun _ a b => ⟨n, P, h, fun _ u => u.2, fun z => b ⟨a, z⟩⟩⟩
 
 variable (X : Set A) (X' : Set A') (Θ : A → κ → ℂ) (embed13 : A' → κ' → ℂ) (J : A → A')
-def up (Z : Set A) : Set A' := {w ∈ X' | ∃ p ∈ Z, Orthogonal2 (embed13 (J p)) (embed13 w)}
-def saturation5 (W : Set A') : Set A := {q ∈ X | ∃ p ∈ X, Orthogonal2 (Θ p) (Θ q) ∧ J p ∈ W}
+def up (Z : Set A) : Set A' := {w ∈ X' | ∃ p ∈ Z, NonzeroScalarProportional (embed13 (J p)) (embed13 w)}
+def saturation5 (W : Set A') : Set A := {q ∈ X | ∃ p ∈ X, NonzeroScalarProportional (Θ p) (Θ q) ∧ J p ∈ W}
 variable [TopologicalSpace A]
 structure ApproximableFamily : Prop where
   normExponent : ∃ 𝒯, ImportedModel X Θ 𝒯
@@ -80,10 +80,10 @@ structure ApproximableFamily : Prop where
     (∀ Y ∈ 𝒞, Closed2 X' (coordForm embed13) Y ∧ dim X' (coordForm embed13) Y = dim X' (coordForm embed13) W) ∧ ∀ q ∈ X, q ∈ saturation5 X Θ J W ↔ J q ∈ ⋃₀ 𝒞
   height_bound_of_offdiag : (∀ c, ContinuousOn (Θ · c) X) ∧ ∀ c, ContinuousOn (fun p => embed13 (J p) c) X
   boundedCoannihilator : ∀ p ∈ X, ∀ c, Θ p c ≠ 0 → ∃ K ⊆ X, IsCompact K ∧
-    ∀ᶠ u in 𝓝 (embed2 Θ c p), ∀ z ∈ X, Θ z c ≠ 0 → embed2 Θ c z = u → ∃ q ∈ K, Orthogonal2 (Θ q) (Θ z)
+    ∀ᶠ u in 𝓝 (embed2 Θ c p), ∀ z ∈ X, Θ z c ≠ 0 → embed2 Θ c z = u → ∃ q ∈ K, NonzeroScalarProportional (Θ q) (Θ z)
 variable {X X' Θ embed13 J} (h : ApproximableFamily X X' Θ embed13 J) {V Z : Set A} {W W' : Set A'}
 include h
-theorem ApproximableFamily.admissible_of_choice {p q : A} (a : p ∈ X) (b : q ∈ X) : Orthogonal2 (embed13 (J p)) (embed13 (J q)) → Orthogonal2 (Θ p) (Θ q) := by
+theorem ApproximableFamily.admissible_of_choice {p q : A} (a : p ∈ X) (b : q ∈ X) : NonzeroScalarProportional (embed13 (J p)) (embed13 (J q)) → NonzeroScalarProportional (Θ p) (Θ q) := by
   rintro ⟨s, s0, e⟩
   obtain ⟨m, μ, m0, k⟩ := h.reg p a
   have w : ∀ i, μ q * Θ q i = s ^ m * μ p * Θ p i := fun i => by
@@ -102,7 +102,7 @@ theorem ApproximableFamily.closed_image_up (c : Closed2 X (coordForm Θ) Z) : Cl
   · obtain ⟨k, P, hP, z, z0⟩ := (closed_iff2.1 h.cl).2 w a y
     exact ⟨k, P, hP, fun q ⟨o, t, m, e⟩ => z q ⟨o, t, (closed_iff2.1 c).1 m, e⟩, z0⟩⟩
 theorem ApproximableFamily.ex (c : Closed2 X' (coordForm embed13) W) (s : W ⊆ up X' embed13 J X) {w} (m : w ∈ W) :
-    ∃ p ∈ saturation5 X Θ J W, J p ∈ W ∧ Orthogonal2 (embed13 (J p)) (embed13 w) :=
+    ∃ p ∈ saturation5 X Θ J W, J p ∈ W ∧ NonzeroScalarProportional (embed13 (J p)) (embed13 w) :=
   let ⟨_, p, u, v⟩ := s m
   have t := mem_of_proportional c m (h.mem u) (projectively_equivalent_symm v)
   ⟨p, ⟨u, p, u, orthogonal_refl _, t⟩, t, v⟩

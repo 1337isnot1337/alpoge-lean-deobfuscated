@@ -32,7 +32,7 @@ theorem ultraproduct_transfer_assembly : MarkedUltraproductFromPointLaws := by
     obtain ⟨φ, f1, -⟩ := (g.placeResidueProperties _ _ Q).1
     exact ((f1 _ _).1 ((hQ.2 _ _).2 (.of_forall fun k => r1 k b))).2.symm.trans ((f1 _ _).1 (s1 b)).2, hCharProp] at e1
   obtain ⟨T, eT⟩ : ∃ T, adjoin K (values6 Q) = T := ⟨_, rfl⟩
-  obtain ⟨f670928, fa⟩ := fa T Ω (algebraMap T Ω)
+  obtain ⟨hSpecEpi, fa⟩ := fa T Ω (algebraMap T Ω)
   obtain ⟨q', rfl⟩ := fa _ Q fun w v => ⟨⟨w, eT.le (subset_adjoin _ _ v)⟩, rfl⟩
   have hEmbed := ((g.placeResidueProperties _ _ q').2.2 Ω (algebraMap T Ω)).2
   have hAdjoinTop : ∀ S : Set T, adjoin K (Subtype.val '' S) = T → adjoin K S = ⊤ := fun S v =>

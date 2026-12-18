@@ -15,7 +15,7 @@ open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+namespace AuxiliaryTheory.GrowthScaleModels
 open MetricCone
 
 section shift_invariant_of_le
@@ -63,4 +63,4 @@ structure FinitePlace2 (R : GrowthScale) where
     exists_ultrafilter_limit R.U (fun i => d.D (y i) / ((lam i : ℝ) ^ 2 * R.J i)) ≤ (j + 1) * κ * R.budget z ∧ R.PrimePowerApproximation (fun _ : Unit => L) E ∧
     (fun p => dist (A.restrictValue p.2 (y p.1)) (ζ p (E p) (Pi.single ((), j) 1))) =o[R.indexedPrimeFilter] fun p => (lam p.1 : ℝ)
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm
+end AuxiliaryTheory.GrowthScaleModels

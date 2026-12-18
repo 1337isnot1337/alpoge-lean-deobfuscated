@@ -84,7 +84,7 @@ theorem change_support_weight_bound (h₁ : y₁ ∈ D.X) {g : SquareMatrix D.n 
     mulVec_zero, add_zero] at e
   rw [mulVec_add, mulVec_add, mulVec_smul, mulVec_smul, e, smul_smul, I_mul_I, neg_one_smul, add_neg_cancel]
 theorem modularAction (idealUnit : domainAutomorphismProperties) (h₁ : y₁ ∈ D.X) {g : SquareMatrix D.n ℂ} (d : (M y₀ y₁ g).det ≠ 0) (a : isAutomorphismMatrix D g) {y : Vec2 D.n ℝ}
-    (t : D.shift_invariant_of_le (Φ y₀ y₁ g) y₀ y) : movesTo D g y₁ y := by
+    (t : D.IsAdjointDomainShift (Φ y₀ y₁ g) y₀ y) : movesTo D g y₁ y := by
   obtain ⟨hAdjoint, hKAddTwo⟩ := change_support_weight_bound h₀ h₁ d
   obtain ⟨m1, hm1⟩ := e2_mul_projector_of_fixed h₀ hAdjoint
   obtain ⟨-, n, -, c⟩ := (idealUnit D).2.2 y₀ h₀

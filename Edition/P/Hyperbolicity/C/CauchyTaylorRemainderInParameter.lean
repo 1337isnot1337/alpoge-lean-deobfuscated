@@ -1,7 +1,7 @@
 /- Reading edition
-Helper lemmas for a Cauchy integral Taylor expansion in a parameter, extracting partial
-derivatives and analytic slices from joint analyticity and bounding the norm of a cubic
-inverse scaling.
+Use the Cauchy integral to expand an analytic family to
+second order in its parameter. Bound the quadratic coefficient
+and the cubic remainder together with their derivatives.
 -/
 
 import Mathlib

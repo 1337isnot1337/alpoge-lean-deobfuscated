@@ -30,7 +30,7 @@ theorem tendsto_scaled_canonical_radius_zero (I : Finset BinaryIndex) (x : Parti
   simp_rw [Compatibility.radius_scale _ ha]
   simpa using (tendsto_radius_bound_zero I x).const_mul a
 
-theorem tendsto_scaled_pair_ex_gaussian (hF : F.PositivelyHomogeneous) (hx : x.IsAdapted2) (hWitness : GaussianMomentLimits F I x) {s a : ℝ} (hs : 0 < s)
+theorem tendsto_scaled_pair_ex_gaussian (hF : F.PositivelyHomogeneous) (hx : x.IsFinitelyAdapted) (hWitness : GaussianMomentLimits F I x) {s a : ℝ} (hs : 0 < s)
     (ha : 0 ≤ a) :
     Tendsto (fun j => (pair2 s (Compatibility.basis2 _) ((canonicalConfig I j x).scale_transfer_props (s * a))).ex F s) hyperUltrafilter
       (𝓝 (Real.exp (a ^ 2 * quantileNorm I x ^ 2 / 2))) := by
@@ -40,7 +40,7 @@ theorem tendsto_scaled_pair_ex_gaussian (hF : F.PositivelyHomogeneous) (hx : x.I
   exact le_antisymm (WeightedTensor.Reaches.ex_le F (pair_mono (.refl2 _) (approx_scaled_path_eqv hx ha).1) one_pos)
     (WeightedTensor.Reaches.ex_le F (pair_mono (.refl2 _) (approx_scaled_path_eqv hx ha).2) one_pos)
 
-theorem tendsto_scaled_pair_value_gaussian (hF : F.PositivelyHomogeneous) (hx : x.IsAdapted2) (hWitness : GaussianMomentLimits F I x) {s a : ℝ} (hs : 0 < s)
+theorem tendsto_scaled_pair_value_gaussian (hF : F.PositivelyHomogeneous) (hx : x.IsFinitelyAdapted) (hWitness : GaussianMomentLimits F I x) {s a : ℝ} (hs : 0 < s)
     (ha : 0 ≤ a) :
     Tendsto (fun j => (pair2 s (Compatibility.basis2 _) ((canonicalConfig I j x).scale_transfer_props (s * a))).eval3 F) hyperUltrafilter
       (𝓝 (s * (a ^ 2 * quantileNorm I x ^ 2 / 2))) := by
@@ -51,7 +51,7 @@ theorem tendsto_scaled_pair_value_gaussian (hF : F.PositivelyHomogeneous) (hx : 
   simp only [WeightedTensor.ex] at hj ⊢
   split_ifs at hj ⊢ <;> [exact absurd hj (lt_irrefl 0); (rw [Real.log_exp]; field_simp)]
 
-theorem tendsto_bool_shift_ex_gaussian (hF : F.PositivelyHomogeneous) (hx : x.IsAdapted2) (hWitness : GaussianMomentLimits F I x) {s a : ℝ} (hs : 0 < s)
+theorem tendsto_bool_shift_ex_gaussian (hF : F.PositivelyHomogeneous) (hx : x.IsFinitelyAdapted) (hWitness : GaussianMomentLimits F I x) {s a : ℝ} (hs : 0 < s)
     (ha : 0 ≤ a) (β : ℝ) :
     Tendsto (fun j => (boolShiftSystem s ((canonicalConfig I j x).scale_transfer_props (s * a)) (s * β)).ex F s) hyperUltrafilter
       (𝓝 (gaussianExpMax (a * quantileNorm I x) β 0)) := by

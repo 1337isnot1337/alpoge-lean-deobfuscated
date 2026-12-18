@@ -58,7 +58,7 @@ theorem rounding_balance_identity (k : SchemeInputs) (c : ValuedFunctionFields.F
   have hClosureData2 : ExistsInvertibleMatrixWithTailRows := adapted_basis_exists
   have hClosureState : ExistsValuationAtMinimalPrime := minimal_prime_valuation
   have hRelativeHeightBounds2 : Closed2 := surjectivity_to_closed_reduction_proof hPrelim hClosureState
-  have hHeightAux : RelativeHeightBounds := pullback_model_points
+  have hHeightAux : GenericFiberIdentification := pullback_model_points
   have hHeightResult : AffineChartIntegralityModel := affine_chart_reduction_proof k
   have hCombined : SmoothChartsGiveLogCharts := log_chart_reduction_proof k hPrelim hField hFieldAux hHeightAux hHeightResult
   have hCombinedAux : EtaleAtlasExistence := height_to_pair_bound_step4 k hPrelim hDerivData hCombined

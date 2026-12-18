@@ -40,8 +40,8 @@ public theorem integral_ideal_clearing : HeightComparisonStep := by
     obtain ⟨O, hOSubring, hMemIff, hOBound⟩ := multiplier_count_le_order L K g _ J J₀ rfl w
     obtain ⟨T, hT⟩ := exists_chart_of_transcendence_basis L K g w O _ m.isTranscendenceBasis hOSubring hMemIff
     obtain ⟨O', hT', up⟩ := chart_baseChange_stable L K g w O T hT L' K' w' hb (LocalChartIntegrality.is_above_place_of_compatible_embeddings rfl hs hs')
-    obtain ⟨f, hf⟩ := LocalChartIntegrality.exists_triple_form_eq_in_chart K₀.dual_foundation hT (m.coeff : K) fun i => m.coord i
-    have f₀ : f ≠ 0 := fun q => m.coeff_ne_zero (Subtype.ext (LocalChartIntegrality.coeff_eq_of_triple_form_eq K₀.dual_foundation basis.1
+    obtain ⟨f, hf⟩ := LocalChartIntegrality.exists_tripleForm_eq_in_smooth_frame K₀.dual_foundation hT (m.coeff : K) fun i => m.coord i
+    have f₀ : f ≠ 0 := fun q => m.coeff_ne_zero (Subtype.ext (LocalChartIntegrality.tripleForm_coeff_injective K₀.dual_foundation basis.1
       (hf.trans (by simp [q, tripleForm]))))
     obtain ⟨e, e₀, h₁, h₂⟩ := exists_constant_associate L K w O hOSubring hMemIff f f₀
     have ord := hOBound e⁻¹ (inv_ne_zero e₀) ⟨1, fun _ => f / algebraMap L K e, fun _ => T, fun _ => ⟨h₁, hT.mem⟩, by
@@ -51,7 +51,7 @@ public theorem integral_ideal_clearing : HeightComparisonStep := by
       (by rw [placeOrder_inv] at ord ⊢; rw [placeOrder_mul w d₀ e₀]; omega))
     have reg : algebraMap L' K' c * algebraMap K K' f ∈ O' := LocalChartIntegrality.mem_chart_of_regular_form K₀.dual_foundation hT' (by
       have := hc O' hT'.smooth fun r => (hT'.above _).2 (w'.valuation_le_one r)
-      rwa [show m.formIn2 L' K' = _ from LocalChartIntegrality.triple_form_eq_map K₀.dual_foundation_step j (algebraMap K K') hj.symm hf, tripleForm,
+      rwa [show m.formIn2 L' K' = _ from LocalChartIntegrality.top_form_eq_map K₀.dual_foundation_step j (algebraMap K K') hj.symm hf, tripleForm,
         smul_smul] at this)
     refine ⟨d, sub hd, ?_⟩
     rw [pow_one, ← div_le_one₀ (zero_lt_iff.2 (by simpa using d₀)), ← map_div₀, ← hT'.above]

@@ -7,7 +7,7 @@ import P.AbelianHeights.F.FunctionFieldGaloisCharacters
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 
 open Function
 
@@ -30,7 +30,7 @@ theorem fixing_subgroup_fixes_algebraic {s : Set (algClosureRatFunc k)} (σ : fi
   have := (mem_fixingSubgroup_iff _).mp h x (Or.inr hx)
   rwa [AlgEquiv.smul_def] at this
 
-theorem card_le_of_unramified_characters (hIntegralConst3 : IntegralAtZeroAndInftyConstant) (hCutAveraging : ArtinSchreierIntegralSolution) {s : Set (algClosureRatFunc k)}
+theorem card_le_of_unramified_characters (hIntegralConst3 : IntegralAtZeroAndInftyConstant) (hArtinSchreier : ArtinSchreierIntegralSolution) {s : Set (algClosureRatFunc k)}
     (v : Finset (algClosureRatFunc k))
     (hWitness : ∀ y ∈ integralClosureOver (rationalVariable k), ∀ y' ∈ integralClosureOver (rationalVariable k)⁻¹,
       (∀ σ ∈ fixingGroupOverT s, σ (y - y') = y - y') → ∃ i : ℕ, ∃ a ∈ integralClosureOver (rationalVariable k),
@@ -43,8 +43,8 @@ theorem card_le_of_unramified_characters (hIntegralConst3 : IntegralAtZeroAndInf
     (hτ : ∀ i j, (χ j (τ i)).toAdd = if i = j then 1 else 0) :
     Fintype.card ι ≤ v.card := by
   have := ambient_field_char_p (k := k) (p := p)
-  choose y hy hyAction using fun j => hCutAveraging k p s (χ j) (rationalVariable k) (Or.inl rfl) (hχ j)
-  choose y' hy' hWitnessSpec6 using fun j => hCutAveraging k p s (χ j) (rationalVariable k)⁻¹ (Or.inr rfl) (hχ j)
+  choose y hy hyAction using fun j => hArtinSchreier k p s (χ j) (rationalVariable k) (Or.inl rfl) (hχ j)
+  choose y' hy' hWitnessSpec6 using fun j => hArtinSchreier k p s (χ j) (rationalVariable k)⁻¹ (Or.inr rfl) (hχ j)
   have hfix : ∀ j, ∀ σ ∈ fixingGroupOverT s, σ (y j - y' j) = y j - y' j := by
     intro j σ hσ
     have h1 := hyAction j ⟨σ, hσ⟩
@@ -52,7 +52,7 @@ theorem card_le_of_unramified_characters (hIntegralConst3 : IntegralAtZeroAndInf
     dsimp only at h1 h2
     rw [map_sub]
     linear_combination h1 - h2
-  choose i a ha a' ha' hIndexLower hw using fun j => hWitness (y j) (hy j) (y' j) (hy' j) (hfix j)
+  choose i a ha a' ha' haFixed hw using fun j => hWitness (y j) (hy j) (y' j) (hy' j) (hfix j)
   by_contra hAuxBound15
   have hlt := not_le.mp hAuxBound15
   have hnot : ¬ LinearIndependent (algebraicClosure k (algClosureRatFunc k))
@@ -94,7 +94,7 @@ theorem card_le_of_unramified_characters (hIntegralConst3 : IntegralAtZeroAndInf
   have e : ∀ j, (τ hSumZero).1 ((g j : algClosureRatFunc k) * (y j ^ p ^ i j - a j)) =
       (g j : algClosureRatFunc k) * (y j ^ p ^ i j - a j) + if hSumZero = j then (g j : algClosureRatFunc k) else 0 := by
     intro j
-    rw [map_mul, map_sub, map_pow, hTauY, fixing_subgroup_fixes_algebraic (τ hSumZero) (hgAlg j), hIndexLower j _ (τ hSumZero).2,
+    rw [map_mul, map_sub, map_pow, hTauY, fixing_subgroup_fixes_algebraic (τ hSumZero) (hgAlg j), haFixed j _ (τ hSumZero).2,
       add_pow_char_pow]
     split_ifs <;> simp [zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)]
     ring
@@ -174,4 +174,4 @@ theorem uniform_character_bound_of_span : CharacterBoundReduction := by
   rw [hH, hcard, Nat.card_zmod]
   exact_mod_cast Nat.pow_le_pow_right (Fact.out : p.Prime).pos hfr
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

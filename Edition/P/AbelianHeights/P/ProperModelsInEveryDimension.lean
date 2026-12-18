@@ -1,6 +1,6 @@
 /- Reading edition
-Combines proper smooth models in every dimension with compatible group laws and an
-auxiliary reduction result to obtain models satisfying the required reduction condition.
+Constructs proper Néron models in every dimension using elliptic curves and
+products. Applies the group law and integrality results to these models.
 -/
 
 import P.AbelianHeights.P.ProjectiveModelNeronExample
@@ -10,7 +10,7 @@ import P.Periods.G.GeometricConnectednessOfGroups
 import P.AdditionalResults.S.SchemeSectionEvalAndCoords
 
 noncomputable section
-namespace ArithmeticCore.AbelianHeights2.ArtinSchreier
+namespace ArithmeticCore.AbelianHeights2.Semiabelian2
 open CategoryTheory AlgebraicGeometry Limits CartesianMonoidalCategory NumberField Neron2 ArithmeticCore.AbelianHeights2.Dual Semistable2 LocalStructure4
 
 theorem weierstrass_abelian_variety_data : EllipticCurveAsAbelianVariety := by
@@ -27,7 +27,7 @@ theorem abelian_unit_and_product_data : ProductsOfAbelianVarieties := fun K => �
   fun A B => ⟨AbelianVarietyProducts.abelianProd A B, fst _ _, snd _ _, AbelianVarietyProducts.dim_abelianProd A B,
     by rw [lift_fst_snd]; infer_instance, inferInstance, inferInstance⟩⟩
 
-theorem abelian_example_of_isomorphism : ProperModelConnectedFibers := fun _ A _ _ _ _ ⟨φ⟩ =>
+theorem proper_model_connected_fibers_of_iso : ProperModelConnectedFibers := fun _ A _ _ _ _ ⟨φ⟩ =>
   PeriodLatticeRealization.geometrically_connected_of_iso_pullback (A := ⟨A.toOver, A.grp, A.proper, A.integral⟩) φ
 
 theorem proper_models_in_every_dimension (g : ℕ) : ∃ (K : IntermediateField ℚ (AlgebraicClosure ℚ)) (_ : NumberField K)
@@ -58,9 +58,9 @@ theorem proper_models_in_every_dimension (g : ℕ) : ∃ (K : IntermediateField 
         h.abelianProd (projective_model_extends (a := ExistsGoodReductionAbelianVariety.cbrt28Int) hΔ M), p'⟩
   exact ⟨_, inferInstance, A, 𝒩, d, h.lift_through_pullback (.id_horiz _) 𝒩.isPullback.w, p⟩
 
-theorem models_of_group_law_and_reduction (law : UniqueCompatibleGroupLaw) (red : SmoothModelIntegrality) : PointedCurveExistence := fun g =>
+theorem models_of_group_law_and_reduction (law : UniqueCompatibleGroupLaw) (red : SmoothModelIntegrality) : SemistableNeronModelsInEveryDimension := fun g =>
   let ⟨K, _, A, 𝒩, d, n, p⟩ := proper_models_in_every_dimension g
   let ⟨l, h, _⟩ := law K _ A 𝒩 n
   ⟨K, inferInstance, A, 𝒩, d, n, (red K A 𝒩 l p h).2⟩
 
-end ArithmeticCore.AbelianHeights2.ArtinSchreier
+end ArithmeticCore.AbelianHeights2.Semiabelian2

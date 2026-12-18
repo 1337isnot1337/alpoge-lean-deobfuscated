@@ -1,6 +1,6 @@
 /- Reading edition
-Derives depth, weight and rule count bounds for a rule system and verifies that rescaled
-integer shifts satisfy the required size and divisibility conditions.
+Proves DepthWeightBounds, rule bounds if K.Q = 100m^3 (StandingAssumptions), and
+scaleCoordinates size and isSmallPrimeMultiple if K.Q^12 ≤ Q' (AdmissibleCoordinates).
 -/
 
 import P.ExplicitBounds.P.PrimeFrameAndStageData
@@ -9,9 +9,9 @@ import P.ExplicitBounds.L.LiftedConstraintAtomCounts
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithBounds.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore ArithmeticCore.E
-open ArithmeticCore.G (SignedDigitExpansion)
+namespace ArithBounds.PrimeFrameApproximation
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone ArithmeticCore ArithmeticCore.E
+open ArithmeticCore.G (WittCoordinateIndex)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount one_le_atomCount)
 
@@ -35,9 +35,9 @@ theorem rule_system_scale_bounds {A : ArithmeticModel} {d : DegreeTheory A} {T :
     rw [hQ]
     nlinarith [Nat.mul_le_mul_left (m * m) hm]
   have hKLeQ : T.k ≤ K.Q := hyp.k_le_m.trans ((Nat.le_mul_of_pos_right m hm).trans hmm)
-  refine ⟨⟨hyp.valid2.dep, hyp.hTauLe12, ?_⟩, ?_, fun r hr => ?_⟩
-  · calc Fintype.card (SignedDigitExpansion T.dep) ≤ Fintype.card T.ι * T.n :=
-          LatticeRealization.card_signedDigitExpansion_le T.dep T.n fun l => (hyp.valid2.dep l).2
+  refine ⟨⟨hyp.valid2.dep, hyp.tau_le_one, ?_⟩, ?_, fun r hr => ?_⟩
+  · calc Fintype.card (WittCoordinateIndex T.dep) ≤ Fintype.card T.ι * T.n :=
+          LatticeRealization.card_wittCoordinateIndex_le T.dep T.n fun l => (hyp.valid2.dep l).2
       _ ≤ m * m := Nat.mul_le_mul (hk.1.trans hyp.k_le_m) (hk.2.1.trans hyp.k_le_m)
       _ ≤ K.Q := hmm
   · calc T.rules.length ≤ (T.rules.map fun r => atomCount (r.K T.o)).sum :=
@@ -46,12 +46,12 @@ theorem rule_system_scale_bounds {A : ArithmeticModel} {d : DegreeTheory A} {T :
       _ ≤ K.Q := hKLeQ
   · have hRule := hyp.valid2.rule r hr
     have hK := hRule.2.1
-    unfold Rule2.K at hK
+    unfold SelectionRule.K at hK
     rw [LatticeExpression.everyAtom_supList] at hK
     have hc : (Constraint.c r.ω r.γ : ArithmeticCore.Constraint T.ι T.V).withinBounds T.k :=
       ((LatticeExpression.everyAtom_atom _ _).1 hK.1).1
     have hS : (Constraint.t r.z r.T r.θ : ArithmeticCore.Constraint T.ι T.V).withinBounds T.k :=
-      (LatticeExpression.everyAtom_atom _ _).1 (by simpa only [Rule2.S] using hRule.1)
+      (LatticeExpression.everyAtom_atom _ _).1 (by simpa only [SelectionRule.S] using hRule.1)
     simp only [Constraint.withinBounds] at hc hS
     refine ⟨hc.1, fun f hf => ?_⟩
     have hFSpec := hRule.2.2 f hf
@@ -65,14 +65,14 @@ theorem rule_system_scale_bounds {A : ArithmeticModel} {d : DegreeTheory A} {T :
 
 theorem rescaled_shift_bounds {A : ArithmeticModel} {d : DegreeTheory A} (T : ArithmeticCore.RuleSystem) {K : ScaleParameters d T.n}
     (a : PrimeFrame K T.dep T.τ) (Q' : ℕ) (y : T.V → T.ι → ℤ) (e : T.V → T.ι → ℕ)
-    (h : K.NumericalBounds3) (hQ' : K.Q ^ 12 ≤ Q') (hWitness : AdmissibleCoordinates T Q' K.J a.q y e) :
+    (h : K.ScaleInequalities) (hQ' : K.Q ^ 12 ≤ Q') (hWitness : AdmissibleCoordinates T Q' K.J a.q y e) :
     (∀ v l, e v l ≤ a.exponent2 l) ∧ (∀ v, a.IsBounded2 (scaleCoordinates a.q a.exponent2 y e v)) ∧
       scaleCoordinates a.q a.exponent2 y e T.o = 0 ∧
       ∀ v ∈ T.small, isSmallPrimeMultiple K a.q a.exponent2 (scaleCoordinates a.q a.exponent2 y e v) := by
   set q : ℝ := ((a.q : ℕ) : ℝ)
   set c : ℝ := Real.exp (K.J / (K.Q : ℝ) ^ 12)
   have hq : 1 < q := Nat.one_lt_cast.2 a.q.2.one_lt
-  have hQPos : 0 < q := one_pos.trans hq
+  have hq_pos : 0 < q := one_pos.trans hq
   have hQR : (K.Q : ℝ) ^ 12 ≤ Q' := by exact_mod_cast hQ'
   have hQPrimePos : (0 : ℝ) < Q' := (h.q_pow_pos 12).trans_le hQR
   have hy : ∀ v l, |(y v l : ℝ)| ≤ q ^ e v l * c := by
@@ -87,7 +87,7 @@ theorem rescaled_shift_bounds {A : ArithmeticModel} {d : DegreeTheory A} (T : Ar
           rw [ArithmeticCore.integerLogHeight, Real.exp_log (one_pos.trans_le (le_max_left _ _))]
       _ ≤ Real.exp (e v l * Real.log q + K.J / (K.Q : ℝ) ^ 12) :=
           Real.exp_le_exp.2 (by linarith)
-      _ = q ^ e v l * c := by rw [Real.exp_add, Real.exp_nat_mul, Real.exp_log hQPos]
+      _ = q ^ e v l * c := by rw [Real.exp_add, Real.exp_nat_mul, Real.exp_log hq_pos]
   have he : ∀ v l, e v l ≤ a.exponent2 l := by
     intro v l
     have h1 : (e v l : ℝ) * Real.log q ≤ (T.τ l - 1 / (T.k : ℝ)) * K.J := (hWitness.adm v l).1
@@ -104,4 +104,4 @@ theorem rescaled_shift_bounds {A : ArithmeticModel} {d : DegreeTheory A} (T : Ar
   · have h0 : e v = 0 := hWitness.small v hs
     exact ⟨y v, fun l => by simpa [h0] using hy v l, funext fun l => by simp [scaleCoordinates, h0]⟩
 
-end ArithBounds.InfiniteDepthScaling
+end ArithBounds.PrimeFrameApproximation

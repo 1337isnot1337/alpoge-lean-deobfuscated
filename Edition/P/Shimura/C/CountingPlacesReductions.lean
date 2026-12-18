@@ -15,7 +15,7 @@ open Matrix Complex PureShimura2 PureShimura2.H PureShimura2.H.U Siegel2.Frobeni
 open MvPolynomial (aeval eval monomial)
 open Siegel2.F (embed2)
 open Siegel2.uniformHeightOrSubspace (IsValuationCompatible bracket2)
-open MixedShimura2.Special2 (mem_roots_map_of_eval_eq_zero ht LaurentPoly isInertConjugate WeightedTensor ValuationDominationCountStatement)
+open MixedShimura2.Special2 (coordinateRatio ht LaurentPoly isInertConjugate WeightedTensor ValuationDominationCountStatement)
 open scoped IntermediateField
 
 section
@@ -57,7 +57,7 @@ theorem exists_unipotent_chart_data (overflow_le_bucket_capacity : F.SpecialLieS
   obtain ⟨v, p⟩ := (e N).1 d
   exact ⟨_, N, v, ⟨a, a.2.1⟩, p⟩
 
-theorem normalize_with_positions (hPrimary : AuxiliaryElementExists) (hST : vanishingCriterion) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (hW : WeightedTensor) (hReduction39 : ValuationDominationCountStatement) (powAct : ExtendAutomorphismMatchingValuation) (hH : GeneratedFieldDegreeBound) (hcLe2 : CartanTransferAlongBracket)
+theorem exists_exponent_small_or_laurentPoly_of_valuationSeparated (hPrimary : AuxiliaryElementExists) (hST : vanishingCriterion) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (hW : WeightedTensor) (hReduction39 : ValuationDominationCountStatement) (powAct : ExtendAutomorphismMatchingValuation) (hH : GeneratedFieldDegreeBound) (hcLe2 : CartanTransferAlongBracket)
     (hCanonical : CanonicalHeights2) (isActiveSlot : PowerValuesCommuteWithCells C)
     (z : zFamily C ζ) (m₀ m c₁ n : ℕ) (exists_scheme_bound_of_orthogonality : kernelLevelBound C) (scaleChain : HasSmallPrimeLevelStructure C ζ m₀) : ∃ c : ℕ, ∀ (L : Type) [Field L] [CharZero L] [IsAlgClosed L]
     (I : BoundedIndexData C m) x (k : ComplexSubfield) [NumberField k] (y : Fin m → k) (P X Z : ℕ) (T : Fin (n + 1) → L) (ξ : Fin m → L) (ev : integralClosureSubring T →+* ℂ)
@@ -182,7 +182,7 @@ theorem normalize_with_positions (hPrimary : AuxiliaryElementExists) (hST : vani
 theorem final_assembly4 (h2 : ModelWithNormalizedGenerator) (hPrimary : AuxiliaryElementExists) (hST : vanishingCriterion) (hUniformHeight : Siegel2.uniformHeightOrSubspace.BoundedSeminormKernelGenerators) (hSubspace : Siegel2.uniformHeightOrSubspace.valuationTransfer) (hDiscBounds : Siegel2.uniformHeightOrSubspace.DiscreteValueAndLogHeightBounds) (powAct : ExtendAutomorphismMatchingValuation) (hH : GeneratedFieldDegreeBound)
     (overflow_le_bucket_capacity : F.SpecialLieStructure) : AuxReduction := by
   intro hW hReduction39 hcLe2 hCanonical D K ζ z m₀ m c₁ exists_scheme_bound_of_orthogonality scaleChain isActiveSlot
-  choose cn hCoverResult using fun n => normalize_with_positions K hPrimary hST hSubspace hDiscBounds hW hReduction39 powAct hH hcLe2 hCanonical isActiveSlot z m₀ m c₁ n exists_scheme_bound_of_orthogonality scaleChain
+  choose cn hCoverResult using fun n => exists_exponent_small_or_laurentPoly_of_valuationSeparated K hPrimary hST hSubspace hDiscBounds hW hReduction39 powAct hH hcLe2 hCanonical isActiveSlot z m₀ m c₁ n exists_scheme_bound_of_orthogonality scaleChain
   obtain ⟨c1, hR⟩ := relation_transfer K hUniformHeight m
   obtain ⟨C, hBaseLeC, hC⟩ : ∃ C, c1 ≤ C ∧ ∀ n < m, cn n ≤ C := ⟨c1 + ∑ n ∈ Finset.range m, cn n, Nat.le_add_right _ _,
     fun n hn => (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 hn)).trans (Nat.le_add_left _ _)⟩
@@ -238,8 +238,8 @@ theorem height_gap_alternative_of_bounds : MainStepReduction2 := by
   have top : ∀ t, (P : ℝ) ^ d t ≤ A ^ (4 * (d false + d true)) := fun t => (pow_le_pow_left₀ P0.le p2 _).trans (by
     rw [← pow_mul]; exact pow_le_pow_right₀ (by linarith) (by cases t <;> omega))
   have t0 := pow_nonneg (show 0 ≤ A by linarith) (4 * (d false + d true))
-  have key : ∀ t : Bool, LaurentPoly k (fun O => (errorSubspace (S.C D) y O ↔ ¬ t) ∧ (t → isInertConjugate (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y)) (mem_roots_map_of_eval_eq_zero ((S.C D).θ 3 y')) O ∧
-      y' ∉ relfinrank_bounds_of_orbit_card (D.level2 3) {y})) (2 * (ht ξ / P) + A ^ (4 * (d false + d true))) := fun t => by
+  have key : ∀ t : Bool, LaurentPoly k (fun O => (errorSubspace (S.C D) y O ↔ ¬ t) ∧ (t → isInertConjugate (coordinateRatio ((S.C D).θ 3 y)) (coordinateRatio ((S.C D).θ 3 y')) O ∧
+      y' ∉ orbitSet (D.level2 3) {y})) (2 * (ht ξ / P) + A ^ (4 * (d false + d true))) := fun t => by
     obtain ⟨ℱ, f1, f2, hFamilyProp⟩ := sp t y y' k ξ P pt hy' BinaryPolynomial2
     have hd := hd t P BinaryPolynomial2
     have hOneLePPow : 1 ≤ P ^ c t := Nat.one_le_pow _ _ (by omega)

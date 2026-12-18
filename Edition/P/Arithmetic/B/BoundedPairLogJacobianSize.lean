@@ -70,21 +70,21 @@ theorem algOfSize_logJacobian {G : ℕ → ℕ} (hG : Good G) (hL : Size2.BoxEst
   let E : IndependentParameterField := ⟨P.K, Fin P.n, P.x ∘ T, hP.2.1⟩
   have h2 : g ≤ G^[2] g := hG.le_growth_iterate 2 g
   have h3 : g ≤ G^[3] g := hG.le_growth_iterate 3 g
-  have hShiftDeriv : ∀ j, E.StructuralData g fun i => P.shiftDerivation j (E.y i) := by
+  have hShiftDeriv : ∀ j, E.StructuralData g fun i => P.basisOfQDerivations j (E.y i) := by
     intro j
     refine ⟨by change Fintype.card (Fin P.n) ≤ g; rw [Fintype.card_fin]; exact hn,
       by rw [Fintype.card_fin]; exact hn, fun l => ?_⟩
     have hg : 1 ≤ g := by have := l.pos; omega
-    change AlgOfSize2 g (P.x ∘ T) (P.shiftDerivation j (P.x (T l)))
+    change AlgOfSize2 g (P.x ∘ T) (P.basisOfQDerivations j (P.x (T l)))
     rw [hT l j]
     split_ifs
     · exact algOfSize_one5 _ hg
     · exact algOfSize_zero12 _ hg
-  have hdu : ∀ i j, AlgOfSize2 (G g) (P.x ∘ T) (P.shiftDerivation j (u i)) := fun i j =>
-    hL.2.2.2.2.2.2.2.1 E g (P.shiftDerivation j) (u i) (hShiftDeriv j) (hu i)
+  have hdu : ∀ i j, AlgOfSize2 (G g) (P.x ∘ T) (P.basisOfQDerivations j (u i)) := fun i j =>
+    hL.2.2.2.2.2.2.2.1 E g (P.basisOfQDerivations j) (u i) (hShiftDeriv j) (hu i)
   have hui : ∀ i, AlgOfSize2 (G g) (P.x ∘ T) (u i)⁻¹ := fun i =>
     (hL.1 E g (u i) (u i) (hu i) (hu i)).2.2.2.1
-  have hAlgRatio : ∀ i j, AlgOfSize2 (G^[2] g) (P.x ∘ T) (P.shiftDerivation j (u i) / u i) := fun i j => by
+  have hAlgRatio : ∀ i j, AlgOfSize2 (G^[2] g) (P.x ∘ T) (P.basisOfQDerivations j (u i) / u i) := fun i j => by
     rw [div_eq_mul_inv, Function.iterate_succ_apply', Function.iterate_one]
     exact (hL.1 E (G g) _ _ (hdu i j) (hui i)).2.1
   have hAlgW : AlgOfSize2 (G^[3] g) (P.x ∘ T) (P.logJacobian2 u) := by

@@ -30,7 +30,7 @@ private theorem has_unit_mono_bounds {w : Setup2 L} {ω : PrimeWeights2} {S : �
 
 private theorem has_mono_scale {w : Setup2 L} {ω : PrimeWeights2} {S₁ S : ℝ} {n : ℕ} {a : Nat.Primes → Unit → ℕ → ℝ → ℝ≥0}
     {β : L ≃ₐ[ℚ] L} {q : Unit → ℕ} [∀ α, NeZero (q α)] {B e : ℝ} (h : w.Has2 ω S₁ n a β q B e) (h₁ : 1 ≤ S₁)
-    (h₂ : S₁ ≤ S) : w.Has2 ω S n a β q B e := fun X hX => Setup2.HasWeightedApprox.scale_transfer_props h₁ h₂ (h X hX)
+    (h₂ : S₁ ≤ S) : w.Has2 ω S n a β q B e := fun X hX => Setup2.HasWeightedApprox.mono_of_one_le h₁ h₂ (h X hX)
 
 theorem derived_main (h : ParameterizedProfileApproximation L) : IntervalProfileApproximation L := by
   obtain ⟨c, hc⟩ := h
@@ -134,7 +134,7 @@ theorem derived_main (h : ParameterizedProfileApproximation L) : IntervalProfile
   have hTwoBAddFiveLeNPrime : 2 * B + 5 ≤ n' := hNPrimeDef.ge
   have one : ∀ (lam : ℝ) (k : ℕ), 0 < lam → 1 ≤ k → (T ^ 24) ^ c ≤ k → ((k : ℝ) * T ^ 24) ^ c ≤ lam / k →
       lam ^ c ≤ Y → lam ≤ hi * (T ^ 24) ^ (c + 2) →
-      w.Has2 ω (T ^ 24) n' (fun _ (_ : Unit) => iterate_bound_of_nonneg_gain (PrimePowerApproximation.auxiliary_structure_of_components (lam / k) lam) (1 / (2 * (B : ℝ))) N)
+      w.Has2 ω (T ^ 24) n' (fun _ (_ : Unit) => thresholdProfile (PrimePowerApproximation.thresholdGain (lam / k) lam) (1 / (2 * (B : ℝ))) N)
         β (fun _ : Unit => q₁) (N * (hi * (T ^ 24) ^ (c + 2)) * T ^ 12 * (T ^ 2) ^ c) (10 * N / T ^ 24) := by
     intro lam k hLamPos hk hOneLe29 hScaledKPowLeLamDivK hLamBound3 hLogTwo
     have hLamCubeLe : lam ^ 3 ≤ (hi * (T ^ 24) ^ (c + 20)) ^ 3 := by
@@ -142,7 +142,7 @@ theorem derived_main (h : ParameterizedProfileApproximation L) : IntervalProfile
       exact hLogTwo.trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith) (by omega)) (by linarith))
     have hScaledConclusion := hc w ω β (T ^ 24) ((hi * (T ^ 24) ^ (c + 20)) ^ 3) (T ^ 2) (T ^ 12) lam Y n' B N k q₁ hScaledRegularity hConstLeTSq hScaledYSpec
       hL2 hScaleAux hStepAux hLogYLeTSq hTwoLe hTwoBAddFiveLeNPrime hNPrimeLeSqrtScale hNLeSqrtScale hOneLe29 hScaledKPowLeLamDivK hLamBound3 hLamCubeLe hSizeParamsQOne (one_le_pow₀ hTGeOne) hLogQOneLeTTwelve hsq.ge
-    have heq : rampDefectProfile k lam = PrimePowerApproximation.auxiliary_structure_of_components (lam / k) lam :=
+    have heq : rampDefectProfile k lam = PrimePowerApproximation.thresholdGain (lam / k) lam :=
       funext fun μ => (PrimePowerApproximation.gain_at_lam_div_nat hLamPos (by omega) μ).symm
     rw [heq] at hScaledConclusion
     exact has_unit_mono_bounds hScaledConclusion (by gcongr) le_rfl
@@ -184,16 +184,16 @@ theorem derived_main (h : ParameterizedProfileApproximation L) : IntervalProfile
   have hLr := one _ _ (hLc.1.trans hLc.2.1) (hOneLe29 _ hLAux) hLAux hOneLeD hConstLeTSq hDCubeLeZ
   rw [hStepCountMulDivCancel] at hLr
   have hTailToNNRealZero : ∀ {t lam : ℝ}, 0 < t → t ≤ lam → ∀ i, n' ≤ i → ∀ μ,
-      iterate_bound_of_nonneg_gain (PrimePowerApproximation.auxiliary_structure_of_components t lam) (1 / (2 * (B : ℝ))) N i μ = 0 := by
+      thresholdProfile (PrimePowerApproximation.thresholdGain t lam) (1 / (2 * (B : ℝ))) N i μ = 0 := by
     intro t lam ht hTLeLam i hi μ
-    show (ThresholdIteration.iterate_bound_of_nonneg_gain (PrimePowerApproximation.auxiliary_structure_of_components t lam μ) (1 / (2 * (B : ℝ))) N i).toNNReal = 0
+    show (ThresholdIteration.thresholdIterate (PrimePowerApproximation.thresholdGain t lam μ) (1 / (2 * (B : ℝ))) N i).toNNReal = 0
     rw [ThresholdIteration.iterate_eq_zero_of_cutoff_le (PrimePowerApproximation.gain_le_one ht hTLeLam μ) (by omega : 1 ≤ B) N (by omega : B ≤ i)]
     simp
   have hLamDivKLeLam : ∀ {lam : ℝ} {k : ℕ}, 0 < lam → 1 ≤ k → lam / k ≤ lam := fun hl hk =>
     div_le_self hl.le (by exact_mod_cast hk)
-  have hz : ∀ i, n' ≤ i → ∀ μ, iterate_bound_of_nonneg_gain (PrimePowerApproximation.auxiliary_structure_of_components (8 * N * hi / _) (8 * N * hi)) (1 / (2 * (B : ℝ))) N i μ = 0 ∧
-      iterate_bound_of_nonneg_gain (PrimePowerApproximation.auxiliary_structure_of_components (2 * hi / _) (2 * hi)) (1 / (2 * (B : ℝ))) N i μ = 0 ∧
-      iterate_bound_of_nonneg_gain (PrimePowerApproximation.auxiliary_structure_of_components adjustedLo (stepCount * adjustedLo)) (1 / (2 * (B : ℝ))) N i μ = 0 := fun i hi μ =>
+  have hz : ∀ i, n' ≤ i → ∀ μ, thresholdProfile (PrimePowerApproximation.thresholdGain (8 * N * hi / _) (8 * N * hi)) (1 / (2 * (B : ℝ))) N i μ = 0 ∧
+      thresholdProfile (PrimePowerApproximation.thresholdGain (2 * hi / _) (2 * hi)) (1 / (2 * (B : ℝ))) N i μ = 0 ∧
+      thresholdProfile (PrimePowerApproximation.thresholdGain adjustedLo (stepCount * adjustedLo)) (1 / (2 * (B : ℝ))) N i μ = 0 := fun i hi μ =>
     ⟨hTailToNNRealZero hH.1 (hLamDivKLeLam (by positivity) (hOneLe29 _ hScalePowLeH)) i hi μ, hTailToNNRealZero hU.1 (hLamDivKLeLam (by positivity) (hOneLe29 _ hScalePowLeStep)) i hi μ,
       hTailToNNRealZero hLc.1 hLc.2.1.le i hi μ⟩
   obtain ⟨hfG, hfAux, hf1, hfe⟩ := error_sum_le_inv (N := N) hC hT hhi hNPowerBound hJLeT

@@ -14,7 +14,7 @@ public import P.Auxiliary.A.AsymptoticRelationalDefect
 open Filter Topology Set
 open scoped NNReal ENNReal
 noncomputable section
-namespace AuxiliaryTheory.PlanarValuation.hControlled2
+namespace AuxiliaryTheory.PlanarValuation.GaussianRayModels
 open ProbabilityTheory MeasureTheory
 
 section lattice
@@ -93,4 +93,4 @@ theorem tendsto_gaussian_tail_right {σ : ℝ} (hσ : 0 < σ) (b : ℝ) :
   rw [hc]
   exact tendsto_const_nhds.sub this.tendsto
 
-end AuxiliaryTheory.PlanarValuation.hControlled2
+end AuxiliaryTheory.PlanarValuation.GaussianRayModels

@@ -12,7 +12,7 @@ public import P.Auxiliary.B.BoxLawShiftsAndModularEquidistribution
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.TaggedLimits
+namespace AuxiliaryTheory.GrowthScaleModels.TaggedLimits
 variable {R : GrowthScale}
 
 theorem eventually_exists_prime {q : ℕ × Nat.Primes → Prop} (h : ∀ᶠ p in R.indexedPrimeFilter, q p) :
@@ -58,4 +58,4 @@ theorem tendsto_entropy_sub_unit_reps {Z : Unit → IntegerProcess} {E E'} (h : 
   simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_exists, not_not] at agree
   exact hω (by rw [agree.1, agree.2, sub_self])
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.TaggedLimits
+end AuxiliaryTheory.GrowthScaleModels.TaggedLimits

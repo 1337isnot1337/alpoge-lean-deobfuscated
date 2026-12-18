@@ -58,7 +58,7 @@ theorem IsPolyBasis.card_weightLevel_sqrt_growth (hb : IsPolyBasis φ b) (y : A)
   obtain ⟨C, N, hC, h⟩ := HasPolynomialUpperBound.finset_sum14 Finset.univ fun a => HasPolynomialUpperBound.finset_sum14 Finset.univ fun a' =>
     norm_eval_has_polynomial_upper_bound (M a a')
   refine ⟨C, N, hC, fun x => le_trans ?_ (h (x φ))⟩
-  have hx : x ∈ periodPoints2 φ (x φ) := rfl
+  have hx : x ∈ algHomFiber φ (x φ) := rfl
   set v : Fin k → ℂ := fun a => x (b a)
   have hv₀ : v ≠ 0 := fun h₀ => by
     obtain ⟨q, hq, -⟩ := hb 1

@@ -19,35 +19,35 @@ theorem sum_local_shifted_rel_le_total_local_defect (h5 : ValuativeCertificate) 
   set f : ℤ → ℝ := fun a => LocalRelations.localShiftedRel ℓ ((G : ℝ) * u.factorization ℓ)
       ((E.eval2 (0, 1)).step a)
     ((E.eval2 ((s : ℚ), 1)).step ((a : ℝ) - G * k)) with hf
-  have hI0 : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.degree2 := by
+  have hI0 : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.totalRadius := by
     have h := E.toData2.supportFiltration_eval_boundedBy (p := ((0 : ℚ), (1 : ℚ))) (by simp)
     rwa [E.toData2.supportFiltration_eval_of_adapted h0] at h
-  have hI1 : LocalModels.IsIntegerStep (E.eval2 ((s : ℚ), 1)) E.degree2 := by
+  have hI1 : LocalModels.IsIntegerStep (E.eval2 ((s : ℚ), 1)) E.totalRadius := by
     have h := E.toData2.supportFiltration_eval_boundedBy (p := ((s : ℚ), (1 : ℚ))) (by simp)
     rwa [E.toData2.supportFiltration_eval_of_adapted h1] at h
   have hGkNonneg : (0 : ℝ) ≤ G * k := by positivity
-  set I : Finset ℤ := (Finset.range (2 * E.degree2)).image (fun j : ℕ => (E.degree2 : ℤ) - j) with hI
+  set I : Finset ℤ := (Finset.range (2 * E.totalRadius)).image (fun j : ℕ => (E.totalRadius : ℤ) - j) with hI
   have hout : ∀ a, a ∉ I → f a = 0 := by
     intro a ha
-    rcases le_or_gt a (-(E.degree2 : ℤ)) with h | h
-    · have hc : (a : ℝ) ≤ -(E.degree2 : ℝ) := by exact_mod_cast h
+    rcases le_or_gt a (-(E.totalRadius : ℤ)) with h | h
+    · have hc : (a : ℝ) ≤ -(E.totalRadius : ℝ) := by exact_mod_cast h
       have e0 : (E.eval2 (0, 1)).step (a : ℝ) = ⊤ := by
         have h' := (E.eval2 (0, 1)).anti hc
         rw [hI0.2.1] at h'
         exact top_unique h'
       have e1 : (E.eval2 ((s : ℚ), 1)).step ((a : ℝ) - G * k) = ⊤ := by
-        have h' := (E.eval2 ((s : ℚ), 1)).anti  (show (a : ℝ) - G * k ≤ -(E.degree2 : ℝ) by linarith)
+        have h' := (E.eval2 ((s : ℚ), 1)).anti  (show (a : ℝ) - G * k ≤ -(E.totalRadius : ℝ) by linarith)
         rw [hI1.2.1] at h'
         exact top_unique h'
       simp only [hf, LocalRelations.localShiftedRel, e0,         e1, Closed2.joinShiftedUnit]
       rw [(A.pl ℓ).T.rel_eq_zero_of_le le_sup_left, ENNReal.toReal_zero]
-    · have hR : (E.degree2 : ℤ) < a := by
+    · have hR : (E.totalRadius : ℤ) < a := by
         by_contra h'
         push_neg at h'
         apply ha
         rw [hI, Finset.mem_image]
-        exact ⟨(E.degree2 - a).toNat, Finset.mem_range.2 (by omega), by omega⟩
-      have hc : (E.degree2 : ℝ) + 1 ≤ a := by exact_mod_cast hR
+        exact ⟨(E.totalRadius - a).toNat, Finset.mem_range.2 (by omega), by omega⟩
+      have hc : (E.totalRadius : ℝ) + 1 ≤ a := by exact_mod_cast hR
       have e0 : (E.eval2 (0, 1)).step (a : ℝ) = ⊥ := by
         have h' := (E.eval2 (0, 1)).anti hc
         rw [hI0.2.2] at h'
@@ -56,12 +56,12 @@ theorem sum_local_shifted_rel_le_total_local_defect (h5 : ValuativeCertificate) 
       rw [(A.pl ℓ).T.rel_eq_zero_of_le bot_le, ENNReal.toReal_zero]
   have hPadicEq : (padicValInt ℓ (u : ℤ) : ℝ) = (u.factorization ℓ : ℝ) := by
     rw [padicValInt.of_nat, Nat.factorization_def _ ℓ.2]
-  have hShiftedTermLe : ∀ j ∈ Finset.range (2 * E.degree2),
-      f ((E.degree2 : ℤ) - j) ≤ A.localDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) := by
+  have hShiftedTermLe : ∀ j ∈ Finset.range (2 * E.totalRadius),
+      f ((E.totalRadius : ℤ) - j) ≤ A.localDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSpace (j + 1)) := by
     intro j _
     have hH5 := h5 A k E ℓ s (u : ℤ) j G hk hs hu h0 h1
     rw [hPadicEq] at hH5
-    have hNonzero : A.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) ≠ ⊤ :=
+    have hNonzero : A.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSpace (j + 1)) ≠ ⊤ :=
       ArithmeticModel.extendedLocalDefect_ne_top ℓ (d.summable _ _ (ArithmeticModel.generated_sections_of_finite_basic E.toData2 E.fin (j + 1)))
     simp only [hf, LocalRelations.localShiftedRel, ArithmeticModel.localDefect_eq_toReal]
     push_cast
@@ -72,9 +72,9 @@ theorem sum_local_shifted_rel_le_total_local_defect (h5 : ValuativeCertificate) 
     _ ≤ ∑ a ∈ I, f a :=
         Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right fun a _ _ =>
             ENNReal.toReal_nonneg
-    _ = ∑ j ∈ Finset.range (2 * E.degree2), f ((E.degree2 : ℤ) - j) :=
+    _ = ∑ j ∈ Finset.range (2 * E.totalRadius), f ((E.totalRadius : ℤ) - j) :=
         Finset.sum_image fun x _ y _ hxy => by simpa using hxy
-    _ ≤ ∑ j ∈ Finset.range (2 * E.degree2), A.localDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) :=
+    _ ≤ ∑ j ∈ Finset.range (2 * E.totalRadius), A.localDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.sectionSpace (j + 1)) :=
         Finset.sum_le_sum hShiftedTermLe
     _ = EvaluationDefects.totalLocalDefect E ℓ := rfl
 
@@ -84,15 +84,15 @@ theorem interval_bound_of_local_and_global : IntervalBoundOfLocalAndGlobalBounds
     ((E.eval2 ((s : ℚ), 1)).step ((a : ℝ) - G * k)) with hf
   have hsum : ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a ≤ totalLocalDefectBound d E := by
     calc ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a
-        = ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction u, Real.log ℓ * ∑ a ∈ Finset.Ioc a₀ (a₀ + L),
+        = ∑ ℓ ∈ GrowthScaleModels.AdmissibleModelData.primeFactorFinset u, Real.log ℓ * ∑ a ∈ Finset.Ioc a₀ (a₀ + L),
             LocalRelations.localShiftedRel ℓ ((G : ℝ) * u.factorization ℓ) ((E.eval2 (0, 1)).step a)
               ((E.eval2 ((s : ℚ), 1)).step ((a : ℝ) - G * k)) := by
           simp only [hf, Preliminaries.weightedShiftedRelation, Finset.mul_sum]
           exact Finset.sum_comm
-      _ ≤ ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction u, Real.log ℓ * EvaluationDefects.totalLocalDefect E ℓ :=
+      _ ≤ ∑ ℓ ∈ GrowthScaleModels.AdmissibleModelData.primeFactorFinset u, Real.log ℓ * EvaluationDefects.totalLocalDefect E ℓ :=
           Finset.sum_le_sum fun ℓ _ => mul_le_mul_of_nonneg_left
             (sum_local_shifted_rel_le_total_local_defect h5 d E hk hs hu h0 hs1 ℓ _) (Real.log_natCast_nonneg _)
-      _ = ∑ ℓ ∈ EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction u, EvaluationDefects.totalLocalDefect E ℓ * Real.log ℓ :=
+      _ = ∑ ℓ ∈ GrowthScaleModels.AdmissibleModelData.primeFactorFinset u, EvaluationDefects.totalLocalDefect E ℓ * Real.log ℓ :=
           Finset.sum_congr rfl fun ℓ _ => mul_comm _ _
       _ ≤ totalLocalDefectBound d E := h1 A d k E h0 _
   have hNonzero : (Finset.Ioc a₀ (a₀ + L)).Nonempty := ⟨a₀ + 1, Finset.mem_Ioc.2 ⟨by omega, by omega⟩⟩

@@ -9,21 +9,21 @@ set_option autoImplicit false
 noncomputable section
 namespace TorsionPoints2
 open Matrix Module
-open Siegel2.hErrorNonneg2 (ComplexSubfield)
+open Siegel2.ThetaAndLieBounds (ComplexSubfield)
 open Fintype (card)
 
 structure PreliminaryHeightHypotheses : Prop where
-  base_consequence_proof : CyclicIsogenyBounds
+  base_consequence_proof : HomSaturationAndIsometricMatchLaws
   stability_properties_of_base : EndomorphismStability
-  avg : IndexBoundStatement
-  key : KeyVanishingStatement
-  right_common_condition_of_base_and_zero_bound : HomLiftingFromSum
-  paired_common_condition_proof : BoundedExistenceStatement
+  avg : ProjectionIndexBound
+  key : RigidityFromProjectionBound
+  homLiftingFromSum : HomLiftingFromSum
+  paired_common_condition_proof : StableProjectionFromSumRigidity
   tor : ConditionalRationalTorsionBound
-  sub : DensePeriodSubspaceIsTop
-  commutant_bound_of_pow_sub : StableMatrixSums
-  iso : LinearDescentOfTrivialTorsionFiber
-  ord : EigenDecomposition
+  sub : StableSubgroupBoundFromBasisChanges
+  commutant_bound_of_pow_sub : CommutantBoundFromPowerSubgroups
+  iso : BasisChangeBoundFromSumProjections
+  ord : EndomorphismOrdersFromProjectionBound
   num : NumericalBounds
   consequence_of_shared_condition : kernelBoundTransfer
   relation_consequence_of_bounds : MinimalSubspaceSpanBound
@@ -34,7 +34,7 @@ structure PreliminaryHeightHypotheses : Prop where
   additional_base_consequence_of_base : CompatiblePowerAndIsogenyClosed
   base_witness_of_siegel_input : PeriodSetupExists
 
-variable {Γ ι κ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] {L : Scheme2 Γ ι} {L' : Scheme2 Γ κ}
+variable {Γ ι κ : Type} [Group Γ] [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] {L : LatticeRepresentationData Γ ι} {L' : LatticeRepresentationData Γ κ}
   {X Y R h : ℕ} {k : ComplexSubfield} {r : FixingAutomorphisms k →* Γ} {χ : Γ → ProfiniteIntegers} {Δ : Subgroup Γ}
 
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
@@ -66,7 +66,7 @@ namespace PreliminaryHeightHypotheses
 variable (o : PreliminaryHeightHypotheses) (s : Sc h R) (f : FiniteDimensional ℚ k)
 include o s f
 
-theorem projection_and_generator_bounds {L : Scheme2 (FixingAutomorphisms k) ι} (l : 4 * card ι ≤ h) (m : HasSiegelModel k L) :
+theorem projection_and_generator_bounds {L : LatticeRepresentationData (FixingAutomorphisms k) ι} (l : 4 * card ι ≤ h) (m : HasSiegelModel k L) :
     (∃ N ≤ scale2 18 R (finrank ℚ k), Proj (Hom (.ofComplexStructure L.j) (.ofComplexStructure L.j) ⊥) N) ∧ BoundedGeneratorsAndForms L.j (scale2 25 R (finrank ℚ k)) := by
   obtain ⟨τ, a, b⟩ := o.base_witness_of_siegel_input k ι L m
   obtain ⟨γ, 𝔥, c, d, e⟩ := o.consequence_of_shared_condition _ R k τ (s.mono l) f a
@@ -110,14 +110,14 @@ theorem uniform_bounds_of_preliminary (o : PreliminaryHeightHypotheses) : MainPa
     have := Nat.mul_le_mul l l
     constructor <;> nlinarith
   have two := o.isometric_projection_bound s f (by rw [Fintype.card_sum]; omega) (o.sum2 G G' n n')
-  have hSubBound : ∀ {μ : Type} [Fintype μ] [DecidableEq μ] {M : Scheme2 Γ μ}, Sub M (scale2 20 R (finrank ℚ k)) →
+  have hSubBound : ∀ {μ : Type} [Fintype μ] [DecidableEq μ] {M : LatticeRepresentationData Γ μ}, Sub M (scale2 20 R (finrank ℚ k)) →
       Sub M (scale2 60 R (finrank ℚ k)) := fun p n H s =>
     let ⟨N, u, m, a, b, d⟩ := p n H s; ⟨N, u, m, a, b.trans (up _ (by omega)), d⟩
   have hOrd := (o.stability_properties_of_base _ _ _ L L).2.2 ι
   refine ⟨fun Δ => (o.ord _ _ L R _ χ Δ s.1 (by omega) G.right_base_of_compatible_forms (o.isometric_projection_bound s f (by omega) G Δ)).mono u,
     (o.projection_and_generator_bounds s f (by omega) G.final_consequence_of_base).2.mono (up _ (by omega)),
     fun Δ => (o.iso _ _ _ L L' R _ χ Δ s.1 (by omega) G.right_base_of_compatible_forms G'.right_base_of_compatible_forms (two Δ)).mono u,
-    o.right_common_condition_of_base_and_zero_bound _ _ _ L L' χ _ G.right_base_of_compatible_forms G'.right_base_of_compatible_forms (o.key _ _ _ _ _ ((two ⊤).mono (up _ (by omega)))),
+    o.homLiftingFromSum _ _ _ L L' χ _ G.right_base_of_compatible_forms G'.right_base_of_compatible_forms (o.key _ _ _ _ _ ((two ⊤).mono (up _ (by omega)))),
     hSubBound (o.sub_bound s f (by omega) G), o.paired_common_condition_proof _ _ L χ _ G.right_base_of_compatible_forms (o.key _ _ _ _ _ ((o.isometric_projection_bound s f
       (by rw [Fintype.card_sum]; omega) (o.sum2 G G G.left_combined_of_linear_input G.left_combined_of_linear_input) ⊤).mono (up _ (by omega)))),
     o.commutant_bound_of_pow_sub _ _ L _ (hSubBound (o.sub_bound s f (by rw [Fintype.card_prod]; exact e.2)

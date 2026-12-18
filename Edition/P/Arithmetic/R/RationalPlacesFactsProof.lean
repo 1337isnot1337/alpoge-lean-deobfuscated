@@ -15,7 +15,7 @@ public import P.Arithmetic.L.LogHeightAsPlaceSum
 
 namespace ArithmeticCore.Complete2
 
-theorem rational_places_facts_hold : ProductFormulaProperties := by
+theorem product_formula_properties_hold : ProductFormulaProperties := by
   intro F _ _
   exact ⟨fun w x y => ⟨ProductFormulaProperties.norm_mul2 w x y, ProductFormulaProperties.norm_inv2 w x,
       ProductFormulaProperties.norm_nonneg2 w x,

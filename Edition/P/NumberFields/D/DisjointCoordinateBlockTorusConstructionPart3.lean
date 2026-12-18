@@ -9,7 +9,7 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.GrowthScaleModels MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
 section Blocks
@@ -32,7 +32,7 @@ variable [NeZero p]
 
 private theorem generator_eq_single_step_of_le {m n : ℕ} (hm : m < n) {L : SampleDomain → ZMod (p ^ n)} (hL : Uniform2 fun ω (_ : Unit) => L ω)
     {i : Fin n} (hi : (i : ℕ) ≤ m) : S.G (indicatorWeight U) (m + 1) (i + 1) (PrimeCoordinates.reduce2 p (m + 1) ∘ L) =
-      S.trivial_of_quartic_vanish (indicatorWeight U) n (fun _ : Unit => L) (Pi.single ((), i) 1) := by
+      S.primePowerCombination (indicatorWeight U) n (fun _ : Unit => L) (Pi.single ((), i) 1) := by
   rw [S.weightedGeneratorSum_single ok.pf hL, ← S.generator_up (Nat.succ_le_succ hi) hm]
 
 private def blockDataOfDisjointEmbeddings {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ] {j : σ → ℕ} {E : σ × Bool → SampleDomain → ZMod (p ^ n)}
@@ -42,7 +42,7 @@ private def blockDataOfDisjointEmbeddings {n : ℕ} {σ : Type} [Fintype σ] [De
     (Ω : σ → FiniteRankModel.{0} (PrimeFieldClosure p)) (X : ∀ β, TorusOrbits (j β) (Ω β) (logInner p (indicatorWeight U) (indicatorWeight U)))
     (φ : ∀ β, (Ω β).toSubmoduleModel.Hom W.M.toSubmoduleModel) (hφ : ∀ β, FiniteRankModel.PreservesDim (φ β))
     (e : ∀ β N, isTame N → FiniteRankModel.mapFiltration (φ β) (hφ β Unit) ((X β).ζ N) = S.extendedRep (indicatorWeight U) lam (ι β) N) :
-    BlockData (S.trivial_of_quartic_vanish (indicatorWeight U) n) (logInner p (indicatorWeight U) (indicatorWeight U)) j E :=
+    BlockData (S.primePowerCombination (indicatorWeight U) n) (logInner p (indicatorWeight U) (indicatorWeight U)) j E :=
   have val : ∀ β N, isTame N → FiniteRankModel.mapFiltration ((W.act.hom g).comp (φ β)) (((hφ β).comp (W.hActDim g)) Unit) ((X β).ζ N) =
       g • S.extendedRep (indicatorWeight U) lam (ι β) N := fun β N hN => by
     rw [← e β N hN]

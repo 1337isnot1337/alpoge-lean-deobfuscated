@@ -22,16 +22,16 @@ namespace FiniteRankModel
 variable {R : Type} [CommRing R] (M : FiniteRankModel.{u} R)
 abbrev Sub (ι : Type) := M.toSubmoduleModel.Sub ι
 variable {M} {ι κ : Type} [Fintype ι] [Fintype κ]
-def size2 (A : M.Sub ι) : ℝ := (M.rel A ⊥).toReal
-theorem exists_isLUB3 (s : Set (M.Sub ι)) : ∃ b, IsLUB s b := MeasuredSystem2.exists_lub_directed s
-theorem exists_isGLB2 (s : Set (M.Sub ι)) : ∃ b, IsGLB s b := MeasuredSystem2.exists_glb_codirected s
-theorem dim_sup_add_dim_inf (A B : M.Sub ι) : size2 (A ⊔ B) + size2 (A ⊓ B) = size2 A + size2 B := MeasuredSystem2.val_sup_add_val_inf3 A B
-theorem dim_strictMono : StrictMono (size2 : M.Sub ι → ℝ) := MeasuredSystem2.strictMono_val
-theorem exists_limit_of_monotone (a : ℕ → M.Sub ι) (h : Monotone a) (_ : BddAbove (Set.range fun n => size2 (a n))) :
-    ∃ b, (∀ n, a n ≤ b) ∧ Tendsto (fun n => size2 (a n)) atTop (𝓝 (size2 b)) := MeasuredSystem2.exists_upper_bound_tendsto_val a h
-theorem exists_limit_of_antitone (a : ℕ → M.Sub ι) (h : Antitone a) (_ : BddBelow (Set.range fun n => size2 (a n))) :
-    ∃ b, (∀ n, b ≤ a n) ∧ Tendsto (fun n => size2 (a n)) atTop (𝓝 (size2 b)) := MeasuredSystem2.exists_lower_bound_tendsto_val a h
-theorem dim_bot : size2 (⊥ : M.Sub ι) = 0 := by rw [size2, M.rel_eq_zero_of_le le_rfl]; rfl
+def relativeDimension (A : M.Sub ι) : ℝ := (M.rel A ⊥).toReal
+theorem exists_isLUB3 (s : Set (M.Sub ι)) : ∃ b, IsLUB s b := MeasuredSystem2.exists_lub s
+theorem exists_isGLB2 (s : Set (M.Sub ι)) : ∃ b, IsGLB s b := MeasuredSystem2.exists_glb s
+theorem dim_sup_add_dim_inf (A B : M.Sub ι) : relativeDimension (A ⊔ B) + relativeDimension (A ⊓ B) = relativeDimension A + relativeDimension B := MeasuredSystem2.val_sup_add_val_inf3 A B
+theorem dim_strictMono : StrictMono (relativeDimension : M.Sub ι → ℝ) := MeasuredSystem2.strictMono_val
+theorem exists_limit_of_monotone (a : ℕ → M.Sub ι) (h : Monotone a) (_ : BddAbove (Set.range fun n => relativeDimension (a n))) :
+    ∃ b, (∀ n, a n ≤ b) ∧ Tendsto (fun n => relativeDimension (a n)) atTop (𝓝 (relativeDimension b)) := MeasuredSystem2.exists_upper_bound_tendsto_val a h
+theorem exists_limit_of_antitone (a : ℕ → M.Sub ι) (h : Antitone a) (_ : BddBelow (Set.range fun n => relativeDimension (a n))) :
+    ∃ b, (∀ n, b ≤ a n) ∧ Tendsto (fun n => relativeDimension (a n)) atTop (𝓝 (relativeDimension b)) := MeasuredSystem2.exists_lower_bound_tendsto_val a h
+theorem dim_bot : relativeDimension (⊥ : M.Sub ι) = 0 := by rw [relativeDimension, M.rel_eq_zero_of_le le_rfl]; rfl
 instance : CompleteValuedLattice (M.Sub ι) where
   __ := (inferInstance : Lattice (M.toSubmoduleModel.Sub ι))
   __ := (inferInstance : BoundedOrder (M.toSubmoduleModel.Sub ι))
@@ -39,20 +39,20 @@ instance : CompleteValuedLattice (M.Sub ι) where
   sInf s := (exists_isGLB2 s).choose
   isLUB_sSup s := (exists_isLUB3 s).choose_spec
   isGLB_sInf s := (exists_isGLB2 s).choose_spec
-  val := size2
+  val := relativeDimension
   val_sup_add_val_inf2 := dim_sup_add_dim_inf
   strict := dim_strictMono
   up := exists_limit_of_monotone
   down := exists_limit_of_antitone
   val_bot := dim_bot
-theorem val_eq_dim (A : M.Sub ι) : val A = size2 A := rfl
-def mass2 (M : FiniteRankModel.{u} R) : ℝ := size2 (⊤ : M.Sub Unit)
-theorem dim_top : size2 (⊤ : M.Sub ι) = Fintype.card ι * M.mass2 := by
-  rw [size2, MeasuredSystem2.rel_top_bot_eq_card_mul, ENNReal.toReal_mul, ENNReal.toReal_natCast, mass2, size2]
-theorem dim_eq_map_add_ker (t : Matrix κ ι R) (A : M.Sub ι) : size2 A = size2 (A.map t) + size2 (A ⊓ SubmoduleModel.Sub.comap2 t ⊥) :=
+theorem val_eq_dim (A : M.Sub ι) : val A = relativeDimension A := rfl
+def mass2 (M : FiniteRankModel.{u} R) : ℝ := relativeDimension (⊤ : M.Sub Unit)
+theorem dim_top : relativeDimension (⊤ : M.Sub ι) = Fintype.card ι * M.mass2 := by
+  rw [relativeDimension, MeasuredSystem2.rel_top_bot_eq_card_mul, ENNReal.toReal_mul, ENNReal.toReal_natCast, mass2, relativeDimension]
+theorem dim_eq_map_add_ker (t : Matrix κ ι R) (A : M.Sub ι) : relativeDimension A = relativeDimension (A.map t) + relativeDimension (A ⊓ SubmoduleModel.Sub.comap2 t ⊥) :=
   MeasuredSystem2.val_eq_add_val_inf_of_rel_eq (MeasuredSystem2.rel_map_eq_rel_comap _ t A ⊥)
-theorem dim_sum (A : M.Sub ι) (B : M.Sub κ) : size2 (A.blockSum B : M.Sub (ι ⊕ κ)) = size2 A + size2 B := by
-  rw [size2, MeasuredSystem2.rel_blockSum_bot, ENNReal.toReal_add (MeasuredSystem2.rel_ne_top _ _) (MeasuredSystem2.rel_ne_top _ _), size2, size2]
+theorem dim_sum (A : M.Sub ι) (B : M.Sub κ) : relativeDimension (A.blockSum B : M.Sub (ι ⊕ κ)) = relativeDimension A + relativeDimension B := by
+  rw [relativeDimension, MeasuredSystem2.rel_blockSum_bot, ENNReal.toReal_add (MeasuredSystem2.rel_ne_top _ _) (MeasuredSystem2.rel_ne_top _ _), relativeDimension, relativeDimension]
 abbrev F (M : FiniteRankModel.{u} R) := Filtration2 (M.Sub Unit)
 theorem rel_ne_top (A B : M.Sub ι) : M.rel A B ≠ ∞ := MeasuredSystem2.rel_ne_top A B
 theorem rel_eq_ofReal (A B : M.Sub ι) : M.rel A B = ENNReal.ofReal (ValuedLattice.rel A B) := by
@@ -62,15 +62,15 @@ theorem rel_toReal (A B : M.Sub ι) : (M.rel A B).toReal = ValuedLattice.rel A B
   rw [rel_eq_ofReal, ENNReal.toReal_ofReal (ValuedLattice.rel_nonneg A B)]
 theorem lattice_unitDim_eq : AuxiliaryTheory.mass2 (M.Sub Unit) = M.mass2 := rfl
 theorem lattice_unitDim_pi : AuxiliaryTheory.mass2 (M.Sub ι) = Fintype.card ι * M.mass2 := dim_top
-theorem dim_prod {J : Type} [Fintype J] (A : J → M.Sub ι) : size2 (SubmoduleModel.Sub.stack A : M.Sub (ι × J)) = ∑ j, size2 (A j) := by
-  rw [size2, ← SubmoduleModel.Sub.pi_bot, M.rel_stack, ENNReal.toReal_sum fun _ _ => rel_ne_top _ _]
+theorem dim_prod {J : Type} [Fintype J] (A : J → M.Sub ι) : relativeDimension (SubmoduleModel.Sub.stack A : M.Sub (ι × J)) = ∑ j, relativeDimension (A j) := by
+  rw [relativeDimension, ← SubmoduleModel.Sub.pi_bot, M.rel_stack, ENNReal.toReal_sum fun _ _ => rel_ne_top _ _]
   rfl
-theorem dim_pow (U : M.Sub Unit) : size2 (U.pow ι : M.Sub ι) = Fintype.card ι * size2 U := by
-  rw [size2, ← SubmoduleModel.Sub.pow_bot, MeasuredSystem2.rel_pow, ENNReal.toReal_mul, ENNReal.toReal_natCast, size2]
-theorem dim_map_le (t : Matrix κ ι R) (A : M.Sub ι) : size2 (A.map t : M.Sub κ) ≤ size2 A :=
+theorem dim_pow (U : M.Sub Unit) : relativeDimension (U.pow ι : M.Sub ι) = Fintype.card ι * relativeDimension U := by
+  rw [relativeDimension, ← SubmoduleModel.Sub.pow_bot, MeasuredSystem2.rel_pow, ENNReal.toReal_mul, ENNReal.toReal_natCast, relativeDimension]
+theorem dim_map_le (t : Matrix κ ι R) (A : M.Sub ι) : relativeDimension (A.map t : M.Sub κ) ≤ relativeDimension A :=
   (le_add_of_nonneg_right ENNReal.toReal_nonneg).trans (dim_eq_map_add_ker t A).ge
 theorem dim_eq_endo_add_ker (f : M.toSubmoduleModel.endomorphismAlgebra) (A : M.Sub ι) :
-    size2 A = size2 (A.mapEnd f : M.Sub ι) + size2 (A ⊓ SubmoduleModel.Sub.comapEnd f ⊥) :=
+    relativeDimension A = relativeDimension (A.mapEnd f : M.Sub ι) + relativeDimension (A ⊓ SubmoduleModel.Sub.comapEnd f ⊥) :=
   MeasuredSystem2.val_eq_add_val_inf_of_rel_eq (MeasuredSystem2.rel_endMap_eq_rel_endComap _ f A ⊥)
 theorem dist_map_le2 (t : Matrix κ ι R) (A B : M.Sub ι) : ValuedLattice.dist2 (A.map t : M.Sub κ) (B.map t) ≤ ValuedLattice.dist2 A B := by
   simp only [ValuedLattice.valDist_eq_rel_add_rel, ← rel_toReal]
@@ -99,7 +99,7 @@ def powFiltration (ι : Type) [Fintype ι] (x : M.F) : Filtration2 (M.Sub ι) :=
 @[simp] theorem powFiltration_step (x : M.F) (a : ℝ) : (powFiltration ι x).step a = (x.step a).pow ι := rfl
 
 def PreservesDim {M N : FiniteRankModel.{u} R} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) : Prop :=
-  ∀ ι [Fintype ι] (A : M.Sub ι), size2 (M := N) (φ.app ι A) = size2 A
+  ∀ ι [Fintype ι] (A : M.Sub ι), relativeDimension (M := N) (φ.app ι A) = relativeDimension A
 namespace PreservesDim
 variable {M N P : FiniteRankModel.{u} R} {φ : M.toSubmoduleModel.Hom N.toSubmoduleModel} (h : PreservesDim φ)
 theorem id2 (M : FiniteRankModel.{u} R) : PreservesDim (SubmoduleModel.Hom.id2 M.toSubmoduleModel) := fun _ _ _ => rfl
@@ -124,8 +124,8 @@ theorem app_iInf {J : Sort*} (A : J → M.Sub ι) :
 end PreservesDim
 theorem of_rel_eq {M N : FiniteRankModel.{u} R} {φ : M.toSubmoduleModel.Hom N.toSubmoduleModel}
     (h : ∀ ι [Fintype ι] A B, N.rel (φ.app ι A) (φ.app ι B) = M.rel A B) : PreservesDim φ := fun ι _ A => by
-  rw [size2, ← φ.app_bot, h, size2]
-def mapFiltration {M N : FiniteRankModel.{u} R} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) (h : ∀ A : M.Sub Unit, size2 (M := N) (φ.app Unit A) = size2 A)
+  rw [relativeDimension, ← φ.app_bot, h, relativeDimension]
+def mapFiltration {M N : FiniteRankModel.{u} R} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) (h : ∀ A : M.Sub Unit, relativeDimension (M := N) (φ.app Unit A) = relativeDimension A)
     (x : M.F) : N.F :=
   Filtration2.map2 (⟨φ.app Unit, OrderHomClass.mono (φ.app Unit)⟩ : M.Sub Unit →o N.Sub Unit) h (φ.app Unit).map_top' x
 end FiniteRankModel

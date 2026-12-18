@@ -1,6 +1,6 @@
 /- Reading edition
-Defines matrix rank axioms indexed by ordered column levels and derives a comparison of
-rank increments for compatible commuting relations.
+Defines LevelMatrixRank N on preordered column levels and proves N a (k,p) - N a k
+≤ N a' (k',p') - N a' k' when θ respects levels with k'θ = lk and p'θ = p + l'k.
 -/
 
 module
@@ -22,7 +22,7 @@ structure LevelMatrixRank (R T : Type) [CommRing R] [Preorder T] where
     (t : Matrix κ ι R), RespectsLevels b a t → N a (s * t) ≤ N b s
   diag : ∀ {ι ι' κ κ'} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ'] (a : ι → T) (a' : ι' → T)
     (t : Matrix κ ι R) (t' : Matrix κ' ι' R), N (Sum.elim a a') (fromBlocks t 0 0 t') ≤ N a t + N a' t'
-  degree_blockSum_ge : ∀ {ι ι' κ κ'} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ'] (a : ι → T) (a' : ι' → T)
+  sum_le_blockTriangular : ∀ {ι ι' κ κ'} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ'] (a : ι → T) (a' : ι' → T)
     (t : Matrix κ ι R) (t' : Matrix κ' ι' R) (w : Matrix κ ι' R),
     N a t + N a' t' ≤ N (Sum.elim a a') (fromBlocks t w 0 t')
 
@@ -47,7 +47,7 @@ theorem rank_from_rows_insert_multiple (a : ν → T) (k : Matrix μ ν R) (p : 
   · simp [fromRows_mul, fromBlocks_mul_fromRows, fromCols_mul_fromRows]
   · simp [fromBlocks_mul_fromRows, fromCols_mul_fromRows]
 
-theorem stacked_rank_le_of_commuting_square {a : ν → T} {a' : ν' → T} {k : Matrix μ ν R} {k' : Matrix μ' ν' R} {p : Matrix ι ν R}
+theorem stacked_rank_diff_le {a : ν → T} {a' : ν' → T} {k : Matrix μ ν R} {k' : Matrix μ' ν' R} {p : Matrix ι ν R}
     {p' : Matrix ι ν' R} {θ : Matrix ν' ν R} (hθ : RespectsLevels a' a θ) {l : Matrix μ' μ R} {l' : Matrix ι μ R}
     (hk : k' * θ = l * k) (hp : p' * θ = p + l' * k) :
     r.N a (fromRows k p) - r.N a k ≤ r.N a' (fromRows k' p') - r.N a' k' := by
@@ -55,7 +55,7 @@ theorem stacked_rank_le_of_commuting_square {a : ν → T} {a' : ν' → T} {k :
   have hcol : RespectsLevels (Sum.elim a a') (Sum.elim a a') (fromBlocks 1 0 θ 1) := by
     rintro (i | i) (j | j) hij <;> simp [one_apply] at hij ⊢
     exacts [hij.1 ▸ le_rfl, hθ _ _ hij, hij.1 ▸ le_rfl]
-  have h₁ := r.degree_blockSum_ge a a' (fromRows k p) k' (fromRows 0 p')
+  have h₁ := r.sum_le_blockTriangular a a' (fromRows k p) k' (fromRows 0 p')
   have h₂ := r.diag a a' k (fromRows k' p')
   have h₃ := r.col _ _ (fromBlocks k 0 0 (fromRows k' p')) _ hcol
   have h₄ : r.N (Sum.elim a a') (fromBlocks (fromRows k p) (fromRows 0 p') 0 k') ≤

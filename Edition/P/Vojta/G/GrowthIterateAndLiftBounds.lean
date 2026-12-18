@@ -15,12 +15,12 @@ namespace Good
 theorem add_two_le_growth (h : Good G) (b : ℕ) : b + 2 ≤ G b :=
   (Nat.le_self_pow (by omega) (b + 2)).trans (h.2 b)
 
-theorem lowerTail (h : Good G) (b : ℕ) : b < G b := by have := h.add_two_le_growth b; omega
+theorem lt_apply (h : Good G) (b : ℕ) : b < G b := by have := h.add_two_le_growth b; omega
 
 theorem add_le_iterate (h : Good G) (i b : ℕ) : b + i ≤ G^[i] b := by
   induction i with
   | zero => exact le_rfl
-  | succ i ih => rw [Function.iterate_succ_apply']; have := h.lowerTail (G^[i] b); omega
+  | succ i ih => rw [Function.iterate_succ_apply']; have := h.lt_apply (G^[i] b); omega
 
 theorem le_growth_iterate (h : Good G) (i b : ℕ) : b ≤ G^[i] b :=
   le_trans (Nat.le_add_right _ _) (h.add_le_iterate i b)

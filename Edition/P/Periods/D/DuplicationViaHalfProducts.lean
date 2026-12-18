@@ -10,7 +10,7 @@ import P.Periods.P.PeriodRescalingAndTorsionValues
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Transcendence.K.hBetaLe5 Matrix MvPolynomial
+open Transcendence.K Transcendence.K.PiIExponential Matrix MvPolynomial
 
 variable {g q m : ℕ} {C : Type} [AddCommGroup C] {X : ThetaCoverData g q C ⊥} {ψ : Fin m → V (Fin g) → ℂ}
 
