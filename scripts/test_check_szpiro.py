@@ -274,14 +274,14 @@ class SzpiroTableTest(unittest.TestCase):
                 self.assert_reading_rejected(old, new)
 
 
-@unittest.skipUnless(shutil.which("lake"), "needs the Lean toolchain")
+@unittest.skipUnless(shutil.which("lean"), "needs the Lean toolchain")
 class DeclarationComparisonTest(unittest.TestCase):
     """Run the Lean comparison of declaration types on small pairs."""
 
     def compare(self, source, reading):
         code = "\n".join(["import Lean", f"theorem original {source}", f"theorem reading {reading}",
                           check_szpiro.COMPARE.replace("PAIRS", "(`original, `reading)")])
-        return subprocess.run(["lake", "env", "lean", "--stdin"], input=code, text=True,
+        return subprocess.run(["lean", "--stdin"], input=code, text=True,
                               capture_output=True, cwd=check_szpiro.ROOT).returncode
 
     def test_equal_types_match(self):
@@ -293,18 +293,18 @@ class DeclarationComparisonTest(unittest.TestCase):
                                          "(n : Nat) (h : 0 < n) : 0 < n := h"), 0)
 
 
-@unittest.skipUnless(shutil.which("lake"), "needs the Lean toolchain")
+@unittest.skipUnless(shutil.which("lean"), "needs the Lean toolchain")
 class SorryWarningTest(unittest.TestCase):
     def test_sorry_warnings_are_recognized(self):
         for code in ["theorem t : True := sorry", "example : True := sorry",
                      "set_option pp.explicit true in\nexample : True := sorry"]:
             with self.subTest(code):
-                result = subprocess.run(["lake", "env", "lean", "--stdin"], input=code, text=True,
+                result = subprocess.run(["lean", "--stdin"], input=code, text=True,
                                         capture_output=True, cwd=check_szpiro.ROOT)
                 self.assertTrue(check_szpiro.SORRY.search(result.stdout + result.stderr))
 
 
-@unittest.skipUnless(shutil.which("lake"), "needs the Lean toolchain")
+@unittest.skipUnless(shutil.which("lean"), "needs the Lean toolchain")
 class InductiveComparisonTest(unittest.TestCase):
     """Run the Lean comparison of the two inductive declarations on small variants."""
     SOURCE = ["w316087 (n : Nat)", "w795114", "w832021", "w312668", "w401001 (n : Nat)",
@@ -319,7 +319,7 @@ class InductiveComparisonTest(unittest.TestCase):
             "namespace SzpiroRationals", "inductive KodairaSymbol where",
             *(f"  | {c}" for c in reading), "end SzpiroRationals",
             check_szpiro.inductive_comparison()])
-        return subprocess.run(["lake", "env", "lean", "--stdin"], input=code, text=True,
+        return subprocess.run(["lean", "--stdin"], input=code, text=True,
                               capture_output=True, cwd=check_szpiro.ROOT).returncode
 
     def test_equal_inductives_match(self):

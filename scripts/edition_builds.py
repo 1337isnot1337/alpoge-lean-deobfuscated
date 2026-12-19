@@ -69,8 +69,7 @@ def summary(count, total):
             "[See each proof](Edition/STATUS.md#proofs)")
 
 
-def check(library, graph, readme):
-    records = read()
+def check(library, graph, readme, records):
     valid = current(library, graph, records)
     stale = records.keys() - valid.keys()
     require(not stale, f"{len(stale)} stale builds. Run python3 scripts/edition_builds.py --prune")
