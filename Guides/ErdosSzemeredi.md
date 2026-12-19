@@ -266,14 +266,15 @@ the five unconditional input lemmas are assembled in
 
 ### 1. From two failed bounds to a stuck state and `LocalConcentration`
 
-The theorem is [`three_set_estimate_of_inputs`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L163)
-([statement and inputs](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)):
-it proves `EntropyToObstructionReduction`, i.e. the implication from the
-five inputs
-[`ExplicitCopyEntropyBound`, `ExplicitCopySeparationOrVanishing`,
-[`QuotientEntropyGivenProductBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L41-L46), [`ValuationScaleOfCopySeparation`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L48-L52),
-`ExplicitValuationClosenessBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L60-L67)
-to [`ObstructionOfSmallSumProduct`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L60-L65). That target says: if
+[`three_set_estimate_of_inputs`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L163)
+proves [`EntropyToObstructionReduction`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L67).
+Its [five inputs](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54) are
+[`ExplicitCopyEntropyBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L18),
+[`ExplicitCopySeparationOrVanishing`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L38-L39),
+[`QuotientEntropyGivenProductBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L41-L46),
+[`ValuationScaleOfCopySeparation`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L48-L52)
+and [`ExplicitValuationClosenessBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L54-L58).
+The conclusion is [`ObstructionOfSmallSumProduct`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L60-L65). If
 $T_3(3\cdot10^8(n+1)^2)\le u$, $1\le R_0$, $[K:\mathbb Q]\le u$, $A,B,C$ are nonempty and their sizes are at
 most $N$, the threshold
 $2^{(u+2)^3}(10R_0)^{10(n+1)}\le N$ holds, and **both**

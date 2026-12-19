@@ -608,8 +608,8 @@ statement is [`assemblyStatement`](../Edition/P/ExplicitBounds/R/RothMethodCompo
 **Parameters, and the name check for `w690265`.** Assume `n ≥ 2`, `d ≥ 3`,
 `ThueSiegelAdmissibleChernoff n d κ` and `1/(t+1) ≤ d−κ`.
 The parameters are chosen with `e = 32·n·d²·(t+1)`, `K = (d−1)(n+2)(e+1)`, `h =
-polynomialHTwoBound`, `k = polynomialRothIndexBound`, and `lam = κ − 2`, yielding both `RothParameterConditions` (`w053542`) at `κ
-+ 1/(t+1)` and `parameterConstraints`, plus the counting inequality
+polynomialHTwoBound`, `k = polynomialRothIndexBound`, and `lam = κ − 2`, yielding both `RothParameterConditions` (`w053542`) at
+`κ + 1/(t+1)` and `parameterConstraints`, plus the counting inequality
 ([`binary_parameters_of_simple_kappa`](../Edition/P/ExplicitBounds/A/AdmissibleBinaryParameterConstruction.lean#L101-L112),
 `P.M33124:94–105`, final tuple at
 [`P.M33124:205–214`](../Edition/P/ExplicitBounds/A/AdmissibleBinaryParameterConstruction.lean#L213-L222)).
