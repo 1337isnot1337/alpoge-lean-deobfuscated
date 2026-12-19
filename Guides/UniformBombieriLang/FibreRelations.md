@@ -252,7 +252,7 @@ fraction field. Write $x_X,x_Y$ for the two restrictions of the tuple.
 Pulling $\mathfrak p$ back along the parameter-variable inclusion gives a
 parameter ideal contained in $I_{k_0}(e)$, since $\mathfrak p\subseteq I$.
 It contains all size-$`g`$ members of $I_{k_0}(e)$ because $`J\subseteq\mathfrak p`$.
-The `KernelConsequences` hypothesis gives the reverse ideal inclusion, so
+The [`KernelConsequences`](../../Edition/P/AdditionalResults/B/BoundedPolynomialPredicates.lean#L25) hypothesis gives the reverse ideal inclusion, so
 $I_{k_0}(x_X)=I_{k_0}(e)$. This is where bounded generation of the parameter
 relations is needed; having just a finite list of arbitrary relations would
 not suffice.

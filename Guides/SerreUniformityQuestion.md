@@ -62,7 +62,7 @@ these theorems. Keeping that distinction straight is most of the trace.
 **1. Adjoining a cube root of $j$ and a square root of $j-1728$.**
 `false_of_height_bound` ([`P.M44732 65–68`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L70-L73), [lines 70–73](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L70-L73))
 assumes `FinitePlaceFacts2`, `Ext`, `TorsionIntegralDistinct`, `GaloisConjugateTorsion`,
-`QuadraticLogRootDiscriminantBound` and `NonCMPrimeWeightBound`, together with the abc hypothesis
+[`QuadraticLogRootDiscriminantBound`](../Edition/P/AdditionalResults/Q/QuadraticLogDiscriminantBound.lean#L15-L20) and `NonCMPrimeWeightBound`, together with the abc hypothesis
 `ArithBounds A E`, $37\le p$,
 $(A+E+10^{80})^{10^{10}(E+4)}\le p$, $(A+E+10^{80})^3d\le k$ for the weight $k$ below,
 $[K:\mathbb Q]\le60d$, a traceless witness $S$, `IsogenyDegreeCompatible p τ`, `ι j = modularJ τ`,
