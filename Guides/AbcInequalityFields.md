@@ -1053,7 +1053,21 @@ A cited span lemma then puts each unit vector in the sum of two pieces: multiple
 Write the unit vector at $i$ as $a$ times the unit vector at $i_1$, plus a gradient-span element (lines 360–361).
 A cited lemma turns that element into a relation $P$ whose gradient it is, with value $0$ at $s$ (line 362).
 The Taylor expansion of $P$ then agrees with $X_i-aX_{i_1}$ below degree $2$: constant terms match, and linear coefficients match by the gradient equation (lines 363–370).
-The uniformizer, span, and gradient lemmas are used at their statements.
+The uniformizer, span and gradient lemmas are private lemmas of the same file.
+
+**The bounded uniformizer.** [`exists_bounded_local_uniformizer`](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L302-L339) picks, for each prime $\mathfrak p$ dividing $\delta$, an element $x_{\mathfrak p}\in\mathfrak p\setminus\mathfrak p^2$. The Chinese remainder theorem gives $y\equiv x_{\mathfrak p}\pmod{\mathfrak p^2}$ for all of them ([lines 305–319](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L305-L319)). A cited approximation lemma gives $c$ with $w(y-c\delta^2)\le\mu\,w(\delta^2)$ at every infinite place, so $\theta=y-c\delta^2$ has house at most $\mu\,\mathrm{house}(\delta)^2$ ([lines 320–325](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L320-L325)). Since $c\delta^2\in\mathfrak p^2$, $\theta\equiv x_{\mathfrak p}$ modulo $\mathfrak p^2$, so $\theta\in\mathfrak p$ and $\theta\notin\mathfrak p^2$ ([lines 326–339](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L326-L339)).
+
+**The span lemma.** [`gradient_span_with_single_eq_top`](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L256-L287) shows that $K$, the span of $e_{i_1}$ and the relation gradients, is all of $\mathcal O_F^r$.
+
+1. Because $\delta e_i$ is a relation gradient for every $i$, $K$ contains $\delta\,\mathcal O_F^r$ ([lines 279–286](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L279-L286)).
+2. For ideals $I\supseteq(\delta)$, induction on prime factorization shows $K+I\,\mathcal O_F^r=\mathcal O_F^r$. Two such statements for $I$ and $J$ combine into one for $IJ$ ([lines 162–172](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L162-L172) and [lines 263–278](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L263-L278)). With $I=(\delta)$ and step 1, $K=\mathcal O_F^r$ ([line 287](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L287)).
+3. The prime step is $K+\mathfrak p\,\mathcal O_F^r=\mathcal O_F^r$ for a prime $\mathfrak p\ni\delta$. Two polynomials with the same value at $s$ differ by a relation, so their gradients agree modulo $K$ ([lines 202–208](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L202-L208)). The product rule puts the gradient of any polynomial with value in $\mathfrak p^2$ into $K+\mathfrak p\,\mathcal O_F^r$ ([lines 209–225](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L209-L225)).
+4. Since $\theta\in\mathfrak p\setminus\mathfrak p^2$, $\mathfrak p=(\theta)+\mathfrak p^2$ ([lines 175–192](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L175-L192)). And $\theta$ is the value of $X_{i_1}-v$, whose gradient is $e_{i_1}$, so every value in $\mathfrak p$ is handled too ([lines 226–237](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L226-L237)).
+5. For any $Q$, with $q=|\mathcal O_F/\mathfrak p|$, $Q-Q^q$ has value in $\mathfrak p$, and the gradient of $Q^q$ is $q\,Q^{q-1}\nabla Q$ with $q\in\mathfrak p$. So every gradient, in particular $e_i=\nabla X_i$, lies in $K+\mathfrak p\,\mathcal O_F^r$ ([lines 238–254](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L238-L254)).
+
+**The relation lemma.** [`exists_relation_of_mem_gradientSpan`](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L131-L149) says that every element of the gradient span is itself the gradient of one relation. Sums of relations are relations, and for $a=Q(s)$ the product $QP$ of a relation $P$ is a relation with gradient $a\nabla P$, because $P(s)=0$.
+
+The approximation lemma is used at its statement.
 
 #### Kernel generators from value lifts
 
