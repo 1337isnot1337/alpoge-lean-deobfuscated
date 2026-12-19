@@ -448,7 +448,7 @@ Each assembly is one line. The three passages below trace what each line feeds i
 
 **The search input.** `basis_form_evaluation_consequence`
 ([BasisDataAndFormEvaluationAssembly:23-24](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L23-L24))
-applies `height_bound_of_ackermann_pair_bound` to five inputs. The first is the pair height bound.
+applies [`height_bound_of_ackermann_pair_bound`](../Edition/P/Arithmetic/U/UnconditionalClosureInstances.lean#L46-L58) to five inputs. The first is the pair height bound.
 [`extract_specialized_input`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L20-L21) (lines 20-21 of the same module) takes one component of
 `deriv_le_of_monomial_bound`, the computable height and count package, and repackages it as
 `PairHeightBound EffectiveHeights.weakAckermannJump` by simplifying the height disjunct. Monotonicity in the growth function then replaces the weak Ackermann
@@ -480,7 +480,7 @@ are used at their statements.
 
 **The transfer input.** `general_case_transfer`
 ([BasisDataAndFormEvaluationAssembly:26-27](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L26-L27))
-applies `general_case_transfer_proof` to three inputs. [`trdeg_over_rational`](../Edition/P/Vojta/T/TranscendenceDegreeOverRationals.lean#L13-L16) says a transcendence basis
+applies [`general_case_transfer_proof`](../Edition/P/Arithmetic/G/GeneralCaseTransferAcrossEquivalences.lean#L146-L152) to three inputs. [`trdeg_over_rational`](../Edition/P/Vojta/T/TranscendenceDegreeOverRationals.lean#L13-L16) says a transcendence basis
 over a number field is one over $\mathbb Q$
 ([TranscendenceDegreeOverRationals:13-16](../Edition/P/Vojta/T/TranscendenceDegreeOverRationals.lean#L13-L16)).
 The derivation basis and pluriform evaluation are the same two inputs as above. Together they give both

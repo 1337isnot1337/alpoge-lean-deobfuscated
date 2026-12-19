@@ -453,7 +453,7 @@ the remainder has valuation $<1$; the ultrametric equality gives $O(\Phi(x_0,\rh
 $\mathrm{finrank}_E(E[X][X]/(F,\Phi))=n+1$ (order $n$ versus dimension $n+1$ is the whole point) (`05/P.M54614 279–280`; types `05/P.M89084 140–153`). Finally the second-point input produces
 $(x',y')\ne(\iota(CX),\iota X)$ with $F(x',y')=0$, i.e. $f(x',y')=\iota f$, and the proved specialization lemma finishes (`05/P.M54614 281–285`).
 
-**Route 2, the cube twist (`05/P.M54773`, theorem proved from three inputs).** Here [`nonbijectivity_reduction`](../Edition/P/Arithmetic/C/CubeTwistFinitenessObstructsBijection.lean#L95-L200) proves `CubeTwistObstructionReduction`, defined at `05/P.M89084` as
+**Route 2, the cube twist (`05/P.M54773`, theorem proved from three inputs).** Here [`nonbijectivity_reduction`](../Edition/P/Arithmetic/C/CubeTwistFinitenessObstructsBijection.lean#L95-L200) proves [`CubeTwistObstructionReduction`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L234), defined at `05/P.M89084` as
 `InfiniteRootlessSpecializations → CurveImageTrichotomy → CubicSubstitutionRigidity → CubeTwistFinitenessToNonbijectivity`; the last unfolding assumes a bijection $f$, $a\ne b$, $H\ne0$, and the
 finiteness hypothesis that for every $c\ne0$ only finitely many rational $z$ off $H=0$ satisfy $cs^3(f(z)-b)=f(z)-a$ for some $s$ (`05/P.M54773 90–91`; type `05/P.M89084 220–229`,
 [reading](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L225-L234)). Two supporting lemmas are proved in-module: a nonzero $G$ has infinitely many rational nonzeros, and if the

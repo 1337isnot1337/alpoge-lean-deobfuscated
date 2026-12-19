@@ -498,7 +498,7 @@ bound, `P.M10217`, residue collapse, root criterion, `P.M49425`, `P.M55575`) fee
 `early_zero_of_periodic_zeros`, `computable_skolem_period_and_bounds`, [`computable_recSeqList`](../Edition/P/Roth/R/RecurrenceSequenceComputability.lean#L185-L186), and `skolem_decidable_of_computable_bound` ([`P.M85133` decision](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L64-L72));
 or `computable_skolem_period_and_bounds`, `computable_recSeqList`, and `computable_zeros_of_periodicity` ([`P.M85133` zero set](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L74-L81)).
 Computability of the evaluator, of $P,B$ from computable $A,C$, and $A,C$ themselves come from those named modules;
-`P.M85133` proves the pieces fit across those four variants, and separately packages `ExistsSkolemBound` from [`exists_uniform_first_zero_bound`](../Edition/P/Roth/R/RecurrenceFirstZeroUniformBound.lean#L38-L42) ([`P.M85133` auxiliary input](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L83-L85)).
+`P.M85133` proves the pieces fit across those four variants, and separately packages [`ExistsSkolemBound`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L21) from [`exists_uniform_first_zero_bound`](../Edition/P/Roth/R/RecurrenceFirstZeroUniformBound.lean#L38-L42) ([`P.M85133` auxiliary input](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L83-L85)).
 
 To read the two cancellation cases use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 
