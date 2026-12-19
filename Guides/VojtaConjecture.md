@@ -54,9 +54,9 @@ Set $L=\log|\operatorname{disc} F|$, $R_F=L/d$ and $W=(8+\varepsilon)\log N+2(\l
 ### Where the terms $8\log N$ and $2\log R$ come from
 
 **Four comparisons.** Outside the two relation exceptions,
-`global_height_bound_of_local_bounds` chooses a maximizing chart $c(w)$
+[`global_height_bound_of_local_bounds`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L111-L144) chooses a maximizing chart $c(w)$
 by [`exists_isMaximizingPair2`](../Edition/P/Arithmetic/M/MaximizingAtlasChartExistence.lean#L16-L29). On this chart `hWeightRelation2` supplies
-the coordinate bound needed by `HasModulus2`. For each of $K,D,A$, the
+the coordinate bound needed by [`HasModulus2`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L19-L23). For each of $K,D,A$, the
 point lies off the support. The local lemma `close` shows that the negative
 log norms of the chart equations have finite support and differ from their
 local heights by at most $\log b_w(N)$
@@ -110,7 +110,7 @@ $\log 1=0$ at infinity.
 **Why the common modulus also gives a lower bound.**
 [`exists_calibration`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L171-L201)
 (`P.M11458 165–195`) obtains `domainK`, `domainD`, `domainA` from
-`exists_weil_modulus` for $K,D,A$ at `factorialPNat (G g)`,
+[`exists_weil_modulus`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L46-L54) for $K,D,A$ at `factorialPNat (G g)`,
 and $M$ from [`local_equation_sum_lower_bound`](../Edition/P/Arithmetic/S/SectionLowerBoundForLocalEquationSums.lean#L43-L97) for $A,a,m,\sigma_0$.
 Each modulus divides the common product
 `domainK * (domainD * (domainA * (domainA * (M * M))))`.

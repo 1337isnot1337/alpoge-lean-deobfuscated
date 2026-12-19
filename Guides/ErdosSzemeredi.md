@@ -302,7 +302,7 @@ $1\le(\eta/70)s$ (equality), $1\le\eta s$ (indeed $=70$),
 $1\le(\eta/70)t$ (as $(\eta/70)t=t/s$), $1\le2^{-50s}t$
 ([checks](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L79-L102)).
 These feed the closeness input at $t$. The copy entropy input at $(s,\eta/70)$ gives
-`CopyEntropyBound` $(\eta/70)\ (2^{-50s})$, while
+[`CopyEntropyBound`](../Edition/P/Consequences/S/SumProductProofArchitecture.lean#L23-L27) $(\eta/70)\ (2^{-50s})$, while
 [`ExplicitCopySeparationOrVanishing`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L38-L39)
 at $(s,\eta/70)$ gives [`CopySeparationOrVanishing`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L20-L36) $(\eta/70)\ (1/t)\ t$.
 

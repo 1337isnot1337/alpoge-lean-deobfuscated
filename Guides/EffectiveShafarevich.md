@@ -261,7 +261,7 @@ replaces it later.
 **The fixed basis.** Choose $x$ transcendental ([`P.M74425 59`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L65)). Since $\deg 4K=8g-8>2g-2$, Riemann–Roch gives $\dim_F V_4=7(g-1)$; the code obtains this by
 rewriting with [`finrank_regularFunctions_eq`](../Edition/P/Arithmetic/P/PluricanonicalSectionsUnderAutomorphisms.lean#L111-L118), the genus hypothesis, and [`regularFunctions_finiteDimensional`](../Edition/P/Arithmetic/P/PluricanonicalSectionsUnderAutomorphisms.lean#L99-L109)
 ([`IntegralSpanningBasisExistence.lean:65–72`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L65-L72)). Let $b$ be a basis of $V_4$ and $b'$
-its image in $K$. Then $\mathrm{span}_F(b')=V_4$ (`span_range_basis_coe`, lines 32–37 of the same file), $b'$ is linearly independent (lines 73–75), and
+its image in $K$. Then $\mathrm{span}_F(b')=V_4$ ([`span_range_basis_coe`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L32-L37), lines 32–37 of the same file), $b'$ is linearly independent (lines 73–75), and
 $\partial x/\partial x=1$ in $K$: injectivity of $K\to L$ reduces this to `differential_base_change`, [`derivative_self`](../Edition/P/AdditionalResults/N/NormalizedDerivationsAndSeparation.lean#L20-L25), and separatingness of a transcendental
 element (lines 76–78, `P.M74425 70–72`). The value $1$ looks trivial but is load-bearing below: it gives $b'_a/(dx/dx)^4=b'_a$.
 
@@ -303,8 +303,8 @@ exceptional set $T$: each $U_{\mathfrak l}$ spans $V_4$, and off $T$ its local i
 denominator $N$ is cleared over the finitely many places of $T$ (lines 114–115); the scaled family $Nb'$ then generates the intersection
 $\Lambda=\bigcap_{\mathfrak l}\mathrm{localIntegralSpan}_{\mathfrak l}(U_{\mathfrak l})$ up to a factor $N^2$ (`hScaledRep`, lines 164–175), and at each
 $\mathfrak l$ a scalar outside $\mathfrak l$ with controlled valuations elsewhere clears sections into $\Lambda$ (`hloc`, lines 176–204) — this is where
-`exists_away_prime_valuation_bound` (lines 75–96) is used. The lattice-generator lemma [`exists_small_height_lattice_generators`](../Edition/P/Arithmetic/S/SmallHeightLatticeGenerators.lean#L40-L137) (applied at lines 105,
-213, and traced below) outputs $(d+1)n$ global generators, hence the factor $d+1$ in `gridDimension`; `local_integral_span_eq_of_clearing` (lines 46–62) converts "generates
+[`exists_away_prime_valuation_bound`](../Edition/P/Arithmetic/P/PatchingLocalIntegralSpans.lean#L75-L96) (lines 75–96) is used. The lattice-generator lemma [`exists_small_height_lattice_generators`](../Edition/P/Arithmetic/S/SmallHeightLatticeGenerators.lean#L40-L137) (applied at lines 105,
+213, and traced below) outputs $(d+1)n$ global generators, hence the factor $d+1$ in [`gridDimension`](../Edition/P/Arithmetic/G/GoodReductionCurveDatum.lean#L75); [`local_integral_span_eq_of_clearing`](../Edition/P/Arithmetic/P/PatchingLocalIntegralSpans.lean#L46-L62) (lines 46–62) converts "generates
 $\Lambda$ after clearing" into equality of local spans.
 
 **Where the $(d+1)n$ generators come from.** `exists_small_height_lattice_generators` ([`P.M81005 35–42`](../Edition/P/Arithmetic/S/SmallHeightLatticeGenerators.lean#L40-L47),
@@ -567,11 +567,11 @@ $(\mathrm{jump2}^{[4]}G(g+d)\cdot G^{[30]}(g+d)\cdot(c!+1))\cdot D(S)$. The priv
 ([`SixJumpPlaneModelBound.lean:22–33`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L22-L33); orig. `P.M89177 17–28`) bounds the bracket by
 $\mathrm{jump2}^{[6]}G(g+d)$: with $H=\mathrm{jump2}^{[5]}G$, Goodness gives $\mathrm{jump2}^{[4]}\le H$ (one iterate, lines 25–27),
 $G^{[30]}\le\mathrm{jump2}\,G\le H$ because $30\le10^9$ (`le_jump_of_billion_iterates`, lines 28–31), and $c!+1\le H^{[7]}(g+d)$ via [`eight_mul_degree_fourth_le_iterate`](../Edition/P/Arithmetic/W/WeightedBasisCombinatorialBounds.lean#L103-L107), `factorial_le_growth`, and [`add_one_le_iterate_succ`](../Edition/P/Arithmetic/G/GrowthIterateCardinalityBounds.lean#L33-L34) at
-the bound $8(8g-8)^4$ (lines 32–33); `Good` product arithmetic combines the three factors into $H^{[8]}(g+d)$, and `le_next_jump_of_billion_iterates`
+the bound $8(8g-8)^4$ (lines 32–33); `Good` product arithmetic combines the three factors into $H^{[8]}(g+d)$, and [`le_next_jump_of_billion_iterates`](../Edition/P/Vojta/C/ComputableGrowthJumps.lean#L26-L28)
 promotes $H$ to $\mathrm{jump2}^{[6]}G$ ([`ComputableGrowthJumps.lean:23–28`](../Edition/P/Vojta/C/ComputableGrowthJumps.lean#L23-L28)). `HasPlaneModel2.mono`
 then yields the stated bound with $A=\mathrm{jump2}^{[6]}G(g+d)$ (lines 46–62).
 
-**Nine more jumps for the threshold.** The hypothesis `UniformDatumThreshold` is not assumed in the final theorem; it is manufactured nine jumps up.
+**Nine more jumps for the threshold.** The hypothesis [`UniformDatumThreshold`](../Edition/P/Arithmetic/B/BoundedRationalBasisRepresentations.lean#L60-L62) is not assumed in the final theorem; it is manufactured nine jumps up.
 [`chart_transfer_of_nine_jumps`](../Edition/P/Arithmetic/N/NineJumpChartTransferEstimate.lean#L42-L73) ([`NineJumpChartTransferEstimate.lean:42–73`](../Edition/P/Arithmetic/N/NineJumpChartTransferEstimate.lean#L42-L73)) proves
 $\mathrm{UniformDatumThreshold}(\mathrm{jump2}^{[9]}\Gamma)$ from an `IsWittGluingLogBound Γ` (whose first component is `Good Γ`) and chart-tree hypotheses.
 Internally it sets $K=\mathrm{jump2}^{[8]}\Gamma$, builds a reduced-basis family at the scales $b_1=\mathrm{jump2}^{[6]}\Gamma b$ and

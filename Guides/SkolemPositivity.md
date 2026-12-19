@@ -938,7 +938,7 @@ indeed both factors are nonzero with the same sign.
 Computability is assembled separately
 ([L115–L122](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L115-L122)): computable witnesses $A$,
 `auxBound3` and $B$ are obtained from [`simple_data_computable`](../Edition/P/Roth/S/SimpleRecurrenceStepData.lean#L28-L30), `cube_bound_computable_exists` and
-`AlgebraicDataBoundEffective`, and `computable_combined_gap_threshold` (whose threshold is an explicit finite supremum expression plus $4\cdot\mathrm{factorialGapBound}\,k\,B\cdot\mathrm{gapCombinationFactor}\,k\,B$ plus $B+4$,
+`AlgebraicDataBoundEffective`, and [`computable_combined_gap_threshold`](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L87-L120) (whose threshold is an explicit finite supremum expression plus $4\cdot\mathrm{factorialGapBound}\,k\,B\cdot\mathrm{gapCombinationFactor}\,k\,B$ plus $B+4$,
 [definition](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L26-L28),
 [computability](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L87-L90)) shows $N(k,H)$
 computable. The bound $B$ itself is effective: its specification
