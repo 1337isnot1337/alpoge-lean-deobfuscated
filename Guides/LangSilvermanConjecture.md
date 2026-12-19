@@ -384,8 +384,45 @@ prime-to-$p$ torsion fixes $k'$ pointwise, by the Witt addition pullback
 Theta values at level-$v$ characteristics lie in $k'$ ([lines 122–129](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L122-L129); the theta field of the result matches them with $\kappa$ times their images at [lines 140–142](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L140-L142)) because every automorphism
 fixing $k'$ fixes them, by theta shift invariance
 ([bound_of_combined_polynomial_families](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L80-L101)).
-Tower growth absorbs the degree of $k'$ into the slot degree. The four inputs above
-stay cited by statement.
+Tower growth absorbs the degree of $k'$ into the slot degree. The tower growth bounds
+are traced next. The other three inputs stay cited by statement.
+
+*How the tower growth bounds are proved.*
+The slot degree is a tower of twos,
+$\texttt{slotDegree}(k,R)=E^{20k}(R+65536)$ with $E(x)=2^x$
+([definition](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L24), `P.M62711 12`). `TowerGrowthBounds` lists six
+properties of it ([statement](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L106-L109), `P.M62711 94–97`), and
+[slot_degree_growth_bounds](../Edition/P/AdditionalResults/S/SlotDegreeGrowthBounds.lean#L11-L14) (`P.M88236 6–9`) proves each from a
+lemma in `P.M65822`.
+1. **Monotone and above $R+65536$.** Since $x\le2^x$ and $2^x$ is monotone,
+   more iterates or a larger start give a larger value, and no iterate falls below its start
+   ([mono and le](../Edition/P/Heights/T/TowerAckermannBounds.lean#L18-L21), `P.M65822 9–11`).
+2. **Factorials of five-fold powers.** If $a,b\le E^n(z)=y$ then
+   $a^b\le(2^y)^y=2^{y^2}\le E^3(y)$
+   ([scale2](../Edition/P/Heights/T/TowerAckermannBounds.lean#L24-L29), `P.M65822 14–19`). Four uses bound $x^{x^{x^{x^x}}}$ by
+   $E^{n+12}(z)$, $N!\le N^N$ and a fifth use give $E^{n+15}(z)$, and $15\le20$
+   ([tower_factorial_le_iterate_two_pow](../Edition/P/Heights/T/TowerAckermannBounds.lean#L31-L34), `P.M65822 21–24`).
+3. **Composition.** Adding the constant $65536$ to $E^n(R+65536)$ at most
+   doubles it, and doubling costs one more power of two. So
+   $\texttt{slotDegree}(k,\texttt{slotDegree}(k',R))\le\texttt{slotDegree}(k+k'+1,R)$
+   ([composeLeft](../Edition/P/Heights/T/TowerAckermannBounds.lean#L36-L39), `P.M65822 26–29`).
+4. **Below `ack 5`.** From $\mathrm{ack}\,3\,n=2^{n+3}-3$ one gets
+   $\mathrm{ack}\,4\,1=65533$ ([lines 46–48](../Edition/P/Heights/T/TowerAckermannBounds.lean#L46-L48), `P.M65822 36–38`) and
+   $\mathrm{ack}\,4\,(m+1)\ge2^{\mathrm{ack}\,4\,m}$, so $n$ iterates of $E$ starting
+   at $\mathrm{ack}\,4\,m$ stay below $\mathrm{ack}\,4\,(m+n)$
+   ([hMulLeftLe](../Edition/P/Heights/T/TowerAckermannBounds.lean#L50-L57), `P.M65822 40–47`). Start at $a+65536\le\mathrm{ack}\,4\,(a+4)$.
+   Then $\mathrm{ack}\,5\,(r+1)=\mathrm{ack}\,4(\mathrm{ack}\,5\,r)$ with
+   $\mathrm{ack}\,5\,r\ge r+65533$ absorbs up to $1980$ iterates
+   ([lines 59–69](../Edition/P/Heights/T/TowerAckermannBounds.lean#L59-L69), `P.M65822 49–59`). Since $20k\le1980$ for
+   $k\le99$, $\texttt{slotDegree}(k,R)\le\mathrm{ack}\,5\,R$.
+5. **One Ackermann level up.** Unfolding $\mathrm{ack}\,(j+1)\,(R+3)$ three times
+   gives $\mathrm{ack}\,j$ applied three times to something above $R$
+   ([ack_triple_le_ack_succ](../Edition/P/Heights/T/TowerAckermannBounds.lean#L71-L73), `P.M65822 61–63`). For $j\ge5$ and
+   $R=r+2\ge2$, the inner $\texttt{slotDegree}(9,R)$ is at most
+   $\mathrm{ack}\,5\,(r+1)\le\mathrm{ack}\,(j+1)\,r$, and the outer tower is absorbed by
+   one more $\mathrm{ack}\,j$. Together these give
+   $\texttt{slotDegree}(9,\mathrm{ack}\,j\,(\texttt{slotDegree}(9,R)))\le\mathrm{ack}\,(j+1)\,R$
+   ([lines 74–79](../Edition/P/Heights/T/TowerAckermannBounds.lean#L74-L79), `P.M65822 64–68`).
 
 *Where the discriminant bound comes from.*
 [normalized_log_discr_diff_bound](../Edition/P/AdditionalResults/R/RelativeLogDiscriminantBound.lean#L12-L22)
