@@ -224,7 +224,7 @@ Keep the notation $X=h_F(y)/d$, $Y=h_F((p_i(y))_i)/d$, $t=N_B(y)/d$ and $L=\log|
 imported estimates for a growth function $G$ are `PolynomialSectionHeightBound`, which produces polynomial
 representatives $p_i$ and a first bound for $X$, and `ImportedPairHeightWith`, which bounds $Y$ for divisorial forms.
 Their shapes are the definitions at
-[EffectiveSpecializationHeightReductionsPart2:37-42](../Edition/P/Vojta/E/EffectiveSpecializationHeightReductionsPart2.lean#L37-L42)
+[EffectiveSpecializationHeightReductions:37-42](../Edition/P/Vojta/E/EffectiveSpecializationHeightReductions.lean#L37-L42)
 and [LangVojtaExplicitInequalities:26-36](../Edition/P/Arithmetic/L/LangVojtaExplicitInequalities.lean#L26-L36). The
 absorption itself, and all growth comparisons, are proved.
 
@@ -359,9 +359,9 @@ Suppose not. The relevant box component is `SpecialisationVanishingBound`: for a
 tuple (all coordinates of algebraic size $s$ over it), if $\rho$ is bounded by $s$ and nonzero at $w$, there is a nonzero
 $H$ bounded by $G(s)$ such that at every specialization $w'$ still killing
 $\rho$, $H$ kills $w'\circ T$
-([EffectiveAlgebraicSizePredicates:83-87](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L83-L87)). It is
-the ninth component of `BoxEstimates`, reached in the code by the long `.2.…2.1` projection
-([EffectiveAlgebraicSizePredicates:108-111](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L108-L111)).
+([AlgebraicSizeEstimateAssembly:89-92](../Edition/P/Vojta/A/AlgebraicSizeEstimateAssembly.lean#L89-L92)).
+The proof skips the first eight conjuncts of [`BoxEstimates`](../Edition/P/Vojta/A/AlgebraicSizeEstimateAssembly.lean#L129-L131)
+with eight `.2` projections, then takes the ninth with `.1`.
 Apply it to $w=X.x$, $T=X.T$, $h=\rho$, with coordinate size from `X.Size2 s`, boundedness enlarged $g\le s$, and
 $\rho(X.x)\ne0$ the supposition. At $w'=y$ specialization and $\rho(y)=0$ give $H(y\circ X.T)=0$; enlarging $H$ from
 $G(s)$ to $G^{[9]}s$ produces exactly an exceptional relation for $y_T$, contradicting genericity. Hence no such
