@@ -1034,8 +1034,31 @@ So the jet of $P-P_0$ has bound $e^{10m\Lambda}$ (lines 519–520).
 The elimination lemma produces a correction $R$ with the same Taylor coefficients as $P-P_0$ below degree $m$ and a polynomial bound at degree $4m$ (lines 522–523).
 The answer is $P'=P_0+R$ (line 524).
 Its jet agrees with the jet of $P$ below degree $m$, since the jet of $R$ supplies exactly the difference (lines 525–527).
-A cited addition lemma merges the two polynomial bounds. A cited exponential estimate absorbs the smaller terms into $e^{200m^3\Lambda}$ (line 528).
-The elimination, addition, and exponential lemmas are used at their statements.
+An addition lemma merges the two polynomial bounds. An exponential estimate absorbs the smaller terms into $e^{200m^3\Lambda}$ (line 528).
+The elimination, addition and exponential lemmas are private theorems of the same file. Write $D=e^{80m^2\Lambda}$. The frame gives $1\le\Lambda$ and $r\le\Lambda$ ([lines 317–339](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L317-L339)).
+
+**The elimination lemma.** [`iterated_taylor_elimination`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L426-L480) takes $a+n=m$ and a $Q$ whose Taylor expansion vanishes below degree $a$, with jet bound $C\ge1$ below degree $m$. It returns $R$ with the same Taylor coefficients as $Q$ below degree $m$ and a polynomial bound $nD^nC$ at degree $4m$. The proof inducts on $n$, the number of degrees still to fill.
+
+1. For $n=0$, $a=m$, so the jet of $Q$ is $0$ below degree $m$ and $R=0$ works ([lines 436–442](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L436-L442)).
+2. For the step, the leading jet lift input applied at level $a$ gives $P'$ with the Taylor coefficients of $Q$ below degree $a+1$ and polynomial bound $e^{70(a+1)^2\Lambda}C$ at degree $4a+1$ ([lines 445–446](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L445-L446)).
+3. The weighted polynomial estimates bound the jet of $P'$ by $e^{2(4a+1)r}$ times that ([lines 447–448](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L447-L448)). So the jet of $Q-P'$ has bound $C+e^{2(4a+1)r}e^{70(a+1)^2\Lambda}C\le DC$ ([lines 449–451](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L449-L451)), and $Q-P'$ vanishes below degree $a+1$ ([lines 452–455](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L452-L455)).
+4. The induction hypothesis at level $a+1$ with constant $DC$ gives $R$ for $Q-P'$ with bound $nD^{n+1}C$ ([lines 456–457](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L456-L457)). Then $R+P'$ has the Taylor coefficients of $Q$ below degree $m$ ([lines 458–461](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L458-L461)), and its bound $nD^{n+1}C+e^{70(a+1)^2\Lambda}C$ is at most $(n+1)D^{n+1}C$ ([lines 462–480](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L462-L480)).
+
+The run in the jet lift uses $a=0$, $n=m$ and $C=e^{10m\Lambda}$, so $R$ has bound $mD^me^{10m\Lambda}$.
+
+**The one-step estimate.** [`exp_step_le_exp_quadratic_mul`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L390-L424) is the inequality $C+e^XC\le DC$ of step 3, where $X=2(4a+1)r+70(a+1)^2\Lambda$ and $a+1\le m$.
+
+1. Since $2(4a+1)\le8m$ and $r\le\Lambda$, the first part of $X$ is at most $8m\Lambda$. The second is at most $70m^2\Lambda$ ([lines 405–414](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L405-L414)).
+2. Since $8m+1\le9m^2$, this gives $X+\Lambda\le80m^2\Lambda$ ([lines 415–418](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L415-L418)).
+3. Then $C+e^XC\le2e^XC\le e^\Lambda e^XC\le DC$, using $e^\Lambda\ge2$ ([line 404](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L404) and [lines 419–424](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L419-L424)).
+
+**The addition lemma.** [`bounded_int_polynomial_add`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L374-L388) merges two polynomial bounds. The degree in each variable of a sum is at most the larger of the two degrees, and each weighted coefficient of the sum is at most the sum of the two by the triangle inequality.
+
+**The exponential estimate.** [`exp_sum_le_exp_cubic`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L482-L513) gives $e^{3m\Lambda}+mD^me^{10m\Lambda}\le e^{200m^3\Lambda}$. These are the terms left after the bound $e^{30m^3(r+g)}B+e^{3m\Lambda}$ of $P_0$ is added to the bound of $R$.
+
+1. The case $m=0$ is direct ([lines 485–486](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L485-L486)). Otherwise $D^m=e^{80m^3\Lambda}$, and $m\le e^{m\Lambda}$ and $2\le e^{m\Lambda}$ ([lines 487–496](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L487-L496)).
+2. With $Y=80m^3\Lambda+11m\Lambda$, both terms are at most $e^Y$ ([lines 497–504](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L497-L504)).
+3. So the sum is at most $2e^Y\le e^{Y+m\Lambda}$. Since $12m\le120m^3$, $Y+m\Lambda\le200m^3\Lambda$ ([lines 505–513](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L505-L513)).
 
 #### Linear relations from gradients
 
