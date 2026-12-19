@@ -6,7 +6,7 @@ This guide follows the Alpöge–Anonymous–Claude project 11 source. The [read
 
 ## Two sets of quantifiers
 
-`Statements.ClassGroupsAndFields 30–39` counts finite-degree **subfields of a fixed algebraic closure** of $\mathbb Q$. Distinct conjugate subfields can therefore be counted separately. `AtMost` includes both finiteness and a real upper bound on the cardinality. Put $\Delta_K=|\operatorname{disc}K|$ and $\varepsilon=1/(g+1)$.
+[`Statements.ClassGroupsAndFields 30–39`](../Edition/Statements/ClassGroupsAndFields.lean#L30-L39) counts finite-degree **subfields of a fixed algebraic closure** of $\mathbb Q$. Distinct conjugate subfields can therefore be counted separately. `AtMost` includes both finiteness and a real upper bound on the cardinality. Put $\Delta_K=|\operatorname{disc}K|$ and $\varepsilon=1/(g+1)$.
 
 | Objects counted | Bound apart from the constant |
 | --- | --- |
@@ -18,7 +18,7 @@ This guide follows the Alpöge–Anonymous–Claude project 11 source. The [read
 
 Here $m,D,a,\ell$ are positive integers and $X\ge1$. In the last row $\ell$ need not be prime. The field in this row can be any number field of the stated degree.
 
-Let $T_0(u)=u$ and $T_{j+1}(u)=2^{T_j(u)}$ (`Statements.ClassGroupsAndFields 14–16`).
+Let $T_0(u)=u$ and $T_{j+1}(u)=2^{T_j(u)}$ ([`Statements.ClassGroupsAndFields 14–16`](../Edition/Statements/ClassGroupsAndFields.lean#L14-L16)).
 
 * **Five iterations.** The first four rows use $C(d,g)=T_5(2^{7(d+4)^4}(g+1)^6)$. The last uses $C((d+1)\ell,g)$. The parameter $g$ is independent of $d$ and $\ell$ (`Statements.ClassGroupsAndFields 104–120` and `Statements.ClassGroupsAndFields 129–138`).
 * **Six iterations.** All rows use $T_6((g+2)^{27})$ with $d\le g$ and, for the last row, $\ell\le g$ (`Statements.ClassGroupsAndFields 53–68` and `Statements.ClassGroupsAndFields 80–96`).
@@ -106,7 +106,7 @@ type](../Edition/P/ExplicitBounds/E/ExplicitTowerConstants.lean#L32-L36), `P.M81
 hypothesis bounds the degree by $n+1$ and each coefficient by $\exp((n+1)(L+1))$ when $\|z\|\le\exp L$, $L\ge0$
 ([coefficient bound](../Edition/P/Vojta/M/MinimalPolynomialCoefficientRigidity.lean#L31-L33), `P.M83433 25–27`). The
 linear-form hypothesis supplies, for $d\le g$, a family $\xi$ with $d+\mathrm{card}\,\Phi\le2^{(g+3)^4}$ satisfying
-`ControlsLinearForms` ([linear-form
+[`ControlsLinearForms`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L71-L73) ([linear-form
 control](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L80-L82), `P.M62208 70–72`). The rigidity
 hypothesis concludes rigidity of the coefficient vector under $n<B$, the strict inequality $(B^2)!\,B^B<c$, control of
 the linear forms, the constrained-vector hypothesis and $\deg\operatorname{minpoly}(z_0)=d$ ([minimal-polynomial
@@ -446,7 +446,7 @@ $$
 $$
 
 The $j=0$ fiber is empty. [The last inequality](../Edition/P/ExplicitBounds/P/PowerClassCountingByRootExtensions.lean#L183-L194)
-uses $\ell^\varepsilon\le\ell$ and produces `powerClassCountConstant`.
+uses $\ell^\varepsilon\le\ell$ and produces [`powerClassCountConstant`](../Edition/P/Arithmetic/D/DiscriminantAndTorsionCountingBounds.lean#L46).
 [Apply the bound to the ideal generators](../Edition/P/ExplicitBounds/C/ClassGroupTorsionFromPowerClasses.lean#L15-L30)
 with $m=|\operatorname{disc} K|$. The
 [final comparison](../Edition/P/ExplicitBounds/F/FiveExponentialCountingAssembly.lean#L48-L52)
@@ -474,7 +474,9 @@ $0<\ell\le g$ and $[K:\mathbb Q]\le g$, as in the [torsion predicate](../Edition
 A point $e\in\mathbb Q^\sigma$ is [rigid](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L23-L25) for a family $\xi$ of integer polynomials, a constant $c$ and a modulus $M$ when $v=0$ is the only direction satisfying two conditions for every $i$:
 
 * $c\,|\partial_v\xi_i(e)|\le|\xi_i(e)|$;
-* the $p$-adic directional-derivative bound at modulus $M$.
+* for every prime $p$, the [local inequality](../Edition/P/Vojta/M/MinimalPolynomialCoefficientRigidity.lean#L16-L20)
+  $|\partial_v\xi_i(e)|_p\le\lambda_{p,i}|\xi_i(e)|_p$.
+  Here $\lambda_{p,i}=1$ if $p\mid M$ or $|\xi_i(e)|_p=1$, and $\lambda_{p,i}=p$ otherwise.
 
 Here $\partial_v$ is the first-order variation `segmentPoint e v`. The count [`rigid_point_count_reduction`](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L176-L266) uses $|\sigma|+|\Phi|\le a$, $c\le T_2(a)$, $0<M\le e^J$ and $J\ge T_4(10^7a^6)$.
 Each $\xi_i$ must satisfy `Bounded2` at $2^a$, so its total degree is at most $2^a$
@@ -486,7 +488,7 @@ three steps.
 2. **Few values per coordinate.** Suppose that in one cell some coordinate $i$ takes more than $e^{J/(2a^2)}$ values. [`SmallRelationAvoidance`](../Edition/P/ExplicitBounds/P/ProjectiveFrameCountingReductions.lean#L91-L93) then selects a tuple of $40a^2$ of those values with no [small relation](../Edition/P/ExplicitBounds/P/ProjectiveFrameCountingReductions.lean#L23-L24). [`RigidClusterRelation`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L47-L54) says that a base point together with $40a^2$ rigid, relatively close points must have a small relation in coordinate $i$. The two statements contradict each other. This step is [`hcell`](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L208-L257).
 3. **Sum over cells.** One cell therefore holds at most $\lfloor e^{J/(2a^2)}\rfloor^{|\sigma|}$ points. [`pow_mul_le_exp_div`](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L132-L168) absorbs the cell count, giving $e^{J/a}$ in total ([final step](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L258-L266)).
 
-The projective input enters through the cluster relation. In [the assembly](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L170-L172), `hProjectiveInput2` passes through the frame reductions to `RelationOrControlledColorPair`. `ClusterRelationReduction` turns that dichotomy into `RigidClusterRelation`.
+The projective input enters through the cluster relation. In [the assembly](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L170-L172), `hProjectiveInput2` passes through the frame reductions to [`RelationOrControlledColorPair`](../Edition/P/ExplicitBounds/P/ProjectiveFrameCountingReductions.lean#L82-L89). [`ClusterRelationReduction`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L110-L111) turns that dichotomy into `RigidClusterRelation`.
 
 ### Why minimal-polynomial coefficients are rigid
 
@@ -504,6 +506,52 @@ $z_b=z^\ast_{\iota(b)}$. Different indices $b$ can give the same root. The proof
 
 Put $w=(B^2)!\,R(z)$. It is integral at the first coordinate and has zero fiber sums. Since $(B^2)!\,B^B<c$, it also satisfies [$\|w\|<\|z\|$](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L194-L202). The [`least` field](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L28-L29) of the minimal vector forces $(B^2)!\,R(z_0)=0$.
 Cancelling the nonzero factorial gives $R(z_0)=0$. Hence $P\mid R$, so $\beta=0$ and $v=0$ ([conclusion](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L203-L215)). The norm-reducing condition in `P.M50007` thus becomes rigidity of an integer point.
+
+#### Why the factorial clears the denominators
+
+Write $D=(B^2)!$ and $M=mD$. Work in the [number field splitting $P$](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L65-L69)
+with roots $x_b$ mapping to $z^\ast_b$. Put $u_b=R(x_b)$ and choose $a$ with $z^\ast_a=z_0$.
+The [proof of scaled integrality](../Edition/P/ExplicitBounds/C/CoordinateDifferenceLocalEstimates.lean#L63-L80)
+tests $D u_a$ at each finite place $w$ over a prime $p$.
+
+* **If $p\mid M$**, every local multiplier $\lambda_{p,i}$ is one. Apply the
+  [root derivative estimate](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L65-L69)
+  to the coordinate $X_a$ with $r=1$, $\Lambda=1$ and $\theta=w(B!)$.
+  Since $x_a$ is integral, this gives $w(B!)^B w(u_a)\le1$.
+  Now [$(B!)^B$ divides $D$](../Edition/P/ExplicitBounds/C/CoordinateDifferenceLocalEstimates.lean#L80-L104),
+  so $w(Du_a)\le1$.
+* **If $p\nmid M$**, put $\Lambda=w(p)^{-1}>1$. Here $\theta=1$ and the local
+  multipliers become at most $\Lambda$ after passing to $w$. Apply the estimate to
+  $X_b-X_c$ with $r=(x_b-x_c)^{-1}$ for distinct indices. This gives
+  [$w(u_b-u_c)\le\Lambda w(x_b-x_c)$](../Edition/P/ExplicitBounds/C/CoordinateDifferenceLocalEstimates.lean#L128-L162).
+  The [coefficient variations are integral at $w$](../Edition/P/ExplicitBounds/C/CoordinateDifferenceLocalEstimates.lean#L163-L185).
+  Indeed, $\xi$ includes each coordinate. A coefficient with $p$-adic norm one
+  has multiplier one, and a coefficient of smaller norm has norm at most $1/p$.
+
+Why does the second case give the **strict** bound $w(u_a)<\Lambda$?
+The proof of [`weight_lower_bound_holds`](../Edition/P/ExplicitBounds/N/NonarchimedeanInterpolationBounds.lean#L196-L219)
+groups the roots by residue. Let $N=\{b:w(x_b-x_a)<1\}$ and
+$Q(X)=\prod_{c\notin N}(X-x_c)$. The sum $\sum_b u_b Q(x_b)$ is integral at $w$.
+To see this, the coefficients of $L_u(X)=\sum_b u_b\prod_{j\ne b}(X-x_j)$
+are the [negatives of the coefficient variations](../Edition/P/ExplicitBounds/N/NonarchimedeanInterpolationBounds.lean#L124-L154).
+Replacing $u_b$ by $u_b(x_b-x_c)$ [preserves integrality](../Edition/P/ExplicitBounds/N/NonarchimedeanInterpolationBounds.lean#L157-L183)
+because the new polynomial is $(X-x_c)L_u-(\sum_b u_b)P$, with $\sum_b u_b$
+the coefficient of $X^{d-1}$ in $L_u$. Repeat for each $c\notin N$ and take that coefficient again.
+
+Only $b\in N$ contribute. If $w(u_a)\ge\Lambda$, each contributing term
+[differs from $u_aQ(x_a)$ by less than $w(u_a)$ in $w$-norm](../Edition/P/ExplicitBounds/N/NonarchimedeanInterpolationBounds.lean#L220-L247)
+by the difference estimate and $Q(x_b)\equiv Q(x_a)$ modulo the maximal ideal.
+Both $Q(x_a)$ and $\#N$ are units, the latter because $1\le\#N\le d\le B$ and $p\nmid D$.
+Thus [the sum has norm $w(u_a)>1$](../Edition/P/ExplicitBounds/N/NonarchimedeanInterpolationBounds.lean#L248-L259), a contradiction.
+
+This gives $w(pu_a)<1$ at **every** place above $p$. The
+[transfer argument](../Edition/P/ExplicitBounds/P/PlaceIntegralityTransfer.lean#L96-L128)
+clears the other denominators of $pu_a$ by an integer $h$ prime to $p$.
+Then $hpu_a$ belongs to the [radical of $(p)$](../Edition/P/ExplicitBounds/P/PlaceIntegralityTransfer.lean#L54-L81),
+so $(hpu_a)^{k+1}/p$ is integral for some $k$. As $p\nmid m$, radical integrality
+at $z_0$ applied to $hpR$ gives integrality of $hu_a$. Since $h$ is a unit above $p$,
+[$w(u_a)\le1$](../Edition/P/ExplicitBounds/C/CoordinateDifferenceLocalEstimates.lean#L186-L200).
+This completes the second case and proves integrality of $D u_a$.
 
 ### The one-coordinate count
 
@@ -596,7 +644,7 @@ The common input `w865362` ([`P.M43789 28–37`](../Edition/P/ExplicitBounds/P/P
 
 The proof replaces the equations by a generic linearized system and applies the tangent system relation to it. It fixes $l=100k(K+1)^2(2L+5K+41)$, the support bound $g=K(2^{2^L}+1)^K+2^{2^L}+1$, and the growth $G$ obtained by iterating `baseGrowth` at $2^{l+1}$ exactly $9^8$ times, and takes the tangent system relation at $2^{l+1}$ with that $G$ ([lines 413–417](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L413-L417)). The weight is $E=G(g)$. Each growth step is at least the identity, so $g\le E$ ([lines 419–426](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L419-L426)), and the tower estimate for iterated growth gives $E\le2^{2^W}$ with $W=L+K+l+5+2\cdot9^8(l+5)$ ([lines 427–429](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L427-L429)).
 
-Tower arithmetic does the rest of the size work. The level parameters give $W+2\le e$ ([lines 430–432](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L430-L432)), and squaring the tower bound gives $(K+3)E^2\le2^{2^e}=\kappa$ ([lines 439–444](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L439-L444)). The exponent estimate then gives $(m(E+1)^s+2)^E(2+g\,2^{2^L})\le(m+2)^\kappa=T$ ([line 445](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L445)). The linearized system has at most $g$ support indices, each of height at most $2^{2^L}\log X$. Since $X\ge 2$ gives $1\le 2\log X$, one plus the sum of these heights is at most $(2+g\,2^{2^L})\log X$ ([lines 446–461](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L446-L461)). Multiplying, and using $T\log X\le J$, gives $(m(E+1)^s+2)^E$ times `oneAddSumHeights` at most $J$ ([lines 462–471](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L462-L471)).
+Tower arithmetic does the rest of the size work. The level parameters give $W+2\le e$ ([lines 430–432](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L430-L432)), and squaring the tower bound gives $(K+3)E^2\le2^{2^e}=\kappa$ ([lines 439–444](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L439-L444)). The exponent estimate then gives $(m(E+1)^s+2)^E(2+g\,2^{2^L})\le(m+2)^\kappa=T$ ([line 445](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L445)). The linearized system has at most $g$ support indices, each of height at most $2^{2^L}\log X$. Since $X\ge 2$ gives $1\le 2\log X$, one plus the sum of these heights is at most $(2+g\,2^{2^L})\log X$ ([lines 446–461](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L446-L461)). Multiplying, and using $T\log X\le J$, gives $(m(E+1)^s+2)^E$ times [`oneAddSumHeights`](../Edition/P/ExplicitBounds/R/RationalTangentSystemsAndHeightRelations.lean#L38) at most $J$ ([lines 462–471](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L462-L471)).
 
 That is the height hypothesis of the tangent system relation, applied to the linearized system with weight $E$ and size $m(E+1)^s$. Its other hypotheses are the degree bound $2^{2^L}$, the level arithmetic, the generic size bound, and the conductor and tangent generator facts for the generic system ([lines 472–483](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L472-L483)). It returns a relation of degree at most $E$ on the selected coordinates, with coefficient heights at most $J/(m(E+1)^s+1)$ ([lines 484–485](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L484-L485)). The rescaling step turns this into a relation of weight $E$ and size $m$ at height parameter $J$ ([line 486](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L486)). Since $E\le(K+3)E^2\le\kappa$, the weight is under the stated cap ([lines 487–490](../Edition/P/ExplicitBounds/G/GenericSystemTowerArithmetic.lean#L487-L490)). The generic system estimates stay cited by statement.
 

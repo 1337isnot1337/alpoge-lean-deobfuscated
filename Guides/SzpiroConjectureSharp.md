@@ -2,7 +2,7 @@
 
 Why can the same constant bound a discriminant **plus** an archimedean term? The number-field proof keeps track of the finite-place contribution of 1728. It cancels the cost of passing from $j/1728$ back to $j$ at infinity. Over $\mathbb Q$ the proof adds two other arguments, one integrating over a disk in the complex plane and one counting divisors of the discriminant.
 
-`Statements.SzpiroConjectureSharp 237–251` splits into two named parts. The original statement files in the two Alpöge–Anonymous–Claude projects are byte-identical.
+[`Statements.SzpiroConjectureSharp 237–251`](../Edition/Statements/SzpiroConjectureSharp.lean#L237-L251) splits into two named parts. The original statement files in the two Alpöge–Anonymous–Claude projects are byte-identical.
 
 | Project and reading edition | Public part | Original theorem |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ This is a source walkthrough with original line references. It records the defin
 
 Take a number field $F$ of degree $d$ and a Weierstrass equation with $\Delta\ne0$. Write $j=c_4^3/\Delta$, $h(x)=\operatorname{logHeight}_1(x)/d$ and $L=\log|\operatorname{disc}F|/d$. For a finite place $v$, minimize the discriminant order over models integral there, obtaining $m_v$. The tame exponent $f_v$ is 0 when $m_v=0$. Otherwise it is 1 if a minimizing model has unit $c_4$, and 2 if none does. Put $D=\sum_v m_v\log Nv/d$ and $T=\sum_v f_v\log Nv/d$, where $Nv$ is the absolute ideal norm.
 
-`Statements.SzpiroConjectureSharp 23, 47–73, 101–102, 112–128` bounds each of
+[`Statements.SzpiroConjectureSharp 23`](../Edition/Statements/SzpiroConjectureSharp.lean#L23), [`47–73`](../Edition/Statements/SzpiroConjectureSharp.lean#L47-L73), [`101–102`](../Edition/Statements/SzpiroConjectureSharp.lean#L101-L102), [`112–128`](../Edition/Statements/SzpiroConjectureSharp.lean#L112-L128) bounds each of
 
 $$
 D,\qquad h(j),\qquad
@@ -35,21 +35,21 @@ for every natural $m$. The last left side uses the infinite part of the height o
 
 ### Why the constant contains $36m+42$
 
-`P.M62298 7–12, 19–27` first defines $C_0(d,t)=2^{\,2^{((d+3)!)^{160}(t+2)^2}}$. Its abc theorem comes through [`P.M84814 57–61`](../Edition/P/Arithmetic/S/SharpFixedDegreeAbcFromComponents.lean#L62-L66). In `P.M29007 7–10` a relative abc estimate has an error term
+`P.M62298 7–12, 19–27` first defines $C_0(d,t)=2^{\,2^{((d+3)!)^{160}(t+2)^2}}$. Its abc theorem comes through [`P.M84814 57–61`](../Edition/P/Arithmetic/S/SharpFixedDegreeAbcFromComponents.lean#L62-L66). In [`P.M29007 7–10`](../Edition/P/Arithmetic/E/ExplicitRelativeHeightInequality.lean#L12-L15) a relative abc estimate has an error term
 
 $$
 C_0(r,t)\left(\frac{\log|\operatorname{disc}k|}{[k:\mathbb Q]}
 +(1+\log[k:\mathbb Q])^E\right),\qquad r=[F:k].
 $$
 
-`P.M01979 7–15` sets $k=\mathbb Q$. Now $r=d$, the discriminant logarithm vanishes, and the power is 1 for any $E$. This leaves exactly $C_0(d,t)$. The [number-field abc guide](AbcInequalityFields.md) discusses the same specialization in another project.
+[`P.M01979 7–15`](../Edition/P/Arithmetic/E/ExplicitFactorialHeightBound.lean#L13-L21) sets $k=\mathbb Q$. Now $r=d$, the discriminant logarithm vanishes, and the power is 1 for any $E$. This leaves exactly $C_0(d,t)$. The [number-field abc guide](AbcInequalityFields.md) discusses the same specialization in another project.
 
 At $t=36m+40$, $\epsilon=1/(t+1)$ satisfies
 $6(1+\epsilon)/(1-5\epsilon)=6+1/(m+1)$. The $t+2$ inside $C_0$ gives $36m+42$. The equation for the function $C$ in the public statement fixes this formula. It does not allow the proof to choose an unspecified constant.
 
 ### The first two estimates
 
-[`P.M18111 54–61`](../Edition/P/Consequences/D/DirectCorollaryAssembly.lean#L59-L66) supplies two theorems whose types appear at `P.M22359 47–49, 55–58`. Both projections of `w664660` are used. Only the first projection of `w566074` is needed for $H_{\mathrm{naive}}$.
+[`P.M18111 54–61`](../Edition/P/Consequences/D/DirectCorollaryAssembly.lean#L59-L66) supplies two theorems whose types appear at [`P.M22359 47–49`](../Edition/P/Consequences/E/ExplicitAbcCorollaryDependencies.lean#L53-L55), [`55–58`](../Edition/P/Consequences/E/ExplicitAbcCorollaryDependencies.lean#L61-L64). Both projections of `w664660` are used. Only the first projection of `w566074` is needed for $H_{\mathrm{naive}}$.
 
 Suppose $c_4c_6\ne0$ and put $x=j/1728$, so $x-1=c_6^2/(1728\Delta)$. Let $a_v,b_v$ be the orders of $c_4,c_6$ adjusted to a minimal model. Define
 
@@ -64,7 +64,7 @@ $$
 G+R(x)\le A+B+T+4\log6,\qquad 3A\le H,\qquad 2B\le H+\log2.
 $$
 
-Apply abc in the form $h(x)\le(1+\epsilon)(R(x)+L)+C_0(d,t)$ (`P.M24050 10–12` and `P.M71087 21–25`). [`P.M14037 516–538`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L521-L543) obtains
+Apply abc in the form $h(x)\le(1+\epsilon)(R(x)+L)+C_0(d,t)$ ([`P.M24050 10–12`](../Edition/P/AdditionalResults/U/UniformNumberFieldAbcStatements.lean#L15-L17) and [`P.M71087 21–25`](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L26-L30)). [`P.M14037 516–538`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L521-L543) obtains
 
 $$
 \max(D,h(j)-\log1728)\le H,\qquad
@@ -127,31 +127,31 @@ exactly the constant on the right of the archimedean bound. After
 rewriting the height as a sum over places, `linarith` cancels the two.
 <!-- passage-translation:end -->
 
-`P.M05588 19–24, 66–68` and [`P.M74488 35–38`](../Edition/P/Consequences/A/AbcFaltingsEquivalenceAssembly.lean#L41-L44) supply this comparison to `P.M09662 321–368`. The argument gives
+`P.M05588 19–24, 66–68` and [`P.M74488 35–38`](../Edition/P/Consequences/A/AbcFaltingsEquivalenceAssembly.lean#L41-L44) supply this comparison to [`P.M09662 321–368`](../Edition/P/Consequences/G/GlobalRadicalAndCommonOrderEstimate.lean#L326-L373). The argument gives
 
 $$
 \frac{1-5\epsilon}{6}H_{\mathrm{naive}}
 \le (1+\epsilon)(T+9+L)+C_0(d,t).
 $$
 
-If $c_4c_6=0$, `P.M09662 369–396` instead uses $D\le5T+12\log6$ and bounds each archimedean summand by $\log1728$. `P.M68303 26–63, 98–115` includes the field discriminant in the abc error and clears denominators to obtain the stated bound. `Statements.SzpiroConjectureSharpProvedF 8–34` identifies the public predicates with the internal ones and transfers the triple.
+If $c_4c_6=0$, [`P.M09662 369–396`](../Edition/P/Consequences/G/GlobalRadicalAndCommonOrderEstimate.lean#L374-L401) instead uses $D\le5T+12\log6$ and bounds each archimedean summand by $\log1728$. `P.M68303 26–63, 98–115` includes the field discriminant in the abc error and clears denominators to obtain the stated bound. `Statements.SzpiroConjectureSharpProvedF 8–34` identifies the public predicates with the internal ones and transfers the triple.
 
 ## Part Q in project-10
 
-For a globally minimal integral equation with $\Delta\ne0$, let $N$ be the product of prime powers using the infimum over Tate-form candidates $f+\operatorname{componentCount}(\kappa)=v_p(\Delta_U)+1$. See `Statements.SzpiroConjectureSharp 39–41, 136–201`. With $n\in\mathbb N$ put
+For a globally minimal integral equation with $\Delta\ne0$, let $N$ be the product of prime powers using the infimum over Tate-form candidates $f+\operatorname{componentCount}(\kappa)=v_p(\Delta_U)+1$. See [`Statements.SzpiroConjectureSharp 39–41`](../Edition/Statements/SzpiroConjectureSharp.lean#L39-L41), [`136–201`](../Edition/Statements/SzpiroConjectureSharp.lean#L136-L201). With $n\in\mathbb N$ put
 
 $$
 \epsilon=\frac1{n+6},\qquad K=\operatorname{tower}(3,12(n+5)+90),\qquad
 B=6\left(K(36N)^{1+\epsilon}\right)^{1/(2(1-5\epsilon))}.
 $$
 
-The tower iterates $u\mapsto2^u$ three times. `Statements.SzpiroConjectureSharp 211–212, 242–247` fixes $B$ and requires three conclusions. `P.M04824 9–10, 15–25` supplies integer abc at index $n+5$ and invokes the argument at [`P.M75345 63–97`](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L68-L102) via [`P.M56423 9–11`](../Edition/P/Consequences/C/CombinedAndSecondaryBoundAssembly.lean#L15-L17).
+The tower iterates $u\mapsto2^u$ three times. [`Statements.SzpiroConjectureSharp 211–212`](../Edition/Statements/SzpiroConjectureSharp.lean#L211-L212), [`242–247`](../Edition/Statements/SzpiroConjectureSharp.lean#L242-L247) fixes $B$ and requires three conclusions. [`P.M04824 9–10`](../Edition/P/Arithmetic/E/ExplicitWeierstrassConductorBounds.lean#L15-L16), [`15–25`](../Edition/P/Arithmetic/E/ExplicitWeierstrassConductorBounds.lean#L21-L31) supplies integer abc at index $n+5$ and invokes the argument at [`P.M75345 63–97`](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L68-L102) via [`P.M56423 9–11`](../Edition/P/Consequences/C/CombinedAndSecondaryBoundAssembly.lean#L15-L17).
 
 The first conclusion is $\max(|c_4|^3,c_6^2,1728|\Delta|)\le B^{12}$. The [companion guide](SzpiroConjecture.md) follows the extraction of $u^4,u^6$ from the invariants and the abc estimate for the resulting cube minus square. The intermediate conductor is $T_W=\prod_{p\mid\Delta}p^{1+\mathbf1_{p\mid c_4}}$. [`P.M93117 61–71`](../Edition/P/Consequences/C/ConductorAndWeightedRadicalComparison.lean#L66-L76) supplies $T_W\mid N$ with $N>0$, allowing monotonicity in the conductor.
 
 ### Why a disk gives the second conclusion
 
-`Statements.SzpiroConjectureSharp 89–95` defines
+[`Statements.SzpiroConjectureSharp 89–95`](../Edition/Statements/SzpiroConjectureSharp.lean#L89-L95) defines
 
 $$
 f(x)=4x^3+b_2x^2+2b_4x+b_6,\qquad
@@ -161,7 +161,7 @@ $$
 
 This is `faltingsHeightInt` on the given equation. [`P.M45237 96–116`](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L102-L122) uses three distinct roots. The integrable majorant has translated, truncated inverse distances near the roots and a tail $16(1+|x|)^{-3}$.
 
-Let $S=\max(|c_4|^3,c_6^2)>0$ and $R=S^{1/6}$. `P.M21472 10–48, 50–96` shifts the cubic to
+Let $S=\max(|c_4|^3,c_6^2)>0$ and $R=S^{1/6}$. [`P.M21472 10–48`](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L15-L53), [`50–96`](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L55-L101) shifts the cubic to
 
 $$
 f(u-b_2/12)=4u^3-(c_4/12)u-c_6/216.
@@ -173,11 +173,11 @@ $$
 h_{\mathrm{int}}\le \frac1{12}\log S\le\log B.
 $$
 
-`P.M74234 58–60` and [`P.M16585 28–77`](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L33-L82) assemble this estimate first with $T_W$. `P.M75345 21–30, 51–61, 63–69, 77–79` rewrites the logarithm and enlarges the conductor to $N$.
+[`P.M74234 58–60`](../Edition/P/Consequences/M/MainCurveTheoremsPart2.lean#L64-L66) and [`P.M16585 28–77`](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L33-L82) assemble this estimate first with $T_W$. `P.M75345 21–30, 51–61, 63–69, 77–79` rewrites the logarithm and enlarges the conductor to $N$.
 
 ### Why a divisor count gives the third conclusion
 
-`Statements.SzpiroConjectureSharp 221–232` uses an explicit set of nonsingular points. An affine point is excluded when $|x|_p\le1$ and both indicated partial derivatives have norm less than one. Let $i_p$ be the index of the additive subgroup generated by the included points. `tamagawaProduct` is the product of these indices.
+[`Statements.SzpiroConjectureSharp 221–232`](../Edition/Statements/SzpiroConjectureSharp.lean#L221-L232) uses an explicit set of nonsingular points. An affine point is excluded when $|x|_p\le1$ and both indicated partial derivatives have norm less than one. Let $i_p$ be the index of the additive subgroup generated by the included points. `tamagawaProduct` is the product of these indices.
 
 The [reduction `tamagawaDivisorReduction`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L100-L102) (`w951654`, `P.M47790 94–96`) takes five inputs in this order. They are hypotheses of this step. In the last four, $p$ is a prime and $W$ an equation over $\mathbb Z_p$.
 
@@ -187,7 +187,7 @@ The [reduction `tamagawaDivisorReduction`](../Edition/P/Consequences/T/TamagawaC
 4. [`AdditiveTamagawaBound`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L88-L90) (`w910917`, `P.M47790 82–84`). Under the hypotheses of the second input, $1\le i_p\le\min(4,\operatorname{componentCount}(\kappa))$.
 5. [`MultiplicativeTamagawaBound`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L94-L96) (`w026289`, `P.M47790 88–90`). If $W$ is in the Tate form of $\mathrm I_n$, then $1\le i_p\le\max(n,1)$. Here $n=0$ is allowed. The input does not assume $\Delta\ne0$, but the Tate form of $\mathrm I_n$ includes $p^{n+1}\nmid\Delta$, which forces it.
 
-The conclusion is [`TamagawaDivisorBound`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L43-L47) (`w093067`, `P.M47790 37–41`). The source proves the five inputs as `w661081`, `w975168`, `w831795`, `w705368` and `w807861` (`P.M64755 56, 58–65, 79–81, 96–97, 105–106`) and [applies the reduction to them](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L114-L116) at `P.M64755 108–110` (`w174176`).
+The conclusion is [`TamagawaDivisorBound`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L43-L47) (`w093067`, `P.M47790 37–41`). The source proves the five inputs as `w661081`, `w975168`, `w831795`, `w705368` and `w807861` ([`P.M64755 56`](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L62), [`58–65`](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L64-L71), [`79–81`](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L85-L87), [`96–97`](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L102-L103), [`105–106`](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L111-L112)) and [applies the reduction to them](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L114-L116) at `P.M64755 108–110` (`w174176`).
 
 **The local bound.** [`local_index_bounds`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L22-L45) (`w622346`, `P.M19923 17–40`) fixes an integral globally minimal $W$ with $\Delta\ne0$ and a prime $p$. Global minimality is used only to apply the first input, which gives $C$ with $u=1$ and $\kappa$. A change of variables multiplies the discriminant by $u^{-12}$, so $C\cdot W$ has the same discriminant $\Delta$ over $\mathbb Z_p$. By the third input it also has the same $i_p$. The proof then bounds $i_p$ for $C\cdot W$.
 
@@ -196,7 +196,7 @@ The conclusion is [`TamagawaDivisorBound`](../Edition/P/Consequences/T/TamagawaC
 
 In both cases $1\le i_p\le\max(1,v_p(\Delta))$. For example, $v_p(\Delta)=1$ allows only $\mathrm I_1$. Every component count is at least 1, so the second input excludes the additive symbols. The Tate form of $\mathrm I_n$ requires $p^n\mid\Delta$ and $p^{n+1}\nmid\Delta$, which forces $n=1$ and hence $i_p=1$. With $v_p(\Delta)=5$, type $\mathrm I_5$ gives $i_p\le5$. Another symbol needs $\operatorname{componentCount}(\kappa)\le4$, which leaves only II, III and IV with counts 1, 2 and 3, so $i_p\le3$. If $p\nmid\Delta$, then $\max(1,0)=1$ forces $i_p=1$.
 
-**The product.** The source defines the product as [`∏ᶠ` over all primes](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L38-L41) (`w283458`, `P.M47790 32–35`). In Lean `∏ᶠ` is 1 when infinitely many factors differ from 1. [`global_index_bounds`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L57-L82) (`w740392`, `P.M19923 52–77`) proves the reduction. The local bound is the first part of the conclusion. For the second part, [`localIndexAt` and `localIndexAt_prime`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L47-L55) (`w554729` and `w232135`, `P.M19923 42–50`) give a function on all natural numbers, with value $i_n$ at a prime $n$ and 1 otherwise. The product still ranges over primes, with each factor evaluated at the underlying natural number. A prime outside $\Delta$ has $i_p=1$, so every factor different from 1 comes from a prime dividing $|\Delta|$. Since $\Delta\ne0$, these primes form a finite set, and `∏ᶠ` becomes the ordinary product of `localIndexAt` over the prime factors of $|\Delta|$ as natural numbers. This is the form in which the divisor count is written. Finally $\tau(|\Delta|)=\prod_{p\mid\Delta}(v_p(\Delta)+1)$ and $\max(1,v_p(\Delta))\le v_p(\Delta)+1$, so the following comparison holds factor by factor.
+**The product.** The source defines the product as [`∏ᶠ` over all primes](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L38-L41) (`w283458`, `P.M47790 32–35`). In Lean `∏ᶠ` is 1 when infinitely many factors differ from 1. [`global_index_bounds`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L57-L82) (`w740392`, `P.M19923 52–77`) proves the reduction. The local bound is the first part of the conclusion. For the second part, [`localIndexAt` and `localIndexAt_prime`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L47-L55) (`w554729` and `w232135`, `P.M19923 42–50`) give a function on all natural numbers, with value $i_n$ at a prime $n$ and 1 otherwise. The product still ranges over primes, with each factor evaluated at the underlying natural number. A prime outside $\Delta$ has $i_p=1$, so every factor different from 1 comes from a prime dividing $|\Delta|$. Since $\Delta\ne0$, these primes form a finite set, and `∏ᶠ` becomes the ordinary product of [`localIndexAt`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L47-L51) over the prime factors of $|\Delta|$ as natural numbers. This is the form in which the divisor count is written. Finally $\tau(|\Delta|)=\prod_{p\mid\Delta}(v_p(\Delta)+1)$ and $\max(1,v_p(\Delta))\le v_p(\Delta)+1$, so the following comparison holds factor by factor.
 
 $$
 \prod_p i_p=\prod_{p\mid\Delta}i_p\le\prod_{p\mid\Delta}\max(1,v_p(\Delta))\le\prod_{p\mid\Delta}(v_p(\Delta)+1)=\tau(|\Delta|),
@@ -204,7 +204,7 @@ $$
 
 where $\tau$ counts positive divisors. Take the equation $[0,-1,1,-10,-20]$, with $\Delta=-11^5$. It is globally minimal in the sense of [`ImportedIsGloballyMinimal`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L19-L21). Here is a direct check for this example. Write the scale of a rational change of variables as $u=a/b$ in lowest terms. The new discriminant is $-11^5 b^{12}/a^{12}$. Integrality forces $a^{12}\mid 11^5$, hence $|a|=1$, so its absolute value cannot decrease. Under the five inputs, the local bounds give $\prod_p i_p\le5$, while $\tau(11^5)=6$. The statement [`Conductor11Example`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L104-L106) (`w546309`, `P.M47790 98–100`), a `def … : Prop`, says that the conductor is 11 and the product is 5. The source [proves it](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L118-L120) as `w054341` (`P.M64755 112–114`).
 
-For **every** integer $k\ge1$, `P.M47223 43–70, 72–104` estimates the divisor factor $e+1$ for $p^e$. If $p\ge2^k$, then $e+1\le2^e\le p^{e/k}$. For smaller primes it uses $2k\,p^{e/k}$. There are at most $2^k$ such primes.
+For **every** integer $k\ge1$, [`P.M47223 43–70`](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L49-L76), [`72–104`](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L78-L110) estimates the divisor factor $e+1$ for $p^e$. If $p\ge2^k$, then $e+1\le2^e\le p^{e/k}$. For smaller primes it uses $2k\,p^{e/k}$. There are at most $2^k$ such primes.
 
 Thus [`P.M75345 80–97`](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L85-L102) concludes
 
@@ -212,7 +212,7 @@ $$
 \prod_p i_p\le (2k)^{2^k}|\Delta|^{1/k}\le (2k)^{2^k}B^{12/k}.
 $$
 
-`Statements.SzpiroConjectureSharpProvedQ 20–39, 41–80, 82–92` checks the height and index definitions, matches the two sets of Tate witnesses constructor by constructor and transfers all of `w066376`. The ordinary rational wrapper keeps only its first projection.
+[`Statements.SzpiroConjectureSharpProvedQ 20–39`](../Edition/Statements/SzpiroConjectureSharpProvedQ.lean#L27-L46), [`41–80`](../Edition/Statements/SzpiroConjectureSharpProvedQ.lean#L48-L87), [`82–92`](../Edition/Statements/SzpiroConjectureSharpProvedQ.lean#L89-L99) checks the height and index definitions, matches the two sets of Tate witnesses constructor by constructor and transfers all of `w066376`. The ordinary rational wrapper keeps only its first projection.
 
 ## Tracing the three main chains in Lean
 
@@ -235,43 +235,43 @@ $$
 g_v=\min\bigl(3a_v,\;2b_v,\;m_v+\operatorname{ord}_v1728\bigr).
 $$
 
-These are `localScaleOrder`, `adjustedC4Order`, `adjustedC6Order`, `localCommonOrder` (`w914237`, `w033364`,
+These are [`localScaleOrder`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L178-L179), [`adjustedC4Order`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L181-L182), `adjustedC6Order`, `localCommonOrder` (`w914237`, `w033364`,
 `w932616`, `w291182`): [definitions](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L178-L188)
 (project-01 `P.M44073 172–182`).
 
 Assume $c_4c_6\ne0$ and choose an integral model $W'$ attaining $m_v$. Then
-$\operatorname{ord}_v\Delta(W')=m_v$ (upper bound: $W'$ is not `DivAt2` at $m_v+1$; lower bound: `Nat.sInf_le`
+$\operatorname{ord}_v\Delta(W')=m_v$ (upper bound: $W'$ is not [`DivAt2`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L60-L61) at $m_v+1$; lower bound: `Nat.sInf_le`
 applied to $W'$), so $a_v,b_v$ are the ordinary orders of $c_4(W'),c_6(W')$, hence $\ge0$:
 [model invariant orders nonnegative](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L121-L123)
 (`w173766`, project-01 `P.M14037 116–118`). Adding $m_v\ge0$ and $\operatorname{ord}_v1728\ge0$ gives $g_v\ge0$
 (`w754844`, `P.M14037 160–167`).
 
-The local input is the proposition `LocalRadicalOrderBound` (`w917284`, [`P.M44073 192–197`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L198-L203)):
+The local input is the proposition [`LocalRadicalOrderBound`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L198-L203) (`w917284`, [`P.M44073 192–197`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L198-L203)):
 [statement](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L198-L203). For $x=j/1728$ it says
 
 $$
 g_v+\mathbf 1_{v\in R(x)}\le a_v+b_v+f_v+4\operatorname{ord}_v6,
 $$
 
-where $R(x)$ is the set of finite places where $x$ or $x-1$ is a nonunit and $f_v$ is `condExp2` (`v405730`,
+where $R(x)$ is the set of finite places where $x$ or $x-1$ is a nonunit and $f_v$ is [`condExp2`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L75-L78) (`v405730`,
 [`P.M44073 69–72`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L75-L78)). In `P.M14037` this, the global comparisons `w309048` ([`P.M44073 201–210`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L207-L216)) and the exceptional
 bound `w716368` (`P.M44073 212–214`) are hypotheses; the summation below is proved from them.
 
 Let $S$ be the finite set of places where any of $a_1,a_2,a_3,a_4,a_6,c_4,c_6,\Delta,6$ has nonzero order.
-Outside $S$ all of $m_v,f_v,a_v,b_v,g_v$ vanish and $x,x-1$ are units (`local_data_of_unit_coefficients`), using
+Outside $S$ all of $m_v,f_v,a_v,b_v,g_v$ vanish and $x,x-1$ are units ([`local_data_of_unit_coefficients`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L209-L239)), using
 [normalized $j$ formulas](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L174-L191)
 (`w670500`, `w403573`, `P.M14037 169–186`): $x=c_4^3/(1728\Delta)$ and $x-1=c_6^2/(1728\Delta)$ from `W.c_relation`.
 [Finite support](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L393-L411) (`P.M14037 388–406`)
-rewrites each `∑ᶠ` as a sum over $S$ (`finsum_eq_sum_of_zero_outside`). Multiplying the local inequality by
+rewrites each `∑ᶠ` as a sum over $S$ ([`finsum_eq_sum_of_zero_outside`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L331-L336)). Multiplying the local inequality by
 $\log Nv\ge0$, summing, and using $\sum_v\operatorname{ord}_v6\log Nv=d\log6$ (the norm of $6$) gives
-`radical_add_common_order_le` (`w920922`, `P.M14037 377–385`):
+[`radical_add_common_order_le`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L382-L437) (`w920922`, `P.M14037 377–385`):
 [statement](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L382-L390) and
 [pointwise step](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L412-L437). With $G\ge0$
 (`w551391`, `P.M14037 434–439`) this is $R(x)+G\le A+B+T+4\log6$.
 
 Now eliminate. Put $H=h(x)+G$, $L=\log|\operatorname{disc}F|/d$, $0<\epsilon<1/5$. The global comparisons
 [statement](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L207-L216) give $D\le H$,
-$3A\le H$, $2B\le H+\log2$, hence $A+B\le H/3+(H+\log2)/2=5H/6+\log2/2$. Sharp abc (`w725609`, `P.M24050 10–12`)
+$3A\le H$, $2B\le H+\log2$, hence $A+B\le H/3+(H+\log2)/2=5H/6+\log2/2$. Sharp abc (`w725609`, [`P.M24050 10–12`](../Edition/P/AdditionalResults/U/UniformNumberFieldAbcStatements.lean#L15-L17))
 for $x\ne0,1$ gives $h(x)\le(1+\epsilon)(R(x)+L)+C$, so, using $G\ge0$ and the summed bound,
 
 $$
@@ -286,7 +286,7 @@ into $(1+\epsilon)(T+8+L)+C$; and $\max(D,h(j)-\log1728)\le H$ uses
 $h(j)-\log1728\le h(j/1728)$ from $h(j)\le h(j/1728)+h(1728)$ and $h(1728)\le\log1728$ (`w613216`, `w614190`,
 `P.M14037 447–464`):
 [height 1728](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L452-L469). This is the generic
-branch of `normalized_j_height_bound_of_aux` (`w075873`, `P.M14037 482–538`):
+branch of [`normalized_j_height_bound_of_aux`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L487-L543) (`w075873`, `P.M14037 482–538`):
 [generic elimination](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L521-L543).
 
 The exceptional branch (`P.M14037 500–515`,
@@ -298,7 +298,7 @@ $0\le(1+\epsilon)(\log2+L)+C$, after which `nlinarith` closes. Both branches giv
 
 For $(D,h(j))$, put $x=m\ge0$ in the clearing lemma, so $\epsilon=1/(36m+41)\in(0,1/5)$
 ([auxiliary bounds](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L13-L18), `w961994`,
-`w887227`, `P.M20432 8–13`). The lemma `six_plus_epsilon_of_aux_inequality` (`w115744`, `P.M20432 15–35`)
+`w887227`, `P.M20432 8–13`). The lemma [`six_plus_epsilon_of_aux_inequality`](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L20-L40) (`w115744`, `P.M20432 15–35`)
 [multiplies by $36x+41$](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L20-L40): the left
 factor becomes $(36x+41)(1-5\epsilon)/6=6x+6$, the right side becomes
 $(36x+42)(T+8+L)+(36x+41)c$ with $c=C(d,36m+40)\ge0$, and with
@@ -312,7 +312,7 @@ $\log1728$ fits inside the common allowance $7c+72$:
 `P.M20432 47–75`).
 
 The naive height is the same argument with $9$ for $8$, with the slack additive constant $72$ matching the common allowance $7C+72$. The lemma
-`naive_height_bound_of_sharp_abc` (`w292793`, [`P.M68303 26–40`](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L31-L45)):
+[`naive_height_bound_of_sharp_abc`](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L31-L45) (`w292793`, [`P.M68303 26–40`](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L31-L45)):
 [reading](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L31-L45) feeds
 $-(1+\epsilon)\log2\le(1+\epsilon)L+K$ into the pointwise input `w103668` and, when $c_4 c_6\ne0$, applies abc to $x=j/1728$
 (nonzero, $\ne1$, by `w415391`, `P.M68303 16–24`). The clearing lemma `le_six_add_inv_mul_add_error`
@@ -321,7 +321,7 @@ $-(1+\epsilon)\log2\le(1+\epsilon)L+K$ into the pointwise input `w103668` and, w
 (`field_simp`/`ring` identities `hl`, `hr`, `hg`, then `nlinarith`) gives
 $M\le(6+1/(e+1))(T+E)+7K+72$. Its first projection (`w248187`, `P.M68303 98–115`) at $e=m$, index $36m+40$:
 [reading](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L103-L120). With
-`w664660` ([`P.M18111 54–55`](../Edition/P/Consequences/D/DirectCorollaryAssembly.lean#L59-L60); type `w670095`, `P.M22359 47–49`) this is `w408426` ([`P.M62298 23–27`](../Edition/P/Arithmetic/E/ExplicitDoubleExponentialSzpiroBounds.lean#L29-L33)).
+`w664660` ([`P.M18111 54–55`](../Edition/P/Consequences/D/DirectCorollaryAssembly.lean#L59-L60); type `w670095`, [`P.M22359 47–49`](../Edition/P/Consequences/E/ExplicitAbcCorollaryDependencies.lean#L53-L55)) this is `w408426` ([`P.M62298 23–27`](../Edition/P/Arithmetic/E/ExplicitDoubleExponentialSzpiroBounds.lean#L29-L33)).
 
 The constant comes from specializing relative abc (`w412950`,
 [source](../Edition/P/Arithmetic/E/ExplicitRelativeHeightInequality.lean#L12-L15), `P.M29007 7–10`) at
@@ -382,7 +382,7 @@ $|x+b_2/12|<R$, $|f|\le4R^3+R^3/12+R^3/216\le5R^3$
 contributes $\pi R^2(5R^3)^{-1}=\pi/(5R)$; times the factor $2$ in $\mathcal A$ and $\pi>3$ this is
 $\ge R^{-1}=S^{-1/6}$:
 [disk integral](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L83-L101). This proves
-`ComplexLowerBoundOfIntegrability` (`w893970` = `ComplexPeriodIntegrability` (`w034334`) → `ComplexPeriodLowerBound` (`w001507`)):
+[`ComplexLowerBoundOfIntegrability`](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L101) (`w893970` = [`ComplexPeriodIntegrability`](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L95-L96) (`w034334`) → [`ComplexPeriodLowerBound`](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L98-L99) (`w001507`)):
 [statement](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L95-L101) (`P.M22568 89–95`).
 
 Over $\mathbb Z$, $S$ for the complex base change is $\max(|c_4|^3,(c_6)^2)$ (`Complex.norm_intCast`, `sq_abs`:
@@ -396,14 +396,14 @@ $\tfrac1{12}\bigl(12\log6+\tfrac6{1-5\epsilon}(\log K+(1+\epsilon)\log36T_W)\big
 =\log6+\tfrac{\log K+(1+\epsilon)\log36T_W}{2(1-5\epsilon)}$ (`field_simp; ring`) gives $\log B_{T_W}$
 (`w646609`, [`P.M16585 40–77`](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L45-L82)):
 [log computation](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L45-L82). In project-10 this
-is wired as `w022911` (`P.M74234 58–60`):
+is wired as `w022911` ([`P.M74234 58–60`](../Edition/P/Consequences/M/MainCurveTheoremsPart2.lean#L64-L66)):
 [MainCurveTheoremsPart2](../Edition/P/Consequences/M/MainCurveTheoremsPart2.lean#L64-L66), plugging `w005071` and
 `w856556` into `w587507` ([`P.M74488 54–58`](../Edition/P/Consequences/A/AbcFaltingsEquivalenceAssembly.lean#L60-L64)) to get `ExplicitAbcFaltingsBound` (`w835793`):
 [statement](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L87-L91).
 
 ### Part Q (project-10), second chain: divisor count and final assembly
 
-For $k\ge1$, $\tau(m)\le(2k)^{2^k}m^{1/k}$ (`w564066`, project-10 `P.M47223 72–104`; type `w307547`). The
+For $k\ge1$, $\tau(m)\le(2k)^{2^k}m^{1/k}$ (`w564066`, project-10 [`P.M47223 72–104`](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L78-L110); type `w307547`). The
 prime-power step is, for prime $p$,
 $e+1\le(\text{if }p<2^k\text{ then }2k\text{ else }1)(p^e)^{1/k}$ (`w891139`, `P.M47223 43–70`):
 [prime power factor](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L49-L76). Write
@@ -436,7 +436,7 @@ Assume $0<\epsilon<1/5$ and $K\ge1$. For $B_a=6(K(36a)^{1+\epsilon})^{1/(2(1-5\e
 $B_a^{12}=6^{12}(K(36a)^{1+\epsilon})^{6/(1-5\epsilon)}$ (`w466370`, 40–49) and
 $\log B_a=\log6+(\log K+(1+\epsilon)\log36a)/(2(1-5\epsilon))$ (`w467298`, 51–61):
 [helpers](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L26-L66). The assembly
-`conductor_bound_of_abc_and_divisibility` (`w689739`, `P.M75345 63–97`) rewrites the right side of the abc bound at $T_W$
+[`conductor_bound_of_abc_and_divisibility`](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L68-L102) (`w689739`, `P.M75345 63–97`) rewrites the right side of the abc bound at $T_W$
 (`w636706`, 16–19) as $B_{T_W}^{12}$ and uses $B_{T_W}^{12}\le B_N^{12}$. It rewrites the Faltings bound
 as $\log B_{T_W}$ and enlarges it to $\log B_N$ (`log_le_log`). For the Tamagawa product it uses
 $\prod_p i_p\le\tau(|\Delta|)$ (`w093067`:

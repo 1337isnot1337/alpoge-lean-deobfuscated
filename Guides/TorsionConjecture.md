@@ -6,7 +6,7 @@ The [entry point](../EntryPoints/project-01/TorsionConjecture.lean#L67-L85) is i
 
 ## Which points are counted?
 
-Let $\Omega=\overline{\mathbb Q}$. The source takes $K$ to be a number field inside $\Omega$, and $A/K$ a group object over $\operatorname{Spec}K$ whose structure map is proper and geometrically integral. Its dimension $a$ is read from the topological Krull dimension (`Statements.TorsionConjecture 13–19` and `Statements.TorsionConjecture 27–31`).
+Let $\Omega=\overline{\mathbb Q}$. The source takes $K$ to be a number field inside $\Omega$, and $A/K$ a group object over $\operatorname{Spec}K$ whose structure map is proper and geometrically integral. Its dimension $a$ is read from the topological Krull dimension ([`Statements.TorsionConjecture 13–19`](../Edition/Statements/TorsionConjecture.lean#L13-L19) and [`Statements.TorsionConjecture 27–31`](../Edition/Statements/TorsionConjecture.lean#L27-L31)).
 
 Choose **upper bounds** $a\le g$ and $[K:\mathbb Q]\le d$. Set
 
@@ -14,7 +14,7 @@ $$
 C_g=\operatorname{ack}(6,g+9),\qquad B(g,d)=(C_g d)^{C_g}.
 $$
 
-For fixed $g$ this is polynomial in $d$. The exponent and the factor in the base are the same integer (`Statements.TorsionConjecture 43`). For $d=0$ the field-degree hypothesis is impossible. The public statement imposes no positivity hypothesis on $a$.
+For fixed $g$ this is polynomial in $d$. The exponent and the factor in the base are the same integer ([`Statements.TorsionConjecture 43`](../Edition/Statements/TorsionConjecture.lean#L43)). For $d=0$ the field-degree hypothesis is impossible. The public statement imposes no positivity hypothesis on $a$.
 
 Define a set of algebraic numbers
 $$
@@ -29,7 +29,7 @@ $$
 \# A(K)_{\rm tors}\le B(g,d).
 $$
 
-The source uses `Set.encard`, so a finite upper bound includes finiteness. These are cardinality bounds on the whole sets, uniform in the variety. The predicate `IsCM` in this statement applies to an algebraic **number**. There is no complex multiplication hypothesis on $A$ (`Statements.TorsionConjecture 59–72` and `Statements.TorsionConjecture 81–86`).
+The source uses `Set.encard`, so a finite upper bound includes finiteness. These are cardinality bounds on the whole sets, uniform in the variety. The predicate `IsCM` in this statement applies to an algebraic **number**. There is no complex multiplication hypothesis on $A$ ([`Statements.TorsionConjecture 59–72`](../Edition/Statements/TorsionConjecture.lean#L59-L72) and [`Statements.TorsionConjecture 81–86`](../Edition/Statements/TorsionConjecture.lean#L81-L86)).
 
 The separate `CMFieldProperties` conjunct supplies three kinds of witnesses (`Statements.TorsionConjecture 74–75` and [`P.M49195 7–26`](../Edition/P/AdditionalResults/T/TorsionCMFieldProperties.lean#L12-L31)).
 
@@ -165,20 +165,55 @@ $N$ depends on $n$ and $H$ through $L_1$. The bound $N\le X$ does not, because $
 
 ### The doubled record and its bound
 
-`w505831` proves `w836032` from the structure `w772755` ([`P.M35410 98`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L103)). The twenty fields of `w772755` are statements used as inputs ([`P.M35410 10–30`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L15-L35)). Its fields `key` and `tor` have types `w369628` and `w804198` ([`P.M35410 14`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L19) and [`P.M35410 17`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L22)). The conclusion `w836032` asks for `v296077 L L' r c` at the bound $X=W_{60}(R,[k:\mathbb Q])$ ([`P.M90018 94–96`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L100-L102)). Here $r$ maps the automorphisms of $\mathbb C$ fixing $k$ to $\Gamma$ ([`P.M74371 88`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L94)), and $c(s)=\mathrm{conj}\circ s\circ\mathrm{conj}$ ([`P.M74371 100`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L106)).
+Why can we forget the Galois action when testing the trace, yet still need a field of definition to bound the multiplier?
 
-Let $L$ satisfy `w767388 k r χ L` (`P.M74371 103–106`). The operation `v663963 r` composes $\rho$ with $r$ (`P.M74371 43`). The operation `w199037 c` replaces $(j,\rho)$ by $(-j,\rho\circ c)$ (`P.M74371 44`). The operation `v078602` is the block diagonal sum (`P.M74371 38–39`). Write $M$ for the sum of $L\circ r$ and its conjugate. Its complex structure is $\operatorname{diag}(J,-J)$.
+Put $D=[k:\mathbb Q]$ and abbreviate $W_j(R,t)$ to $W_j(t)$ in this subsection.
+The [pair theorem](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L100-L102)
+uses $X=W_{60}(D)$ for all [eight conclusions](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L113-L121).
+Only the last, `tor`, is needed here. Its proof uses the first record $L$ and its conjugate, even though the theorem takes two records $L,L'$.
 
-1. `tor` reduces the matrix assertion at $X$ to $J^2=-1$ and `w614323 M ⊥ X` ([`P.M90018 32`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L38) and [`P.M35410 120`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L125)). $J^2=-1$ is the first clause of `v601406` inside the field `w455305 : w704041 χ L` of `w767388` ([`P.M74371 57–59`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L63-L65) and [`P.M74371 104`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L110)).
-2. `key` reduces `w614323 M ⊥ X` to `v359527 M ⊥ X` (`P.M35410 120`). This is the previous subsection with $\Delta=\bot$.
-3. Let $L_1$ be isogenous to $M$. The record $L\circ r$ has the realisation property `w704268` from `w767388` (`P.M74371 91–94` and `P.M74371 106`). The fields `w783170` and `w496204` pass it to the conjugate record and to the sum. The field `w672774` passes it along the isogeny to $L_1$ (`P.M35410 122` and `P.M90018 83–88`).
-4. `v537254` then gives $N\le W_{18}(R,[k:\mathbb Q])$ with `Proj` on `Hom (.w708695 L₁.j) (.w708695 L₁.j) ⊥` (`P.M35410 121–122`). Its size hypothesis $4\cdot2\#\iota\le32(g+1)^2$ follows from $\#\iota\le2g$ and $16g\le32(g+1)^2$ (`P.M35410 104–106` and `P.M35410 121`).
-5. `.w708695 j` is the record with complex structure $j$ over the trivial group ([`P.M74371 45`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L51)). With $\Delta=\bot$ the Galois condition in `Hom` is tested only at $s=1$, where it holds. So `Hom L₁ L₁ ⊥` equals `Hom (.w708695 L₁.j) (.w708695 L₁.j) ⊥` ([`P.M35410 53–55`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L58-L60)). Step 4 gives the required projection. Step 6 supplies the bound for `v359527` ([`P.M35410 123`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L128)).
-6. The local bound `up` gives $W_a(R,[k:\mathbb Q])\le W_{60}(R,[k:\mathbb Q])$ for $a<59$. It raises $W_{18}$ to $W_{60}$ (`P.M35410 101–102` and `P.M35410 123`).
+**Which matrices enter the trace?** Restrict the action via $r$ and form the
+[block sum](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L44-L51) $M$ with data
 
-So the trace test in the previous section only uses $z$ commuting with $\operatorname{diag}(J,-J)$. The complex structure determines this subgroup. The bound $W_{18}(R,[k:\mathbb Q])$ also uses the realization `w704268 k L₁` over $k$ (`P.M35410 64–73, 121–122`).
+$$
+\operatorname{diag}(J,-J),\qquad
+s\longmapsto\operatorname{diag}(\rho(r(s)),\rho(r(c(s)))).
+$$
 
-The first conclusion of `v537254` combines `w362200`, `w641078`, `w125672`, `w314679` and `num` ([`P.M35410 66–73`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L71-L78)). The exponents come from the following steps. `w641078` supplies the bound $W_{16}(R,[k:\mathbb Q])$ and `w125672` replaces a bound $t$ by $W_9(R,t)$ ([`P.M35410 67`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L72), [`P.M35410 70`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L75), [`P.M90018 67`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L73) and [`P.M90018 72`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L78)). `w314679` then gives $N\le W_4(R,Y)$ for $Y=W_9(R,W_{16}(R,[k:\mathbb Q]))$ ([`P.M35410 72`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L77) and [`P.M90018 74–75`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L80-L81)). Line 71 shows $Y\le W_{17}(R,[k:\mathbb Q])$. Line 73 gives $N\le W_{18}(R,[k:\mathbb Q])$. Both use the first clause of `w181703` ([`P.M90018 60`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L66)).
+Here $c(s)$ conjugates $s$ by complex conjugation. The opposite signs give the anticommutation $CJ=-JC$ used above.
+The [two reductions](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L125-L128)
+are fields of the [preliminary hypotheses](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L15-L35).
+
+1. [`tor`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L38) asks for $J^2=-1$, supplied by the [polarization form](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L63-L65), and the lattice projection property for $M$ at $\Delta=\bot$.
+2. [`key`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L35) reduces that property to a projection on $\operatorname{Hom}(L_1,L_1,\bot)$ for **each** record $L_1$ isogenous to $M$, as in the preceding subsection.
+
+At $\Delta=\bot$ the equivariance condition [tests only the identity](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L58-L60).
+Thus on $L_1$ the projection only sees integral matrices commuting with $J_1$, the complex structure of $L_1$.
+After transport to $M$ the corresponding trace test uses matrices commuting with $\operatorname{diag}(J,-J)$.
+
+**What controls the multiplier?** The [hypotheses on $L$](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L109-L112)
+give a Siegel model over $k$ after restriction. The [closure properties](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L89-L94)
+pass this model existence first to the conjugate, then to the sum, then across the isogeny to $L_1$.
+The doubled index set has size $2\#\iota$, so the dimension parameter $h=4(2\#\iota)$ satisfies
+$h\le16g\le32(g+1)^2$. This is the [size check](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L109-L111)
+needed to apply [`projection_and_generator_bounds`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L69-L79) (`v537254`).
+We need only its first conclusion. The pair theorem’s [scale hypothesis](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L107)
+therefore supplies $4h\le R$ and $R\ge65536$.
+
+* The [period construction](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L95-L96) gives a Siegel point $\tau$ satisfying [`Over k τ`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L103-L104) from which $J_1$ is an [integral retract](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L101-L102). The two integral maps intertwine the complex structures and compose to the identity on the $J_1$ side.
+* [Reduction](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L71-L73) gives a transformed point, a Lie algebra and a bound $W_{16}(D)$ on its `intStep`. The [meaning of `Small2`](../Edition/P/AdditionalResults/T/ThetaFunctionsAndHodgeLieAlgebras.lean#L80-L81) is that every element is a rational linear combination of integral matrices in the same set whose entries have absolute value at most the bound. [Passing to the partner](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L77-L78) gives the bound $Y=W_9(W_{16}(D))$. Together with reducedness this is precisely the [`Core` condition](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L105).
+* The [projection statement](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L79-L81) is used twice. First it preserves the retract under the change of point. Then, at the new point, it turns `Core` into a projection with $0<N\le W_4(Y)$.
+
+The [composition rule](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L66)
+allows $W_a(t)\le W_c(D)$ whenever $t\le W_b(D)$ and **both** $a,b<c$.
+Taking $(a,b,c)=(9,16,17)$ and then $(4,17,18)$ gives
+
+$$
+Y\le W_{17}(D),\qquad N\le W_4(Y)\le W_{18}(D).
+$$
+
+This bound is uniform in $L_1$. The [final comparison](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L106-L107)
+enlarges it to $W_{60}(D)$ to match the other conclusions of the pair theorem.
 
 ### From the auxiliary field to $d$
 
@@ -191,11 +226,11 @@ $$
 ### Where the inputs are supplied
 
 The [compatible residue families](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L21-L23)
-form the ring `ProfiniteIntegers` (`w603599`, `P.M74371 15–17`).
-`ProfiniteIntegerLaws` (`w023956`, [`P.M90018 13–15`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L19-L21))
+form the ring [`ProfiniteIntegers`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L21-L23) (`w603599`, `P.M74371 15–17`).
+[`ProfiniteIntegerLaws`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L19-L21) (`w023956`, [`P.M90018 13–15`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L19-L21))
 lists five properties of this ring. In [`P.M29306 63`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L68),
 `stable_sublattice_realization` obtains the lattice presentation `w627975` by applying
-`P.shared_intermediate_of_base` (`P.w313001`) to `profinite_integer_laws`
+`P.shared_intermediate_of_base` (`P.w313001`) to [`profinite_integer_laws`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L63)
 (`w713147`, [`P.M29306 58`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L63)).
 
 The latter is proved by [`base_input_of_profinite_integers`](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L113-L115)
@@ -288,7 +323,7 @@ $$
 
 In `v844889`, $e$ is the fixed embedding, `Φ.L` and `Φ'.L` are the records of the two varieties ([`P.M97374 32–33`](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L38-L39)), and `v949032 e r` is $e(r(s)x)=s(e(x))$ ([`P.M97374 41`](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L47)). The name `w870640` is the type of the field $k$, opened at [`P.M74371 11`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L17). The condition `w524132 R` is the first clause of `Sc` ([`P.M74371 101`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L107)). Neither is unfolded here.
 
-This is a source review only. No Lean build is claimed. The statements traced directly in the source are `v233583` ([`P.M98369 31–65`](../Edition/P/AdditionalResults/R/RestrictionAndCompositionOfIntegralMaps.lean#L36-L70)), the conjunct `tor` of `w505831` ([`P.M35410 98–123`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L103-L128)), the identity `w323364` ([`P.M35410 53–55`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L58-L60)), the exponent count in `v537254` ([`P.M35410 71–73`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L76-L78)), the degree count in `v844889` (`P.M84879 51–53, 59–61`) and the assembly (`P.M29306 58, 63–64, 67` and [`P.M29306 109–112`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L114-L117)). The cited inputs include `res`, `w455305` and `w831843` ([`P.M84879 54–58`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L59-L63)), and the statements behind `w627975` ([`P.M10388 129`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L134)), `w907607`, `w181703`, `w663842` and the fields `w362200`, `w641078`, `w125672`, `w314679`, `w496204`, `w783170` and `w672774` of `w772755`. Their own proofs were not traced for this section, apart from the construction of $\rho_1$ and $L_1$ in [`P.M10388 74–116`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L79-L121) and the five clauses of `w023956` traced above.
+This is a source review only. No Lean build is claimed. The statements traced directly in the source are `v233583` ([`P.M98369 31–65`](../Edition/P/AdditionalResults/R/RestrictionAndCompositionOfIntegralMaps.lean#L36-L70)), the conjunct `tor` of `w505831` ([`P.M35410 98–123`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L103-L128)), the identity `w323364` ([`P.M35410 53–55`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L58-L60)), the exponent count in `v537254` ([`P.M35410 71–73`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L76-L78)), the degree count in `v844889` ([`P.M84879 51–53`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L56-L58), [`59–61`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L64-L66)) and the assembly ([`P.M29306 58`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L63), [`63–64`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L68-L69), [`67`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L72) and [`P.M29306 109–112`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L114-L117)). The cited inputs include `res`, `w455305` and `w831843` ([`P.M84879 54–58`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L59-L63)), and the statements behind `w627975` ([`P.M10388 129`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L134)), `w907607`, `w181703`, `w663842` and the fields `w362200`, `w641078`, `w125672`, `w314679`, `w496204`, `w783170` and `w672774` of `w772755`. Their own proofs were not traced for this section, apart from the construction of $\rho_1$ and $L_1$ in [`P.M10388 74–116`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L79-L121) and the five clauses of `w023956` traced above.
 
 ## Why the factorial disappears
 
@@ -305,7 +340,7 @@ $$
 
 For the final inequality take $h=32(g+1)^2$ and $R=\operatorname{ack}(5,(\operatorname{ack}(5,h+99))!+999)$. The source bounds $E(99,R)$ by $C_g$ and $d+2$ by $C_gd$ for $d>0$ ([`P.M63965 87–102`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L92-L107) and [`P.M63965 109–125`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L114-L130)).
 
-Finally [`P.M84879 111–130`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L116-L135) applies the matrix argument inside a stronger two-variety theorem. The public proof takes the second variety equal to the first and projects the fifth of six conjuncts ([`P.M21270 73–78`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L79-L84), [`P.M29306 99–116`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L104-L121) and `Statements.TorsionConjectureProved 32–45`). The separate assertion about CM numbers is paired with that projection.
+Finally [`P.M84879 111–130`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L116-L135) applies the matrix argument inside a stronger two-variety theorem. The public proof takes the second variety equal to the first and projects the fifth of six conjuncts ([`P.M21270 73–78`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L79-L84), [`P.M29306 99–116`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L104-L121) and [`Statements.TorsionConjectureProved 32–45`](../Edition/Statements/TorsionConjectureProved.lean#L39-L52)). The separate assertion about CM numbers is paired with that projection.
 
 ## Pinpointed assemblies: specialization, CM-fixed counting, and the Ackermann scale
 
@@ -320,8 +355,8 @@ For a number field $K$ with $[K:\mathbb Q]\le d$ and $\dim A,\dim B\le g$, the t
 bound `bound g d`, where `bound g d = (ack 6 (g+9) * d) ^ ack 6 (g+9)`
 ([public statement](../Edition/Statements/TorsionConjecture.lean#L43),
 [imported copy](../Edition/P/AdditionalResults/L/LatticeOrdersAndComplexStructures.lean#L15)):
-`KernelCardBounds`, `GaloisMapsLiftToHom`, `StableSubgroupProjector`,
-`GaloisSpansEndomorphisms`, `importedTorsionCM`, and `LadicPrimeBound`
+[`KernelCardBounds`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L48), [`GaloisMapsLiftToHom`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L50-L52), [`StableSubgroupProjector`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L54-L56),
+[`GaloisSpansEndomorphisms`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L58-L60), [`importedTorsionCM`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L62-L64), and [`LadicPrimeBound`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L66-L68)
 ([six conjuncts](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L79-L81)).
 The kernel conjunct works both over $K$ and after base change. In each case, if a morphism with finite
 geometric kernel exists, one exists with kernel cardinality at most the bound (see [line 48](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L48-L48));
@@ -384,9 +419,9 @@ pair, the lift, the projector, the spanning statement, `T`, and finally
 `fixed_torsion_bound_of_cm_properties … T`
 ([lines 132–135](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L132-L135)).
 The record `o` itself is assembled by named one-line proofs
-(`torsion_count_reduction` from `P.torsion_count_reduction_of_cm_action`,
+([`torsion_count_reduction`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L103) from `P.torsion_count_reduction_of_cm_action`,
 `cmFieldPropertiesProof` from `P.cm_field_properties`,
-`fixed_torsion_bound` from
+[`fixed_torsion_bound`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L105) from
 `P.fixed_torsion_bound_of_cm_properties cmFieldPropertiesProof`, and
 finally `combined_hypotheses` and
 `twoVarietyResultProof := two_variety_result_of_hypotheses combined_hypotheses`)
@@ -461,7 +496,7 @@ $\rho_n(r(c\,s))p=\rho_n(r(s))p$
 This is the hypothesis of the matrix assertion, with the comap record
 $\Phi.L.\mathrm{comap2}\ r$.
 
-The factorial step is inside `torsion_count_reduction_of_cm_action`. It first
+The factorial step is inside [`torsion_count_reduction_of_cm_action`](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L71-L112). It first
 fixes $m=X!$ and obtains the common multiplier $N$ at level $m$ from the
 matrix assertion ([lines 74–75](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L74-L75)).
 It also proves a `key` lemma: every CM-fixed $P$ with $P^n=1$ is
@@ -519,8 +554,8 @@ the level identities and $X^n\le W_1(R,X)$ for $n\le R$. It also gives the key e
 ([lines 67–69](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L67-L69)):
 for every $g$ there is $R$ with `Sc (32(g+1)^2) R` and
 $W_{99}(R,d)\le\mathrm{bound}(g,d)$ for all $d>0$. The file proves all
-three components (`nested_bound_le_higher_level`, `level_bound_properties`,
-`exists_scale_le_bound`). The first two proofs and the weight bound behind the
+three components ([`nested_bound_le_higher_level`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L33-L56), [`level_bound_properties`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L58-L90),
+[`exists_scale_le_bound`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L125-L130)). The first two proofs and the weight bound behind the
 third are traced below. Three of the growth lemmas they use are traced after the weight bound.
 The three components are packaged into one result
 ([lines 134–136](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L134-L136));
@@ -609,7 +644,7 @@ Mathlib lemmas, not results of the edition: `ack_le_ack`, `ack_two`
 ($\mathrm{ack}\,3\,n=2^{n+3}-3$).
 
 The scale is $R=\mathrm{ack}\,5((\mathrm{ack}\,5(H+99))!+999)$ with
-$H=32(g+1)^2$, chosen in `scale_of_ack_factorial`
+$H=32(g+1)^2$, chosen in [`scale_of_ack_factorial`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L92-L104)
 ([lines 92–104](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L92-L104)).
 Its proof first shows `ScaleAtLeast65536 (ack 5 (H+99))` from the
 computed values $\mathrm{ack}\,4\,0=13$, $\mathrm{ack}\,4\,1=65533$ and
@@ -620,7 +655,7 @@ of factorials, and the `Le 99` combinators (`Le.pairSub`, `Le.add`,
 `Le.mul`, `Le.pow`) fed with $h'\le H\le\mathrm{ack}\,5(H+99)$.
 
 The exponent bound $E(99,R)\le\mathrm{ack}\,6(g+9)$ is a six-step climb in
-`iterated_exp_le_ack_six`. The hypothesis
+[`iterated_exp_le_ack_six`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L106-L123). The hypothesis
 $32(g+1)^2+99\le\mathrm{ack}\,6(g+2)$ is obtained from
 `change_support_weight_bound`: `Le 99 (ack 6 g) (32(g+1)^2+99)` by the
 same combinators from $g\le\mathrm{ack}\,6\,g$, a tower bound
@@ -638,7 +673,7 @@ The final calculation is
 $E(99,R)\le\mathrm{ack}\,5((\mathrm{ack}\,5(\cdots))!+999+2\cdot99)
  \le\mathrm{ack}\,5(\mathrm{ack}\,6(g+5))=\mathrm{ack}\,6(g+6)
  \le\mathrm{ack}\,6(g+9)$,
-where the first inequality is the imported `iterate_le_ack_five` and
+where the first inequality is the imported [`iterate_le_ack_five`](../Edition/P/AdditionalResults/T/TowerAndAckermannComparisons.lean#L50-L56) and
 $999+2\cdot99=1197$ matches the factorial step
 ([lines 120–123](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L120-L123)).
 Finally, for $d>0$, $d+2\le\mathrm{ack}\,6(g+9)\cdot d$ because

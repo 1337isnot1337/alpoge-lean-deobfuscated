@@ -4,11 +4,17 @@
 
 ## Determinant products and the characteristic-zero specialization
 
-The assembly at [P.M30292 113–116](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L113-L116) ([reading edition 118–121](../../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L118-L121)) first obtains `w175945` from `w451891` and `w868753` from `w632206`. It then uses these, together with the other named inputs, to obtain `w459012` (`w567192` in the assembly). The latter is one input of `w873850` at line 116. These are calls to the original results, not new assumptions or a replacement argument.
+Why take ratios of determinants? The proof first bounds a product of determinants up to a common scalar. Permuting the embeddings gives many products with the **same** scalar. Taking the ratio of two scaled products cancels that scalar.
 
-### The exact interfaces of the determinant witness
+Here is the route through [P.M30292 113–116](../../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L118-L121).
 
-Original: [P.M69038 27–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L27-L44); reading: [WronskianCertificatesAndFiberPowerCriteria 33–50](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9780e3dae32be75ae2d8cb1ce3e3bfa6e087500b/Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L33-L50).
+1. [The first theorem](../../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L71-L72) (`w451891`) proves an [implication with five inputs](../../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L58) (`w175945`). The next [supplies the fourth](../../Edition/P/AdditionalResults/U/UltrafilterWeightedZeroLimits.lean#L60) (`w632206`). It gives a common characteristic-zero solution of the weighted-homogeneous equations that vanish on reduction along the ultrafilter, with a nonzero coordinate in each block.
+2. Archive line 115 combines this with the dual derivation, local Jacobian and independent compositum results and the [mod-$p$ span theorem](../../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L106). The result `w567192` is the [growth bound on determinant products](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L68-L69).
+3. Archive line 116 passes that bound as the last input to the [general-type subfield argument](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L95-L97). For the field data below, it gives **one** $n>0$ such that in **every** independent compositum $L$ of $n$ copies of $R$ over $\Omega$ there is a subfield $W$ of general type over $k=\overline{\mathbb Q}$ with $L$ algebraic over $\Omega(W)$. The subfield may depend on the compositum.
+
+### What the determinant bound controls
+
+[P.M69038 27–44](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L33-L50) defines the coordinates, determinant product and quantifiers.
 
 Write $k=\overline{\mathbb Q}$ in the final witness. The outer quantifier `w671555` ranges over fields $\Omega,R$ with the scalar tower $k\to\Omega\to R$, finite index types $\tau,\kappa$ with decidable equality, and tuples $t:\tau\to\Omega$, $y:\kappa\to R$ with derivations $D$ of $R$ over $\Omega$.
 The outer hypotheses include finite generation of $\Omega/k$, transcendence-basis status of $t$, the three fields of `w387038` for $(y,D)$, relative algebraic closedness of $\Omega$ in $R$, and the general-type property `w909576 Ω R`. In particular the frame hypothesis already includes finite generation of $R/\Omega$.
@@ -49,7 +55,25 @@ $$
 g\mathbin{\cdot}\prod_{\lambda\in\Lambda}\det\bigl(\iota_{(\lambda,a)}(\psi_b)\bigr)_{a,b\in\operatorname{Fin}(r)}.
 $$
 
-No choice of $g$ depending on a particular target embedding family is allowed by this conclusion. This is why the assembly below transfers growth to all such families before specializing the coefficients.
+### How a single scalar controls every ratio
+
+Write $\Delta(\iota)$ for the displayed product without $g$. For every permutation $\pi$ of **all** the slots $\Lambda\times\operatorname{Fin}(r)$, put
+
+$$
+x_\pi=\frac{\Delta(\iota\circ\pi)}{\Delta(\iota)}.
+$$
+
+A permutation can move rows between blocks. The [product embedding theorem](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L88-L90) gives $\Delta(\iota)\ne0$. The proof [chooses $g$ before introducing $L$ and $\iota$](../../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L143-L146), so it can use that same $g$ for every rearrangement. With $H=g\Delta(\iota)$ we have
+
+$$
+H x_\pi = g\Delta(\iota\circ\pi).
+$$
+
+This is the cancellation in [P.M27906 125–130](../../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L131-L136). After [changing the dual frame](../../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L190-L203), the local Jacobian estimate therefore holds for every $H x_\pi$, including $H$ itself at the identity permutation. A separate scalar for each family would leave an uncontrolled ratio of scalars here.
+
+The proof [takes $W=k(x_\pi:\pi)$](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L37-L40), denoted $\Phi(k,\psi,\iota)$. It first works over an intermediate coefficient field $k\subseteq F\subseteq\Omega$. The [last descent step](../../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L204-L212) gives general type over $k$ and uses $F(x_\pi:\pi)\subseteq\Omega(W)$ to pass algebraicity to the required base.
+
+### The two specialization inputs
 
 Original: [P.M32608 42–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L42-L53); reading: [ModPSpanWitnessesAndAnalyticLifts 48–59](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9780e3dae32be75ae2d8cb1ce3e3bfa6e087500b/Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L48-L59).
 
@@ -84,11 +108,13 @@ T_p\subseteq\operatorname{span}_{\overline\Omega_p}(T_p\cap q_{L,p}(M)).
 $$
 
 It is a spanning assertion involving an intersection, not a requirement that each generating product is itself the reduction of an element of $M$. The determinant extraction exploits this distinction.
-The other input `w868753` (`UltralimitVanishing`) uses an ultrafilter below the prime-at-top filter, a family of block lengths $n:\mathbb N\to\mathbb N$, and tuples $T_p$ in the ground field indexed by the dependent sum of these blocks.
+
+The other input [`UltralimitVanishing`](../../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L48-L51) (`w868753`) uses an ultrafilter below the prime-at-top filter, a family of block lengths $n:\mathbb N\to\mathbb N$, and tuples $T_p$ in the ground field indexed by the dependent sum of these blocks.
 For each $N$ the hypothesis is $\sup_{i\in\operatorname{Fin}(n(N))}v_{W_{k,p}}(T_p(N,i))=1$ eventually. The supremum here is not the height with an extra $1$ inserted.
 The conclusion gives a single tuple $T'$ in the same ground field, nonzero in each block, which kills every weighted-homogeneous polynomial with coefficients in an extension $\Omega$ having the `w682062` structure, if its values on $T_p$ have valuation below one eventually in $W_{\Omega,p}$.
 The weighted degree of a variable in block $N$ is the finitely supported vector $\mathbf e_N$; the coefficient field does not contribute to this degree.
-The implication `w175945` retains five antecedents, in the order `w846000`, `w931621`, `w896348`, `w868753`, `w350496`. In P.M58826 66 the proof introduces the second antecedent anonymously; this does not remove it from the published statement.
+
+In [P.M58826 66](../../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L72) the proof introduces the local Jacobian input anonymously. It remains the second hypothesis of the implication.
 The independent-compositum input `w896348` supplies existence of a field for any finite index type; its second component has the hypotheses of finite generation and relative algebraic closedness of the source extension. It provides finite generation of the target, relative algebraic closedness there, preservation of the point property, the combined transcendence basis, independence of all products, the complementary-field base change property, and maps to other independent families along embeddings of index types. See [P.M32657 90–97](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L90-L97) ([reading 96–103](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9780e3dae32be75ae2d8cb1ce3e3bfa6e087500b/Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L96-L103)).
 Only the components needed in `w451891` are used below; in particular, the product independence is over $\Omega$ while the eventual coefficient normalization is over $k$.
 
@@ -98,13 +124,13 @@ Source: [P.M94764 13–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f
 
 Work first over a commutative ring $A$. The index types $I,\Lambda,\rho,\nu$ are finite; the source assumes decidable equality on $I,\Lambda,\rho$. Let $B:\rho\to\nu\to A$ be a matrix of row functions. For $J:\rho\to\nu$, let $D_B(J)$ be the determinant of the square matrix with entries $B(x,J(y))$. This is the original `m768693`.
 
-For $J:\Lambda\times\rho\to\nu$, `w681149` (`blockDetProduct`) takes the product of these minors, one for each block:
+For $J:\Lambda\times\rho\to\nu$, `w681149` ([`blockDetProduct`](../../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L21)) takes the product of these minors, one for each block:
 
 $$
 W_B(J)=\prod_{l\in\Lambda}D_B(J(l,-)).
 $$
 
-For a family of permutations $\pi_l$ of $\rho$, `v458770` (`blockSign`) is the product of their integer signs. The map $\pi$ on the product index type fixes the block and permutes the within-block index. The coefficient function $a$ is antisymmetrized by `v365672` (`blockAntisymmetrize`):
+For a family of permutations $\pi_l$ of $\rho$, `v458770` ([`blockSign`](../../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L22)) is the product of their integer signs. The map $\pi$ on the product index type fixes the block and permutes the within-block index. The coefficient function $a$ is antisymmetrized by `v365672` ([`blockAntisymmetrize`](../../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L23)):
 
 $$
 (\mathcal A a)(J)=\sum_{\pi:\Lambda\to\operatorname{Perm}(\rho)}\left(\prod_l\operatorname{sgn}(\pi_l)\right)a(J\circ\pi).
@@ -112,9 +138,9 @@ $$
 
 The original definition uses integer scalar multiplication; `w760443` rewrites it as multiplication by the integer sign cast to $A$. No division by the number of permutations occurs. In particular this operation is not defined here as an averaging projection.
 
-`v504839` (`prodEval`) is the coefficient function $J\mapsto\prod_i f(i,J(i))$ on a general finite index type $I$. For a function $u$ on one-block samples, `ad u J₀ i j` replaces the $i$-th sample of $J_0$ by $j$ before evaluating $u$. Write this updated value as $C_u(i,j)$.
+`v504839` ([`prodEval`](../../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L24)) is the coefficient function $J\mapsto\prod_i f(i,J(i))$ on a general finite index type $I$. For a function $u$ on one-block samples, `ad u J₀ i j` replaces the $i$-th sample of $J_0$ by $j$ before evaluating $u$. Write this updated value as $C_u(i,j)$.
 
-The two polynomial defects are `rel` and `w638117` (`relRight`):
+The two polynomial defects are `rel` and `w638117` ([`relRight`](../../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L28)):
 
 $$
 \mathcal R(u,s;J_0,J)=s(J)\prod_{l,x}u(J_0)-s(J_0\circ\operatorname{snd})W_{C_u}(J),
@@ -472,7 +498,7 @@ Original [P.M74454 69–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2
 
 To apply the additive-map lemma, take an integral $a$ with $q_W(a)=0$ and suppose $q_{W'}(\alpha(a))\ne0$. The nonzero residue forces $\alpha(a)\ne0$ and $\alpha(a)^{-1}\in W'$. As $\alpha$ maps inverses to inverses and the comap equality reflects membership, $a\ne0$ and $a^{-1}\in W$. The converse unit criterion `v791575` contradicts $q_W(a)=0$.
 
-The resulting additive map $\beta$ on residue fields sends one to one, by taking the representative one. For residues $x,y$, choose integral representatives $a,b$; reduce their product and use the compatibility equality at $a,b,ab$ to prove multiplicativity. This packages $\beta$ as a ring homomorphism. The compatibility equality on the entire field follows by cases: for integral inputs it is the additive-map identity; for nonintegral inputs both reductions vanish by the comap equality. The conclusion is the record `w139207` (`CompatibleReduction`) with the comap equality and the reduction identity.
+The resulting additive map $\beta$ on residue fields sends one to one, by taking the representative one. For residues $x,y$, choose integral representatives $a,b$; reduce their product and use the compatibility equality at $a,b,ab$ to prove multiplicativity. This packages $\beta$ as a ring homomorphism. The compatibility equality on the entire field follows by cases: for integral inputs it is the additive-map identity; for nonintegral inputs both reductions vanish by the comap equality. The conclusion is the record `w139207` ([`CompatibleReduction`](../../Edition/P/AdditionalResults/D/DerivationFramesAndCartierReduction.lean#L94)) with the comap equality and the reduction identity.
 
 Original [P.M74454 84–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M74454.lean#L84-L99); reading [90–105](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/5857e9196bca7b8b7668559ab10cebe06ed54999/Edition/P/AdditionalResults/R/ResidueReductionMapProperties.lean#L90-L105).
 
@@ -496,7 +522,7 @@ This is the coefficient splitting step used in the weighted-limit argument `w593
 
 Original [P.M83412 90–121](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L90-L121); reading [ResidueReductionModPrimes 96–127](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/5857e9196bca7b8b7668559ab10cebe06ed54999/Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L96-L127).
 
-The lemma `w427647` (`reduce_linear_combination`) applies to a finite sum with $f_i\in W'$ and $c_i\in W$. It asserts both that the sum belongs to $W'$ and that its residue is the scalar combination of the residues. The first part is closure of the valuation subring under addition and compatible scalar multiplication; the second is finite-sum reduction followed by `w894245`.
+The lemma `w427647` ([`reduce_linear_combination`](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L96-L99)) applies to a finite sum with $f_i\in W'$ and $c_i\in W$. It asserts both that the sum belongs to $W'$ and that its residue is the scalar combination of the residues. The first part is closure of the valuation subring under addition and compatible scalar multiplication; the second is finite-sum reduction followed by `w894245`.
 
 Suppose the family $q_{W'}(f_i)$ is independent over the residue field of $W$. In `w086941`, start with a nonzero coefficient tuple $c$ on a finite index type. A nonzero coordinate makes the type nonempty. Choose $j$ with $v_W(c_j)$ maximal. Since at least one coordinate is nonzero, $c_j\ne0$. For every $i$,
 
@@ -516,7 +542,7 @@ But $c_j^{-1}g=\sum_i d_i f_i$, whose reduction was proved nonzero. This contrad
 
 Notice the order of this argument: integrality of the coefficients is derived from integrality of the sum, not assumed from the start. In the later application `w629876` of P.M58826 the sum has nonzero residue, which implies integrality by the definition of total reduction. This is how the hypothesis of `co` is supplied there.
 
-The last lemma in this range, `w950068` (`reduceSpan_le_span`), applies the characterization of the residue-image span by integral representatives. For an element of the reduction of the span of $f$, take an integral representative in that span and express it as a finite linear combination of the $f_i$. Apply `co` to the representative, then the residue linear-combination formula. Each reduced summand belongs to the span of the reduced family, giving the asserted containment. The proof uses the integral representative characterization from the same module rather than treating total reduction as linear everywhere.
+The last lemma in this range, `w950068` ([`reduceSpan_le_span`](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L122-L127)), applies the characterization of the residue-image span by integral representatives. For an element of the reduction of the span of $f$, take an integral representative in that span and express it as a finite linear combination of the $f_i$. Apply `co` to the representative, then the residue linear-combination formula. Each reduced summand belongs to the span of the reduced family, giving the asserted containment. The proof uses the integral representative characterization from the same module rather than treating total reduction as linear everywhere.
 
 #### Finite generators and eventual compatibility
 
@@ -538,7 +564,7 @@ The proof of `v144078` in P.M75435 uses the existence, change-of-basis and coeff
 
 Source: [P.M28617 10–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28617.lean#L10-L34); reading edition: [ValuationSubringsFromTranscendenceBases 16–40](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L16-L40).
 
-For a tuple $z:\sigma\to K$, `ev` is the integer-polynomial evaluation homomorphism. The same definition is made for any commutative ring as codomain. In `w695311` (`ev_X`) the variable $X_i$ evaluates to $z_i$. The uniqueness assertion `w652441` (`eq_ev`) follows from the ring-homomorphism extensionality principle: on the integers both homomorphisms are the unique integer ring map, and on the variables their values agree by the hypothesis.
+For a tuple $z:\sigma\to K$, `ev` is the integer-polynomial evaluation homomorphism. The same definition is made for any commutative ring as codomain. In `w695311` (`ev_X`) the variable $X_i$ evaluates to $z_i$. The uniqueness assertion `w652441` ([`eq_ev`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L18-L19)) follows from the ring-homomorphism extensionality principle: on the integers both homomorphisms are the unique integer ring map, and on the variables their values agree by the hypothesis.
 
 Apply this uniqueness in `w201548` (`ev_map_algHom`) to the composite with a ring homomorphism $\phi:A\to B$. Its values on variables are $\phi(z_i)$, so
 
@@ -546,7 +572,7 @@ $$
 \phi\circ\operatorname{ev}_z=\operatorname{ev}_{\phi\circ z}.
 $$
 
-If $z$ is algebraically independent over $\mathbb Z$, evaluation is injective. Thus `w584159` (`ev_ne_zero`) shows that a nonzero integer polynomial $d$ cannot evaluate to zero: compare its evaluation with the evaluation of the zero polynomial.
+If $z$ is algebraically independent over $\mathbb Z$, evaluation is injective. Thus `w584159` ([`ev_ne_zero`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L22)) shows that a nonzero integer polynomial $d$ cannot evaluate to zero: compare its evaluation with the evaluation of the zero polynomial.
 
 The finite-exception result `v253188` (`auxNode`) concerns divisibility in the multivariate polynomial ring, not the value of the polynomial at a chosen point. Pick an exponent $\mu$ such that $d_\mu=\operatorname{coeff}_\mu(d)\ne0$. For every natural number $p>|d_\mu|$, divisibility of $d$ by the constant polynomial $p$ would imply divisibility of $d_\mu$ by the integer $p$. The coefficient would have to be zero, a contradiction. This gives eventual nondivisibility in the filter `atTop`, without assuming that $p$ is prime.
 
@@ -572,7 +598,7 @@ The last condition is stronger than knowing the residue characteristic. It exclu
 
 Source: [P.M28617 35–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28617.lean#L35-L60); reading edition: [41–66](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L41-L66).
 
-Let $y$ now take values in the subring $O$. Write $\bar y$ for its image under the residue homomorphism $O\to\kappa(O)$ and $z$ for its image in $K$. By `w245792` (`coe_ev`), the value in $O$ of an integer polynomial, followed by the inclusion into $K$, is exactly the evaluation at $z$. This is `w201548` applied to the inclusion. Applying the same evaluation identity to the residue homomorphism, `w768150` (`residue_eval_eq_zero_iff`) gives
+Let $y$ now take values in the subring $O$. Write $\bar y$ for its image under the residue homomorphism $O\to\kappa(O)$ and $z$ for its image in $K$. By `w245792` ([`coe_ev`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L41)), the value in $O$ of an integer polynomial, followed by the inclusion into $K$, is exactly the evaluation at $z$. This is `w201548` applied to the inclusion. Applying the same evaluation identity to the residue homomorphism, `w768150` ([`residue_eval_eq_zero_iff`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L42-L43)) gives
 
 $$
 \operatorname{ev}_{\bar y}(P)=0\quad\Longleftrightarrow\quad v(\operatorname{ev}_z(P))<1.
@@ -580,7 +606,7 @@ $$
 
 The argument uses the maximal-ideal criterion in the valuation subring, after expressing the value as an element of that ring. In particular, the criterion is not applied to a nonintegral element of the ambient field.
 
-The next statement `w119132` (`residue_eval2_eq_zero_iff`) treats a polynomial $f$ in one additional variable, with coefficients in $\mathbb Z[X_\sigma]$. Given $b\in O$, the two evaluations first evaluate the coefficients at the integral tuple and then substitute $b$. The lemma `Polynomial.hom_eval₂` commutes this operation with the residue map and also with the inclusion into $K$. It follows that
+The next statement `w119132` ([`residue_eval2_eq_zero_iff`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L44-L48)) treats a polynomial $f$ in one additional variable, with coefficients in $\mathbb Z[X_\sigma]$. Given $b\in O$, the two evaluations first evaluate the coefficients at the integral tuple and then substitute $b$. The lemma `Polynomial.hom_eval₂` commutes this operation with the residue map and also with the inclusion into $K$. It follows that
 
 $$
 f(\bar y;\bar b)=0\quad\Longleftrightarrow\quad v(f(z;b))<1.
@@ -594,7 +620,7 @@ In `w413139.int`, suppose $a\in K$ is integral for the map $\operatorname{ev}_z$
 
 The condition restricts to a subtuple along any injective index map $j:\tau\to\sigma$ in `w413139.v121055`. For the divisibility field, rename the variables of $P$ along $j$. The renamed polynomial has the same evaluation at $z$ as $P$ has at $z\circ j$. The original divisibility condition applies. Mapping the divisibility back by `killCompl j` recovers the original polynomial and preserves the constant $p$. Primality, strict inequality for $p$, and integrality are unchanged.
 
-The restriction under a field homomorphism $\alpha:K\to K'$ is different. In `w075560` (`valuation_comap_lt_one_iff3`) the statement
+The restriction under a field homomorphism $\alpha:K\to K'$ is different. In `w075560` ([`valuation_comap_lt_one_iff3`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L63-L64)) the statement
 
 $$
 v_{O'.\mathrm{comap}(\alpha)}(a)<1\quad\Longleftrightarrow\quad v_{O'}(\alpha(a))<1
@@ -619,7 +645,7 @@ The two nonunit tests agree because the local homomorphism reflects units. In th
 
 Taking $P=p$ in this equivalence gives the strict valuation of $p$. Taking $P=X_i$ in the containment of the image of the localization gives integrality of every coordinate. The implication from strict inequality to divisibility supplies `dvd`. This proves existence of the record `w413139`, without asserting uniqueness for a fixed prime. In P.M30439 111–118 this result is used with the empty tuple in the algebraic closure of $\mathbb Q$, where algebraic independence of the empty family follows from injectivity of the integer cast.
 
-The auxiliary algebraicity test `w320139` (`isAlgebraic_of_eval_eq_zero2`) concerns fields $F\subset k$, a tuple $y$ in $k$, and an element $b\in k$. Suppose an integer-polynomial expression $f(y;b)$ vanishes and at least one of its coefficients after evaluation at $y$ is nonzero. Let $A=F[y_i]$, the subalgebra generated by the tuple. Each $y_i$ has a canonical lift to $A$. Evaluating the coefficient polynomials at these lifts gives a polynomial over $A$. Its specified coefficient is nonzero because its image under inclusion into $k$ is nonzero. The polynomial annihilates $b$ by commutation of evaluation with inclusion. Consequently $b$ is algebraic over $A$. Monicity is not needed in this test; the next change-of-basis proof uses it for nonmonic equations.
+The auxiliary algebraicity test `w320139` ([`isAlgebraic_of_eval_eq_zero2`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L78-L83)) concerns fields $F\subset k$, a tuple $y$ in $k$, and an element $b\in k$. Suppose an integer-polynomial expression $f(y;b)$ vanishes and at least one of its coefficients after evaluation at $y$ is nonzero. Let $A=F[y_i]$, the subalgebra generated by the tuple. Each $y_i$ has a canonical lift to $A$. Evaluating the coefficient polynomials at these lifts gives a polynomial over $A$. Its specified coefficient is nonzero because its image under inclusion into $k$ is nonzero. The polynomial annihilates $b$ by commutation of evaluation with inclusion. Consequently $b$ is algebraic over $A$. Monicity is not needed in this test; the next change-of-basis proof uses it for nonmonic equations.
 
 ##### Eventual integrality of fixed elements and their inverses
 
@@ -675,7 +701,7 @@ The corollary `w500014` (`gauss_norm_mul`) starts instead with an algebraically 
 
 Source: [P.M28617 178–193](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28617.lean#L178-L193); reading edition: [184–199](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L184-L199).
 
-In `w623221` (`residue_coeff_eq_zero_of_sum_eq_zero`), let $K'$ be a coefficient field inside $K$, with valuation subrings $V$ and $O$ and the equality $O.\mathrm{comap}(K'\to K)=V$. A function $\beta:\kappa(V)\to\kappa(O)$ is given with the precise compatibility that the residue of an integral scalar equals the residue of its image under the algebra map after applying $\beta$. A finite family $g_i\in O$ is given. The hypothesis is the implication, for arbitrary coefficients in $K'$ whose images are integral in $O$,
+In `w623221` ([`residue_coeff_eq_zero_of_sum_eq_zero`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L184-L191)), let $K'$ be a coefficient field inside $K$, with valuation subrings $V$ and $O$ and the equality $O.\mathrm{comap}(K'\to K)=V$. A function $\beta:\kappa(V)\to\kappa(O)$ is given with the precise compatibility that the residue of an integral scalar equals the residue of its image under the algebra map after applying $\beta$. A finite family $g_i\in O$ is given. The hypothesis is the implication, for arbitrary coefficients in $K'$ whose images are integral in $O$,
 
 $$
 v_O\left(\sum_i c_i g_i\right)<1\quad\Longrightarrow\quad \forall i,\ v_O(c_i)<1,
@@ -703,11 +729,11 @@ The hypothesis `w759576` of the later primitive-element construction is proved i
 
 Source: [P.M50659 13–77](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50659.lean#L13-L77); reading edition: [GoodReductionOfPolarizedSystems 19–83](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L19-L83).
 
-The definition `v372819` (`ForAlmostAllResiduePrimes`) packages a precise form of uniformity. For a property $q$ of valuation subrings of $Q$, it means that there is a positive integer $m$ such that for every prime $p\nmid m$ and every valuation subring $V\subset Q$ with $v_V(p)<1$, the property $q(V)$ holds. The integer may depend on the property. The valuation subring is quantified after the excluded primes have been fixed. This is not just an eventual statement about one chosen sequence of valuations.
+The definition `v372819` ([`ForAlmostAllResiduePrimes`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L19-L20)) packages a precise form of uniformity. For a property $q$ of valuation subrings of $Q$, it means that there is a positive integer $m$ such that for every prime $p\nmid m$ and every valuation subring $V\subset Q$ with $v_V(p)<1$, the property $q(V)$ holds. The integer may depend on the property. The valuation subring is quantified after the excluded primes have been fixed. This is not just an eventual statement about one chosen sequence of valuations.
 
-The predicate `w600930` (`HasIntegralCoeffs4`) says that every coefficient of a multivariate polynomial belongs to $V$. There is no restriction to monic polynomials in this predicate.
+The predicate `w600930` ([`HasIntegralCoeffs4`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L21)) says that every coefficient of a multivariate polynomial belongs to $V$. There is no restriction to monic polynomials in this predicate.
 
-In `w656615` (`prime_dvd_of_valuation_lt_one`), suppose $p$ is prime, $v_V(p)<1$, and $p\nmid n$. Primality implies that $p,n$ are coprime. The integer Bézout identity with the two coefficients `Nat.gcdA` and `Nat.gcdB` yields integers $a,b$ with $pa+nb=1$. Every integer lies in a valuation subring, hence $v_V(a),v_V(b),v_V(n)\le1$. If $v_V(n)\ne1$, it must be strictly less than one. In that case
+In `w656615` ([`prime_dvd_of_valuation_lt_one`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L22-L40)), suppose $p$ is prime, $v_V(p)<1$, and $p\nmid n$. Primality implies that $p,n$ are coprime. The integer Bézout identity with the two coefficients `Nat.gcdA` and `Nat.gcdB` yields integers $a,b$ with $pa+nb=1$. Every integer lies in a valuation subring, hence $v_V(a),v_V(b),v_V(n)\le1$. If $v_V(n)\ne1$, it must be strictly less than one. In that case
 
 $$
 v_V(pa+nb)\le\max\{v_V(p)v_V(a),v_V(n)v_V(b)\}<1.
@@ -715,9 +741,9 @@ $$
 
 Since the sum equals one, the inequality contradicts $v_V(1)=1$. Thus $v_V(n)=1$. The argument uses the valuation inequality for sums and works for every $V$ in the definition above.
 
-The corollary `w949789` (`eq_of_primes_valuation_lt_one`) considers two primes $p,l$ with both valuations strictly below one. If they were distinct, $p\nmid l$ by the prime-divisibility criterion. The preceding result with $n=l$ would give $v_V(l)=1$, contradicting its strict bound. Hence the prime with strict bound is unique among natural primes.
+The corollary `w949789` ([`eq_of_primes_valuation_lt_one`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L42-L48)) considers two primes $p,l$ with both valuations strictly below one. If they were distinct, $p\nmid l$ by the prime-divisibility criterion. The preceding result with $n=l$ would give $v_V(l)=1$, contradicting its strict bound. Hence the prime with strict bound is unique among natural primes.
 
-For a fixed algebraic number $c\in Q$, `w504385` (`exists_integrality_denominator`) chooses a nonzero integer $y$ such that $y c$ is integral over $\mathbb Z$. This uses algebraicity over $\mathbb Q$ and the integral-multiple result over the fraction field of $\mathbb Z$. Choose $d=|y|>0$. Because the integers map into $V$, $yc$ is integral over $V$ by the tower property for integral elements. Integral closedness of $V$ in $Q$ gives $yc\in V$.
+For a fixed algebraic number $c\in Q$, `w504385` ([`exists_integrality_denominator`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L50-L66)) chooses a nonzero integer $y$ such that $y c$ is integral over $\mathbb Z$. This uses algebraicity over $\mathbb Q$ and the integral-multiple result over the fraction field of $\mathbb Z$. Choose $d=|y|>0$. Because the integers map into $V$, $yc$ is integral over $V$ by the tower property for integral elements. Integral closedness of $V$ in $Q$ gives $yc\in V$.
 
 For a prime $p\nmid d$ with $v_V(p)<1$, the preceding Bézout calculation gives $v_V(d)=1$. Since $y$ is either $d$ or $-d$, multiplicative valuations give $v_V(y)=1$ in either case. Then $v_V(yc)=v_V(c)\le1$, showing $c\in V$. The same integer $d$ works for all valuations above all primes outside its divisor set.
 
@@ -729,7 +755,7 @@ To prove `v372819.w554971` for a polynomial $P$, choose an integrality denominat
 
 Source: [P.M50659 125–158](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50659.lean#L125-L158), [674–709](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50659.lean#L674-L709), [804–818](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50659.lean#L804-L818); reading edition: [131–164](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L131-L164), [680–715](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L680-L715), [810–824](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L810-L824).
 
-Write $\rho_V$ for the total scalar reduction `w657514` (`residueOf`), defined by the residue homomorphism on integral elements and zero otherwise. The polynomial reduction `w296764` (`reducePoly`) is the finite sum of monomials with reduced coefficients, indexed by the support of the original polynomial. The lemma `w382379`, and later `w673769` (`reduce_coeff_formula`), extract the coefficient at an arbitrary exponent $\mu$. If $\mu$ is in the support, the coefficient sum has a single contributing monomial, namely the one at $\mu$. If $\mu$ is not in the support, both the original coefficient and its reduction are zero. Thus the coefficient formula holds at all exponents:
+Write $\rho_V$ for the total scalar reduction `w657514` ([`residueOf`](../../Edition/P/AdditionalResults/G/GoodReductionResidueOrbits.lean#L20-L21)), defined by the residue homomorphism on integral elements and zero otherwise. The polynomial reduction `w296764` ([`reducePoly`](../../Edition/P/AdditionalResults/G/GoodReductionResidueOrbits.lean#L23-L24)) is the finite sum of monomials with reduced coefficients, indexed by the support of the original polynomial. The lemma `w382379`, and later `w673769` (`reduce_coeff_formula`), extract the coefficient at an arbitrary exponent $\mu$. If $\mu$ is in the support, the coefficient sum has a single contributing monomial, namely the one at $\mu$. If $\mu$ is not in the support, both the original coefficient and its reduction are zero. Thus the coefficient formula holds at all exponents:
 
 $$
 \operatorname{coeff}_\mu(\operatorname{reducePoly}_V(P))=\rho_V(\operatorname{coeff}_\mu P).
@@ -737,9 +763,9 @@ $$
 
 This formula does not make $\rho_V$ a ring homomorphism on $Q$. To use multiplicativity, the proof lifts the polynomial to $V[X]$ and uses the actual residue homomorphism on $V$.
 
-In `w724993` the existence of the lift is proved by the coefficient characterization of the range of the polynomial map induced by $V\hookrightarrow Q$. Each coefficient has a preimage because of the integrality hypothesis. In `w908776` (`integral_polynomial_lift`) the source constructs the lift explicitly as the sum over the original support, with each coefficient represented by its integral subtype. Mapping this sum into $Q[X]$ gives the original polynomial by its monomial expansion. Conversely `w551804` gives the coefficient-integrality predicate for the image of every polynomial over $V$, since its coefficients are the images of coefficients in the subtype $V$.
+In `w724993` the existence of the lift is proved by the coefficient characterization of the range of the polynomial map induced by $V\hookrightarrow Q$. Each coefficient has a preimage because of the integrality hypothesis. In `w908776` ([`integral_polynomial_lift`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L703-L709)) the source constructs the lift explicitly as the sum over the original support, with each coefficient represented by its integral subtype. Mapping this sum into $Q[X]$ gives the original polynomial by its monomial expansion. Conversely `w551804` gives the coefficient-integrality predicate for the image of every polynomial over $V$, since its coefficients are the images of coefficients in the subtype $V$.
 
-For a polynomial already over $V$, `w992057` and later `w904859` (`reduce_coe_polynomial`) compare two operations: inclusion of its coefficients into $Q$ followed by `reducePoly`, and direct coefficientwise mapping by the residue homomorphism. They are equal by coefficient extensionality, using that the membership branch of total reduction applies to each integral coefficient. The scalar statement `w162409` is this membership equality for a single coefficient. Finally `w104935` (`reduce_integral_polynomial_eq`) constructs a single lift $P^\circ\in V[X]$ satisfying both
+For a polynomial already over $V$, `w992057` and later `w904859` ([`reduce_coe_polynomial`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L695-L701)) compare two operations: inclusion of its coefficients into $Q$ followed by `reducePoly`, and direct coefficientwise mapping by the residue homomorphism. They are equal by coefficient extensionality, using that the membership branch of total reduction applies to each integral coefficient. The scalar statement `w162409` is this membership equality for a single coefficient. Finally `w104935` ([`reduce_integral_polynomial_eq`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L813-L824)) constructs a single lift $P^\circ\in V[X]$ satisfying both
 
 $$
 \operatorname{map}(V\hookrightarrow Q)(P^\circ)=P,
@@ -761,23 +787,23 @@ $$
 
 Here $C$ inserts a scalar as a constant polynomial in the coefficient variables. The two sets are kept separate by the sum type $S\oplus T$, even if they contain some identical exponent vectors.
 
-The identity `w358928` (`map_factor_equations`) concerns a ring homomorphism $\alpha:A\to A'$. Mapping the coefficients of $E_f$ by the induced homomorphism on the coefficient-variable polynomial ring yields the same expression with $A'$ as the coefficient ring and with $f$ mapped by $\alpha$. The calculation distributes the map across subtraction, multiplication, sums, and monomials; each coefficient variable is preserved by the induced polynomial map. The last term uses compatibility of the coefficient inclusion $C$ with the map.
+The identity `w358928` ([`map_factor_equations`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L826-L832)) concerns a ring homomorphism $\alpha:A\to A'$. Mapping the coefficients of $E_f$ by the induced homomorphism on the coefficient-variable polynomial ring yields the same expression with $A'$ as the coefficient ring and with $f$ mapped by $\alpha$. The calculation distributes the map across subtraction, multiplication, sums, and monomials; each coefficient variable is preserved by the induced polynomial map. The last term uses compatibility of the coefficient inclusion $C$ with the map.
 
-In `w768710` (`map_eval_factor_equations`) assign values $z:S\oplus T\to A$ to the coefficient variables. The map on the original-variable polynomial ring induced by evaluation of the coefficient variables now sends $E_f$ to the difference of the candidate product and $f$. This uses evaluation of $Z_i$ at $z_i$ and the identity $\operatorname{eval}_z\circ C=\mathrm{id}_A$. Thus the common zeros of the coefficient polynomials of $E_f$ are precisely assignments producing the prescribed factorization.
+In `w768710` ([`map_eval_factor_equations`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L834-L840)) assign values $z:S\oplus T\to A$ to the coefficient variables. The map on the original-variable polynomial ring induced by evaluation of the coefficient variables now sends $E_f$ to the difference of the candidate product and $f$. This uses evaluation of $Z_i$ at $z_i$ and the identity $\operatorname{eval}_z\circ C=\mathrm{id}_A$. Thus the common zeros of the coefficient polynomials of $E_f$ are precisely assignments producing the prescribed factorization.
 
-The degree test `w623025` (`factor_total_degree_le`) works over a field. Suppose $g h=f\ne0$, $d=\deg f$, $1\le a<d$, $\deg g\le a$, and $\deg h\le d-a$, using total degrees. Both factors are nonzero because their product is nonzero. Total degree is additive for products of nonzero polynomials over a domain. If $g$ were a unit it would have degree zero, so the product would have degree at most $d-a<d$. If $h$ were a unit, the product would have degree at most $a<d$. Both possibilities contradict $\deg f=d$. Consequently both factors are nonunits.
+The degree test `w623025` ([`factor_total_degree_le`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L842-L853)) works over a field. Suppose $g h=f\ne0$, $d=\deg f$, $1\le a<d$, $\deg g\le a$, and $\deg h\le d-a$, using total degrees. Both factors are nonzero because their product is nonzero. Total degree is additive for products of nonzero polynomials over a domain. If $g$ were a unit it would have degree zero, so the product would have degree at most $d-a<d$. If $h$ were a unit, the product would have degree at most $a<d$. Both possibilities contradict $\deg f=d$. Consequently both factors are nonunits.
 
 The converse direction used later is `w629136`: a nonzero nonunit polynomial over a field has positive total degree. A polynomial of degree zero is constant; since it is nonzero, its constant coefficient is a unit of the field, and its constant polynomial is a unit. This contradicts the nonunit assumption.
 
-To handle a factor whose support is only contained in the chosen finite exponent set, `w829053` (`sum_monomials_eq_of_support_subset`) expands it as a sum over that larger set. Extra monomials have zero coefficients and contribute zero, while the terms of its support give the original expansion. In `w346966` the total degree of an arbitrary sum of monomials indexed by exponents of degree at most $a$ is at most $a$: the total degree of the sum is bounded by the supremum of the monomial degrees. The helper `w398297` is the support-degree criterion that every exponent in the support of a polynomial has degree at most its total degree.
+To handle a factor whose support is only contained in the chosen finite exponent set, `w829053` ([`sum_monomials_eq_of_support_subset`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L864-L870)) expands it as a sum over that larger set. Extra monomials have zero coefficients and contribute zero, while the terms of its support give the original expansion. In `w346966` the total degree of an arbitrary sum of monomials indexed by exponents of degree at most $a$ is at most $a$: the total degree of the sum is bounded by the supremum of the monomial degrees. The helper `w398297` is the support-degree criterion that every exponent in the support of a polynomial has degree at most its total degree.
 
-The final input of this group is `w900459` (`almost_all_no_common_zero`), a Nullstellensatz implication over $Q$, for a finite variable type. Suppose an ideal $J\subset Q[Z]$ has the property that every assignment $z$ has some $P\in J$ with $P(z)\ne0$. Then no assignment is in its zero locus. In particular the constant polynomial one vanishes on that zero locus vacuously. The algebraically closed field Nullstellensatz identifies the vanishing ideal of the zero locus with the radical of $J$. Membership of one in that radical gives some power of one in $J$, hence $1\in J$. The hypothesis is over $Q$ itself, and no Nullstellensatz over the residue field is invoked in the reduction step below.
+The final input of this group is `w900459` ([`almost_all_no_common_zero`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L882-L891)), a Nullstellensatz implication over $Q$, for a finite variable type. Suppose an ideal $J\subset Q[Z]$ has the property that every assignment $z$ has some $P\in J$ with $P(z)\ne0$. Then no assignment is in its zero locus. In particular the constant polynomial one vanishes on that zero locus vacuously. The algebraically closed field Nullstellensatz identifies the vanishing ideal of the zero locus with the radical of $J$. Membership of one in that radical gives some power of one in $J$, hence $1\in J$. The hypothesis is over $Q$ itself, and no Nullstellensatz over the residue field is invoked in the reduction step below.
 
 ##### Reducing the finite certificate that prevents a factorization
 
 Source: [P.M50659 887–949](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50659.lean#L887-L949); reading edition: [893–955](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L893-L955).
 
-In `w207693` (`almost_all_no_bounded_factorization`), fix an irreducible polynomial $\chi$ in $Q[X_\sigma]$ with $\sigma$ finite, and a natural number $a$. The claimed property, uniform outside finitely many primes, rules out a factorization of the reduced polynomial into factors with total degrees at most $a$ and $d-a$, respectively, where $d=\deg\chi$, under the assumptions $1\le a<d$.
+In `w207693` ([`almost_all_no_bounded_factorization`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L893-L955)), fix an irreducible polynomial $\chi$ in $Q[X_\sigma]$ with $\sigma$ finite, and a natural number $a$. The claimed property, uniform outside finitely many primes, rules out a factorization of the reduced polynomial into factors with total degrees at most $a$ and $d-a$, respectively, where $d=\deg\chi$, under the assumptions $1\le a<d$.
 
 First split on these two inequalities. If they do not both hold, the statement follows vacuously, using exclusion integer one. In the remaining case, define $S$ and $T$ to be all exponent vectors of degrees at most $a$ and $d-a$, respectively. These sets are finite because the original variable type is finite. Use their finite-set subtypes as the coefficient-variable index types in $E_\chi$ above.
 
@@ -809,7 +835,7 @@ Finally map the identity in $V[Z]$ by coefficientwise residue and then by evalua
 
 Source: [P.M50659 951–996](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50659.lean#L951-L996); reading edition: [957–1002](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L957-L1002).
 
-The result `w446126` (`almost_all_irreducible_reduction`) starts from an irreducible $\chi$ over $Q$. Its nonzeroness and nonunit property yield $d=\deg\chi\ge1$ by `w629136`. There exists an exponent $\mu_0$ in the support with $\deg\mu_0=d$. The proof argues that otherwise each support exponent has degree at most $d-1$, and the supremum defining the total degree would be at most $d-1$, impossible. The coefficient $c=\chi_{\mu_0}$ is nonzero by the support condition.
+The result `w446126` ([`almost_all_irreducible_reduction`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L957-L1002)) starts from an irreducible $\chi$ over $Q$. Its nonzeroness and nonunit property yield $d=\deg\chi\ge1$ by `w629136`. There exists an exponent $\mu_0$ in the support with $\deg\mu_0=d$. The proof argues that otherwise each support exponent has degree at most $d-1$, and the supremum defining the total degree would be at most $d-1$, impossible. The coefficient $c=\chi_{\mu_0}$ is nonzero by the support condition.
 
 Choose one positive exclusion integer for the conjunction of the following properties: integrality of $\chi$; integrality of the constant polynomial with coefficient $c^{-1}$; and the bounded-factorization exclusion `w207693` for each $a\in\operatorname{Fin}(d)$. This is an application of the finite-family and conjunction rules. In particular the set of degree splits tested is finite, fixed before $p$ and $V$ are introduced.
 
@@ -867,7 +893,7 @@ $$
 
 This is the multiplicative valuation inequality after multiplying by the inverse of the positive value of $\bar c'$. Here $O\cap k$ is the comap along the algebra map.
 
-The condition `v692636` (`CoefficientDominated`) on a finite family $m_j\in K$ is the following bound for every tuple of polynomials $s_j$ and every coefficient index:
+The condition `v692636` ([`CoefficientDominated`](../../Edition/P/AdditionalResults/G/GoodReductionValuationRings.lean#L47-L48)) on a finite family $m_j\in K$ is the following bound for every tuple of polynomials $s_j$ and every coefficient index:
 
 $$
 v_O(\overline{(s_i)_\beta})\le v_O\left(\sum_j e_z(s_j)m_j\right).

@@ -2,11 +2,11 @@
 
 The easiest way to see what changes when you let the point field grow is to look at the **error term**. With a fixed relative degree bound the logarithmic root discriminant enters with coefficient one. Allow all degrees and the exceptional set can be fixed independently of degree, at the cost of a power of a logarithm multiplying the discriminant term.
 
-The [project-06 reading edition](../EntryPoints/project-06/VojtaConjecture.lean#L14-L21) follows `Statements.VojtaConjectureProved 4–5`. The adapter `w873921.iff` in `Statements.VojtaConjectureDefinitions 184–194` uses conversions in both directions. The public result pairs an explicit theorem with a consequence, `Statements.VojtaConjecture 375–386`. This guide traces the Alpöge–Anonymous–Claude source and checks locations and file hashes. It does not report a fresh build or independent verification of the underlying estimates.
+The [project-06 reading edition](../EntryPoints/project-06/VojtaConjecture.lean#L14-L21) follows [`Statements.VojtaConjectureProved 4–5`](../Edition/Statements/VojtaConjectureProved.lean#L10-L11). The adapter `w873921.iff` in [`Statements.VojtaConjectureDefinitions 184–194`](../Edition/Statements/VojtaConjectureDefinitions.lean#L189-L199) uses conversions in both directions. The public result pairs an explicit theorem with a consequence, [`Statements.VojtaConjecture 375–386`](../Edition/Statements/VojtaConjecture.lean#L375-L386). This guide traces the Alpöge–Anonymous–Claude source and checks locations and file hashes. It does not report a fresh build or independent verification of the underlying estimates.
 
 ## Read the inequality with the same normalizations
 
-Take a number field $k$, an integral smooth proper variety $V/k$ and divisors $K,D,A$ on $V$. Assume $K$ is canonical, $D$ has normal crossings and $A$ is big. The formulation in `Statements.VojtaConjecture 90–108, 118–165` uses local equations differing by units. Canonicity is tested by regularity of multiples of a nonzero rational top form. At closed points, normal crossings allows a flat formally smooth local extension with extended maximal ideal, then a factorization up to a unit into part of a parameter system in the completion. Bigness requires section spaces of dimension at least $c m^{\dim V}$ for some $c>0$ and arbitrarily large $m$.
+Take a number field $k$, an integral smooth proper variety $V/k$ and divisors $K,D,A$ on $V$. Assume $K$ is canonical, $D$ has normal crossings and $A$ is big. The formulation in [`Statements.VojtaConjecture 90–108`](../Edition/Statements/VojtaConjecture.lean#L90-L108), [`118–165`](../Edition/Statements/VojtaConjecture.lean#L118-L165) uses local equations differing by units. Canonicity is tested by regularity of multiples of a nonzero rational top form. At closed points, normal crossings allows a flat formally smooth local extension with extended maximal ideal, then a factorization up to a unit into part of a parameter system in the completion. Bigness requires section spaces of dimension at least $c m^{\dim V}$ for some $c>0$ and arbitrarily large $m$.
 
 Let $F/k$ be a number field extension, $d=[F:\mathbb Q]$, $P$ an $F$-point and $S$ a finite set of places of $k$. A point carries a scheme point and a local evaluation on its stalk compatible with constants. For a place $w$ write $n_w=0$ at infinity and $n_w=\log\mathrm N\mathfrak p_w$ otherwise. The infinite norms include the place multiplicity. In `Statements.VojtaConjecture 69–86, 170–186, 322–332` the heights and truncated count are first divided by $[F:k]$ and then by $[k:\mathbb Q]$. Thus write
 
@@ -23,9 +23,9 @@ $$
 
 ## What the explicit theorem chooses
 
-A size $g$ and a package $\Delta$ of data exist. The conclusions apply to **every** such package. In `Statements.VojtaConjecture 22–29, 218–238, 294–308` the package uses $q+1$ nonempty affine charts with $s$ coordinates each, $q+s\le g$. The first tuple generates the function field over $\mathbb Q$. A selected subtuple $\tau$ of length $\dim V$ is algebraically independent over $\mathbb Q$. A scalar $\varphi$ expresses a canonical form as $\varphi\bigwedge_i d\tau_i$. There are equations for all three divisors on each chart, and sections $\sigma_0,\ldots,\sigma_{\dim V}$ of $mA$ with $0<m\le g$, $\sigma_0\ne0$ and independent ratios $\sigma_i/\sigma_0$ for $i>0$ over $k$. The coordinates, scalar, equations and sections each satisfy a nonzero integral polynomial relation with $\tau$ of degree at most $g$ and sum of absolute coefficients at most $2^g$.
+A size $g$ and a package $\Delta$ of data exist. The conclusions apply to **every** such package. In [`Statements.VojtaConjecture 22–29`](../Edition/Statements/VojtaConjecture.lean#L22-L29), [`218–238`](../Edition/Statements/VojtaConjecture.lean#L218-L238), [`294–308`](../Edition/Statements/VojtaConjecture.lean#L294-L308) the package uses $q+1$ nonempty affine charts with $s$ coordinates each, $q+s\le g$. The first tuple generates the function field over $\mathbb Q$. A selected subtuple $\tau$ of length $\dim V$ is algebraically independent over $\mathbb Q$. A scalar $\varphi$ expresses a canonical form as $\varphi\bigwedge_i d\tau_i$. There are equations for all three divisors on each chart, and sections $\sigma_0,\ldots,\sigma_{\dim V}$ of $mA$ with $0<m\le g$, $\sigma_0\ne0$ and independent ratios $\sigma_i/\sigma_0$ for $i>0$ over $k$. The coordinates, scalar, equations and sections each satisfy a nonzero integral polynomial relation with $\tau$ of degree at most $g$ and sum of absolute coefficients at most $2^g$.
 
-For every $e$, the proper closed set $Z_e$ is the union specified in `Statements.VojtaConjecture 312–314`. Exclude the three supports, points missing **any** chart, points where $\sigma_0$ fails to be a unit, and points where $H(\tau)$ fails to be a unit for some nonzero integral $H$ with the same degree and coefficient tests at size $e$. Outside $Z_e$ the evaluated tuple cannot satisfy a relation of size at most $e$.
+For every $e$, the proper closed set $Z_e$ is the union specified in [`Statements.VojtaConjecture 312–314`](../Edition/Statements/VojtaConjecture.lean#L312-L314). Exclude the three supports, points missing **any** chart, points where $\sigma_0$ fails to be a unit, and points where $H(\tau)$ fails to be a unit for some nonzero integral $H$ with the same degree and coefficient tests at size $e$. Outside $Z_e$ the evaluated tuple cannot satisfy a relation of size at most $e$.
 
 Write $E_0(x)=x$, $E_{i+1}(x)=2^{E_i(x)}$ and $J=\lfloor1/\varepsilon\rfloor$. The literal functions in `Statements.VojtaConjecture 12–14, 252–262` are
 
@@ -34,9 +34,9 @@ G(g)=E_5(10^{16}(g+1)^5),\qquad
 T(b,j)=E_3\left((j+2)^{2^{2\cdot10^{15}(b+1)^5}}\right).
 $$
 
-For Weil functions the theorem supplies a common positive integer modulus $N$. It gives the bounds for **any** triple of local heights and $N$ satisfying the modulus conditions (`Statements.VojtaConjecture 172–176, 202, 274–278, 316–320`). Write $b_w(u)=\max(\|u\|_w,\|u\|_w^{-1})$. On each chart off the relevant support, if the coordinates have norms at most $b_w(G(g)!)$, then the local height differs from the negative log norm of the chart equation by at most $\log b_w(N)$. If $\varepsilon>1$ one also requires $h_A\ge-\log N$ off $Z_{G(g)}$.
+For Weil functions the theorem supplies a common positive integer modulus $N$. It gives the bounds for **any** triple of local heights and $N$ satisfying the modulus conditions ([`Statements.VojtaConjecture 172–176`](../Edition/Statements/VojtaConjecture.lean#L172-L176), [`202`](../Edition/Statements/VojtaConjecture.lean#L202), [`274–278`](../Edition/Statements/VojtaConjecture.lean#L274-L278), [`316–320`](../Edition/Statements/VojtaConjecture.lean#L316-L320)). Write $b_w(u)=\max(\|u\|_w,\|u\|_w^{-1})$. On each chart off the relevant support, if the coordinates have norms at most $b_w(G(g)!)$, then the local height differs from the negative log norm of the chart equation by at most $\log b_w(N)$. If $\varepsilon>1$ one also requires $h_A\ge-\log N$ off $Z_{G(g)}$.
 
-Set $L=\log|\operatorname{disc} F|$, $R_F=L/d$ and $W=(8+\varepsilon)\log N+2(\log 2+\sum_{v\in S}n_v)$. In both rows require $P$ outside $Z_{\max(G(g),B)}$ (`Statements.VojtaConjecture 327–345`).
+Set $L=\log|\operatorname{disc} F|$, $R_F=L/d$ and $W=(8+\varepsilon)\log N+2(\log 2+\sum_{v\in S}n_v)$. In both rows require $P$ outside $Z_{\max(G(g),B)}$ ([`Statements.VojtaConjecture 327–345`](../Edition/Statements/VojtaConjecture.lean#L327-L345)).
 
 | Range | $B$ | $\mathrm{err}$ |
 | --- | --- | --- |
@@ -49,13 +49,13 @@ Set $L=\log|\operatorname{disc} F|$, $R_F=L/d$ and $W=(8+\varepsilon)\log N+2(\l
 2. **Pass from local equations to local heights.** [`P.M44786 26–47`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L32-L53) states an alternative between a small polynomial relation and a sum inequality for negative log norms of chart equations with a chart chosen at each place. The two estimates enter through [`P.M53072 26`](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34) and [`P.M07054 18–21`](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L23-L28). In [`P.M78198 55–66`](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L60-L71) the proof applies a bound allowing place-dependent divisors to the same $D$ at each selected place, selecting places in the support that lie in the given finite set or have a local term exceeding $n_w$. The two resulting errors before normalization are $L+T(g+d,j)$ and $T(g,j)(d(1+\log d)^{T(g,j)}+L)$, respectively ([`P.M23771 7–8`](../Edition/P/Arithmetic/G/GenusShiftedMainBound.lean#L13-L14) and [`P.M45611 7–9`](../Edition/P/Arithmetic/L/LogPowerMainBound.lean#L12-L14)). These arithmetic estimates are substantive inputs.
 3. **Account for $S$ and the modulus.** [`P.M95354 106–139`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L111-L144) uses coordinate control to compare each local term to its Weil function. To bound contributions above $S$, `P.M11458 95–122` takes twice the product of the finite prime norms in $S$. Its logarithm explains the second summand of $W$. `P.M11458 165–195` combines the three moduli with an estimate from the section $\sigma_0$, giving the lower bound needed when $\varepsilon>1$.
 4. **Round the coefficient with the correct sign.** In `P.M11458 197–234` the input uses $1/(j+1)$. For $h_A\ge0$, choose $j=J$. For $h_A\le0$, choose $j=0$. In the latter case $h_A\le\varepsilon h_A$ if $\varepsilon\le1$, and otherwise the lower bound gives $h_A\le\varepsilon h_A+\varepsilon\log N$. This explains the extra $\varepsilon\log N$. Avoiding $Z_{\max(G(g),B)}$ eliminates both possible relation exceptions.
-5. **Normalize and forget the data.** `P.M11458 242–285, 301–317` uses monotonicity in $j$ and the size parameter, $d=[F:k][k:\mathbb Q]$, and $1+\log d\le2\log(2d)$. These give the two displayed rows. [`P.M11458 287–297`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L293-L303) chooses one package and uses the corresponding exceptional sets to prove `VojtaBothDegrees` (`Statements.VojtaConjecture 347–359`). For fixed $r$ the error becomes $R_F+C$. For all degrees it becomes $C\log(2d)^B(1+R_F)$. In each case the proper closed set containing the three supports is chosen before $S$ and the Weil functions. The constant $C$ may depend on them.
+5. **Normalize and forget the data.** [`P.M11458 242–285`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L248-L291), [`301–317`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L307-L323) uses monotonicity in $j$ and the size parameter, $d=[F:k][k:\mathbb Q]$, and $1+\log d\le2\log(2d)$. These give the two displayed rows. [`P.M11458 287–297`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L293-L303) chooses one package and uses the corresponding exceptional sets to prove `VojtaBothDegrees` ([`Statements.VojtaConjecture 347–359`](../Edition/Statements/VojtaConjecture.lean#L347-L359)). For fixed $r$ the error becomes $R_F+C$. For all degrees it becomes $C\log(2d)^B(1+R_F)$. In each case the proper closed set containing the three supports is chosen before $S$ and the Weil functions. The constant $C$ may depend on them.
 
 ### Where the terms $8\log N$ and $2\log R$ come from
 
 **Four comparisons.** Outside the two relation exceptions,
 `global_height_bound_of_local_bounds` chooses a maximizing chart $c(w)$
-by `exists_isMaximizingPair2`. On this chart `hWeightRelation2` supplies
+by [`exists_isMaximizingPair2`](../Edition/P/Arithmetic/M/MaximizingAtlasChartExistence.lean#L16-L29). On this chart `hWeightRelation2` supplies
 the coordinate bound needed by `HasModulus2`. For each of $K,D,A$, the
 point lies off the support. The local lemma `close` shows that the negative
 log norms of the chart equations have finite support and differ from their
@@ -71,13 +71,13 @@ division by $d$, the four errors cost at most $8\log N$
 ([`P.M95354 51–79`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L56-L84)).
 
 **Places above $S$.** The truncated sum keeps $\min\{\ell_D(F,P,w),n_w\}$
-at $w\nmid S$. For the other places `transfer_truncated_sum_bound` takes
+at $w\nmid S$. For the other places [`transfer_truncated_sum_bound`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L56-L84) takes
 $T$ to be the part of the finite support of the $D$ equation's negative
 log norm lying over $S$. To bound $\sum_{w\in T}n_w$, `exists_modulus_for_places`
 takes $p(v)=1$ at infinity and the absolute norm of the maximal ideal
 at a finite place. Then $R=2\prod_{v\in S}p(v)$ satisfies $\|R\|_v\ne1$
 for every $v\in S$ ([`P.M11458 95–122`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L101-L128)).
-`bound_ne_one_of_liesOver` and `sum_log_bound_le` now give
+[`bound_ne_one_of_liesOver`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L100-L109) and [`sum_log_bound_le`](../Edition/P/Arithmetic/S/SummedPlaceErrorBounds.lean#L29-L35) now give
 $\sum_{w\in T}n_w\le2d\log R$. The two normalizations divide by $[F:k]$
 and $[k:\mathbb Q]$, leaving $2\log R=2(\log 2+\sum_{v\in S}n_v)$.
 
@@ -111,7 +111,7 @@ $\log 1=0$ at infinity.
 [`exists_calibration`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L171-L201)
 (`P.M11458 165–195`) obtains `domainK`, `domainD`, `domainA` from
 `exists_weil_modulus` for $K,D,A$ at `factorialPNat (G g)`,
-and $M$ from `local_equation_sum_lower_bound` for $A,a,m,\sigma_0$.
+and $M$ from [`local_equation_sum_lower_bound`](../Edition/P/Arithmetic/S/SectionLowerBoundForLocalEquationSums.lean#L43-L97) for $A,a,m,\sigma_0$.
 Each modulus divides the common product
 `domainK * (domainD * (domainA * (domainA * (M * M))))`.
 Reordering these factors gives `HasModulus2` for all three divisors at $N$.
@@ -190,15 +190,15 @@ $m\le g$ are immediate from the definition of $g$. This part is conditional on t
 canonical-form and bigness inputs; inside `P.M11458` those inputs are hypotheses, and at the end they are supplied by
 the named reductions in lines 310–315 of the original file.
 
-The suppliers are assembled in `importedVojtaExplicitProof` ([`P.M11458 310–315`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L316-L321);
+The suppliers are assembled in [`importedVojtaExplicitProof`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L316-L321) ([`P.M11458 310–315`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L316-L321);
 [reading edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L316-L321)).
-The atlas input is `atlas_existence_reduction2` applied to `exists_integral_primitive_element`,
-`affine_coordinates_exist`, `regular_fraction_on_affine`, and `local_diff_basis_of_fractions` at that same
-regular-fraction input. The bigness input is `big_by_reduction`, fed by
-`rank_bound_of_denominator_and_aux` at `exists_common_valuation_denominator` and
-`trace_is_bounded_polynomial`, together with that atlas, the dual-basis data, and
-`valuative_center_exists`. The dual-basis input itself is `absolute_value_and_basis_data.dual`. The rank
-and canonical-form inputs are `rank_differentials_eq_dim` and `det_pairing_exists`. In that order, the first five
+The atlas input is [`atlas_existence_reduction2`](../Edition/P/Arithmetic/A/AtlasExistenceReduction.lean#L57-L134) applied to `exists_integral_primitive_element`,
+[`affine_coordinates_exist`](../Edition/P/Arithmetic/A/AffineCoordinatesExistence.lean#L43-L65), [`regular_fraction_on_affine`](../Edition/P/Arithmetic/R/RegularFractionOnAffine.lean#L31-L43), and [`local_diff_basis_of_fractions`](../Edition/P/Arithmetic/L/LocalDifferentialBasisFromFractions.lean#L226-L261) at that same
+regular-fraction input. The bigness input is [`big_by_reduction`](../Edition/P/Arithmetic/B/BigByReductionProof.lean#L16-L25), fed by
+[`rank_bound_of_denominator_and_aux`](../Edition/P/Arithmetic/V/ValuationBoundRankReduction.lean#L16-L41) at [`exists_common_valuation_denominator`](../Edition/P/Arithmetic/C/CommonValuationDenominator.lean#L33-L56) and
+[`trace_is_bounded_polynomial`](../Edition/P/Arithmetic/T/TraceBoundedPolynomialProof.lean#L15-L56), together with that atlas, the dual-basis data, and
+[`valuative_center_exists`](../Edition/P/Arithmetic/V/ValuativeCenterExistence.lean#L81-L92). The dual-basis input itself is `absolute_value_and_basis_data.dual`. The rank
+and canonical-form inputs are [`rank_differentials_eq_dim`](../Edition/P/Arithmetic/D/DifferentialRankEqualsDimension.lean#L32-L55) and [`det_pairing_exists`](../Edition/P/Vojta/D/DerivationDeterminantPairing.lean#L94-L128). In that order, the first five
 arguments of [`effective_statement_of_bounds`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L263-L270) fill the atlas, bigness, dual-basis, rank and form hypotheses of [`setup_exists`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L83-L84)
 (`P.M11458 77–78`).
 
@@ -255,7 +255,7 @@ are independent of $e$. For that piece, boundedness at level $e$ implies bounded
 so the same $H$ witnesses membership in $Z_{e'}$. Consequently avoiding $Z_{\max(G(g),B)}$ implies avoiding both
 $Z_{G(g)}$ and $Z_B$, which is used repeatedly below.
 
-**What avoiding $Z_e$ gives for a point.** The lemma `off_exceptional_props` ([`P.M11458 155–163`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L161-L169); [reading
+**What avoiding $Z_e$ gives for a point.** The lemma [`off_exceptional_props`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L161-L169) ([`P.M11458 155–163`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L161-L169); [reading
 edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L161-L169)) extracts, for
 $P_{\mathrm{pt}}\notin Z_e$, membership in every chart, disjointness from the three supports, $\sigma_0$ a unit at
 $P_{\mathrm{pt}}$, and absence of a bounded relation for the evaluated coordinates at every level $e'\le e$. The last
@@ -321,13 +321,13 @@ produces the truncated $D$-estimate, with the *same* error term.
 degree-dependent case the input is `ExplicitAtlasPlaceBound`: $e(g,j,d)=T(g+d,j)$ and
 $\mathrm{err}(g,j,d,L)=L+T(g+d,j)$
 ([`ExplicitAtlasPlaceBound`](../Edition/P/Vojta/P/ParameterizedAtlasPlaceBounds.lean#L36-L37); `P.M12552 30`).
-Applying the reduction gives `DegreeDependentLogDivisorBound` ([`P.M44786 41–42`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L47-L48)), proved at [`P.M53072 26`](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34)
+Applying the reduction gives [`DegreeDependentLogDivisorBound`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L47-L48) ([`P.M44786 41–42`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L47-L48)), proved at [`P.M53072 26`](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34)
 ([`degree_dependent_log_divisor_bound`](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34))
 using the explicit place-dependent bound. In the uniform case the input is
-`UniformCanonicalHeightBound` (`P.M44786 44–45`). Its two parameters are
+[`UniformCanonicalHeightBound`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L50-L51) (`P.M44786 44–45`). Its two parameters are
 $e(g,j,d)=T(g,j)$ and $\mathrm{err}(g,j,d,L)=T(g,j)\bigl(d(1+\log d)^{T(g,j)}+L\bigr)$ ([reading
 edition](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L50-L51)). Applying the same
-reduction gives `UniformLogDivisorHeightBound` (`P.M44786 47–48`), proved at [`P.M07054 21`](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28)
+reduction gives [`UniformLogDivisorHeightBound`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L53-L54) (`P.M44786 47–48`), proved at [`P.M07054 21`](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28)
 ([`uniform_log_divisor_height_bound`](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28))
 using the uniform canonical bound (`P.M07054 18–19`). The Weil-function transfer then
 turns these two log-divisor bounds into
@@ -340,7 +340,7 @@ is a reduction that preserves the error term exactly.
 
 **Who supplies the degree-dependent pair.** The pair $e(g,j,d)=T(g+d,j)$ and $\mathrm{err}=L+T(g+d,j)$ is the definition of `ExplicitAtlasPlaceBound` ([reading edition](../Edition/P/Vojta/P/ParameterizedAtlasPlaceBounds.lean#L36-L37), `P.M12552 30`). It is proved, not assumed.
 
-The supplier is `explicit_atlas_place_bound` ([reading edition](../Edition/P/Vojta/E/ExplicitAtlasBoundConclusionsPart3.lean#L60-L62), module `P.M18308`), the first component of `assemble_explicit_atlas_bounds` applied to five inputs: the jump iterate property, the bounded parameter data, the absolute value and basis data, and the atlas arithmetic assembly inputs, and the explicit tangent minor estimate.
+The supplier is `explicit_atlas_place_bound` ([reading edition](../Edition/P/Vojta/E/ExplicitAtlasBoundConclusionsPart3.lean#L60-L62), module `P.M18308`), the first component of [`assemble_explicit_atlas_bounds`](../Edition/P/Vojta/Q/QuantitativeAtlasAssemblyInputs.lean#L77-L87) applied to five inputs: the jump iterate property, the bounded parameter data, the absolute value and basis data, and the atlas arithmetic assembly inputs, and the explicit tangent minor estimate.
 
 Those inputs stay cited by statement here. The call site is `degree_dependent_log_divisor_bound` ([reading edition](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34), `P.M53072 26`), which feeds this bound and the product-formula package into the reduction.
 
@@ -348,15 +348,15 @@ So the degree enters the tower argument as $g+d$ because the supplied place boun
 
 **Who supplies the uniform pair.** The pair $e(g,j,d)=T(g,j)$ and $\mathrm{err}=T(g,j)\bigl(d(1+\log d)^{T(g,j)}+L\bigr)$ is the definition of `UniformCanonicalHeightBound` ([reading edition](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L50-L51), `P.M44786 44–45`).
 
-Its supplier is `uniform_canonical_height_bound` ([reading edition](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L23-L24), `P.M07054 18–19`). That proof has two parts.
+Its supplier is [`uniform_canonical_height_bound`](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L23-L24) ([reading edition](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L23-L24), `P.M07054 18–19`). That proof has two parts.
 
-First, `explicit_atlas_point_bounds` ([reading edition](../Edition/P/Vojta/A/AtlasHeightAndDiscriminantEstimates.lean#L24-L32), module `P.M26293`) gives the same shape of bound at a smaller auxiliary bound in place of $T(g,j)$.
+First, [`explicit_atlas_point_bounds`](../Edition/P/Vojta/A/AtlasHeightAndDiscriminantEstimates.lean#L24-L32) ([reading edition](../Edition/P/Vojta/A/AtlasHeightAndDiscriminantEstimates.lean#L24-L32), module `P.M26293`) gives the same shape of bound at a smaller auxiliary bound in place of $T(g,j)$.
 
-Second, `height_bounds_of_tower_majorant` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L39-L40), module `P.M82060`) replaces `auxiliaryBound5` by $T(g,j)$. Its [comparison lemma](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35) works for any pointwise larger bound. The replacement is safe for three reasons, proved in the same module.
+Second, [`height_bounds_of_tower_majorant`](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L39-L40) ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L39-L40), module `P.M82060`) replaces `auxiliaryBound5` by $T(g,j)$. Its [comparison lemma](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35) works for any pointwise larger bound. The replacement is safe for three reasons, proved in the same module.
 
 A larger exceptional level only weakens the exceptional alternative, since boundedness at the smaller level implies boundedness at the larger one. The error expression grows with the bound, because $1+\log d\ge1$ and $L\ge0$. The discriminant term is nonnegative because the discriminant is a nonzero integer.
 
-The needed comparison, auxiliary bound at most $T(g,j)$, is `level_step_le_tower_bound` ([reading edition](../Edition/P/Arithmetic/E/ExplicitTowerParameterBounds.lean#L23-L24), module `P.M28852`), proved from the base growth input. The three helper proofs behind this paragraph are traced next.
+The needed comparison, auxiliary bound at most $T(g,j)$, is [`level_step_le_tower_bound`](../Edition/P/Arithmetic/E/ExplicitTowerParameterBounds.lean#L23-L24) ([reading edition](../Edition/P/Arithmetic/E/ExplicitTowerParameterBounds.lean#L23-L24), module `P.M28852`), proved from the base growth input. The three helper proofs behind this paragraph are traced next.
 
 This is where uniformity in $d$ is bought: the tower argument stays $g$, and the degree moves into the error factor $d(1+\log d)^{T(g,j)}$.
 
@@ -386,17 +386,17 @@ Hence $X$ times its bracket plus $dT$ is at most $(X+T)$ times the bracket at $Y
 
 Raising the bound from $X$ to $X+Z+T+1$ absorbs them. Nonnegativity of the log discriminant comes from the discriminant being a nonzero integer.
 
-**How the majorant transfer works.** The replacement lemma `majorant_transfer_of_le` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35)) takes any two bound functions with the first below the second at every size and level. It applies the place bound at the smaller bound and keeps the same charts, places, divisors, and equations.
+**How the majorant transfer works.** The replacement lemma [`majorant_transfer_of_le`](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35) ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35)) takes any two bound functions with the first below the second at every size and level. It applies the place bound at the smaller bound and keeps the same charts, places, divisors, and equations.
 
 Only two things change. The exceptional alternative weakens: both bounds inside it grow with the parameter, the second by monotonicity of powers of two.
 
-The error term grows: `mul_majorant_mono` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L17-L25)) shows the product of the bound with the degree and discriminant factor is monotone, since $1+\log d\ge1$, the degree is at least one, and the log discriminant is nonnegative.
+The error term grows: [`mul_majorant_mono`](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L17-L25) ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L17-L25)) shows the product of the bound with the degree and discriminant factor is monotone, since $1+\log d\ge1$, the degree is at least one, and the log discriminant is nonnegative.
 
-That sign fact is `log_abs_discr_nonneg39` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L14-L15)): a nonzero integer has absolute value at least one, so its log is nonnegative.
+That sign fact is [`log_abs_discr_nonneg39`](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L14-L15) ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L14-L15)): a nonzero integer has absolute value at least one, so its log is nonnegative.
 
 The named transfer `height_bounds_of_tower_majorant` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L39-L40)) is this lemma at the auxiliary bound below and the tower bound above. No new place estimate enters. The same bound is restated at a larger parameter.
 
-**How the level growth bound is proved.** The comparison `level_step_le_tower_bound` is `level_growth_bound` applied to the base growth input. Its proof ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L45-L69)) first fixes the endpoint weight $W$ at level five.
+**How the level growth bound is proved.** The comparison `level_step_le_tower_bound` is [`level_growth_bound`](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L45-L97) applied to the base growth input. Its proof ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L45-L69)) first fixes the endpoint weight $W$ at level five.
 
 That weight is at least $10^{15}$, at least $g+1$, and above the level three and level four weights ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L21-L26)). Next, two raised to the log size budget sits below $(j+2)$ raised to a first-level tower at $W+2$ ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L28-L40)).
 
@@ -416,15 +416,15 @@ The reduction statement itself takes the package as its first argument ([reading
 
 At both call sites the package is the same packaged field, `arithmetic_proof_inputs.productFormulaProperties` ([reading edition](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34) and [reading edition](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28)).
 
-That field is filled from `absolute_value_and_basis_data.productFormulaProperties` in the ingredient record ([reading edition](../Edition/P/Arithmetic/A/AssembledIngredientsAndGermBound.lean#L44-L60), module `P.M54961`). Its [type](../Edition/P/Arithmetic/M/MainAtlasBoundsAssembly.lean#L43) identifies it as the product-formula package.
+In project-06, [`ArithmeticProofInputs`](../Edition/P/Arithmetic/A/ArithmeticHeightBoundAssembly.lean#L12-L26) declares this field with type `ProductFormulaProperties`. The [construction of `arithmetic_proof_inputs`](../Edition/P/Arithmetic/A/AssembledIngredientsAndGermBoundPart2.lean#L44-L60) (`P.M54961 39–55`) copies it directly from the [corresponding field of `AbsoluteValueAndBasisInputs`](../Edition/P/Vojta/Q/QuantitativeAtlasAssemblyInputs.lean#L25-L26) via `absolute_value_and_basis_data.productFormulaProperties`.
 
-**How the package is proved.** In the project-06 assembly the field is [`product_formula_properties_hold`](../Edition/P/Vojta/A/AtlasAndTranscendenceBasisAssemblyPart3.lean#L66-L68) (`P.M80866 61–63`). Its proof ([reading edition](../Edition/P/Arithmetic/R/RationalPlacesFactsProof.lean#L18-L28), `P.M08817 12–22`) only collects one lemma for each clause of [`ProductFormulaProperties`](../Edition/P/Arithmetic/P/PairToAtlasTransferStatements.lean#L18-L26). A place $w$ is an infinite place $v$, with $\|x\|_w=|x|_v^{m_v}$ and $m_v\in\{1,2\}$, or a finite place with its normalized absolute value. Then $\mathrm{bound}_w(N)=\max(\|N\|_w,\|N\|_w^{-1})$, and the weight $n_w$ is $0$ at infinity and $\log\mathrm N\mathfrak p$ at a finite place ([definitions](../Edition/P/Arithmetic/S/SmoothProperVarietiesAndHeights.lean#L19-L32)).
+**How the package is proved.** In the project-06 assembly the field is [`product_formula_properties_hold`](../Edition/P/Vojta/A/AtlasAndTranscendenceBasisAssemblyPart3.lean#L66-L68) (`P.M80866 61–63`). Its proof ([reading edition](../Edition/P/Arithmetic/R/RationalPlacesFactsProof.lean#L18-L28), `P.M08817 12–19`) only collects one lemma for each clause of [`ProductFormulaProperties`](../Edition/P/Arithmetic/P/PairToAtlasTransferStatements.lean#L18-L26). A place $w$ is an infinite place $v$, with $\|x\|_w=|x|_v^{m_v}$ and $m_v\in\{1,2\}$, or a finite place with its normalized absolute value. Then $\mathrm{bound}_w(N)=\max(\|N\|_w,\|N\|_w^{-1})$, and the weight $n_w$ is $0$ at infinity and $\log\mathrm N\mathfrak p$ at a finite place ([definitions](../Edition/P/Arithmetic/S/SmoothProperVarietiesAndHeights.lean#L19-L32)).
 
 - **Norm laws** ([reading edition](../Edition/P/Arithmetic/N/NormalizedPlaceNormLaws.lean#L21-L72), `P.M75334 16–67`). Multiplicativity, inverses, nonnegativity and vanishing hold place by place. The weak triangle inequality $\|x+y\|_w\le\mathrm{bound}_w(2)\max(\|x\|_w,\|y\|_w)$ raises $|x+y|_v\le2\max$ to the power $m_v$ at an infinite place, where $\mathrm{bound}_w(2)\ge2^{m_v}$. At a finite place it is the ultrametric inequality, and $\mathrm{bound}_w(2)\ge1$.
-- **Integer bounds** ([reading edition](../Edition/P/Arithmetic/I/IntegerPlaceBoundProperties.lean#L32-L81), `P.M32194 18–67`). The bound is $N^{m_v}$ at an infinite place and $|N|_v^{-1}$ at a finite one, so it is at least $1$ and multiplicative in $N$. If it is not $1$ at a finite place, then $\mathfrak p$ divides $N$ to some order $m\ge1$ and $|N|_v^{-1}=\mathrm N\mathfrak p^{m}$. So $n_w=\log\mathrm N\mathfrak p\le\log\mathrm{bound}_w(N)$.
-- **Product formula** ([reading edition](../Edition/P/Arithmetic/L/LogarithmicPlaceProductFormula.lean#L27-L45), `P.M70594 22–40`). For $x\ne0$ only finitely many places have $\|x\|_w\ne1$, and $\sum_w\log\|x\|_w=0$ is the logarithm of Mathlib's product formula `prod_abs_eq_one`.
-- **The total bound** ([reading edition](../Edition/P/Arithmetic/T/TotalLogarithmicIntegerBound.lean#L58-L84), `P.M07997 42–68`). Here $\log\mathrm{bound}_w(N)=|\log\|N\|_w|$. At the infinite places this is $m_v\log N$, which sums to $[F:\mathbb Q]\log N$. At a finite place $\|N\|_w\le1$, so it is $-\log\|N\|_w$, and the product formula makes that sum $[F:\mathbb Q]\log N$ as well. Together they give $2[F:\mathbb Q]\log N$.
-- **Heights as place sums** ([reading edition](../Edition/P/Arithmetic/L/LogHeightAsPlaceSum.lean#L52-L71), `P.M31142 35–54`). Mathlib's `mulHeight_eq` writes the multiplicative height as a product over places. Taking logarithms and moving the power $m_v$ inside the maximum gives $\log H(x)=\sum_w\log\max_i\|x_i\|_w$.
+- **Integer bounds** ([reading edition](../Edition/P/Arithmetic/I/IntegerPlaceBoundProperties.lean#L32-L81), `P.M32194 18–65`). The bound is $N^{m_v}$ at an infinite place and $|N|_v^{-1}$ at a finite one, so it is at least $1$ and multiplicative in $N$. If it is not $1$ at a finite place, then $\mathfrak p$ divides $N$ to some order $m\ge1$ and $|N|_v^{-1}=\mathrm N\mathfrak p^{m}$. So $n_w=\log\mathrm N\mathfrak p\le\log\mathrm{bound}_w(N)$.
+- **Product formula** ([reading edition](../Edition/P/Arithmetic/L/LogarithmicPlaceProductFormula.lean#L27-L45), `P.M70594 21–39`). For $x\ne0$ only finitely many places have $\|x\|_w\ne1$, and $\sum_w\log\|x\|_w=0$ is the logarithm of Mathlib's product formula `prod_abs_eq_one`.
+- **The total bound** ([reading edition](../Edition/P/Arithmetic/T/TotalLogarithmicIntegerBound.lean#L58-L84), `P.M07997 41–62`). Here $\log\mathrm{bound}_w(N)=|\log\|N\|_w|$. At the infinite places this is $m_v\log N$, which sums to $[F:\mathbb Q]\log N$. At a finite place $\|N\|_w\le1$, so it is $-\log\|N\|_w$, and the product formula makes that sum $[F:\mathbb Q]\log N$ as well. Together they give $2[F:\mathbb Q]\log N$.
+- **Heights as place sums** ([reading edition](../Edition/P/Arithmetic/L/LogHeightAsPlaceSum.lean#L52-L71), `P.M31142 34–52`). Mathlib's `mulHeight_eq` writes the multiplicative height as a product over places. Taking logarithms and moving the power $m_v$ inside the maximum gives $\log H(x)=\sum_w\log\max_i\|x_i\|_w$.
 
 ### Normalization and forgetting $\Delta$
 
@@ -439,7 +439,7 @@ them again. Since the rounding step chooses $j\le J=\lfloor\varepsilon^{-1} \rfl
 the unknown $j$ by the fixed $J$ in the final exceptional level. Monotonicity in $b$ is used differently in the two
 rows, as follows.
 
-**Removing both exceptional alternatives.** The assembly lemma `height_inequality_of_bound` ([`P.M11458 197–234`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L203-L240);
+**Removing both exceptional alternatives.** The assembly lemma [`height_inequality_of_bound`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L203-L240) ([`P.M11458 197–234`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L203-L240);
 [reading edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L203-L240)) takes as hypotheses,
 for every $j\le J$, the bounds $e(g,j,d)\le B$ and $\mathrm{err}(g,j,d,L)\le dX$, where $d=[F:\mathbb Q]$. It assumes
 $P$ lies outside $Z_{\max(G(g),B)}$. By monotonicity of $Z_e$, this excludes the level-$G(g)$ alternative used for the

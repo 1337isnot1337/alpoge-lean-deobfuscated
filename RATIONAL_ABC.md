@@ -145,7 +145,36 @@ $$
 (Y(X+Y))^{2\kappa+1}=h_p q_1+\ell^{3\kappa+2}q_2.
 $$
 
-Each choice of $\ell$ gives its own $q_1,q_2$. The left side stays the same.
+#### Why the same polynomial works twice
+
+Put $G'=2\kappa+1$ and $G=3\kappa+2$. The certificate $h_p$ can itself be divisible by $Y$.
+The [two inequalities used at the call site](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L111-L118)
+are $\delta\le G'$ and $\delta+G\le 2G'$. The first lets us write the target as
+$Y^\delta F$ with $F=Y^{G'-\delta}(X+Y)^{G'}$. The second says that $F$ has degree at least $G$.
+
+[The division lemma](Edition/P/CoordinateModels/B/BinaryHomogeneousIdealMembership.lean#L76-L103)
+uses precisely these spare powers of $Y$. If $Y$ divides $h_p$ and $G>0$, remove one $Y$
+from the target, the certificate and $Y^G$, apply the lemma with $\delta-1,G-1$ and the same $F$,
+then multiply back by $Y$. For $G=0$ the factor is already $1$.
+
+The remaining case starts with $h_p=\alpha X^\delta+Ys$, where $\alpha\ne0$.
+[Homogeneous division](Edition/P/CoordinateModels/B/BinaryHomogeneousIdealMembership.lean#L52-L74)
+raises the power of $Y$ in the remainder one step at a time. For a homogeneous target $P$ of degree $L$,
+start with $P=h_p\cdot 0+Y^0P$. Given $P=h_p q+Y^i R$ with $i<G$, write
+$R=\beta X^{L-i}+YR_1$. Subtracting $(\beta/\alpha)X^{L-i-\delta}h_p$ from $R$
+cancels its pure $X$ term. The exponent is nonnegative since $L\ge\delta+G$.
+The remainder now carries $Y^{i+1}$. This gives the [decomposition for $Y$](Edition/P/CoordinateModels/B/BinaryHomogeneousIdealMembership.lean#L105-L114).
+
+For $X+Y$, [apply the first decomposition to the transformed certificate](Edition/P/CoordinateModels/B/BinaryHomogeneousIdealMembership.lean#L132-L143)
+under $(X,Y)\mapsto(-X,X+Y)$, then apply the substitution again to the entire identity.
+It restores $h_p$ and exchanges $Y$ with $X+Y$, leaving their product fixed.
+
+In either identity $q_1$ and $q_2$ are homogeneous of degrees $4\kappa+2-\delta$ and $\kappa$.
+The [lifted certificate](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L81-L89)
+is a sum of first-stage elements times multipliers of weight at most $\delta$. Multiplying each term by the lift of $q_1$
+therefore costs [at most $\delta+(4\kappa+2-\delta)=4\kappa+2\le k$](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L90-L105).
+
+#### Evaluating the common lift
 
 The contradiction evaluates the [Frobenius lift $T$](Edition/P/Abc/S/SecondStageWeightProductReduction.lean#L46-L47) of that left side. In Lean, `hK` puts $T$ in the second-stage space by step 5. Applying the vanishing result `hF` from step 3 to this membership [gives `h0`](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L76-L77), which says that $T$ vanishes at the Witt point.
 

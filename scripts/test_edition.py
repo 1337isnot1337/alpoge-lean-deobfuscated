@@ -6,6 +6,7 @@ import tomllib
 import unittest
 from unittest.mock import patch
 
+import check
 import edition
 import routes
 
@@ -32,11 +33,11 @@ class RecoveryTest(unittest.TestCase):
     def setUp(self):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.enterContext(patch.object(edition, "EDITION", Path(folder.name)))
+        self.enterContext(patch.object(edition, "EDITION", Path(folder.name).resolve() / "Edition"))
         self.source = b"public import P.M00011\nexample := by\n  exact w000123\n"
         self.module = edition.Module(("a", "b"), "P.M00012", "P.Step", ((3, 2, 4),),
                                      ((b"hLocal", b"w000123"),))
-        self.module.path.parent.mkdir()
+        self.module.path.parent.mkdir(parents=True)
         self.draft = (b"/- Reading edition\nA local step.\n-/\n\n"
                       b"public import P.Base\nexample := by\n    exact hLocal\n")
         self.module.path.write_bytes(self.draft)
@@ -105,6 +106,25 @@ class RecoveryTest(unittest.TestCase):
         self.assertEqual(self.lib.reading_lines(module, 3), (9, [b"    exact hLocal"]))
         with self.assertRaisesRegex(ValueError, "between 1 and 3"):
             self.lib.reading_lines(module, 4)
+
+    def test_guide_citation_includes_all_continuation_lines(self):
+        module = edition.Module(self.module.projects, self.module.original, self.module.reading,
+                                self.module.changes, self.module.aliases, (("b", 2, 2),))
+        module.path.write_bytes(self.draft.replace(b"example := by", b"example\n  := by"))
+        self.lib.by_name[module.reading] = module
+        guide = edition.EDITION.parent / "Guides" / "Part" / "Example.md"
+        guide.parent.mkdir(parents=True)
+        link = "../../Edition/P/Step.lean"
+        guide.write_text(f"[`P.M00012 2`]({link}#L6-L7) and [`P.M00012` 2–3]({link}#L6-L8)")
+        check.check_guide_citations(self.lib, guide)
+        guide.write_text(f"[P.M00012 3]({link}#L8-L8) [P.M00012 3]({link}#L8)")
+        check.check_guide_citations(self.lib, guide)
+        for label, fragment in (("P.M00012:2", "#L6"), ("P.M00012 2–3", "#L5-L7"),
+                                ("P.M00012 3–2", "#L8-L7"), ("P.M00011 2", "#L6-L7"),
+                                ("P.M00012 4", "#L8"), ("P.M00012 1", "")):
+            with self.subTest(label=label), self.assertRaisesRegex(SystemExit, "Example.md:1"):
+                guide.write_text(f"[{label}]({link}{fragment})")
+                check.check_guide_citations(self.lib, guide)
 
     def test_changed_proof(self):
         self.module.path.write_bytes(self.draft.replace(b"exact", b"apply"))

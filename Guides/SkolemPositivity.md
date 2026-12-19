@@ -19,7 +19,7 @@ The coefficient list $a$ is in increasing order of powers in the recurrence
 $u_{m+k}=\sum_{i<k} a_i u_{m+i}$. In the example above use `[-2, 3]`.
 The characteristic polynomial is $X^k-\sum_{i<k}a_i X^i$ (**P** 16–22).
 The list predicate `IsRecList` requires equal lengths and a nonzero constant term. `IsSimpleList` also requires separability (**P** 49–55 and 75–76).
-The [zero detection entry point](../EntryPoints/project-03/SkolemProblem.lean#L50-L75) also includes a different recurrence convention. Its `recSeqList` reverses the coefficient order (`Statements.SkolemProblem 20–31`).
+The [zero detection entry point](../EntryPoints/project-03/SkolemProblem.lean#L50-L75) also includes a different recurrence convention. Its `recSeqList` reverses the coefficient order ([`Statements.SkolemProblem 20–31`](../Edition/Statements/SkolemProblem.lean#L20-L31)).
 
 Fix an order $k$ and an absolute bound $H$ on coefficients and the first $k$ terms.
 The sequence predicate `IsRecurrence` requires the recurrence and the nonzero constant term, allowing repeated roots.
@@ -495,7 +495,7 @@ Bounds on how closely powers of $\ell$ approach $1$ and $z$ enter here too.
 The last step above is the theorem [`mult_six_negative_witness_computable`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L66-L109) (`w791893`, `P.M38139 59–102`).
 This subsection follows the module `P.M38139` from its two definitions to that theorem.
 Labels such as L91–L93 link to lines of the reading-edition file `MultiplicitySixEffectiveNegativity.lean`.
-The matching lines of `P.M38139` are six lower.
+Subtract seven from a reading line number to find its line in `P.M38139`.
 
 **What is proved.** The conclusion is [`CriticalNegativeEffective`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L75-L76): there is a computable $N'(N,k,H)$ for which [`CriticalNegativeWithin`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L69-L73) holds.
 That is, for every start $N$ and every class form with count six that is neither stable nor of the critical form, some $m$ with $N\le m\le N'(N,k,H)$ has $u_{Lm+r}<0$.
@@ -531,7 +531,7 @@ with $M$ evaluated at $(k,H)$. Each is built from $M$, the factorial, constants,
 
 - Three closure facts come first ([lines 320–325](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L320-L325)). If $f$ and $g$ are computable, so are $f+g$, $f\cdot g$ and $f^g$, because `Primrec.nat_add`, `Primrec.nat_mul` and `primrec_nat_pow4` (`w252459`) are primitive recursive, and a primitive recursive function is computable.
 - $M+1$ is computable ([lines 326–327](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L326-L327)): [`algebraicDataBound_computable`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L263) (`w397850`) gives $M$, and adding the constant $1$ keeps computability.
-- $k!+1$ is computable ([lines 328–329](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L328-L329)): the factorial is primitive recursive (`primrec_factorial`, `w440541`), so is computable, and it is composed with the first projection to read $k$ from the pair $(k,H)$.
+- $k!+1$ is computable ([lines 328–329](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L328-L329)): the factorial is primitive recursive ([`primrec_factorial`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L254-L261), `w440541`), so is computable, and it is composed with the first projection to read $k$ from the pair $(k,H)$.
 - $a$ is a power of these two, so it is computable, and $b=c=2a$ is a constant times $a$ ([lines 330–333](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L330-L333)).
 - $g$ raises $5(M+1)$ to the power $2(k!+1)$, and $\kappa$ raises $3(M+1)$ to the power $k!+1$ ([lines 334–339](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L334-L339)).
 
@@ -545,6 +545,50 @@ $$
 
 [`primrec_nat_pow`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L33-L38) (`w043436`, `P.M38139 26–31`) shows that the power of natural numbers is primitive recursive, by recursion on the exponent.
 [`computable_mult_six_neg_bound`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L40-L53) (`w223924`, `P.M38139 33–46`) then shows that $S$ is computable when its six arguments are computable functions, because it is built from constants, sums, products and powers.
+
+**Why the search uses two different intervals.** In the search theorem
+$a,g,\kappa$ stand for the normal form's $a+1,g+1,\kappa+1$. Write $R$ for the
+exponent in $S$, put $Q=8\kappa^R$ and write $\ell=e^{2\pi i\xi}$,
+$z=e^{2\pi i\eta}$. A [coprime approximation](../Edition/P/Roth/D/DirichletEquidistributionWindows.lean#L11-L23)
+gives $0<q\le Q$ with $|q\xi-p|\le 1/(Q+1)$. The
+[gap at $1$](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L207-L236)
+forces $q>R$, since otherwise
+
+$$
+\kappa^{-R}\le\kappa^{-q}\le |\ell^q-1|\le 2\pi/(Q+1)<\kappa^{-R}.
+$$
+
+Since $|q\xi-p|<1/q$ and $p,q$ are coprime, [every block of $q$ consecutive indices](../Edition/P/Roth/D/DirichletEquidistributionWindows.lean#L55-L95)
+meets any chosen open interval of length $2/q$ modulo one. Write $m$ for the
+index and $t$ for the integer with $m\xi-t$ in that interval. Put $\theta=2\pi(m\xi-t-\eta)$.
+
+* **$g_0\le-1/g$.** Center the interval at $\eta$ and
+  [start the block at $q$](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L237-L249).
+  Then $M<q\le m<2q\le S$ and $|\theta|<2\pi/q$.
+  [After multiplication by $q$](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L72-L105),
+  the two terms involving $1-\cos\theta$ and $\sin\theta$ are at most
+  $40b+20c$ and $7b$, respectively,
+  while $qg_0\le-(72b+32c)$. Either sign of $\theta$ works.
+* **$g_0=0$ and $|B|\ge7A$.** Now [start at zero](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L250-L273)
+  and take the interval immediately to the left of $\eta$ if $B>0$,
+  to the right if $B<0$. This gives $B\theta<0$, $|\theta|<4\pi/q$ and $m<q$.
+  The stronger bound on $m$ lets the sine term dominate. Indeed,
+  $1-\cos\theta\le\theta^2/2$ and $|\theta-\sin\theta|\le|\theta|^3/6$
+  reduce negativity to the [strict comparison](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L125-L183)
+
+  $$
+  (Aq+c)|\theta|/2 < 2\pi A+7A/20
+  < 7A(1-\theta^2/6) \le |B|(1-\theta^2/6).
+  $$
+
+  Here $q>18ac+24$ and $A\ge1/a$ give $qA\ge18c$,
+  so $2\pi c/q\le7A/20$. The middle inequality uses $\pi<3.15$
+  and $\theta^2\le160/576$.
+
+  Why is $m\ge M$ when the block starts at zero? Since $0<|\theta|<\pi$,
+  $\ell^m\ne z$. If $m<M$, the [gap at $z$](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L275-L305)
+  gives $\kappa^{-M}\le|\ell^m-z|\le|\theta|<4\pi/q$,
+  contradicting $q>16\kappa^M$.
 
 **A class with count six is nonempty.** [`pos_card_and_radius_of_mult_six`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L55-L64) (`w143782`, `P.M38139 48–57`) says that count six gives $s>0$ and $\rho>0$.
 If $I$ were empty, the count would be $0$ ([L57–L60](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L57-L60)).
@@ -806,7 +850,7 @@ When $d=0$, $D(x,m)=E(m)$ independently of $x$. Either a negative value exists o
 For simple lists the root expansion has constant coefficients. After taking $L$th powers, distinct roots may merge, but a sum of constants is still constant.
 [`P.M30657 13–64`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L19-L70) uses uniqueness to show that **every** polynomial in any class form has degree zero.
 `P.M30657 66–92` applies both dominant-degree-zero decision procedures.
-`Statements.SkolemPositivityProved 55–76` also identifies the simple global result with the proposition used in the companion Skolem theorem. This identification concerns the correctness specification, without asserting that the Boolean functions coincide.
+[`Statements.SkolemPositivityProved 55–76`](../Edition/Statements/SkolemPositivityProved.lean#L61-L82) also identifies the simple global result with the proposition used in the companion Skolem theorem. This identification concerns the correctness specification, without asserting that the Boolean functions coincide.
 
 To trace the assembly start at [`P.M40932 11–31`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L19-L39) and [`P.M19548 11–18`](../Edition/P/Roth/M/MainClassificationFromInputs.lean#L19-L26).
 To inspect the finite tests, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
@@ -893,7 +937,7 @@ indeed both factors are nonzero with the same sign.
 
 Computability is assembled separately
 ([L115–L122](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L115-L122)): computable witnesses $A$,
-`auxBound3` and $B$ are obtained from `simple_data_computable`, `cube_bound_computable_exists` and
+`auxBound3` and $B$ are obtained from [`simple_data_computable`](../Edition/P/Roth/S/SimpleRecurrenceStepData.lean#L28-L30), `cube_bound_computable_exists` and
 `AlgebraicDataBoundEffective`, and `computable_combined_gap_threshold` (whose threshold is an explicit finite supremum expression plus $4\cdot\mathrm{factorialGapBound}\,k\,B\cdot\mathrm{gapCombinationFactor}\,k\,B$ plus $B+4$,
 [definition](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L26-L28),
 [computability](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L87-L90)) shows $N(k,H)$
@@ -924,12 +968,12 @@ dichotomy's proof.
 
 First, the dichotomy is restated for list recurrences
 ([`list_recurrence_sign_dichotomy`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L49-L67)). Given a
-valid list input and residue $r$, height bounds make it a `BoundedRecurrenceData` (L57, imported), and the
+valid list input and residue $r$, height bounds make it a [`BoundedRecurrenceData`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L16-L18) (L57, imported), and the
 decomposition theorem ([traced above](#how-the-existence-proof-builds-a-class-form)) supplies one class form
 $\beta,Q$ for this residue (L58). If $s=0$ the form
 is empty, so $u_{Lq+r}=0$ for every $q$ (L60–L65) and the left, eventually-nonnegative outcome holds
 trivially. If $s>0$, the assumed dichotomy applies directly, using the promise that **every** nonempty form
-satisfies $P$ (L66). This is where the proof uses `AllNonemptyClassesSatisfy`.
+satisfies $P$ (L66). This is where the proof uses [`AllNonemptyClassesSatisfy`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L60-L63).
 
 Second, the finite check itself is proved correct and primitive recursive
 ([`checkNonnegativeInterval`](../Edition/P/Roth/P/PrimitiveRecursiveListRecurrences.lean#L143-L158)): it
@@ -988,7 +1032,7 @@ oscillating
 Either some $E(m)<0$ (oscillating, L21–L22) or $E(m)\ge0$ for all $m$ after `push_neg` (L24). In the latter
 case every dominant polynomial has degree $\le$ the maximum $=0$, hence degree $0$ (L25–L28); taking the
 stability bound $X=0$ (L29), and since a degree-zero polynomial evaluates to its constant coefficient,
-`realDominantPart` coincides with `dominantLead2` for every $x,m$ (L30–L36),
+[`realDominantPart`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L33-L34) coincides with [`dominantLead2`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L39-L40) for every $x,m$ (L30–L36),
 so stability follows from $E(m)\ge0$
 (L37–L38). No threshold is needed: with $d=0$ the dominant part is independent of $x$. Strengthening
 transfers the tame dichotomy first to `stable ∨ oscillating`, then (by this lemma) to `maximalDominantDegree
@@ -1014,7 +1058,7 @@ adjoining the separable characteristic polynomial's root set
 convert this into "every $Q_i$ has degree zero"
 ([`simple_class_term_nat_degree_zero`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L52-L70)):
 
-1. *Grouped constants stay constant.* For `polynomialAtBase` — the sum of $Q_j$ over indices with
+1. *Grouped constants stay constant.* For [`polynomialAtBase`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L17-L18) — the sum of $Q_j$ over indices with
    $\beta_j=b$ ([definition](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L16-L18)) — if
    every $Q_j=C(c_j)$ is constant, the grouped polynomial is the single constant $C(\sum_{\beta_j=b}c_j)$,
    with `natDegree` zero even when the sum vanishes
@@ -1038,12 +1082,12 @@ even if some coefficients vanish. By step 2, $Q_i$ equals the grouped constant
 at $\beta_i$, hence has `natDegree` zero by step 1 (L69–L70). A simple list input
 ([definition](../Edition/P/Roth/I/IntegerRecurrencePositivityDecision.lean#L28-L30)) drops separability to
 become a valid input (L76), gains linearity and height bounds from the list lemma (L77), and assembles
-`IsSimpleRecurrence2` (L78–L79; cf.
+[`IsSimpleRecurrence2`](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L23-L25) (L78–L79; cf.
 [definition](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L23-L25)); then
 `maximalDominantDegree`, a supremum over dominant indices
 ([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L36-L37)), is $\le0$ since every
 degree is zero (L80–L84). Finally the degree-zero deciders — whose specifications are
-`DominantDegreeZeroDecisions`
+[`DominantDegreeZeroDecisions`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L133-L135)
 ([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L133-L135)), supplied by
 [`dominantDegreeZeroNonnegativityDeciders`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L35-L35) — are
 instantiated with this discharged promise for both the global

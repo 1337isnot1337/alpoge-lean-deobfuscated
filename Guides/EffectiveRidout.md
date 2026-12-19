@@ -19,14 +19,14 @@ P_S=\prod_{p\in S}|x|_p |y|_p.
 $$
 
 Use natural logarithms and the normalization $|p|_p=1/p$.
-The explicit constant in `Statements.EffectiveRidout 44–51` is easiest to
+The explicit constant in [`Statements.EffectiveRidout 44–51`](../Edition/Statements/EffectiveRidout.lean#L44-L51) is easiest to
 read by breaking up the right-associated powers.
 
 $$
 b=(2d+4)^{24(t+1)^2+2},\qquad z=(d+t+2)^b,\qquad C=2^{(z+2)^{16000}}.
 $$
 
-Then `Statements.EffectiveRidout 16` and `Statements.EffectiveRidout 28–36` give
+Then [`Statements.EffectiveRidout 16`](../Edition/Statements/EffectiveRidout.lean#L16) and [`Statements.EffectiveRidout 28–36`](../Edition/Statements/EffectiveRidout.lean#L28-L36) give
 
 $$
 \log y\ge C(1+\log L+\sigma)
@@ -45,7 +45,7 @@ unreduced fractions.
 ## The imported estimate
 
 The [adapter](../EntryPoints/project-03/EffectiveRidout.lean#L20-L33) follows
-`Statements.EffectiveRidoutProved 4–17`. It identifies five definitions by
+[`Statements.EffectiveRidoutProved 4–17`](../Edition/Statements/EffectiveRidoutProved.lean#L9-L22). It identifies five definitions by
 `rfl` and uses `w079463` directly. In [`P.M59793 81–82`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L92-L93) the projection
 `.2.2.2.1` selects the fourth component of [`P.M86714 22–26`](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L28-L32).
 [`P.M41319 155–165`](../Edition/P/Roth/R/ReductionChainToMainBounds.lean#L159-L169) constructs that component by feeding a binary-form
@@ -58,7 +58,10 @@ Split that sum into primes in $S$ and those outside. The former contribute
 at most $(n-1)\sigma$, the latter at most $V_S(m)$
 ([`P.M65598 10–16`](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L17-L23) and [`P.M96789 8–27`](../Edition/P/Roth/T/TruncatedCountReduction.lean#L14-L33)).
 
-Write $H=\log\max(|x|,y)$. For an integral homogeneous binary form $G$
+For arbitrary coprime integers $x,y$, write $H=\log\max(|x|,|y|)$.
+The [pair height](../Edition/P/Roth/A/AdmissibleKappaFormBoundsCopy.lean#L22)
+(`w696871`, `P.M21204:15`) is the maximum itself. Both estimates take
+its logarithm once. For an integral homogeneous binary form $G$
 of degree $D$ squarefree over $\mathbb Q$, the resulting estimate has the form
 
 $$
@@ -66,7 +69,7 @@ $$
 $$
 
 It requires coprimality, $G(x,y)\ne0$, admissible parameters and a lower
-bound on $H$ depending on the coefficient norm. See `P.M21204 15–18`,
+bound on $H$ depending on the coefficient norm. See [`P.M21204 15–18`](../Edition/P/Roth/A/AdmissibleKappaFormBoundsCopy.lean#L22-L25),
 [`P.M65598 20–22`](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L27-L29) and [`P.M65598 34–37`](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L41-L44). The capped estimate itself is
 a substantive input to this reduction.
 
@@ -83,8 +86,8 @@ the inequality. Here is how the names in the archive match the formulas.
 | `w372658` | `P.M65598:10–11` | `def w372658 (r : ℕ) (m : ℤ) : ℝ := ∑ l ∈ m.natAbs.primeFactors, ((min r (m.natAbs.factorization l) : ℕ) : ℝ) * Real.log l` | the capped prime-factor sum at cap `r` |
 | `w832505` | `P.M65598:13–14` | `def w832505 (S : Finset ℕ) (m : ℤ) : ℝ := ∑ l ∈ m.natAbs.primeFactors \ S, (m.natAbs.factorization l : ℝ) * Real.log l` | the guide's `V_S(m)`, primes outside `S` with full multiplicity |
 | `w990363` | `P.M65598:16` | `def w990363 (S : Finset ℕ) : ℝ := ∑ l ∈ S, Real.log l` | the guide's `σ`, sum of `log p` over `S` |
-| `w285561` | `P.M65598:20–22` | `def w285561 (n d) (κ β C) (F) : Prop := ∀ x y, IsCoprime x y → F(x,y) ≠ 0 → C * (1 + log (coeffNorm F)) ≤ log H → (d − κ − 2β) * log H < w372658 (n−1) (F(x,y))` | the capped estimate predicate, before the split |
-| `w235207` | `P.M65598:34–37` | same shape, conclusion `(d − κ − 2β) * log H < w832505 S (F(x,y)) + ((n−1 : ℕ) : ℝ) * w990363 S` | the split estimate predicate, after the split |
+| `w285561` | `P.M65598:20–22` | `def w285561 (n d) (κ β C) (F) : Prop := ∀ x y, IsCoprime x y → F(x,y) ≠ 0 → C * (1 + log (coeffNorm F)) ≤ H → (d − κ − 2β) * H < w372658 (n−1) (F(x,y))` | the capped estimate predicate, before the split |
+| `w235207` | `P.M65598:34–37` | for every finite set of primes `S`, under the same hypotheses, conclude `(d − κ − 2β) * H < w832505 S (F(x,y)) + ((n−1 : ℕ) : ℝ) * w990363 S` | the split estimate predicate, after the split |
 | `w767777` | `P.M96789:8–23` | `theorem w767777 (r) (S) (m) : w372658 r m ≤ w832505 S m + (r : ℝ) * w990363 S` | the splitting inequality |
 
 #### The split in [P.M96789 8–23](../Edition/P/Roth/T/TruncatedCountReduction.lean#L14-L29)
@@ -113,9 +116,8 @@ $\mathrm{adm}(n,d,\kappa)$. Both set $\beta=1/(t+1)$.
 [The proof](../Edition/P/Roth/T/TruncatedCountReduction.lean#L31-L33)
 (`w755930`, `P.M96789 25–27`) applies the assumed capped bound, then uses
 `.trans_le` with the splitting inequality. This preserves the strict
-inequality without changing the cutoff or the coefficient norm. In
-`P.M21204 15`, `w696871 x y` is the maximum of the absolute values of
-the coordinates. The guide's $H$ is its logarithm.
+inequality. The last argument `hH` passes the cutoff on $H$ unchanged
+to the capped bound. Only the right side of the conclusion changes.
 
 The split predicate requires every member of $S$ to be prime.
 The splitting lemma itself works for any finite set of natural numbers.
@@ -124,7 +126,7 @@ The later Ridout argument uses it, for example to prove nonnegativity
 of the log sum in [`P.M29870 127`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L134).
 
 This passage assumes the capped estimate for homogeneous forms squarefree
-over $\mathbb Q$ (`P.M21204 17–18`). It does not derive the estimate or
+over $\mathbb Q$ ([`P.M21204 17–18`](../Edition/P/Roth/A/AdmissibleKappaFormBoundsCopy.lean#L24-L25)). It does not derive the estimate or
 the admissibility criterion.
 <!-- passage-translation:end -->
 
@@ -691,7 +693,7 @@ and every such family of forms.
 
 [The proof of the binomial criterion](../Edition/P/Roth/B/BinomialAuxExistence.lean#L15-L16)
 (`P.M95229 9–10`) takes `binomialWittCountComparison` as an input.
-It specializes this comparison at each prime and passes the strict count to `aux_exists_of_index_count`.
+It specializes this comparison at each prime and passes the strict count to [`aux_exists_of_index_count`](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L165-L170).
 [The chain assembly](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L19-L22)
 (`P.M86714 13–16`) supplies the comparison by applying `witt_count_lt_of_lattice_estimates`
 to the lattice bounds and the simplex volume formula. The strict tail bound then yields the common auxiliary in the $n\ge3$ branch.
@@ -821,7 +823,7 @@ $t$. Checking this on generators suffices for the ideal inclusion by
 `Ideal.span_le`. This transports ideal membership without requiring
 the linear form to be homogeneous in the first-slot weight alone.
 For the matrix with first row $(\alpha,\beta)$ and unit determinant,
-`primitive_lift_exists` packages this transport together with
+[`primitive_lift_exists`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L208-L221) packages this transport together with
 injectivity and preservation of exact total weight.
 
 ### The auxiliary construction at depth two
@@ -1045,7 +1047,7 @@ the coefficient and balance terms below.
 
 In the [value-height calculation](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L194-L230)
 (`P.M64804 189–225`), let $M=\log|m|$. The bound
-`abs_eval_homogeneous_le_norm_mul_pow` applied at $(x,y)$ with
+[`abs_eval_homogeneous_le_norm_mul_pow`](../Edition/P/Roth/F/FactorSystemPolynomialBounds.lean#L16-L33) applied at $(x,y)$ with
 $|x|,|y|\le(d+2)H$ gives
 $M\le\log L+d\log(d+2)+dT$. To get the coarse bound $M\le(d+1)T$,
 Lean uses $\log(d+2)\le d+1$, $d(d+1)\le k^2$ and
@@ -1132,7 +1134,7 @@ Write $z=\operatorname{factorSystemPoint}(r,F,x,y)$ and let
 $\operatorname{ht}$ denote `integerLogHeight`. The [quarter-height bounds](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L293-L311)
 (`P.M64804 288–306`) start with $x,y,m$: the balance estimates,
 $T\ge1$ and $M\le J/4$ give $\operatorname{ht}\le J/4$ on these
-three coordinates. `factorSystemPoint_height_le` extends the bound
+three coordinates. [`factorSystemPoint_height_le`](../Edition/P/Roth/F/FactorSystemPointProperties.lean#L99-L125) extends the bound
 to all of $z$. Every constraint evaluates to a coordinate of $z$
 or to $1$, so it also meets that bound.
 
@@ -1168,12 +1170,12 @@ $k\ge2$.
 
 In the [prime-selection call](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L372-L402)
 (`P.M64804 367–397`), Lean uses `polynomial_bound_factor_relations`
-with $Q\log L\le J$ and `eval_factor_relation_eq_zero` at $z$.
+with $Q\log L\le J$ and [`eval_factor_relation_eq_zero`](../Edition/P/Roth/F/FactorSystemPointProperties.lean#L69-L97) at $z$.
 For each of the two layers, the constraints are variables or $1$,
-so `polynomial_bound_factor_constraints` supplies their degree
+so [`polynomial_bound_factor_constraints`](../Edition/P/Roth/F/FactorSystemPolynomialBounds.lean#L107-L129) supplies their degree
 and coefficient bounds. The exponents are bounded by $k$; the
 evaluations are positive and pairwise coprime by
-`factor_constraint_eval_pos` and `factor_constraint_evals_coprime`.
+[`factor_constraint_eval_pos`](../Edition/P/Roth/F/FactorSystemPointProperties.lean#L127-L139) and [`factor_constraint_evals_coprime`](../Edition/P/Roth/F/FactorSystemPointProperties.lean#L141-L161).
 Together with the quarter-height and margin estimates, these
 are the hypotheses for `hC`. It returns a prime $p>k$ not dividing
 $xymD$, and `hpSpec` says that every member of the specified
@@ -1206,7 +1208,7 @@ Three computations are compressed above: $f\mapsto G=XYF$ with the primes of $S$
 ### From $f$ to $G=XYF$, and removing the primes of $S$
 
 The [homogenization](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L21-L22)
-(`homogenize5`, `w946152`, `P.M56035 10–11`) is
+([`homogenize5`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L21-L22), `w946152`, `P.M56035 10–11`) is
 $F(X,Y)=\sum_{i\in\operatorname{supp}f}f_iX^iY^{d-i}$, with
 [value the expected sum](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L37-L39).
 Casting to any field $K$ ($y\ne0$ in $K$, $\deg f\le d$) gives
@@ -1233,7 +1235,7 @@ with the same norm $L$.
 
 Squarefreeness comes first for $F$ over $\mathbb Q$
 ([`squarefree_map_homogenize_of_irreducible`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L139-L141),
-`P.M56035 128–198`). Under `binaryFinSuccEquiv` (`finSuccEquiv ℚ 1`),
+`P.M56035 128–198`). Under [`binaryFinSuccEquiv`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L24-L25) (`finSuccEquiv ℚ 1`),
 $F$ becomes $P$ with coefficient $C(f_i)X_1^{d-i}$ of $X^i$, writing $X_1$ for the remaining variable
 ([lines 147–159](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L147-L159)),
 unit leading coefficient $C(f_d)$, and $X_1\mapsto1$ recovering
@@ -1333,7 +1335,7 @@ $\operatorname{binaryCoeffNorm}G=L$,
 $C n (d+2) s\,(1+\log L)\le\text{cutoff}\cdot(1+\log L+\sigma)\le\log y\le H$
 ([`hRidoutBound`, lines 197–203](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L197-L203)),
 with $x,y$ coprime, $G(x,y)\ne0$, $2\le n$ and admissibility from
-`simpleOrSqrt_approximationDepth` ([lines 204–210](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L204-L210)).
+[`simpleOrSqrt_approximationDepth`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L34-L111) ([lines 204–210](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L204-L210)).
 Rewriting $G(x,y)=F(x,y)xy$, $\kappa=2+2\varepsilon/3$,
 $\beta=\varepsilon/12$ makes the left side $(d-5\varepsilon/6)H$
 ([lines 211–213](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L211-L213)).
@@ -1472,7 +1474,7 @@ enlarge exponent (`Nat.pow_le_pow_right`), commute powers
 [`default_ridout_const_le_explicit`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L69-L90)
 (`w757078`, `P.M59793 58–79`) uses $d+t+2\le z$, generalizes
 $(d+t+2)^b$ to $z$, unfolds `ridoutHeightBound`,
-`truncatedCountHeightBound`, `rothIndexBound`, `hTwoBound`, and closes
+[`truncatedCountHeightBound`](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L25), `rothIndexBound`, [`hTwoBound`](../Edition/P/Roth/B/BinaryFormGrowthBoundFramework.lean#L22), and closes
 the `ExpPoly z 16000 _` goal (bound $\le2^{(z+2)^{16000}}$) by
 `ExpPoly.mono` from the certificate bound and `Poly z 1 d/t/log₂(d+2)`.
 Then [`ridout_with_explicit_constant`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L92-L93)

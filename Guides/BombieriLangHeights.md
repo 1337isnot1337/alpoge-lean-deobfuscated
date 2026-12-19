@@ -2,7 +2,7 @@
 
 There are three kinds of output here. A point can have bounded height or satisfy a small polynomial relation. A large point can force the existence of a positive-dimensional model failing a general-type condition. Under a hyperbolicity hypothesis, a search procedure can return a numerical height bound.
 
-`Statements.BombieriLangHeights 412–424` joins the following parts in this order. The three original statement files are byte-identical.
+[`Statements.BombieriLangHeights 412–424`](../Edition/Statements/BombieriLangHeights.lean#L412-L424) joins the following parts in this order. The three original statement files are byte-identical.
 
 | Part and reading edition | Public predicate | Original theorem |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ This guide traces the Alpöge–Anonymous–Claude originals. It is a source rea
 
 ## With forms in project-05
 
-Write $d=[F:\mathbb Q]$, $L_F=1+\log|\operatorname{disc}F|$ and use $h_F(y)$ for `logHeight y`. At size $g$, an integer polynomial is `Bounded` if its total degree is at most $g$ and its sum of absolute coefficients is at most $2^g$. A tuple is `Exceptional` if a nonzero such polynomial vanishes there. `Specialises x y` means that every integer polynomial relation at $x$ holds at $y$ (`Statements.BombieriLangHeights 13–26`).
+Write $d=[F:\mathbb Q]$, $L_F=1+\log|\operatorname{disc}F|$ and use $h_F(y)$ for `logHeight y`. At size $g$, an integer polynomial is `Bounded` if its total degree is at most $g$ and its sum of absolute coefficients is at most $2^g$. A tuple is `Exceptional` if a nonzero such polynomial vanishes there. `Specialises x y` means that every integer polynomial relation at $x$ holds at $y$ ([`Statements.BombieriLangHeights 13–26`](../Edition/Statements/BombieriLangHeights.lean#L13-L26)).
 
 The `Pair` at lines 68–83 has a characteristic-zero field $K$ generated over $\mathbb Q$ by nonzero coordinates $x_i$, with $x_0=1$, a basis $D_j$ of derivations, and homogeneous integer boundary polynomials $B_j$ of degrees $e_j$ with some $B_j(x)\ne0$. For multiplicative valuations set
 
@@ -26,7 +26,7 @@ Each qualifying place counts once. Here $Nv$ denotes the absolute norm of the pr
 
 ### The exact bound
 
-`Statements.BombieriLangHeights 122–144, 156–164` selects $n$ algebraically independent coordinates $x_T$, with $n$ the size of the derivation basis. Each $x_i$ satisfies a bounded algebraic relation with $x_T$. The $r$ boundary polynomials are bounded and $M+r\le g$. For a tuple $u$ put $J(u)=\det(D_j(u_i)/u_i)$. Supply $n+1$ divisorial forms $f_i$ of level $m$ and twist zero with $m+n+1\le g$. The ratios $f_{i+1}/f_0$ are algebraically independent, and each $f_i/J(x_T)^m$ is a quotient of bounded polynomials in $x$ with nonzero denominator.
+[`Statements.BombieriLangHeights 122–144`](../Edition/Statements/BombieriLangHeights.lean#L122-L144), [`156–164`](../Edition/Statements/BombieriLangHeights.lean#L156-L164) selects $n$ algebraically independent coordinates $x_T$, with $n$ the size of the derivation basis. Each $x_i$ satisfies a bounded algebraic relation with $x_T$. The $r$ boundary polynomials are bounded and $M+r\le g$. For a tuple $u$ put $J(u)=\det(D_j(u_i)/u_i)$. Supply $n+1$ divisorial forms $f_i$ of level $m$ and twist zero with $m+n+1\le g$. The ratios $f_{i+1}/f_0$ are algebraically independent, and each $f_i/J(x_T)^m$ is a quotient of bounded polynomials in $x$ with nonzero denominator.
 
 For every specialization $y$ in a number field, with $G(u)=\operatorname{ack}(17,u+5)$, either $y_T$ is exceptional at size $G(g)$ or
 
@@ -38,13 +38,13 @@ The application to [non-density](BombieriLangConjecture.md) uses a boundary with
 
 ### What makes a logarithmic form divisorial?
 
-The second clause applies to any twist $k$. In `Statements.BombieriLangHeights 91–105`, `IsLogForm` writes $f/x_b^k$ locally on each chart as a sum of regular coefficients times products of $m$ logarithmic Jacobians. Each argument $u$ is nonzero. For every boundary equation, multiplying $u$ and $u^{-1}$ by a suitable power of that equation makes both regular locally.
+The second clause applies to any twist $k$. In [`Statements.BombieriLangHeights 91–105`](../Edition/Statements/BombieriLangHeights.lean#L91-L105), `IsLogForm` writes $f/x_b^k$ locally on each chart as a sum of regular coefficients times products of $m$ logarithmic Jacobians. Each argument $u$ is nonzero. For every boundary equation, multiplying $u$ and $u^{-1}$ by a suitable power of that equation makes both regular locally.
 
 The divisorial test asks for a **single** tuple $u$ with $J(u)\ne0$ and $f/(x_b^kJ(u)^m)\in O$ at the given valuation ring $O$ and chart with all $x_i/x_b\in O$. When a boundary equation is a unit there, all entries of $u$ must be units.
 
 1. [`P.M98187 13–43`](../Edition/P/Arithmetic/B/BoundedGaussianRankForms.lean#L18-L48) puts the arguments of a finite family of local expressions into one list, adding $x_i/x_b$ and $1+x_i/x_b$. [`P.M06974 11–41`](../Edition/P/Arithmetic/P/PeriodRepresentationFromCover.lean#L16-L46) uses these extra choices to ensure at least one admissible tuple.
 2. Among admissible tuples choose one maximizing the multiplicative valuation of its determinant $J$. Every determinant occurring in the local expression, divided by $J$, belongs to $O$. A zero determinant gives zero. For a nonzero one the unit condition ensures it participated in the comparison.
-3. Divide each of the $m$ factors by $J$. The local coefficients and the resulting products lie in $O$ (`P.M06974 43–79`). [`P.M67226 10–11`](../Edition/P/Arithmetic/B/BoundedPresentationsOfLogForms.lean#L15-L16) and `P.M25194 26–34` apply the construction to a family of one form.
+3. Divide each of the $m$ factors by $J$. The local coefficients and the resulting products lie in $O$ (`P.M06974 43–79`). [`P.M67226 10–11`](../Edition/P/Arithmetic/B/BoundedPresentationsOfLogForms.lean#L15-L16) and [`P.M25194 26–34`](../Edition/P/Arithmetic/E/ExplicitInequalitiesAssemblyPart4.lean#L32-L40) apply the construction to a family of one form.
 
 ### Why the maximum determinant works
 
@@ -92,20 +92,20 @@ $$
 The evaluated coefficients $c_{i,a}$ belong to $O$ by `w492101`, and
 $s^{-1}$ is a unit ([`P.M06974 69–79`](../Edition/P/Arithmetic/P/PeriodRepresentationFromCover.lean#L74-L84)). Only the coefficients depend
 on $i$ on the right, so the same tuple works for every form.
-[`P.M67226 10–11`](../Edition/P/Arithmetic/B/BoundedPresentationsOfLogForms.lean#L15-L16) packages the result and `P.M25194 26–34` recovers
+[`P.M67226 10–11`](../Edition/P/Arithmetic/B/BoundedPresentationsOfLogForms.lean#L15-L16) packages the result and [`P.M25194 26–34`](../Edition/P/Arithmetic/E/ExplicitInequalitiesAssemblyPart4.lean#L32-L40) recovers
 a single form by setting $N=1$ and taking component $0$.
 
 ### Why the point height can be isolated
 
-`P.M54371 33–57` chooses integer polynomials $p_i$ representing the $f_i$ up to a common multiplier. Write $X=h_F(y)/d$, $Y=h_F((p_i(y))_i)/d$, $t=N_B(y)/d$ and $A=G_0(2g)$ for the intermediate bound function. Outside an exceptional relation the comparison gives $X\le A(1+Y)$.
+[`P.M54371 33–57`](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L38-L62) chooses integer polynomials $p_i$ representing the $f_i$ up to a common multiplier. Write $X=h_F(y)/d$, $Y=h_F((p_i(y))_i)/d$, $t=N_B(y)/d$ and $A=G_0(2g)$ for the intermediate bound function. Outside an exceptional relation the comparison gives $X\le A(1+Y)$.
 
-`P.M93061 14–38` chooses $g'+1=2A$ for the next estimate. Outside a second exceptional relation it gives $Y\le mt+X/(2A)+R$, where $R$ is the error term. Substitution leaves only $X/2$ on the right. Thus
+[`P.M93061 14–38`](../Edition/P/Arithmetic/L/LiftedLangVojtaBoundsPart2.lean#L20-L44) chooses $g'+1=2A$ for the next estimate. Outside a second exceptional relation it gives $Y\le mt+X/(2A)+R$, where $R$ is the error term. Substitution leaves only $X/2$ on the right. Thus
 
 $$
 X\le 2Am\,t+2A(1+R).
 $$
 
-The arithmetic is isolated at `P.M54371 13–20`. `P.M15044 51–57` enlarges the exceptional size and both coefficients using `P.M25194 24`. `Statements.BombieriLangHeightsProvedC 21–35` converts the pair records and combines the bound with the implication about forms.
+The arithmetic is isolated at [`P.M54371 13–20`](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L18-L25). [`P.M15044 51–57`](../Edition/P/Arithmetic/A/AssembledExplicitInequalitiesPart2.lean#L56-L62) enlarges the exceptional size and both coefficients using [`P.M25194 24`](../Edition/P/Arithmetic/E/ExplicitInequalitiesAssemblyPart4.lean#L30). `Statements.BombieriLangHeightsProvedC 21–35` converts the pair records and combines the bound with the implication about forms.
 
 ## From equations in project-04
 
@@ -122,7 +122,7 @@ $h_F(y)\le G(g)N_B(y)+G(g+d)L_F$, with the first term omitted in the indicated r
 | Logarithmic `Special` | $\operatorname{ack}(21,u+5)$ | yes | a model failing log general type |
 | Logarithmic `Hyperbolic` | $\operatorname{ack}(21,u+5)$ | yes | none |
 
-`Statements.BombieriLangHeights 176–209, 311–337, 349–376` gives the precise hypotheses. A `Site` consists of generating coordinates $x$ with $x_0=1$, a selected transcendence basis $x_T$ and its dual derivations. Other coordinates may be zero. `Size g` supplies bounded algebraic relations for all coordinates over $x_T$. For the level and logarithmic general clauses, boundary data have $M+r\le g$ and bounded homogeneous equations with at least one nonzero at $x$.
+[`Statements.BombieriLangHeights 176–209`](../Edition/Statements/BombieriLangHeights.lean#L176-L209), [`311–337`](../Edition/Statements/BombieriLangHeights.lean#L311-L337), [`349–376`](../Edition/Statements/BombieriLangHeights.lean#L349-L376) gives the precise hypotheses. A `Site` consists of generating coordinates $x$ with $x_0=1$, a selected transcendence basis $x_T$ and its dual derivations. Other coordinates may be zero. `Size g` supplies bounded algebraic relations for all coordinates over $x_T$. For the level and logarithmic general clauses, boundary data have $M+r\le g$ and bounded homogeneous equations with at least one nonzero at $x$.
 
 ### Level, general type and the exceptional model
 
@@ -136,12 +136,12 @@ $h_F(y)\le G(g)N_B(y)+G(g+d)L_F$, with the first term omitted in the indicated r
 
 ### How hyperbolicity excludes that model
 
-`Statements.BombieriLangHeights 223–224, 236–243` defines two analytic tests. `NoEntireCurve` requires projective constancy of every entire map into the set. `HyperbolicModulo` uses chains of holomorphic disks. Nonzero rescaling costs zero, and a disk step from 0 to $a$ costs $\log((1+|a|)/(1-|a|))$. Points connected at arbitrarily small cost must be proportional or both belong to the exceptional set.
+[`Statements.BombieriLangHeights 223–224`](../Edition/Statements/BombieriLangHeights.lean#L223-L224), [`236–243`](../Edition/Statements/BombieriLangHeights.lean#L236-L243) defines two analytic tests. `NoEntireCurve` requires projective constancy of every entire map into the set. `HyperbolicModulo` uses chains of holomorphic disks. Nonzero rescaling costs zero, and a disk step from 0 to $a$ costs $\log((1+|a|)/(1-|a|))$. Points connected at arbitrarily small cost must be proportional or both belong to the exceptional set.
 
 Both versions use integer polynomials with a parameter $\theta$ of weight zero and projective coordinates of weight one. The parameter satisfies a nonzero size-$g$ integer relation. See lines 281–294, 306–308, 325–329 and 365–370.
 
 * **Projective.** Use the nonzero solutions of the size-$g$ equations. Assume $M\le g$. Require either `NoEntireCurve` or hyperbolicity modulo an additional form $h$ with $h(y)\ne0$, after embedding the coefficient field in $\mathbb C$. [`P.M89375 81–107`](../Edition/P/Arithmetic/N/NormalizedLiftHeightDichotomy.lean#L86-L112) normalizes a nonzero coordinate and adds $\theta$ at size $g+1$. This explains the shift $+6$. In [`P.M06151 9–33`](../Edition/P/Arithmetic/H/HyperbolicHeightBoundAssembly.lean#L14-L38) the putative exceptional model lies in the original cone. Its homogeneous relations specialize to the point, so $h$ cannot vanish identically on it. The corresponding geometric input contradicts failure of general type.
-* **Logarithmic.** Here $\theta$ is an algebraic integer, $M+r\le g$, and both the defining equations and the boundary equations have size at most $g$. The cone requires the given equations to vanish and some boundary equation to be nonzero. Require hyperbolicity modulo $h=0$ and $h(y)\ne0$. `P.M08862 339–366, 384–397` lifts the point and replaces $r$ boundary equations of degree $e$ by $r(M+1)$ of degree $e+1$. Hyperbolicity excludes the exceptional site. [`P.M28292 235–260`](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L241-L266) states the crucial comparison that the lifted count is at most the original boundary count. The original height is at most the lifted height.
+* **Logarithmic.** Here $\theta$ is an algebraic integer, $M+r\le g$, and both the defining equations and the boundary equations have size at most $g$. The cone requires the given equations to vanish and some boundary equation to be nonzero. Require hyperbolicity modulo $h=0$ and $h(y)\ne0$. [`P.M08862 339–366`](../Edition/P/Arithmetic/H/HyperbolicReductionByCoordinateLifts.lean#L345-L372), [`384–397`](../Edition/P/Arithmetic/H/HyperbolicReductionByCoordinateLifts.lean#L390-L403) lifts the point and replaces $r$ boundary equations of degree $e$ by $r(M+1)$ of degree $e+1$. Hyperbolicity excludes the exceptional site. [`P.M28292 235–260`](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L241-L266) states the crucial comparison that the lifted count is at most the original boundary count. The original height is at most the lifted height.
 
 ### How the logarithmic lift replaces the boundary
 
@@ -188,11 +188,11 @@ the lifted bound is transferred by [`P.M08862 393–397`](../Edition/P/Arithmeti
 replaces the lifted count by the original one, using nonnegativity of the lifted count and of the logarithm of the absolute discriminant
 (`P.M08862 385–392`).
 
-The auxiliary form $h$ has its own size parameter in both clauses. `Statements.BombieriLangHeightsProvedA 39–58, 94–106` converts `Site` records, translates disk chains by induction in both directions and assembles the seven results.
+The auxiliary form $h$ has its own size parameter in both clauses. [`Statements.BombieriLangHeightsProvedA 39–58`](../Edition/Statements/BombieriLangHeightsProvedA.lean#L46-L65), [`94–106`](../Edition/Statements/BombieriLangHeightsProvedA.lean#L101-L113) converts `Site` records, translates disk chains by induction in both directions and assembles the seven results.
 
 ## Explicit computation in project-09
 
-`Statements.BombieriLangHeights 384–408` encodes a polynomial as a list of signed monomials. A monomial lists indices into $(t,y_0,\ldots,y_{N-1})$ with missing indices read as zero. For the special polynomial $w$ all indices are instead evaluated at the same argument.
+[`Statements.BombieriLangHeights 384–408`](../Edition/Statements/BombieriLangHeights.lean#L384-L408) encodes a polynomial as a list of signed monomials. A monomial lists indices into $(t,y_0,\ldots,y_{N-1})$ with missing indices read as zero. For the special polynomial $w$ all indices are instead evaluated at the same argument.
 
 The claim is existence of a **partial recursive** function on $((N,w,G,H),d)$. Assume the univariate $w$ is irreducible over $\mathbb Q$ with complex root $\theta$. The zero sets of the two lists $G,H$ at $\theta$ must be closed under complex scaling, and $Z_G(\theta)\setminus\{0\}$ must be hyperbolic modulo $Z_H(\theta)$. For each $d$ the function then returns a natural $C$ such that for every degree-$d$ number field, every root $t$ there and every $y\in Z_G(t)\setminus Z_H(t)$,
 
@@ -202,19 +202,19 @@ $$
 
 The procedure takes neither $\theta$ nor a proof of hyperbolicity as input. The theorem guarantees termination under the hypotheses. It gives no general decision procedure for hyperbolicity.
 
-1. `P.M70967 11–25, 120–133` encodes each chart by $w(x_0)=0$, the equations in $G$, nonvanishing of some member of $H$ and $x_{b+1}=1$. Irreducibility lets the proof transfer the field condition between conjugate roots.
+1. [`P.M70967 11–25`](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L18-L32), [`120–133`](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L127-L140) encodes each chart by $w(x_0)=0$, the equations in $G$, nonvanishing of some member of $H$ and $x_{b+1}=1$. Irreducibility lets the proof transfer the field condition between conjugate roots.
 2. [`P.M55803 10–25`](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L16-L31) specifies a recursively enumerable predicate on chart data and a witness $s$, with a computable bound $c(s,d)$. A witness gives a height estimate. A witness exists if each field generated by the chart coordinates satisfies `w206673`. This condition asks, for each positive-size basis of derivations, for functions with independent ratios lying in the valuation-ring spans of products of Jacobian determinants. [`P.M80750 15–27`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L20-L32) supplies this search result and the geometric comparison.
 3. [`P.M13578 27–65`](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L33-L71) searches for a list of witnesses, one for each $b<N$, and a common upper bound on all $c(s_b,d)$. Their sum proves existence. The partial function projects out the bound from a successful search.
 4. Lines 66–121 handle $y=0$ directly. Otherwise choose $y_b\ne0$, embed the number field so $t$ maps to $\theta$, and apply the chart bound to $(t,y/y_b)$. Scalar closure preserves membership in the first cone and exclusion from the second. The height of $(1,t,y/y_b)$ dominates that of $y$.
 
-`Statements.BombieriLangHeightsProvedD 13–38` transfers the chain condition and retains the same function and partial recursiveness proof. For the next step from a height alternative to one polynomial, see [the hypersurface guide](BombieriLangHypersurface.md).
+[`Statements.BombieriLangHeightsProvedD 13–38`](../Edition/Statements/BombieriLangHeightsProvedD.lean#L19-L44) transfers the chain condition and retains the same function and partial recursiveness proof. For the next step from a height alternative to one polynomial, see [the hypersurface guide](BombieriLangHypersurface.md).
 
 ## Three chains in detail: absorption, elimination, search
 
 The sections above state the three conclusions. This section expands the three places where an exceptional alternative
 is not merely quoted but processed: in `project-05` it is absorbed into the height bound, in `project-04` it is
 eliminated by a genericity hypothesis or else turned into a model failing that hypothesis, and in `project-09` it is
-searched for, chart by chart, by a partial procedure. Hypotheses named `hS`, `hV`, `field`, `sectionFamily_exists`, or
+searched for, chart by chart, by a partial procedure. Hypotheses named `hS`, `hV`, `field`, [`sectionFamily_exists`](../Edition/P/AbelianHeights/C/ChartNormBoundAssembly.lean#L77-L79), or
 `hPG` below are inputs at the layer being traced; everything derived from them by the displayed lines is proved there.
 Edition links are to the reading files.
 
@@ -224,7 +224,7 @@ Keep the notation $X=h_F(y)/d$, $Y=h_F((p_i(y))_i)/d$, $t=N_B(y)/d$ and $L=\log|
 imported estimates for a growth function $G$ are `PolynomialSectionHeightBound`, which produces polynomial
 representatives $p_i$ and a first bound for $X$, and `ImportedPairHeightWith`, which bounds $Y$ for divisorial forms.
 Their shapes are the definitions at
-[EffectiveSpecializationHeightReductionsPart2:37-42](../Edition/P/Vojta/E/EffectiveSpecializationHeightReductionsPart2.lean#L37-L42)
+[EffectiveSpecializationHeightReductions:37-42](../Edition/P/Vojta/E/EffectiveSpecializationHeightReductions.lean#L37-L42)
 and [LangVojtaExplicitInequalities:26-36](../Edition/P/Arithmetic/L/LangVojtaExplicitInequalities.lean#L26-L36). The
 absorption itself, and all growth comparisons, are proved.
 
@@ -308,7 +308,7 @@ Both `Special` conclusions have the same skeleton. Given $M\le g$ and $y$ in a n
 case), resp. also boundary data `Data2 g B e ![]` and some $B_j(y)\ne0$ (logarithmic case), one must either bound
 $h_F(y)$ or produce a site of positive dimension, of size $G'(g)$, specializing to $y$, to which every
 size-$g$ relation at $y$ lifts back to the generic tuple, and which fails the relevant general-type condition:
-`ImportedGeneralCase` in the projective case, `HasVolumeControlledRatios` in the logarithmic case
+`ImportedGeneralCase` in the projective case, [`HasVolumeControlledRatios`](../Edition/P/Arithmetic/V/ValuationControlledHeightReductions.lean#L24-L26) in the logarithmic case
 ([ProjectiveHeightReductionCriteria:30-32](../Edition/P/Arithmetic/P/ProjectiveHeightReductionCriteria.lean#L30-L32),
 [ValuationControlledHeightReductions:42-46](../Edition/P/Arithmetic/V/ValuationControlledHeightReductions.lean#L42-L46)).
 These two conditions are intermediate tests. The first asks, for every positive-size basis of derivations, for functions with independent ratios in the
@@ -359,9 +359,9 @@ Suppose not. The relevant box component is `SpecialisationVanishingBound`: for a
 tuple (all coordinates of algebraic size $s$ over it), if $\rho$ is bounded by $s$ and nonzero at $w$, there is a nonzero
 $H$ bounded by $G(s)$ such that at every specialization $w'$ still killing
 $\rho$, $H$ kills $w'\circ T$
-([EffectiveAlgebraicSizePredicates:83-87](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L83-L87)). It is
-the ninth component of `BoxEstimates`, reached in the code by the long `.2.…2.1` projection
-([EffectiveAlgebraicSizePredicates:108-111](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L108-L111)).
+([AlgebraicSizeEstimateAssembly:89-92](../Edition/P/Vojta/A/AlgebraicSizeEstimateAssembly.lean#L89-L92)).
+The proof skips the first eight conjuncts of [`BoxEstimates`](../Edition/P/Vojta/A/AlgebraicSizeEstimateAssembly.lean#L129-L131)
+with eight `.2` projections, then takes the ninth with `.1`.
 Apply it to $w=X.x$, $T=X.T$, $h=\rho$, with coordinate size from `X.Size2 s`, boundedness enlarged $g\le s$, and
 $\rho(X.x)\ne0$ the supposition. At $w'=y$ specialization and $\rho(y)=0$ give $H(y\circ X.T)=0$; enlarging $H$ from
 $G(s)$ to $G^{[9]}s$ produces exactly an exceptional relation for $y_T$, contradicting genericity. Hence no such
@@ -375,7 +375,7 @@ formal, and is bought precisely by genericity plus the vanishing bound.
 
 The target is a partial recursive function of $((N,w,G,H),d)$, returning $C$ with $h_F(y)\le C L_F$ on the cones,
 under irreducibility of $w$, its root $\theta$, scale closure of both cone lists, and hyperbolicity modulo the second
-cone. The search interface is `EffectiveHeightSearch`: a computable $c(s,d)$, a recursively enumerable predicate $P$,
+cone. The search interface is [`EffectiveHeightSearch`](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L29-L31): a computable $c(s,d)$, a recursively enumerable predicate $P$,
 soundness (a witness bounds every solution), and completeness (if every solution generates `ImportedGeneralCase`, a
 witness exists)
 ([ArithmeticSearchStatementInterfaces:29-31](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L29-L31)).
@@ -385,7 +385,7 @@ general-case inputs discussed at the end.
 **Charts are definable.** A chart point is $x$ with $w(x_0)=0$, all $G$-equations vanishing at
 $\operatorname{trunc}_N x$ (coordinates $x_0,\dots,x_N$, then $0$), some $H$-equation nonzero there, and $x_{b+1}=1$
 ([HyperbolicConeChartDefinability:16-22](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L16-L22)).
-`definable_cone_chart_rel` assembles this from the closures: the graph of truncation is definable by an `ite` on
+[`definable_cone_chart_rel`](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L24-L48) assembles this from the closures: the graph of truncation is definable by an `ite` on
 $i<N+1$, evaluation of the coded polynomials is definable, and the four clauses are $w$-equation, a universal over the
 list $G$, an existential over the list $H$, and the chart equation, conjoined
 ([HyperbolicConeChartDefinability:24-48](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L24-L48)). The
@@ -408,7 +408,7 @@ equality of the $\mathbb Q$-field it generates, i.e. $\operatorname{adjoin}\math
 ([HyperbolicConeChartDefinability:84-125](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L84-L125)).
 For an arbitrary admissible $x$ whose $x_0$ is some other root, irreducibility of $w$ gives $\sigma$ with
 $\sigma(x_0)=\theta$; definability transports admissibility to $\sigma\circ x$, the previous paragraph applies, and
-`prefixField` commutes with $\sigma$ by `adjoin_map`, so the general case transports back
+[`prefixField`](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L24) commutes with $\sigma$ by `adjoin_map`, so the general case transports back
 ([HyperbolicConeChartDefinability:127-140](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L127-L140)).
 
 **One search for all charts.** Destructure the search interface as $c,P,hPs$. The combined predicate $Q$ on input
@@ -436,38 +436,38 @@ rescaling invariance); finally $c(s_b,d)\le C$ from $Q$
 ([NormalizedHeightComparison:21-28](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L21-L28),
 [NormalizedHeightComparison:121-127](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L121-L127)).
 
-**Inputs at this layer.** The two general-case hypotheses are `GeneralCaseTransfer` (including isomorphism
-invariance) and `HyperbolicGeneralCase`. The latter requires hyperbolicity modulo $\Delta$, $y_b=1$, the cone clause above, and a homogeneous $h$
+**Inputs at this layer.** The two general-case hypotheses are [`GeneralCaseTransfer`](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L119-L121) (including isomorphism
+invariance) and [`HyperbolicGeneralCase`](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L123-L127). The latter requires hyperbolicity modulo $\Delta$, $y_b=1$, the cone clause above, and a homogeneous $h$
 vanishing on $\Delta$ but not at $y$ to the general case of $\operatorname{adjoin} k\,(\operatorname{range}y)$
 ([ArithmeticSearchStatementInterfaces:119-127](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L119-L127)).
 They, and `EffectiveHeightSearch` itself, are supplied by named assembly theorems —
-`basis_form_evaluation_consequence`, `general_case_transfer`, `combine_hyperbolic_left_conclusion` — and packed with
-the chart reduction into `importedHyperbolicAlgorithmTheorem`
+[`basis_form_evaluation_consequence`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L23-L24), [`general_case_transfer`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L26-L27), [`combine_hyperbolic_left_conclusion`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L29) — and packed with
+the chart reduction into [`importedHyperbolicAlgorithmTheorem`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L31-L32)
 ([BasisDataAndFormEvaluationAssembly:20-32](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L20-L32)).
 Each assembly is one line. The three passages below trace what each line feeds in.
 
 **The search input.** `basis_form_evaluation_consequence`
 ([BasisDataAndFormEvaluationAssembly:23-24](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L23-L24))
 applies `height_bound_of_ackermann_pair_bound` to five inputs. The first is the pair height bound.
-`extract_specialized_input` (lines 20-21 of the same module) takes one component of
+[`extract_specialized_input`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L20-L21) (lines 20-21 of the same module) takes one component of
 `deriv_le_of_monomial_bound`, the computable height and count package, and repackages it as
 `PairHeightBound EffectiveHeights.weakAckermannJump` by simplifying the height disjunct. Monotonicity in the growth function then replaces the weak Ackermann
-jump by `ack 15 (g+5)`, using `height_constant_le_ack_fifteen`
+jump by `ack 15 (g+5)`, using [`height_constant_le_ack_fifteen`](../Edition/P/Arithmetic/C/ComputableArithmeticHeightEstimates.lean#L24-L36)
 ([ComputableArithmeticHeightEstimates:24-38](../Edition/P/Arithmetic/C/ComputableArithmeticHeightEstimates.lean#L24-L38)).
-The four remaining inputs start with `pair_log_form_criterion`. It turns local expansions in Jacobian determinants
+The four remaining inputs start with [`pair_log_form_criterion`](../Edition/P/Vojta/P/PairLogFormCriterionByUnitShifts.lean#L79-L92). It turns local expansions in Jacobian determinants
 into logarithmic ones by shifting regular coordinates to units with the same derivatives and factoring out the logarithmic Jacobian
 ([PairLogFormCriterionByUnitShifts:72-94](../Edition/P/Vojta/P/PairLogFormCriterionByUnitShifts.lean#L72-L94)).
-`rational_derivation_basis` supplies the dual basis of derivations from a transcendence basis
+[`rational_derivation_basis`](../Edition/P/Vojta/R/RationalDerivationsFromDifferentials.lean#L67-L70) supplies the dual basis of derivations from a transcendence basis
 ([RationalDerivationsFromDifferentials:67-70](../Edition/P/Vojta/R/RationalDerivationsFromDifferentials.lean#L67-L70)).
-`pluriform_evaluation_of_basis` constructs a linear equivalence to the field and supplies its injective linear map
+[`pluriform_evaluation_of_basis`](../Edition/P/Vojta/D/DerivationCoordinatesForPluriForms.lean#L157-L166) constructs a linear equivalence to the field and supplies its injective linear map
 ([DerivationCoordinatesForPluriForms:157-168](../Edition/P/Vojta/D/DerivationCoordinatesForPluriForms.lean#L157-L168)).
-`model_regular_forms` refines a model so a finite family of valuatively regular pluriforms is regular on every chart localization
+[`model_regular_forms`](../Edition/P/Vojta/V/ValuativePluriformsOnOneModel.lean#L191-L211) refines a model so a finite family of valuatively regular pluriforms is regular on every chart localization
 ([ValuativePluriformsOnOneModel:191-213](../Edition/P/Vojta/V/ValuativePluriformsOnOneModel.lean#L191-L213)).
 The assembly behind it, `height_bound_of_ackermann_pair_bound`
 ([UnconditionalClosureInstances:46-58](../Edition/P/Arithmetic/U/UnconditionalClosureInstances.lean#L46-L58)),
 first builds two side inputs. The derivation basis becomes a dual basis with algebraic relations, and
 polynomial systems get a common denominator bound for their ideal witnesses. Both steps take signed
-polynomial correctness as an input. The main step is `search_height_bound_assembly`. It receives the pair
+polynomial correctness as an input. The main step is [`search_height_bound_assembly`](../Edition/P/Arithmetic/S/StagedSearchBoundAssembly.lean#L99-L184). It receives the pair
 height bound packaged with computability and monotonicity of the Ackermann growth function, the polynomial
 bound properties, and closure of recursively enumerable predicates. It also receives a bounded polynomial
 witness package, the single coordinate height proof, and an enumerable height or dependence criterion.
@@ -480,7 +480,7 @@ are used at their statements.
 
 **The transfer input.** `general_case_transfer`
 ([BasisDataAndFormEvaluationAssembly:26-27](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L26-L27))
-applies `general_case_transfer_proof` to three inputs. `trdeg_over_rational` says a transcendence basis
+applies `general_case_transfer_proof` to three inputs. [`trdeg_over_rational`](../Edition/P/Vojta/T/TranscendenceDegreeOverRationals.lean#L13-L16) says a transcendence basis
 over a number field is one over $\mathbb Q$
 ([TranscendenceDegreeOverRationals:13-16](../Edition/P/Vojta/T/TranscendenceDegreeOverRationals.lean#L13-L16)).
 The derivation basis and pluriform evaluation are the same two inputs as above. Together they give both
@@ -507,7 +507,7 @@ isomorphism
 
 **The hyperbolic input.** `combine_hyperbolic_left_conclusion`
 ([BasisDataAndFormEvaluationAssembly:29](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L29))
-applies `hyperbolic_general_case_proof` to two inputs. The first is `Hyperbolic2.left_conclusion`, the
+applies [`hyperbolic_general_case_proof`](../Edition/P/Arithmetic/C/ConeVarietyHyperbolicGeneralCase.lean#L167-L182) to two inputs. The first is `Hyperbolic2.left_conclusion`, the
 chain-separation form of valuative forms from hyperbolicity. It is the second component of
 `conclusions_of_inputs_and_proofs` applied to the slope-one ingredients and the projective model
 existence input

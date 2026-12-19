@@ -392,7 +392,7 @@ $$
 Only the definitions matter: $h(y)=\log\mathrm{relH}(y)/[K:\mathbb Q]$, $\mathrm{formHeight2}(y)=h(\mathrm{cons}\,1\,y)$, $\operatorname{listHeight2}(L)=\sup_r\mathrm{formHeight2}(L_r)$, and each local norm is a finite supremum of place values.
 
 Prepending $1$ can only increase local norms.
-At both kinds of places the tail coordinates are among the coordinates of $\mathrm{cons}\,1\,x$, so $\|x\|_w\le\|\mathrm{cons}\,1\,x\|_w$ and $\|x\|_v\le\|\mathrm{cons}\,1\,x\|_v$ ([lines 29–41](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L29-L41), `w923535`/`w638826`, `P.M50041 22–34`), via `sup_fin_succ_le_sup` (a supremum over successors is $\le$ the full supremum, [lines 19–21](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L19-L21), `w584300`, `P.M50041 12–14`).
+At both kinds of places the tail coordinates are among the coordinates of $\mathrm{cons}\,1\,x$, so $\|x\|_w\le\|\mathrm{cons}\,1\,x\|_w$ and $\|x\|_v\le\|\mathrm{cons}\,1\,x\|_v$ ([lines 29–41](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L29-L41), `w923535`/`w638826`, `P.M50041 22–34`), via [`sup_fin_succ_le_sup`](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L19-L21) (a supremum over successors is $\le$ the full supremum, [lines 19–21](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L19-L21), `w584300`, `P.M50041 12–14`).
 In fact the prepended norms are $\ge1$: entry $0$ contributes norm $1$ (`le_ciSup` at $0$), so $\mathrm{relH}(\mathrm{cons}\,1\,x)\ge1$ as a product of factors $\ge1$ ([lines 88–91](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L88-L91), `w088032`); comparing finite `finprod`s uses the finite-multiplicative-support lemma for $\mathrm{cons}\,1\,x$ ([lines 55–74](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L55-L74), `w064246`, `P.M50041 48–67`).
 
 It follows that $\mathrm{relH}(x)\le\mathrm{relH}(\mathrm{cons}\,1\,x)$ when the finite factor is handled by the same prepended-support lemma ([`relative_log_height_le_cons_one`](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L93-L99), `w552167`, `P.M50041 85–90`), and $\mathrm{relH}(x)\ge0$ always (products of nonnegative norms, [lines 84–86](../Edition/P/Roth/H/HeightsAfterPrependingOne.lean#L84-L86), `w662281`, `P.M50041 77–79`).
@@ -423,24 +423,24 @@ Everything is based on identifying finite places of $\mathbb Q$ with primes.
 
 [`exists_prime_for_finite_place`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L24-L31) (`w753691`, `P.M32891 12–19`) extracts, from the rational place equivalence, a prime $p$ with $v(k:\mathbb Q)=1\iff\neg(p:\mathbb Z)\mid k$ (via `padicNorm.int_eq_one_iff`).
 If $\gcd a=1$ then at every finite $v$ some coordinate has $v(a_{i_0})=1$: otherwise $p$ divides every $a_i$, hence $p\mid\gcd a=1$, impossible for a prime.
-Since $v(a_i:\mathbb Q)\le1$ for all $i$ (`rat_finite_place_intCast_le_one`, [`RationalHeightAndOrthogonalityExamples.lean` lines 39–42](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L39-L42), `w155657`, `P.M82843 32–35`), the finite norm is exactly $1$ ([`finite_norm_eq_one_of_gcd_one`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L33-L48), `w470184`, `P.M32891 21–36`).
+Since $v(a_i:\mathbb Q)\le1$ for all $i$ ([`rat_finite_place_intCast_le_one`](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L39-L42), [`RationalHeightAndOrthogonalityExamples.lean` lines 39–42](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L39-L42), `w155657`, `P.M82843 32–35`), the finite norm is exactly $1$ ([`finite_norm_eq_one_of_gcd_one`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L33-L48), `w470184`, `P.M32891 21–36`).
 
 For the radical, [`exists_places_of_prime_support`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L50-L76) (`w409494`, `P.M32891 38–64`) builds $T$ from the prime divisors $p\mid m$ transported to finite places by the inverse equivalence, and checks $N(T)=\operatorname{rad}(m)$ (a product over `m.primeFactors.attach`) and: $v\notin T$ and every prime divisor of $k$ divides $m$ imply $v(k:\mathbb Q)=1$ (otherwise the place's prime divides $k$, hence $m$, hence the place lies in $T$).
 
 The height identity is now a computation.
-At the unique infinite place $w$ (multiplicity $1$: the sum of multiplicities is $1$ and each is positive, `rat_infinite_place_mult`, [lines 23–28](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L23-L28), `w891259`, `P.M82843 16–21`; hence also $\#\{\text{infinite places}\}=1$, [lines 30–34](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L30-L34), `w056465`, `P.M82843 23–27`) one has $\|a\|_w=\|a\|_\infty$ (`rat_infinite_norm_intCast`, [lines 56–59](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L56-L59), `w554093`, `P.M82843 49–52`).
+At the unique infinite place $w$ (multiplicity $1$: the sum of multiplicities is $1$ and each is positive, [`rat_infinite_place_mult`](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L23-L28), [lines 23–28](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L23-L28), `w891259`, `P.M82843 16–21`; hence also $\#\{\text{infinite places}\}=1$, [lines 30–34](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L30-L34), `w056465`, `P.M82843 23–27`) one has $\|a\|_w=\|a\|_\infty$ ([`rat_infinite_norm_intCast`](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L56-L59), [lines 56–59](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L56-L59), `w554093`, `P.M82843 49–52`).
 Unfolding $h$, replacing every finite norm by $1$ (`finprod_one`), the infinite product by $\|a\|_\infty$ (one factor, power $1$), and $[{\mathbb Q}:{\mathbb Q}]=1$ (`Module.finrank_self`) leaves $\log\|a\|_\infty$ ([lines 87–92](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L87-L92), `P.M32891 75–80`).
 
 For the radical bound, outside $T$ every $v(a_j)=1$: a prime divisor of $(a_j).\mathrm{natAbs}$ divides $m=\prod_k(a_k).\mathrm{natAbs}$ (`Finset.dvd_prod_of_mem`).
 Hence the support of the `logRadical2` summand ($v$ with not all $v(a_i)$ equal) is contained in $T$.
-Over $\mathbb Q$ (`finrank=1`) the `finsum` is a sum over $T$; termwise it is $\le\log N(v)$ — equality if the values differ, else $0\le\log N(v)$ since $N(v)>1$ (`log_abs_norm_nonneg`, [lines 78–80](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L78-L80), `w548359`, `P.M32891 66–68`).
+Over $\mathbb Q$ (`finrank=1`) the `finsum` is a sum over $T$; termwise it is $\le\log N(v)$ — equality if the values differ, else $0\le\log N(v)$ since $N(v)>1$ ([`log_abs_norm_nonneg`](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L78-L80), [lines 78–80](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L78-L80), `w548359`, `P.M32891 66–68`).
 Summing gives $\log N(T)$ (`Real.log_prod`) $=\log\operatorname{rad}(m)$ ([lines 93–118](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L93-L118), `P.M32891 81–106`).
 Finally $\operatorname{rad}(m)\ge1$ (a product of primes, each $\ge1$; indeed $>0$) and $|(a_i:\mathbb R)|\le\|a\|_\infty$ is `le_ciSup` for the defining supremum ([lines 119–122](../Edition/P/Roth/P/PrimitiveTupleFinitePlaces.lean#L119-L122), `P.M32891 107–110`).
 
 The second package is [`PrimitivePairAndDiscriminantFacts`](../Edition/P/Roth/U/UnitEquationAndIntegerRadicalReductions.lean#L37-L39) (`w418874`, `P.M43861 32–34`): pairwise opposite primitive pairs have absolute value $1$, and $\log|\operatorname{discr}\mathbb Q|=0$.
 `P.M22364` uses only the second conjunct (`key` rewritten by `h2.2`), but both are proved by [`primitive_pair_input`](../Edition/P/Roth/P/PrimitiveTwoTermRelation.lean#L17-L25) (`w358349`, `P.M23531 11–19`).
 Given $a_0+a_1=0$, `omega` gives $a_1=-a_0$; all $\mathrm{natAbs}$ are equal (`Fin.forall_fin_two`, `Int.natAbs_neg`), so $a_i\mid a_j$ for all $j$ and $a_i\mid\gcd a=1$ (`Finset.dvd_gcd`); hence $|a_i|=1$ (`Int.isUnit_iff_abs_eq`).
-The discriminant identity is `log_abs_discr_rat` ([lines 82–83](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L82-L83), `w863121`, `P.M82843 75–76`): rewrite by `NumberField.discr_rat` and `simp`.
+The discriminant identity is [`log_abs_discr_rat`](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L82-L83) ([lines 82–83](../Edition/P/Roth/R/RationalHeightAndOrthogonalityExamples.lean#L82-L83), `w863121`, `P.M82843 75–76`): rewrite by `NumberField.discr_rat` and `simp`.
 Over $\mathbb Q$ the factor $\Delta_{\mathbb Q}=1+\log|\operatorname{discr}\mathbb Q|$ in the uniform bound is therefore just $1$, which is what makes the exponentiation in `P.M22364` produce $\exp(A(j,1,t))$ with no extra discriminant factor.
 
 ### The height-four shift $380$ in `P.M15024`
@@ -463,7 +463,7 @@ It applies [`annihilator_bound_of_integer_vanishing`](../Edition/P/Roth/A/Arithm
 Prime selection first converts the two vanishing inputs into a uniform prime selection bound at the block prime selection constant.
 Then [`annihilator_bound_of_prime_selection`](../Edition/P/Roth/A/ArithmeticAnnihilatorBoundAssembly.lean#L87-L90) applies normal height from bounded weights to the arithmetic bound.
 That bound argues by contradiction ([lines 23–85](../Edition/P/Roth/A/ArithmeticAnnihilatorBoundAssembly.lean#L23-L85)): a bounded presentation supplies the relation data, prime selection gives a prime and embeddings avoiding the norm product, final null membership puts the auxiliary point in the null space, and coefficient nonvanishing at the `energy`, `g` and `oneFour` coordinates contradicts the transferred estimate.
-The constant is `kappa30_2` applied to [`importedKappa29`](../Edition/P/Roth/A/ArithmeticAnnihilatorBoundAssembly.lean#L20-L21), whose value is $(B(5\,\mathrm{totalSize}^2)+1)(c_F+1)$ with $B$ the block prime selection bound and $c_F$ given by `compositeKappa`. This gives `defaultKappa30` ([line 19](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L19)).
+The constant is `kappa30_2` applied to [`importedKappa29`](../Edition/P/Roth/A/ArithmeticAnnihilatorBoundAssembly.lean#L20-L21), whose value is $(B(5\,\mathrm{totalSize}^2)+1)(c_F+1)$ with $B$ the block prime selection bound and $c_F$ given by `compositeKappa`. This gives [`defaultKappa30`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L19) ([line 19](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L19)).
 
 The contradiction runs in four steps.
 Write $\kappa$ for `totalSize`, $H=1+\log|\Delta_F|+\log\operatorname{house}(A)$ for `matrixDiscriminantHeight` of the matrix family $A=(A_f)$, $Q=B(5\kappa^2)$ and $o=c_FH$ ([`P.M51975 26–27`](../Edition/P/Roth/A/ArithmeticAnnihilatorBoundAssembly.lean#L34-L35)).
@@ -492,27 +492,70 @@ The wedge assembly is [`wedge_height_bound_assembly2`](../Edition/P/Roth/W/Wedge
 Its hypotheses are the annihilator height bound, successive minima product bound, triangular basis bound, compound matrix identities, determinant minimum product bound, ultrametric determinant bound, and complementary wedge normality.
 The proof first bounds the prefactors, including $n!$, $C_3$, $c_{\mathrm{exp}}$ and $c_{\mathrm{ind}}$, by the wedge height constant ([lines 58–119](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L58-L119)). The determinant bound and monotonicity give positivity and a logarithmic lower bound on the minima. The product bound controls the sum of their logarithms from above. A separate gap estimate gives the remaining inequality ([lines 124–158](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L124-L158)).
 The triangular basis input gives vectors $g_j$, each equal to $x_j$ plus a combination of earlier $x_i$, with a matrix norm bound at every place ([lines 159–163](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L159-L163)). So the change from $x$ to $g$ is unitriangular, and the wedge input applied to $g$ gives a nonzero $\xi$ and vectors $y_c$ whose coordinates are $(n-k)$-minors of the $g_j$ ([lines 164–166](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L164-L166)). Those minors are algebraic integers, and the selected forms have nonzero determinants at every chosen place ([lines 167–179](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L167-L179)).
-Index the minima from $0$. At an infinite place $w$ and an index $I$, the proof bounds the $I$-th coordinate of the compound matrix applied to $y_c$ by $(n-k)!\,e^{(n-k)c_{\mathrm{exp}}\Delta}\prod_j e^{b_{w,j}}\prod_j\lambda_j\cdot F_{w,I}$, where $\Delta$ is the discriminant height and the products run over the rows that $I$ picks out ([lines 180–189](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L180-L189), [lines 205–244](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L205-L244)). Here $F_{w,I}=\lambda_{k-1}/\lambda_k$ when $I$ picks out, after the permutation at $w$, exactly the last $n-k$ indices, and $F_{w,I}=1$ otherwise. The determinant bound gives the first factors, and the product bound for minima before the tail gives $F_{w,I}$ ([lines 209–237](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L209-L237)).
-Each $\log F_{w,I}$ is at most $0$, and their sum over $I$ is at most $-\log(\lambda_k/\lambda_{k-1})$, because exactly one index picks out the tail ([lines 245–295](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L245-L295)). The logarithms of the minima over a chosen set sum to at most the full sum minus $k\log\lambda_0$, and each $b_{w,j}$ is at most $h+S_0$ ([lines 296–318](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L296-L318)). With the constant estimates, every logarithm of the bound is at most $J=(n+R+1)h$, so the exponents $c_{w,I}$ it defines are at most $1$ ([lines 351–365](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L351-L365)).
-Summing over $I$ counts each row $\binom{n-1}{n-k-1}$ times, and summing over infinite places with multiplicities gives a factor $d$ ([lines 366–418](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L366-L418)). The finite exponents add up the same way ([lines 387–397](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L387-L397)). The constant terms are at most $dh/(2(s+1))$, and the gap hypothesis gives $dh/(s+1)+\log\prod_{v\in T}Nv\le d\log(\lambda_k/\lambda_{k-1})$. So the weighted total is at most $-dJ/(2(n+R+1)(s+1))$ ([lines 477–509](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L477-L509)). At each finite place in $T$ the same coordinate is at most $Nv^{-a'_{v,I}}$, by the ultrametric determinant bound ([lines 510–529](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L510-L529)). The house of the compound family is at most $(n-k)!\,e^{(n-k)h_1}$, which keeps the auxiliary constant times its discriminant height below $J$ ([lines 530–566](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L530-L566)).
+
+**Where the gap between successive minima enters.** Index the positive minima from $0$ and put $m=n-k$.
+At an infinite place $w$, the [triangular basis bound](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L50-L62)
+pairs row $r$ with minimum $\lambda_{\pi_w^{-1}(r)}$. For a set $I$ of $m$ rows write
+$L_w(I)=\prod_{r\in I}\lambda_{\pi_w^{-1}(r)}$.
+The [complementary wedge](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L80-L87)
+$y_c$ uses a set $U=\{u_0<\dots<u_{m-1}\}$ of $m$ vector indices with $u_0<k$.
+The [determinant estimate](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L69-L73)
+therefore bounds the absolute value of coordinate $I$ of the transformed wedge by
+
+$$
+m!\,e^{m c_{\mathrm{exp}}\Delta}
+\left(\prod_{r\in I} e^{b_{w,r}}\right)
+\min\left(L_w(I),\prod_{j\in U}\lambda_j\right),
+$$
+
+where $\Delta$ is the discriminant height ([application](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L205-L219)).
+Bounding the minimum by $L_w(I)$ works for every $I$. For $I_0=\pi_w(\{k,\ldots,n-1\})$ the other product gives a sharper bound.
+Since $u_a$ must leave room for $m-1-a$ larger indices, $u_a\le k+a$.
+At $a=0$ we have the stronger $u_0\le k-1$. Thus [monotonicity](../Edition/P/Roth/S/SubsetEnumerationAndProductEstimates.lean#L76-L120) gives
+
+$$
+\prod_{j\in U}\lambda_j\le\lambda_{k-1}\prod_{j=k+1}^{n-1}\lambda_j
+=\frac{\lambda_{k-1}}{\lambda_k}L_w(I_0).
+$$
+
+This explains the [factor $F_{w,I}$](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L180-L189)
+multiplying $L_w(I)$ in the [uniform bound for all $c$](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L220-L244).
+It is $\lambda_{k-1}/\lambda_k$ at $I_0$ and $1$ elsewhere. The proof [isolates this one term](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L269-L295)
+to get $\sum_I\log F_{w,I}\le-\log(\lambda_k/\lambda_{k-1})$.
+
+The logarithms of the minima over a chosen set sum to at most the full sum minus $k\log\lambda_0$, and each $b_{w,j}$ is at most $h+S_0$ ([lines 296–318](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L296-L318)). With the constant estimates, every logarithm of the bound is at most $J=(n+R+1)h$, so the exponents $c_{w,I}$ it defines are at most $1$ ([lines 351–365](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L351-L365)).
+Summing over $I$ counts each row $\binom{n-1}{n-k-1}$ times, and summing over infinite places with multiplicities gives a factor $d$ ([lines 366–418](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L366-L418)). The finite exponents add up the same way ([lines 387–397](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L387-L397)).
+
+**Why the gap must also cover the finite places.** Put $A_v=\sum_I a'_{v,I}$.
+The [annihilator bound](../Edition/P/Roth/N/NormalHeightAndExponentRescaling.lean#L28-L40)
+subtracts only the [excess](../Edition/P/Roth/N/NormalHeightAndExponentRescaling.lean#L22-L23)
+$\sum_{v\in T}\max(A_v-1,0)\log Nv$.
+Replacing the full finite sum by this excess costs [at most $\log\prod_{v\in T}Nv$](../Edition/P/Roth/W/WeightedLogSumPlacesBound.lean#L17-L41),
+since $A_v\le\max(A_v-1,0)+1$.
+The weighted gap $d\log(\lambda_k/\lambda_{k-1})$ covers this cost plus $dh/(s+1)$.
+The constant terms consume at most $dh/(2(s+1))$, leaving a
+[weighted total](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L477-L509)
+of at most $-dh/(2(s+1))=-dJ/(2(n+R+1)(s+1))$.
+
+At each finite place $v\in T$ the absolute value of coordinate $I$ is at most $Nv^{-a'_{v,I}}$, by the ultrametric determinant bound ([lines 510–529](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L510-L529)). The house of the compound family is at most $(n-k)!\,e^{(n-k)h_1}$, which keeps the auxiliary constant times its discriminant height below $J$ ([lines 530–566](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L530-L566)).
 Finally the annihilator bound is applied in dimension $\binom{n}{n-k}$ to a family of $R^n$ compound matrices at scale $J=(n+R+1)h$, and the unitriangular step rewrites the conclusion back to the original vectors ([lines 567–575](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L567-L575)).
-Helpers below these three assemblies stay cited by statement.
-[`importedKappa39`](../Edition/P/Roth/S/SubspaceAndUnitEquationBoundAssembly.lean#L18-L19) (`w662709`, `P.M47743 9–10`) is `exceptionalSubspaceThreshold (wedgeHeightBoundConstant boundFun C₃ degreeBound9) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n+1) d t`, i.e. with $G=$ `wedgeHeightBoundConstant` and $C_S\equiv0$:
+
+[`importedKappa39`](../Edition/P/Roth/S/SubspaceAndUnitEquationBoundAssembly.lean#L18-L19) (`w662709`, `P.M47743 9–10`) is `exceptionalSubspaceThreshold (wedgeHeightBoundConstant boundFun C₃ degreeBound) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n+1) d t`, i.e. with $G=$ `wedgeHeightBoundConstant` and $C_S\equiv0$. The formula is
 
 $$
 8n^2(t+1)\cdot B\cdot(G(n,n{+}1,d,s,u)+1)+4^nn(2\cdot0+n+1),
 $$
 
 where $B=(C_3+C_7+\mathrm{exponentFn}(d)+1)(0+1)(n+R+1)(d+1)(R^n+1)$ at $R=n+1$, $s=n^2(t+1)-1$, $u=2R^nn^2(n+R+1)(t+1)-1$ ([lines 144–148](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L144-L148), `w414760`, `P.M85490 133–137`).
-The wedge constant itself is $(C_3+C_9+1)(n+R+2)^2(d+1)(n!+1)(s+1)(1+\sum_{k<n}\mathrm{boundFun}\binom nk(R^n)d(\cdots)u)$ ([lines 103–105](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L103-L105), `w235643`, `P.M85490 92–94`).
+Writing $C_{\mathrm{tri}}$ for `degreeBound` evaluated at $(n,R,d)$, the wedge constant itself is $(C_3+C_{\mathrm{tri}}+1)(n+R+2)^2(d+1)(n!+1)(s+1)(1+\sum_{k<n}\mathrm{boundFun}\binom nk(R^n)d(\cdots)u)$ ([lines 103–105](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L103-L105), `w235643`, `P.M85490 92–94`).
 `default_kappa39_below` bounds this expression by $2^{2^{T_4(y+380)}}=T_6(y+380)$. The proof uses only the formula for the constant.
 
 Upstream, `defaultKappa30` is bounded at height $4$, shift $340$.
-[`default_kappa30_below`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L258-L268) (`w711293`, `P.M15024 248–258`) feeds `kappa22_below` (`totalSize`, height $3$ shift $150$, [lines 218–233](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L218-L233), `w221187`, `P.M15024 208–223`) into $5\cdot\mathrm{totalSize}^2$ (shift $160$, height $3$), then `block_size_tower_bound` (shift $30$ at the absorbed base, restoring to $190$), then `PolyBounds2.imported_below_succ_default` (height $+1$, shift $130$ at the absorbed base $y+190$, restoring to $320$; [lines 42–44](../Edition/P/Arithmetic/D/DoubleExponentialPrimeDefectBound.lean#L42-L44), `w539477`, `P.M79380 36–38`).
-The final expression also includes `kappa28_below` (`compositeKappa`, height $1$ shift $90$, [lines 235–256](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L235-L256), `w755211`, `P.M15024 225–246`) raised by `.up` three times, the block-size argument raised once, the argument $u$ raised four times, squared parameter factors, and slot constants at height $4$; successive `.add`/`.mul` ($+2$ each) are absorbed by `.mono` to $340$.
+[`default_kappa30_below`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L258-L268) (`w711293`, `P.M15024 248–258`) feeds [`kappa22_below`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L218-L233) (`totalSize`, height $3$ shift $150$, [lines 218–233](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L218-L233), `w221187`, `P.M15024 208–223`) into $5\cdot\mathrm{totalSize}^2$ (shift $160$, height $3$), then `block_size_tower_bound` (shift $30$ at the absorbed base, restoring to $190$), then `PolyBounds2.imported_below_succ_default` (height $+1$, shift $130$ at the absorbed base $y+190$, restoring to $320$; [lines 42–44](../Edition/P/Arithmetic/D/DoubleExponentialPrimeDefectBound.lean#L42-L44), `w539477`, `P.M79380 36–38`).
+The final expression also includes [`kappa28_below`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L235-L256) (`compositeKappa`, height $1$ shift $90$, [lines 235–256](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L235-L256), `w755211`, `P.M15024 225–246`) raised by `.up` three times, the block-size argument raised once, the argument $u$ raised four times, squared parameter factors, and slot constants at height $4$; successive `.add`/`.mul` ($+2$ each) are absorbed by `.mono` to $340$.
 
 [`kappa37_succ_below`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L270-L302) (`w680358`, `P.M15024 260–292`) bounds the wedge constant $G$ at $R=n+1$, height $4$, shift $370$.
-Its $n$ summands are each `defaultKappa30 (n.choose k) ((n+1)^n) d (2*(n+(n+1)+1)*(s+1)-1) u`, bounded at base $y+20$ (all inputs absorbed: $\binom nk\le2^n\le2^y$, $(n+1)^n$ by `pow_below_of_le_base`, $d$, and the two displayed parameters) and restored to shift $20+340=360$ ([lines 280–284](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L280-L284), `P.M15024 270–274`).
+Its $n$ summands are each `defaultKappa30 (n.choose k) ((n+1)^n) d (2*(n+(n+1)+1)*(s+1)-1) u`, bounded at base $y+20$ (all inputs absorbed: $\binom nk\le2^n\le2^y$, $(n+1)^n$ by [`pow_below_of_le_base`](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L63-L69), $d$, and the two displayed parameters) and restored to shift $20+340=360$ ([lines 280–284](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L280-L284), `P.M15024 270–274`).
 Summing over $n$ values (`Finset.sum_le_card_nsmul`, then one `.mul` by $n$) gives the sum at shift $362$ ([lines 285–291](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L285-L291), `P.M15024 275–281`).
 The polynomial prefactors are bounded at height $0$: `secondMinkowskiConstant n (n+1) d` at shift $12$ ([lines 292–294](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L292-L294), `P.M15024 282–284`), `reducedBasisConstant integralApproximationDegreeFactor n (n+1) d` $=2^n\cdot n+n^2+n\cdot(2d(d+1))$ at shift $10$ ([lines 295–297](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L295-L297), `P.M15024 285–287`), and $n!$ at shift $0$ via $n!\le n^n$ (`Nat.factorial_le_pow`, [lines 298–299](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L298-L299), `P.M15024 288–289`).
 Multiplying $(C_3+C_9+1)\cdot(n+(n+1)+2)^2\cdot(d+1)\cdot(n!+1)\cdot(s+1)$ by $(1+\text{sum})$, with the height-$0$ prefactor raised by `.up` four times to height $4$ ([lines 300–302](../Edition/P/Roth/E/ExplicitSubspaceTowerBound.lean#L300-L302), `P.M15024 290–292`), and widening, gives shift $370$.

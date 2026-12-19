@@ -13,13 +13,13 @@ h(P_j)\le (15\delta d)^{2\cdot10^9 d}
 (1+H+\log|\operatorname{disc}K|)+(15\delta d)^{4\cdot10^{16}d}.
 $$
 
-See `Statements.EffectiveMordell 15` and `Statements.EffectiveMordell 47–52`. The theorem concerns points on the specified affine equation. It does not supply an algorithm for finding such an equation from an abstract curve.
+See [`Statements.EffectiveMordell 15`](../Edition/Statements/EffectiveMordell.lean#L15) and [`Statements.EffectiveMordell 47–52`](../Edition/Statements/EffectiveMordell.lean#L47-L52). The theorem concerns points on the specified affine equation. It does not supply an algorithm for finding such an equation from an abstract curve.
 
 The actual `Statement` is a conjunction (`Statements.EffectiveMordell 101–107`). Its first part assumes `HasLargeHeight`, which encodes the following function-field condition. Its second part, `PlaneGenus`, proves the equivalence with a geometric condition. The corollary `JointStatement` uses the geometric hypothesis directly (`Statements.EffectiveMordell 109–119`).
 
 Both conditions require $G$ to be irreducible after mapping its coefficients into $k$. Both ask for $x,y$ in a function field $L=k(x,y)$ with $x$ transcendental over $k$ and $G(x,y)=0$. These generators are distinct in role from the coordinates of $P$.
 
-* **Divisors.** A place is a surjective discrete valuation trivial on $k^\times$. For a divisor $D$, let $\mathcal L(D)$ be the span of the functions $f$ with $\operatorname{ord}_v(f)\ge-D_v$ at every place. The condition asks for $g\ge2$ such that for every $D$ of sufficiently large degree, $\dim_k\mathcal L(D)+g=\deg D+1$. Lean writes the bound in multiplicative notation as `v.1 f ≤ WithZero.exp (D v)` (`Statements.EffectiveMordell 29–37`).
+* **Divisors.** A place is a surjective discrete valuation trivial on $k^\times$. For a divisor $D$, let $\mathcal L(D)$ be the span of the functions $f$ with $\operatorname{ord}_v(f)\ge-D_v$ at every place. The condition asks for $g\ge2$ such that for every $D$ of sufficiently large degree, $\dim_k\mathcal L(D)+g=\deg D+1$. Lean writes the bound in multiplicative notation as `v.1 f ≤ WithZero.exp (D v)` ([`Statements.EffectiveMordell 29–37`](../Edition/Statements/EffectiveMordell.lean#L29-L37)).
 * **Differentials.** Here $L=k(C)$ for a smooth, proper, geometrically integral curve over $k$. For each point $q$ take the subspace of $\Omega_{L/k}$ spanned by $c\,du$ for $c,u$ in the image of the local ring at $q$. The intersection over all $q$ must have dimension at least two (`Statements.EffectiveMordell 62–77` and `Statements.EffectiveMordell 83–91, 102`). Smoothness is required of $C$. The plane equation itself may have singularities.
 
 ## Obtaining a smooth model
@@ -130,9 +130,9 @@ nonconstant parameter, but the comparison needs only one.
 
 ## How the arithmetic bound uses the genus
 
-The [plane curve guide](MordellPlaneCurves.md) develops the related project 11 argument. In project 03, `P.M12426 8–11` assembles the change of model. Its precise output is [`P.M24014 118–123`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L124-L129). The key condition on a covering parameter $t$ of degree $N$ and a generator $s$ appears at [`P.M24014 18–22`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L24-L28) and [`P.M24014 76–79`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L82-L85). The poles of $t$ are simple. At a finite ramification point of index $e$, $ds/dt$ has pole order $e-1$.
+The [plane curve guide](MordellPlaneCurves.md) develops the related project 11 argument. In project 03, [`P.M12426 8–11`](../Edition/P/Arithmetic/E/EffectiveMordellAssemblyPart2.lean#L14-L19) assembles the change of model. Its precise output is [`P.M24014 118–123`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L124-L129). The key condition on a covering parameter $t$ of degree $N$ and a generator $s$ appears at [`P.M24014 18–22`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L24-L28) and [`P.M24014 76–79`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L82-L85). The poles of $t$ are simple. At a finite ramification point of index $e$, $ds/dt$ has pole order $e-1$.
 
-The divisor $\operatorname{div}(dt)+2(t)_\infty$ has degree $2g-2+2N>2N$ and is supported over finite branch values ([`P.M02308 60–87`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L66-L93)). Adding a suitable integer to $ds/dt$ prevents zeroes on other sheets from cancelling these poles in the norm ([`P.M02308 128–146`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L134-L152)). Summing the resulting divisibility bounds forces every denominator of the norm to have degree greater than $2N$ ([`P.M02308 248–255`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L254-L261)). This is the strict margin that enters the common-divisor condition of `P.M40876 26–32`.
+The divisor $\operatorname{div}(dt)+2(t)_\infty$ has degree $2g-2+2N>2N$ and is supported over finite branch values ([`P.M02308 60–87`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L66-L93)). Adding a suitable integer to $ds/dt$ prevents zeroes on other sheets from cancelling these poles in the norm ([`P.M02308 128–146`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L134-L152)). Summing the resulting divisibility bounds forces every denominator of the norm to have degree greater than $2N$ ([`P.M02308 248–255`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L254-L261)). This is the strict margin that enters the common-divisor condition of [`P.M40876 26–32`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L32-L39).
 
 ### Why the added integer cannot cancel a ramified pole
 
@@ -166,18 +166,18 @@ $$
 h(P_j)\le(\delta+2)^6(H+1+h(t_0)).
 $$
 
-The second case uses the estimate with $Y=15aNd$ from `P.M92723 8–9` and `P.M97649 7–11`,
+The second case uses the estimate with $Y=15aNd$ from [`P.M92723 8–9`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L14-L15) and [`P.M97649 7–11`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatements.lean#L12-L17),
 
 $$
 h(t_0)\le Y^{16\cdot10^7d}(1+\Sigma+\log|\operatorname{disc}K|)
 +Y^{31\cdot10^{14}d}.
 $$
 
-Its proof at `P.M73700 83–105` uses the contradiction in `P.M73700 38–62`. A height above the threshold produces integral coordinates. A prime and $d$ maps into Witt vectors force vanishing on a specified polynomial space (`P.M56484 123–138`). The local witnesses yield an element contradicting this vanishing.
+Its proof at [`P.M73700 83–105`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L89-L111) uses the contradiction in [`P.M73700 38–62`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L44-L68). A height above the threshold produces integral coordinates. A prime and $d$ maps into Witt vectors force vanishing on a specified polynomial space ([`P.M56484 123–138`](../Edition/P/Arithmetic/E/ExposureRuleSystemsAndValuations.lean#L136-L151)). The local witnesses yield an element contradicting this vanishing.
 
-Finally `P.M87023 9–33` proves $Y\le(15\delta d)^{10}$ and reserves powers for both height transfers. In particular $10(16\cdot10^7d)+402\le2\cdot10^9d$. The two cases finish at `P.M87023 45–50`. The public proof in `Statements.EffectiveMordellProved 13–23` uses this version of `w284285` in namespace `w439130.w180618`. A second theorem of the same short name at `P.M12426 13–17` belongs to a different namespace.
+Finally [`P.M87023 9–33`](../Edition/P/Arithmetic/I/ImportedPlaneCurveHeightTheoremPart2.lean#L15-L39) proves $Y\le(15\delta d)^{10}$ and reserves powers for both height transfers. In particular $10(16\cdot10^7d)+402\le2\cdot10^9d$. The two cases finish at [`P.M87023 45–50`](../Edition/P/Arithmetic/I/ImportedPlaneCurveHeightTheoremPart2.lean#L51-L56). The public proof in `Statements.EffectiveMordellProved 13–23` uses this version of `w284285` in namespace `w439130.w180618`. A second theorem of the same short name at [`P.M12426 13–17`](../Edition/P/Arithmetic/E/EffectiveMordellAssemblyPart2.lean#L21-L25) belongs to a different namespace.
 
-The final step in `Statements.EffectiveMordellDefinitions 25–45` translates the smooth curve structures and applies the geometric-to-divisor implication to the hypothesis of `JointStatement`. The bound stays unchanged.
+The final step in [`Statements.EffectiveMordellDefinitions 25–45`](../Edition/Statements/EffectiveMordellDefinitions.lean#L30-L50) translates the smooth curve structures and applies the geometric-to-divisor implication to the hypothesis of `JointStatement`. The bound stays unchanged.
 
 ## Unpacking the final assembly: nine free identifications, then two theorems
 
@@ -233,7 +233,7 @@ the $\varphi$-chart for some $n$ — and the two maps from the spectrum of the j
 
 The division of labour matters. [`ExistsPresentation`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L78-L84)
 (nonemptiness of `Auxiliary3` for $\varphi\ne0$), separatedness, and
-`ModelPropernessAndSmoothness` (proper under finiteness of the closures, smooth under smoothness
+[`ModelPropernessAndSmoothness`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L82-L84) (proper under finiteness of the closures, smooth under smoothness
 of the chart rings) are propositions defined here. In the assembly, separatedness is
 an input. The presentation and model properties follow by applying
 [`PresentationImplication` and `ModelPropertiesOfAuxiliaryBounds`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L73-L74)
@@ -247,7 +247,7 @@ chains `ExistsPresentation → SmoothCurveOfIntegralClosureModel → CurveFromFu
 bundled fields [`ExplicitBoundsAndTwoVarietyInputs`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L177-L194)
 export what is used later: `curveFieldComparison` (function field, regular differentials =
 valuation-ring definition, Riemann–Roch genus formula, points $\simeq$ rational valuation rings),
-`reduction_input`, `transport` (`AlgEquivInvariance`), and `standard`
+`reduction_input`, `transport` ([`AlgEquivInvariance`](../Edition/P/Curves/F/FunctionFieldValuationsAndGenusCriteria.lean#L156-L159)), and `standard`
 (`IntegralClosureChartProperties`). The assembly's final tuple is built field by field from these
 ([lines 281–287](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L281-L287)). So
 `T.reduction_input` in the comparison proof is a packaged hypothesis proved upstream, not a step
@@ -324,7 +324,7 @@ above the divisor threshold since $r > 0$; (3) the key equivalence
 $P.{\rm valuation}\,f \le \max(1, P.{\rm valuation}\,\varphi)^m$ as
 $P.1\,f \le \exp\big((mD)(P)\big)$. The exponent is $m\max(0,-\operatorname{ord}_P\varphi)$.
 At a regular place the bound is $\exp(0)=1$. At a pole it is $(P.1\,\varphi)^m$.
-The chart clause and `mem_riemann_roch_iff_valuation_le` therefore give
+The chart clause and [`mem_riemann_roch_iff_valuation_le`](../Edition/P/AdditionalResults/F/FunctionFieldPlacesAndResidues.lean#L20) therefore give
 $V_m=\mathcal L(mD)$ ([lines 40–48](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L40-L48)),
 the trivial valuation $W=\top$ being discharged separately; (4) both formulas have right side
 $mr+1$ at this divisor, so `omega` concludes ([lines 49–52](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L49-L52)).
@@ -338,7 +338,7 @@ turns a Riemann–Roch hypothesis into the transcendental-plus-finite chart inpu
 
 The height half works with [`SaturatedFiltration`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L14-L31):
 transcendental $t$ with $L/k⟮t⟯$ finite, a derivation $d$ with $dt=1$, covering degree
-$N=[L:k⟮t⟯]$, places `Over` $b$ of index $e$ ($v(t-b)=\exp(-e)$). `SimplePolesOfT` says every pole
+$N=[L:k⟮t⟯]$, places `Over` $b$ of index $e$ ($v(t-b)=\exp(-e)$). [`SimplePolesOfT`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L26) says every pole
 of $t$ is simple ($\operatorname{ord}_v t = -1$). `IsGoodGenerator s` requires: $s$ integral over
 $k[t]$; $k⟮t,s⟯=L$; and at ramified places ($e\ge2$), $v(ds)=\exp(e-1)$ — a pole of order exactly
 $e-1$, no cancellation. The iterated twisted derivative folds the operators
@@ -365,7 +365,7 @@ $h(P_j) \le (\delta+2)^6\big(H+1+h(t_0)\big)$. The rest of the proof replaces $g
 equation whose parameter is height-bounded. [`BoundedAdaptedGeneratorExists`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L101-L112)
 gives a numerator $A$ with `Sized2` bounds $m=14\delta^8$ and $L=(\delta+2)^{12}(\Lambda+1)$, making
 $s = {\rm ev}\,A/{\rm ev}\,\Delta^{2\delta^5+1}$ a good generator via the twisted-derivative
-filter (`BoundedFilterNumerator`). [`BoundedIntegralGeneratorEquation`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L114-L122)
+filter ([`BoundedFilterNumerator`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L101-L105)). [`BoundedIntegralGeneratorEquation`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L114-L122)
 then gives the weighted relation of $s$: weight $2\delta m$ ($m=14\delta^8$, hence eventually
 $28\delta^9$), coefficient-height sum $\le (m+\delta+2)^{14}(L+\Lambda+1)$, and the alternative
 $h(t_0) \le \Lambda+1$ or a $K$-point of the weighted equation over $t_0$; the first alternative is
@@ -480,30 +480,71 @@ bounds $h(t)$ at a point $(s,t)$ on `WeightedCurveData a N G α β λ` by
 $A\big(1 + \Sigma_G + h(\alpha) + h(\beta) + \Sigma_\lambda + \log|{\rm disc}\,F|\big) + B$,
 where the $\Sigma$'s are the coefficient-height sums
 ([`NumberFieldCurveHeightStatements`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L51-L53)).
-The proved linear-in-$d$ version is
-[`WeightedHeightLinearDegreeExponents`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L14-L15),
-$A=(15aNd)^{16\cdot10^7 d}$, $B=(15aNd)^{31\cdot10^{14} d}$ — not the $10^{13}d^3$/$10^{38}d^3$
-statement in `ExplicitCurveHeightBound` ([lines 19–20](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L19-L20)) — proved by
-[`weighted_parameter_height_bound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L89-L111).
+The exponents $10^{13}d^3$ and $10^{38}d^3$ occur in
+[`ExplicitCurveHeightBound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatements.lean#L19-L20).
+Here [`weighted_parameter_height_bound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L89-L111)
+proves [`WeightedHeightLinearDegreeExponents`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L14-L15)
+with $A=(15aNd)^{16\cdot10^7 d}$ and $B=(15aNd)^{31\cdot10^{14} d}$.
 
-The proof assumes $h(t)$ exceeds the threshold and derives a contradiction from prime
-selection. The auxiliary construction yields integer data $z,M$ ($M\ne0$, $J_0\le J$,
-$h(M)\le kJ$); [`NumberFieldPrimeSelectionBound`](../Edition/P/Arithmetic/E/ExposureRuleSystemsAndValuations.lean#L136-L151)
-returns a prime $p\nmid M$, $k<p$, $d$ Witt embeddings $\sigma_i$ with product the norm, and
-vanishing of every null-space polynomial at the Witt point of $z$. The call to `explicit_coordinate_vanishing` uses
+Suppose $h(t)$ exceeds the threshold in
+[`base_supplement_of_selection`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L44-L68).
+The [auxiliary construction](../Edition/P/Arithmetic/P/PlaneCurveHeightBoundPipeline.lean#L99-L113)
+gives five algebraic integers $z\in\mathcal O_F^5$ and a nonzero rational integer $M$
+with $J_0\le J$ and $h(M)\le kJ$.
+[`NumberFieldPrimeSelectionBound`](../Edition/P/Arithmetic/E/ExposureRuleSystemsAndValuations.lean#L136-L151)
+returns a prime $p>k$ with $p\nmid M$ and $d$ Witt maps $\sigma_i$ whose product
+on each algebraic integer is its norm. Every polynomial in the first stage of
+`null` vanishes at the point with coordinates $\sigma_i(z_\ell)$.
+The call to `explicit_coordinate_vanishing` uses
 variables `ExtendedIndex2 (Fin 5 × Fin d) Unit 1` (cardinality $5d+5$), relations
 `RelationIndex (Fin 2 × Fin d) Unit 1` ($2d+2$), distinguished
 coordinate `Unit`. The proof of [`prime_selection_bound_holds`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L22-L42)
 passes first to `Fin 5 × Fin d` and `Fin 2 × Fin d`, then to `Fin 5` and `Fin 2`
 by `number_field_vanishing_reduction`. The growth and selection indices and
 the complexity block size determine $J_0$ and $Q$.
-In [`base_supplement_of_selection`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L44-L68)
-the local witnesses at the $\sigma_i$ are turned by `single_witt_witness` into a nonvanishing
-product pairing (`embedding_product_nonvanishing_holds`), while `hpBound` — the prime-selection
-vanishing — says the same product is zero: `exact hPairingNe (hpBound hEmbed hEmbedBound)`.
+
+### Why the product belongs to the first stage
+
+For each $i$, [`single_witt_witness`](../Edition/P/Arithmetic/M/MainBoundAssemblyFromLiftBound.lean#L27)
+supplies a polynomial $P_i$ with nonzero value at $\sigma_i(z)$.
+[`embedAtIndex`](../Edition/P/Arithmetic/E/EmbeddingProductNonvanishing.lean#L16-L19)
+renames its variables by $\ell\mapsto(\ell,i)$. Write $P$ for the product
+of the renamed polynomials. The [definition of `null`](../Edition/P/Arithmetic/E/ExposureRuleSystemsAndValuations.lean#L109-L116)
+starts at zero, so at stage one $P$ must meet two weight bounds and a condition
+involving the relations.
+
+Write $D$ for `degreeBound17 a N` and $C$ for `hCompat8 a N`.
+The [definitions](../Edition/P/Arithmetic/W/WittLiftAuxiliaryStatements.lean#L36-L40)
+give $D+1\le C$ and $k=2(d+1)C$.
+Each [local witness](../Edition/P/Arithmetic/W/WittLiftAuxiliaryStatements.lean#L61-L69)
+has weight at most $C$ for the constant weight function $1$ and at most $D$
+for `wt a`. [Adding weights](../Edition/P/Arithmetic/E/EmbeddingProductNonvanishing.lean#L235-L255)
+gives bounds $dC\le k$ and $dD\tau$ for the product, where $\tau$ is the
+nonnegative scale multiplying `wt a` in the second test.
+
+Let $U_i$ be the Frobenius substitution for coordinate $(0,i)$.
+The [stage-one generator](../Edition/P/Arithmetic/W/WittLiftAuxiliaryStatements.lean#L70-L75)
+is $(\prod_i U_i)^{D+1}$. We must express $P$ in terms of this generator and
+the relations, with multipliers of weight at most $k$ for the constant weight $1$.
+[After renaming](../Edition/P/Arithmetic/E/EmbeddingProductNonvanishing.lean#L209-L231),
+each factor is a multiple of $U_i^{D+1}$ plus a sum of multiples of elements
+of the common relation space, with multipliers of weight at most $C$.
+The [product induction](../Edition/P/Arithmetic/E/EmbeddingProductNonvanishing.lean#L78-L109)
+keeps these two parts separate. The first gives a multiple of
+$(\prod_i U_i)^{D+1}$ with multiplier weight at most $dC$. In the second,
+group terms by the first factor contributing a relation. Its multiplier has
+weight at most $C$. Each preceding power with its multiplier has weight at
+most $(D+1)+C\le 2C$, and each remaining whole factor has weight at most $C$.
+Thus the relation multipliers have weight at most $2dC\le k$.
+
+This proves membership. Finally [`embedding_product_nonvanishing_holds`](../Edition/P/Arithmetic/E/EmbeddingProductNonvanishing.lean#L235-L284)
+evaluates the product.
+Its value is $\prod_i P_i(\sigma_i(z))\ne0$, contradicting the vanishing
+assertion `hpBound` for this same polynomial.
+
 [`growth_and_scale_bounds_of_index_bound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L70-L87)
 then converts index bounds into the exponent bounds above (with $X=15aNd\ge30d$,
-`ImportedBelow X 36 complexityBlockSize` from `block_size_and_card_bounds`); no further geometry enters.
+`ImportedBelow X 36 complexityBlockSize` from [`block_size_and_card_bounds`](../Edition/P/Arithmetic/I/InstanceSizePolynomialBound.lean#L58-L84)); no further geometry enters.
 
 ## The final exponent arithmetic, and the two cases
 

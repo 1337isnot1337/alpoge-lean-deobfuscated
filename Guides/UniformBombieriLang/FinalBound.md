@@ -2770,7 +2770,7 @@ It is a qualitative result, separate from the explicit degree and cardinality es
 
 ## Bounding irreducible components via universal equations
 
-The component bound used in the recursive cover is obtained in [P.M69354 13–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69354.lean#L13-L92). Work over an uncountable algebraically closed field $k$ of characteristic zero and assume $N\le\sigma$. Let $X\subseteq k^N$ be cut out by a family $T$ of polynomials of total degree at most $\sigma$. `exists_bounded_irreducible_cover` (original `w534536`) expresses $X$ as a finite union of nonempty irreducible closed subsets, with both the number of subsets and their defining degree bounded by $U(9,b(\sigma))$, where
+The component bound used in the recursive cover is obtained in [P.M69354 13–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69354.lean#L13-L92). Work over an uncountable algebraically closed field $k$ of characteristic zero and assume $N\le\sigma$. Let $X\subseteq k^N$ be cut out by a family $T$ of polynomials of total degree at most $\sigma$. [`exists_bounded_irreducible_cover`](../../Edition/P/UniformPoints/E/EffectiveIrreducibleComponentCovers.lean#L72-L97) (original `w534536`) expresses $X$ as a finite union of nonempty irreducible closed subsets, with both the number of subsets and their defining degree bounded by $U(9,b(\sigma))$, where
 
 $$
 b(\sigma)=(\sigma+1)^\sigma(\sigma+1)^\sigma+\sigma^2+\sigma+1.
@@ -2788,7 +2788,7 @@ $$
 
 The source constructs it first as a sum of monomials, then proves the displayed formula (`w546453`). Each term has degree at most $1+N\sigma$, which also bounds the total degree. The absolute value of each integer coefficient is at most $|W|=(\sigma+1)^N$ (`w731898`, `w075628`). After embedding $\overline{\mathbb Q}$ in $k$ and extending the integer coefficients to $\overline{\mathbb Q}$, these estimates imply the bounded polynomial predicate `productCoeff` at budget $b(\sigma)$. The coefficient variables number $n(\sigma+1)^N$. Together with the $N$ point variables they fit within the same budget. In particular, the actual coefficients $a_{i,w}$ need not satisfy any arithmetic height bound.
 
-**The fibre and its minimal primes (lines 85–92).** Let $S$ be the set in the combined parameter and point space defined by the universal equations. The bounded-relation invariance condition for $S$ follows from the bounded polynomial predicate for each $P_i$. Agreement on vanishing of bounded polynomials implies that membership in $S$ transfers. Specialize the coefficient block to the chosen $a=(a_{i,w})$. The evaluation identity $P_i(a,x)=g_i(x)$, together with the finite-family lemma, identifies the fibre with $X$ in both directions. The imported fibre-ideal bound `w955294` (reading `fiberIdealAndSubspaceBounds`) now gives, for $I=I_k(X)$,
+**The fibre and its minimal primes (lines 85–92).** Let $S$ be the set in the combined parameter and point space defined by the universal equations. The bounded-relation invariance condition for $S$ follows from the bounded polynomial predicate for each $P_i$. Agreement on vanishing of bounded polynomials implies that membership in $S$ transfers. Specialize the coefficient block to the chosen $a=(a_{i,w})$. The evaluation identity $P_i(a,x)=g_i(x)$, together with the finite-family lemma, identifies the fibre with $X$ in both directions. The imported fibre-ideal bound `w955294` (reading [`fiberIdealAndSubspaceBounds`](../../Edition/P/AdditionalResults/B/BoundedPolynomialAndFieldStatements.lean#L50-L53)) now gives, for $I=I_k(X)$,
 
 ```math
 \#\operatorname{Min}(I)\le U(9,b(\sigma)),
@@ -2805,7 +2805,7 @@ Indeed, for any natural bound $B$ satisfying these two ideal estimates, take the
 
 ## Why the closure of an image has bounded defining degree
 
-The separate component-and-image input in P.M16746 64–65 is proved in [P.M96057 55–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96057.lean#L55-L61) (original `w924562`, reading `decomposition_projection_bounds`). The coordinate-projection step in [lines 17–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96057.lean#L17-L54) (original `w314679`) takes place over an uncountable algebraically closed field of characteristic zero. Suppose $N,M\le\sigma$, $0<\sigma$, and $X\subseteq k^N$ is cut out in degree at most $\sigma$. For any coordinate map $\pi:\operatorname{Fin}(M)\to\operatorname{Fin}(N)$, it bounds the equations of the Zariski closure of the image under $x\mapsto x\circ\pi$. There is no injectivity hypothesis on $\pi$.
+The separate component-and-image input in P.M16746 64–65 is proved in [P.M96057 55–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96057.lean#L55-L61) (original `w924562`, reading [`decomposition_projection_bounds`](../../Edition/P/UniformPoints/D/DecompositionAndProjectionBounds.lean#L61-L67)). The coordinate-projection step in [lines 17–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96057.lean#L17-L54) (original `w314679`) takes place over an uncountable algebraically closed field of characteristic zero. Suppose $N,M\le\sigma$, $0<\sigma$, and $X\subseteq k^N$ is cut out in degree at most $\sigma$. For any coordinate map $\pi:\operatorname{Fin}(M)\to\operatorname{Fin}(N)$, it bounds the equations of the Zariski closure of the image under $x\mapsto x\circ\pi$. There is no injectivity hypothesis on $\pi$.
 
 As in the component bound [P.M69354 67–94](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69354.lean#L67-L94), choose a finite defining subfamily of size $n\le(\sigma+1)^N$. The universal polynomials have variables indexed by a coefficient set of size $n(\sigma+1)^N$ and by the $N$ source coordinates. Put
 
@@ -2825,7 +2825,7 @@ $$
 D(s)=U(9,U(9,b(2s+1))).
 $$
 
-The indexed growth estimate in line 56, using the bounds of P.M69354 59–66, gives $D(s)\le\operatorname{ackIterate}(7,100^3,s)$. The common-field-extension input supplies an uncountable algebraically closed extension of $k$. This extension also has characteristic zero. The first branch invokes the irreducible-cover descent lemma with the component bound, enlarging its smaller budget to $D(s)$. The second invokes the linear-image descent lemma `proj` with the coordinate-projection bound above. Thus both outputs of `ComponentAndLinearImageBounds` have the same bound, including the closure of an arbitrary linear image over the original field $k$. The final result holds over any algebraically closed field $k$ of characteristic zero, even when $k$ is countable.
+The indexed growth estimate in line 56, using the bounds of P.M69354 59–66, gives $D(s)\le\operatorname{ackIterate}(7,100^3,s)$. The common-field-extension input supplies an uncountable algebraically closed extension of $k$. This extension also has characteristic zero. The first branch invokes the irreducible-cover descent lemma with the component bound, enlarging its smaller budget to $D(s)$. The second invokes the linear-image descent lemma `proj` with the coordinate-projection bound above. Thus both outputs of [`ComponentAndLinearImageBounds`](../../Edition/P/UniformPoints/E/EffectivePointBoundStatements.lean#L69-L70) have the same bound, including the closure of an arbitrary linear image over the original field $k$. The final result holds over any algebraically closed field $k$ of characteristic zero, even when $k$ is countable.
 
 See the [reading projection proof](../../Edition/P/UniformPoints/D/DecompositionAndProjectionBounds.lean#L14-L60) and its [assembly](../../Edition/P/UniformPoints/D/DecompositionAndProjectionBounds.lean#L61-L67).
 
@@ -3002,7 +3002,7 @@ For any $x\in X$, first choose a piece $Z_0$ whose inverse image contains $x$. I
 V(Z)=V(Z')=\{u\in k^N:\text{the embedded }u\text{ belongs to }Z'\}.
 ```
 
-The source retains only those $V(Z')$ equal to the inverse images of their own pieces. They cover $X$ by the maximality argument, number at most $`d`$, and are nonempty irreducible closed subsets of $X$ because their defining ideals are prime. The displayed equality lets us apply `cut_out_preimage_algebraMap` to bound their defining degree by $`d`$. This explains why the degree bound descends without assuming that all individual pieces of the extended cover descend unchanged.
+The source retains only those $V(Z')$ equal to the inverse images of their own pieces. They cover $X$ by the maximality argument, number at most $`d`$, and are nonempty irreducible closed subsets of $X$ because their defining ideals are prime. The displayed equality lets us apply [`cut_out_preimage_algebraMap`](../../Edition/P/UniformPoints/C/CutOutSetsDescentAndProjection.lean#L138-L142) to bound their defining degree by $`d`$. This explains why the degree bound descends without assuming that all individual pieces of the extended cover descend unchanged.
 
 **Descending a linear image closure (lines 175–193).** For a linear map $f:k^N\to k^M$ form its graph over $X$, in $k^{N+M}$. The graph is defined by the pullbacks of the equations of $X$ along the first projection and the linear equations equating the second projection to $f$ of the first. It is cut out in degree at most $c+1$, the budget used by the source. Extend the graph equations to $K$ as above (lines 179–183), obtaining $Y$. The hypothesis of `proj` bounds the defining degree of the closure of the second-coordinate projection of $Y$ by $`d`$.
 
@@ -3027,7 +3027,7 @@ $$
 
 The recursive input at $s$ gives at most $a$ pieces in the lifted space, each defined in degree at most $a$. The linear-image input needs the larger parameter $a+s$ to bound both the defining degrees of the pieces and the source and target dimensions. The linear descent lemma `push` (P.M93769 111–120) then supplies an `ApproximableFamily a b` of $X(K)$ inside $X$ without increasing the number of pieces. The general-type base-change input is used in transporting the absence of dominance through the closures.
 
-The proof avoids assuming monotonicity of $C$ or $D$ by using the indexed bounds `Control` (original `w488775`) with base input $\sigma$. Line 12 starts with $s$ in `Control 21 2 σ`. Lines 13–14 compose the stated bounds for $C$ and $D$ with the bound for $s$ and for $a+s$, raising the iteration budget as required. Line 15 uses the multiplication and addition rules, enlarging the operand budgets to the explicit common index $1000200$ before the final addition. It finishes with [P.M93769 9–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93769.lean#L9-L15) (`v761359`, reading `ackIterate_le_ack`):
+The proof avoids assuming monotonicity of $C$ or $D$ by using the indexed bounds `Control` (original `w488775`) with base input $\sigma$. Line 12 starts with $s$ in `Control 21 2 σ`. Lines 13–14 compose the stated bounds for $C$ and $D$ with the bound for $s$ and for $a+s$, raising the iteration budget as required. Line 15 uses the multiplication and addition rules, enlarging the operand budgets to the explicit common index $1000200$ before the final addition. It finishes with [P.M93769 9–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93769.lean#L9-L15) (`v761359`, reading [`ackIterate_le_ack`](../../Edition/P/UniformPoints/C/CutOutSetsDescentAndProjection.lean#L15-L21)):
 
 $$
 \operatorname{ackIterate}(m,j,x)\le\operatorname{ack}(m+2,x+1)
@@ -3047,9 +3047,41 @@ The three branches share the cover construction. The proof of P.M93940 supplies 
 ### From the indexed budget to the single Ackermann value
 
 The final comparison v761359 in [P.M93769 9–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93769.lean#L9-L15) requires $m\ge6$ and $j\le10^7$.
-The inequality w895310 first gives $J(m,j,x)\le\operatorname{ack}(m+1,j+x)$.
-To absorb the argument $j+x$, put $y=\operatorname{ack}(m+1,x)$.
-The two facts used by the source are $250\le y$, from w641148 at level $m+1$, and $x<y$.
+
+Write $A_m(x)=\operatorname{ack}(m,x)$ and let $J(m,j,x)$ be the result of
+[applying $A_m$ to $x$ exactly $j$ times](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L10-L17).
+The [first comparison](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L18-L23)
+(`P.M90400 13–18`, `w895310`) trades iterations for a larger argument.
+
+$$
+J(m,j,x)\le A_{m+1}(j+x).
+$$
+
+Indeed $x<A_{m+1}(x)$ starts the induction. Each further application of
+$A_m$ increases the argument on the right by one, since
+$A_m(A_{m+1}(u))=A_{m+1}(u+1)$.
+
+**Why level six suffices.** The [growth estimate](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L28-L39)
+(`P.M90400 23–34`, `w641148`) gets both lower bounds from three applications of $A_3$.
+For $m\ge6$, the comparison above and $3+x\le A_5(x)$ give
+
+$$
+J(3,3,x)\le A_4(3+x)\le A_4(A_5(x))=A_5(x+1)\le A_6(x)\le A_m(x).
+$$
+
+Put $u=A_3(x)$ and $v=A_3(u)$. Since $u>A_2(x)=2x+3$ and
+[$A_3(t)\ge2^t$](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L24-L27),
+we have $v\ge2^{2(x+2)}\ge(x+2)^2$ and $v\ge16$.
+Using $x+2\le 2^{x+2}$, the third application gives both
+
+$$
+(x+2)^{x+2}\le 2^{(x+2)^2}\le 2^v\le A_3(v)
+\quad\text{and}\quad
+250\le2^{16}\le A_3(v).
+$$
+
+**Absorbing the iteration count.** Put $y=A_{m+1}(x)$.
+We now have $250\le y$ and $x<y$.
 They give
 
 $$
@@ -3063,7 +3095,7 @@ $$
 For the first inequality, $j\le10^7$ and $x<y$ give $j+x\le10^7+y$. At $y=250$ this is at most $252^2(y+2)$, and the right-hand side increases by $252^2$ each time $y$ increases by one.
 For the second inequality use $252\le y+2$ twice and multiply by $y+2$.
 For the third use $3\le y+2$.
-Apply w641148 at level $m$ with argument $y$.
+Apply the power bound above at level $m$ with argument $y$.
 The resulting upper bound satisfies
 
 $$
@@ -3081,7 +3113,17 @@ J(m,j,x)&\le\operatorname{ack}(m+1,j+x)\\
 $$
 
 This proves the conversion with the restrictions on the level and iteration count preserved.
-See [reading ackIterate_le_ack](../../Edition/P/UniformPoints/C/CutOutSetsDescentAndProjection.lean#L14-L20).
+See [`ackIterate_le_ack`](../../Edition/P/UniformPoints/C/CutOutSetsDescentAndProjection.lean#L15-L21).
+
+**How the indices combine.** Write $\mathcal C(m,j,x;a)$ for the
+[bound $a\le J(m,j,x)$](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L42-L46).
+If $a$ satisfies this bound and $b\le J(r,i,a)$ with $r\le m$, then
+$b\le J(m,i,J(m,j,x))=J(m,i+j,x)$. Thus composition adds iteration counts.
+For [addition and multiplication](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L50-L53),
+first raise both indices to a common $j$. If both operands are at most
+$T=J(m,j,x)$, their sum and product are each at most
+$(T+2)^2\le (T+2)^{T+2}\le A_m(T)=J(m,j+1,x)$ for $m\ge6$.
+Thus one extra iteration suffices for either operation.
 
 For [P.M87477 11–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87477.lean#L11-L15), the source first uses $N\le\sigma$ to get $N\sigma\le\sigma^2$.
 The fixed-argument control for $s=\sigma^2+\sigma$ is at index two of level $21$.

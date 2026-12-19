@@ -9,7 +9,7 @@ times. The first bound has exactly the freedom to handle this.
 
 Let $T_0(x)=x$ and $T_{j+1}(x)=2^{T_j(x)}$. Let $d,n$ be natural numbers,
 $F$ any number field with $[F:\mathbb Q]\le d$, and $\varepsilon=1/(n+1)$.
-See `Statements.ErdosSzemeredi 29–31` and `Statements.ErdosSzemeredi 43–54`.
+See [`Statements.ErdosSzemeredi 29–31`](../Edition/Statements/ErdosSzemeredi.lean#L29-L31) and [`Statements.ErdosSzemeredi 43–54`](../Edition/Statements/ErdosSzemeredi.lean#L43-L54).
 
 **Three sets.** Take nonempty finite $A,B,C\subset F$ with $0\notin A$
 and $0\notin C$. Zero is allowed in $B$. For any natural number $N$
@@ -35,13 +35,13 @@ $$
 $$
 
 Here the tower is a multiplicative constant. There is no size threshold.
-The tuple images in `Statements.ErdosSzemeredi 17–21` permit repetitions and
+The tuple images in [`Statements.ErdosSzemeredi 17–21`](../Edition/Statements/ErdosSzemeredi.lean#L17-L21) permit repetitions and
 count each output once. For $A=\{0,1,2\}$, $S_2=\{0,1,2,3,4\}$ and
 $P_2=\{0,1,2,4\}$. The value $4$ uses the same input twice in each operation.
 
 The [entry point](../EntryPoints/project-03/ErdosSzemeredi.lean#L43-L50)
-pairs two imported proofs. Compare `Statements.ErdosSzemeredi 60–61` with
-`Statements.ErdosSzemerediProved 4–21`. Both come from one theorem in
+pairs two imported proofs. Compare [`Statements.ErdosSzemeredi 60–61`](../Edition/Statements/ErdosSzemeredi.lean#L60-L61) with
+[`Statements.ErdosSzemerediProved 4–21`](../Edition/Statements/ErdosSzemerediProved.lean#L11-L28). Both come from one theorem in
 [`P.M05309 18–26`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L23-L35), assembled in [`P.M64160 99–119`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L105-L125).
 
 ## From three sets to many terms
@@ -113,7 +113,7 @@ to one, a finite prime set $S$, and positive integers $\Delta_q$ for $q\in S$.
 [`P.M64160 63–87`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L69-L93) lists the arithmetic inputs used to rule this out. They
 bound the number of elements of small height, the proportion of tuples with
 a small polynomial relation, and how often units can be close to one at
-the primes of $S$. “Small” in `P.M51105 19–26` means a nonzero integral
+the primes of $S$. “Small” in [`P.M51105 19–26`](../Edition/P/Vojta/E/EffectiveGrowthAndPolynomialPredicates.lean#L25-L32) means a nonzero integral
 polynomial of total degree at most $E$ and sum of absolute coefficients at
 most $2^E$. The unit estimate requires the absence of such a relation on
 the specified tuple, including the auxiliary element.
@@ -212,7 +212,7 @@ Thus the weighted sum is at most $H_0=\log 2+2K_1\rho_1$.
 
 Let $h$ be the [logarithmic height divided by the field degree](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L55)
 (`v818239`, `P.M77800 49`). The [counting lemma](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L103-L140)
-(`half_height_le_mean_ratio_height`, `w850898`, `P.M23267 98–135`)
+([`half_height_le_mean_ratio_height`](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L103-L140), `w850898`, `P.M23267 98–135`)
 takes $H\ge0$ and a nonempty finite set $\Gamma$ of nonzero elements of $K$.
 Suppose every finite set of elements of height at most $H$ has size at most $M$,
 and write $N=|\Gamma|\ge2M$.
@@ -256,24 +256,25 @@ $g=2000u^5$, $E=T_5(10^8(g+1)^3)$ and $R_0=2^{(E+2)^g}$.
 ## Three proof chains, line by line
 
 Distinguish what each chain proves from what it imports: the five inputs to
-`EntropyToObstructionReduction` are hypotheses intro'd at
+[`EntropyToObstructionReduction`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L67) are hypotheses intro'd at
 [`ThreeSetEstimateAssembly`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)
 and specialized here with explicit arguments, while
-`exists_stable_state_of_small_growth` is an imported proved theorem applied at
+[`exists_stable_state_of_small_growth`](../Edition/P/Consequences/I/InitialStateAndStableRefinement.lean#L67-L78) is an imported proved theorem applied at
 [line 155](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L155-L156);
 the five unconditional input lemmas are assembled in
 [`three_set_and_many_term_bounds`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
 
 ### 1. From two failed bounds to a stuck state and `LocalConcentration`
 
-The theorem is `three_set_estimate_of_inputs`
-([statement and inputs](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)):
-it proves `EntropyToObstructionReduction`, i.e. the implication from the
-five inputs
-[`ExplicitCopyEntropyBound`, `ExplicitCopySeparationOrVanishing`,
-`QuotientEntropyGivenProductBound`, `ValuationScaleOfCopySeparation`,
-`ExplicitValuationClosenessBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L60-L67)
-to `ObstructionOfSmallSumProduct`. That target says: if
+[`three_set_estimate_of_inputs`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L163)
+proves [`EntropyToObstructionReduction`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L67).
+Its [five inputs](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54) are
+[`ExplicitCopyEntropyBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L18),
+[`ExplicitCopySeparationOrVanishing`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L38-L39),
+[`QuotientEntropyGivenProductBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L41-L46),
+[`ValuationScaleOfCopySeparation`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L48-L52)
+and [`ExplicitValuationClosenessBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L54-L58).
+The conclusion is [`ObstructionOfSmallSumProduct`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L60-L65). If
 $T_3(3\cdot10^8(n+1)^2)\le u$, $1\le R_0$, $[K:\mathbb Q]\le u$, $A,B,C$ are nonempty and their sizes are at
 most $N$, the threshold
 $2^{(u+2)^3}(10R_0)^{10(n+1)}\le N$ holds, and **both**
@@ -303,7 +304,7 @@ $1\le(\eta/70)t$ (as $(\eta/70)t=t/s$), $1\le2^{-50s}t$
 These feed the closeness input at $t$. The copy entropy input at $(s,\eta/70)$ gives
 `CopyEntropyBound` $(\eta/70)\ (2^{-50s})$, while
 [`ExplicitCopySeparationOrVanishing`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L38-L39)
-at $(s,\eta/70)$ gives `CopySeparationOrVanishing` $(\eta/70)\ (1/t)\ t$.
+at $(s,\eta/70)$ gives [`CopySeparationOrVanishing`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L20-L36) $(\eta/70)\ (1/t)\ t$.
 
 **Logarithmic bounds from $N$.** Each factor of
 $2^{(u+2)^3}(10R_0)^{10(n+1)}\le N$ is at most $N$, so
@@ -334,7 +335,7 @@ archimedean dyadic setoid, conditional on the product of the $A$- and $C$-coordi
 
 **Finite prime set.** Each $\{q:\mathrm{ord}_q(x)\ne0\}$ is finite:
 either sign puts $q$ in the finite support of $x$ or $x^{-1}$, via
-`one_lt_of_log_pos`
+[`one_lt_of_log_pos`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L21-L26)
 ([finite support](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L21-L40)).
 Inserting one prime ideal $p$ (the ring of integers is not a field)
 into the union of these supports over $A\cup C$ gives nonempty finite
@@ -350,7 +351,7 @@ dyadic setoid
 Per bad prime, valuation scale gives spread $(\Delta,m')$ and closeness
 gives near-pair mass $\ge2^{-2^{200t^3}}$
 ([per-prime](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L157-L161)).
-`local_concentration_of_stuck` yields `LocalConcentration`
+[`local_concentration_of_stuck`](../Edition/P/Consequences/S/StuckStateLocalConcentration.lean#L264-L347) yields `LocalConcentration`
 $K\ 2^{-2^{200t^3}}\ t\ R_0$; the proved
 [`valuation_condition_mono`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L42-L47)
 (same data, transitivity in the last two components) weakens it to
@@ -442,23 +443,40 @@ $\exp(-2^{200t^3}\log2/2)\le(\kappa/8)e^{-8X/\kappa}$
 Squaring both sides gives the bound, because $2^{-2^{200t^3}}$ is
 the square of the left side
 ([squaring](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L308-L318)).
-**Quotient entropy.** The supplier is
+
+**Quotient entropy.** The proof uses
 [`archimedean_fiber_estimate`](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L308-L386).
 Under the uniform law on $A\times B\times C$ it bounds the entropy of the
 archimedean dyadic class of $c$ given $ac$ by $\eta\log N/70$.
 It sets $\theta=e^{-60\log36/\eta}/2$, so $0<\theta<1/4$ and
 $\log(1/(2\theta))=60\log36/\eta$
 ([choice of $\theta$](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L316-L330)).
-Call a triple good when at every infinite place $w$ the dyadic scale
-$\lfloor\log_2w(c)\rfloor$ lies among the scale differences of $A$ and $B$
-at threshold $\theta$. Since $36^{15\log N/\log(1/(2\theta))}=N^{\eta/4}$,
-a cited estimate bounds the probability of a bad triple by
+
+At each infinite place $w$, embed the sets into $\mathbb C$ and use two
+[probability distributions](../Edition/P/Consequences/A/ArchimedeanScaleDifferenceBounds.lean#L18-L26).
+On $B$ the weights are uniform. On $AC$ the weight of $y$ is the number
+of pairs $(a,c)\in A\times C$ with $ac=y$, divided by $|A||C|$.
+For either distribution, [a scale $\ell$ is selected at $x$](../Edition/P/Consequences/S/SumProductProofArchitecture.lean#L72-L73)
+when the closed ball about $x$ of radius $2^\ell$ has at most $1-\theta$
+times the mass of the ball of radius $2^{\ell+5}$.
+
+[A triple is good](../Edition/P/Consequences/A/ArchimedeanScaleDifferenceBounds.lean#L28-L33)
+when at every $w$ the integer $\lfloor\log_2 w(c)\rfloor$ is a selected
+scale at $ac$ in $AC$ minus a selected scale at $b$ in $B$.
+Using $|A+B|\le |A||B|N^{-\eta}$ and $36^{15\log N/\log(1/(2\theta))}=N^{\eta/4}$,
+[the counting estimate](../Edition/P/Consequences/A/ArchimedeanScaleDifferenceBounds.lean#L198-L203) bounds the probability of a bad triple by
 $([K:\mathbb Q]+1)N^{-\eta/4}$
 ([bad triples](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L341-L348),
 [probability](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L376-L381)).
-Given $(ac,b)$, the good triples meet at most $(k+1)^r$ classes, where
-$k=\lfloor50\log^2N/\theta^2\rfloor$ and $r\le[K:\mathbb Q]$ is the number
-of infinite places, and at most $N$ classes occur in all. A good-fibre
+
+Fixing $(ac,b)$ [fixes both lists of scales](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L221-L233)
+even as $c$ varies. The lists have [at most $10\log N/\theta$ and
+$5\log N/\theta$ entries](../Edition/P/Consequences/A/ArchimedeanScaleDifferenceBounds.lean#L132-L143)
+respectively, giving at most $k=\lfloor50\log^2 N/\theta^2\rfloor$
+differences per place. For $r\le[K:\mathbb Q]$ infinite places the proof
+[uses the upper bound $(k+1)^r$](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L234-L244)
+on the dyadic classes of $c$ among good triples in this fibre.
+At most $N$ classes occur in all. A good-fibre
 entropy bound then gives at most $\log2+r\log(k+1)+\Pr(\text{bad})\log N$
 ([fibres](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L349-L366)).
 Conditioning on $b$ as well changes nothing, since $b$ is independent of
@@ -584,7 +602,7 @@ second tower inequality
 
 ### 3. The slow step: helpers, induction, and deleting zero
 
-**Set-algebra helpers.** Writing $S_j,P_j$ for `sums2`/`productSet`:
+**Set-algebra helpers.** Writing $S_j,P_j$ for [`sums2`](../Edition/P/Consequences/N/NumberFieldSumProductStatements.lean#L21-L22)/[`productSet`](../Edition/P/Consequences/N/NumberFieldSumProductStatements.lean#L24-L25):
 $A\subseteq S_1,P_1$ via the constant tuple, and
 $A+S_j\subseteq S_{j+1}$, $AP_k\subseteq P_{k+1}$ by prepending with
 `Fin.cons` (entries checked by `Fin.cases`: head from $A$, tail from
@@ -655,7 +673,7 @@ the $2^h$ cancels, and $M^{-h}\le1$ is dropped by `div_le_self`
 ([large case](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L185-L209)).
 Multiplying through by $2^hM^h=(2M)^h$ gives
 $a^{h-\varepsilon}\le(2M)^h\max(|S_h|,|P_h|)$ — the stated
-`ManyFoldWith2` constant $(2N_0(d,n'))^h$
+[`ManyFoldWith2`](../Edition/P/Consequences/E/ExplicitSumProductStatements.lean#L22-L24) constant $(2N_0(d,n'))^h$
 ([rearrangement](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L210-L214)).
 This is `SumProductTelescoping`: many-term growth *from* any three-set
 bound, the $h^4$ coming from squaring $n'+1=h^2(n+1)$ (§2).

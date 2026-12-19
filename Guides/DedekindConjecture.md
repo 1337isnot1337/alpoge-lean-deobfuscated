@@ -9,7 +9,7 @@ The internal theorems below are imported from the archive. This account traces t
 
 ## Two parts of the published statement
 
-`Statements.DedekindConjecture 10–22` defines `Statement` as a conjunction.
+[`Statements.DedekindConjecture 10–22`](../Edition/Statements/DedekindConjecture.lean#L10-L22) defines `Statement` as a conjunction.
 For each row one seeks an entire $f$ satisfying the given identity for all $\Re s>1$.
 
 | Entry | Fields | Identity |
@@ -247,7 +247,7 @@ f(hg)=f(g)\}$ at [`P.M70825 15–29`](../Edition/P/Zeta/R/RegularActionAndFixedS
   [`left_invariant_functions_antitone`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L16-L33)
   (`P.M29580 11–28`) is, for the inclusion half, the one-line proof `fun f hf x hx g => hf x (h hx) g` (`P.M29580
   11–12`): if $H\le H'$ then a function invariant under the larger $H'$ is invariant under $H$, i.e. $U_{H'}\subseteq
-  U_H$. For `left_invariant_inf_eq_sup` $U_{H_1}\cap U_{H_2}=U_{H_1\vee H_2}$ (`P.M29580 14–28`), the forward
+  U_H$. For [`left_invariant_inf_eq_sup`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L19-L33) $U_{H_1}\cap U_{H_2}=U_{H_1\vee H_2}$ (`P.M29580 14–28`), the forward
   direction introduces the left stabilizer $S=\{h\mid\forall g,\ f(hg)=f(g)\}$ as a subgroup: closure under
   multiplication is `mul_assoc` applied to the two invariance properties, the identity is `one_mul`, and inverses use
   `← ha (a⁻¹ * g)` with `mul_inv_cancel_left` ([`P.M29580 20–24`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L25-L29)). Both $H_1,H_2\le S$, so $H_1\vee H_2\le S$ by
@@ -277,7 +277,7 @@ f(hg)=f(g)\}$ at [`P.M70825 15–29`](../Edition/P/Zeta/R/RegularActionAndFixedS
   `inv_mul_cancel_left₀` (`P.M50705 63–68`); and $R_g\circ p=(\#H)^{-1}\sum_h\mathrm{funLeft}(h\cdot g)$ in the sense
   $x\mapsto hxg$ (`P.M50705 69–73`). The trace computation (`P.M50705 74–85`) unfolds `w800957` with `dif_pos`,
   replaces the restricted trace by $\operatorname{tr}(R_g\circ p)$ using the proved helper
-  `trace_restrict_eq_trace_comp_project` ([`P.M50705
+  [`trace_restrict_eq_trace_comp_project`](../Edition/P/Zeta/I/InvariantTraceAsInducedCharacter.lean#L25-L33) ([`P.M50705
   20–28`](../Edition/P/Zeta/I/InvariantTraceAsInducedCharacter.lean#L25-L33)), expands the definition
   [`inducedFunction2`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L27) (`P.M41277 20–21`), and rewrites
   $\operatorname{tr}(\mathrm{funLeft}\,\sigma)$ as the fixed-point count `∑ y, if σ y = y then 1 else 0` ([`P.M50705
@@ -468,7 +468,7 @@ V=U_{H_K}/U_{H_k},\qquad \chi_V=\pi_{H_K}-\pi_{H_k}.
 $$
 
 The fixed functions are constant and already lie in $U_{H_k}$. Applying the analytic input and adding $\mathcal L(\pi_{H_k},s)$ to $\mathcal L(\chi_V,s)$ gives the desired product identity after exponentiating.
-`Statements.DedekindConjectureProvedC 8–32` contains several tactic alternatives. With the type of `w715011` in view, the order $k,K$ and symmetry of the equation suffice.
+[`Statements.DedekindConjectureProvedC 8–32`](../Edition/Statements/DedekindConjectureProvedC.lean#L13-L37) contains several tactic alternatives. With the type of `w715011` in view, the order $k,K$ and symmetry of the equation suffice.
 
 ## E. Why the intersection factor has a plus sign
 
@@ -538,11 +538,11 @@ $f(s)\zeta_{\mathbb Q}(s)=\zeta_{\mathbb Q(\omega)}(s)$.
 ### Returning to the algebraic closure
 
 [The transport lemma](../EntryPoints/project-zeros/DedekindConjectureE.lean#L19-L36) matches ideals of each norm through a ring equivalence.
-`Statements.DedekindConjectureProvedE 11–28` obtains norm preservation by comparing the finite quotient rings. This gives equality of the defining coefficients of both zeta functions.
+[`Statements.DedekindConjectureProvedE 11–28`](../Edition/Statements/DedekindConjectureProvedE.lean#L16-L33) obtains norm preservation by comparing the finite quotient rings. This gives equality of the defining coefficients of both zeta functions.
 
 [The normal closure argument](../EntryPoints/project-zeros/DedekindConjectureE.lean#L38-L59) takes the normal closure of $K_1K_2$ inside the given algebraic closure.
 `Statements.DedekindConjectureProvedE 30–51` restricts both fields to this finite ambient field, applies the intermediate-field result and identifies both join and meet after lifting.
-The first route in `Statements.DedekindConjectureProvedE 87–99` has the required types after reversing the equality.
+The first route in [`Statements.DedekindConjectureProvedE 87–99`](../Edition/Statements/DedekindConjectureProvedE.lean#L92-L104) has the required types after reversing the equality.
 The additional routes via subfields or complex embeddings are tactic alternatives. They impose no extra hypotheses.
 
 ## Line-anchored passage translation: the regrouping of the local series
@@ -567,7 +567,7 @@ accounts for all lifts, including those at ramified primes.
 | Symbol | Source anchor | Lean excerpt or abbreviated form | Mathematical meaning |
 | --- | --- | --- | --- |
 | `w677200` | `P.M62316:82–84` | `theorem w677200 [Algebra K M] [IsGalois K M] (φ : Gal(M/K) → ℂ) {s : ℂ} (hs : 1 < s.re) : w258296 (K := ℚ) (w376962 (w229611 K M) (w303974 φ)) s = w258296 φ s` | the series over `ℚ` of the induced function equals the series over `K`: reading name `series_induction_eq` |
-| `w258296` | `P.M82919:34–35` | `def w258296 (φ : Gal(L/K) → ℂ) (s : ℂ) : ℂ := ∑' vj, w365565 φ s vj` | the logarithmic Dirichlet series over `K`, summed over pairs (prime, index): reading name `artinLogSeries` |
+| `w258296` | `P.M82919:34–35` | `def w258296 (φ : Gal(L/K) → ℂ) (s : ℂ) : ℂ := ∑' vj, w365565 φ s vj` | the logarithmic Dirichlet series over `K`, summed over pairs (prime, index): reading name [`artinLogSeries`](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L40-L41) |
 | `w365565` | `P.M82919:30–32` | `def w365565 (φ : Gal(L/K) → ℂ) (s : ℂ) (vj : HeightOneSpectrum (𝓞 K) × ℕ) : ℂ := w008144 φ vj.1 (vj.2 + 1) * (Ideal.absNorm vj.1.asIdeal : ℂ) ^ (-(((vj.2 : ℂ) + 1) * s)) / ((vj.2 : ℂ) + 1)` | one local term: Frobenius average at `(v, j+1)`, times the norm power, divided by `j+1` |
 | `w008144` | `P.M82919:27–28` | `def w008144 (φ : Gal(L/K) → ℂ) (v : HeightOneSpectrum (𝓞 K)) (j : ℕ) : ℂ := (∑ᶠ x ∈ w856676 (L := L) v j, φ x.2) / ((w856676 (L := L) v j).ncard : ℂ)` | the average of `φ` over the Frobenius pairs at `(v, j)` |
 | `w856676` | `P.M82919:23–25` | `{x \| x.1.IsPrime ∧ x.1.comap (algebraMap (𝓞 K) (𝓞 L)) = v.asIdeal ∧ ∀ y : 𝓞 L, x.2 • y - y ^ (Nat.card (𝓞 K ⧸ v.asIdeal) ^ j) ∈ x.1}` | primes of `L` above `v` together with a Galois element acting as the `j`th Frobenius power modulo the prime |
@@ -708,7 +708,7 @@ estimate here and unpack the local Frobenius identity in the next section.
      (`P.M24581:118–146`). For $1 \le \tau \le \Re s$ it gives
      $\|\mathrm{artinLogTerm}\ \varphi\ s\ (v,j)\| \le (\sum_g \|\varphi g\|)(\mathrm{absNorm}(v)^{-\tau} 2^{-j})$.
      Unfolding the term and taking norms turns the complex power into
-     $\mathrm{absNorm}(v)^{-(j+1)\Re s}$ by `norm_absNorm_cpow_eq` (`P.M24581:110–116`),
+     $\mathrm{absNorm}(v)^{-(j+1)\Re s}$ by [`norm_absNorm_cpow_eq`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L116-L122) (`P.M24581:110–116`),
      and the denominator into $j+1$.
      The Frobenius average is at most $\sum_g \|\varphi g\|$ by
      [`norm_averageFrobeniusValue_le`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L30-L47)
@@ -803,8 +803,9 @@ bound is [`P.M75049 89–92`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer
 
 **Conjugation averaging (`hA`, `P.M40476 38–74`).** The induced value sums over all conjugating elements
 $\tau\in\mathrm{Gal}(M/\mathbb Q)$ (the definition at [`P.M41277 20–21`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L27)). The key point is that $X$ is invariant under
-simultaneous conjugation $(Q,\sigma)\mapsto(Q^{\tau},\tau^{-1}\sigma\tau)$, by
-[`conj_mem2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L36-L49) (`P.M75049 30–43`), so the inner sum
+simultaneous conjugation $(Q,\sigma)\mapsto(\tau^{-1}(Q),\tau^{-1}\sigma\tau)$.
+The [forward map](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L49-L58) takes the comap of $Q$ along $\tau$, applying
+[`conj_mem2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L36-L49) (`P.M75049 30–43`) with $\tau^{-1}$. Thus the inner sum
 $\sum_{X}g(\tau^{-1}x_2\tau)$ is independent of $\tau$ (`key`, [`P.M40476 41–65`](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L46-L70), via `Finset.sum_nbij'` with the two
 conjugating maps inverse to each other). The calculation at `P.M40476 66–74` — definitional unfolding of the
 induction, then `Finset.sum_comm`, `key`, and `Finset.sum_const` — therefore extracts the factor
@@ -818,7 +819,7 @@ of the ring-of-integers algebra maps (`P.M40476 83–84`). The upstream counting
 [`residue_card_pow_finrank_eq`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L93-L107) (`P.M21485 88–102`), applied
 at $(K,M,v,j,Q)$ and $(\mathbb Q,M,p,n,Q)$, gives $\mathrm{absNorm}(v)^{[M:K]}=c^{A}$ and
 $\mathrm{absNorm}(p)^{[M:\mathbb Q]}=c^{x}$ for $c=\#(\mathcal O_M/Q)$, $A=\#\mathrm{pairs}_M(v,j)$, $x=\#X$ (after
-`card_quot_eq_absNorm`). Eliminating $c$ with $\mathrm{absNorm}(v)^j=\mathrm{absNorm}(p)^n$ by
+[`card_quot_eq_absNorm`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L92-L93)). Eliminating $c$ with $\mathrm{absNorm}(v)^j=\mathrm{absNorm}(p)^n$ by
 `Nat.pow_right_injective` at $\mathrm{absNorm}(p)\ge2$ yields the natural-number identity $n\cdot
 x\cdot[M:K]=[M:\mathbb Q]\cdot A\cdot j$ ([`P.M40476 106–112`](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L111-L117)). Nonvanishing of every cast factor is proved explicitly
 — $x\ne0$ by an omega contradiction from $2\le2^{[M:\mathbb Q]} \le\mathrm{absNorm}(p)^{[M:\mathbb Q]}$ (`P.M40476
@@ -873,8 +874,17 @@ $f\mid n$ (`P.M24656 43–45`), and $j=n/f$ gives $(q^f)^{n/f}=q^n$ (`P.M24656 4
 183–190` since $\mathrm{absNorm}(p)^n\ge2$. For the preimage $((v,j),(Q,\mathrm{toRelativeGal}\,\sigma))$, Lean checks the norm equation,
 the $K$-congruence at $(v,j)$ and the identity `toRationalGal_toRelativeGal` ([`P.M40476 191–198`](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L196-L203)).
 The values agree by `dif_pos` and `toRelativeGal_toRationalGal` (`P.M40476
-199–202`). Again no unramified condition appears: any $Q$ over $p$, ramified or not, contracts to some $v$ and lands
-in exactly one fibre.
+199–202`).
+
+**Which pairs survive?** The [bijection](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L134-L147)
+places each pair $(Q,\sigma)\in X$ **with $\sigma\in H$** in exactly one fibre.
+Every $Q$ over $p$ contracts to a prime $v$, but the index $(v,j)$ requires
+$f j=n$, where $f=[k_v:k_p]$. If $f\nmid n$, no lift in $H$ can occur at $Q$,
+since it would [force the $n$th power of Frobenius to fix $k_v$](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L178-L187).
+For instance, if $f=2$, the fibre is absent at $n=1$ and occurs with $j=1$ at $n=2$.
+The [residue degree test](../Edition/P/Zeta/R/ResidueFieldPowerMatching.lean#L48-L52)
+also applies at ramified primes. When the fibre occurs, each $Q$ over $v$ contributes
+[exactly $e(Q/v)$ lifts](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L79-L86).
 
 **Finiteness of the pairs ([`P.M75049 13–18`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L19-L24)).** The pair set sits inside a product of two finite sets.
 The first factor is the set of primes of $\mathcal O_M$ lying over the given prime.
