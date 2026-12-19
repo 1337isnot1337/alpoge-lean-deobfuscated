@@ -1469,8 +1469,8 @@ The remainder $x_1$ has house at most $e^{10dA}$.
 Each coefficient $c_iJ$ is at most $e^{10dA}(1+\mathrm{house}(ax))$ in absolute value.
 
 For each infinite place $w$, set $\lambda_w=A-\log w(a)$.
-A cited place lemma gives $\lambda_w\ge0$ and a weighted sum bound for the $\lambda_w$.
-Cited place lemmas then give $z$ with $w(az)$ between $\mu e^A$ and $3\mu e^A$, and integers $u_i$ with $w(u_i)$ between $\mu e^{A-\lambda_w2^i/2^d}$ and three times that.
+A place lemma traced below gives $\lambda_w\ge0$ and a weighted sum bound for the $\lambda_w$.
+Two more place lemmas then give $z$ with $w(az)$ between $\mu e^A$ and $3\mu e^A$, and integers $u_i$ with $w(u_i)$ between $\mu e^{A-\lambda_w2^i/2^d}$ and three times that.
 Here $\mu$ is the ideal approximation constant.
 The tuple $t$ has last coordinate $az$ and other coordinates $u_i$ ([lines 273–291](../Edition/P/NumberFields/S/SquarefreeExpansionByProductChains.lean#L273-L291)).
 
@@ -1480,12 +1480,63 @@ The last coordinate is always chosen, so $a$ divides every $M_k$.
 At each place, $w(M_k)$ lies between $E^{d+1}e^{-\lambda_w k/2^d}$ and $(4E)^{d+1}e^{-\lambda_w k/2^d}$, where $E=\mu e^A$ ([lines 292–342](../Edition/P/NumberFields/S/SquarefreeExpansionByProductChains.lean#L292-L342)).
 A private lemma turns those bounds into a ratio bound between consecutive terms, a lower bound at $k=0$, and an end bound against $w(a)$ ([lines 184–234](../Edition/P/NumberFields/S/SquarefreeExpansionByProductChains.lean#L184-L234)).
 
-A second private lemma applies a cited expansion lemma along the chain ([lines 15–103](../Edition/P/NumberFields/S/SquarefreeExpansionByProductChains.lean#L15-L103)).
+A second private lemma applies an expansion lemma, traced below, along the chain ([lines 15–103](../Edition/P/NumberFields/S/SquarefreeExpansionByProductChains.lean#L15-L103)).
 It regroups the expansion coefficients by mask.
 The powers of $g$ from unchosen places fold into the coefficients.
 The remainder is divisible by $a$, and the quotient is $x_1$.
 A power bound lemma then folds the chain constants into $e^{10dA}$ ([lines 133–181](../Edition/P/NumberFields/S/SquarefreeExpansionByProductChains.lean#L133-L181)).
-The cited place and expansion lemmas are used at their statements.
+The place and expansion lemmas are traced next.
+All four live in [`IntegralApproximationAndTaylorElimination`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean).
+Write $n$ for the degree of $F$ and $m_w$ for the multiplicity of the place $w$, so $\sum_w m_w=n$.
+
+[`log_place_deficit_bounds`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L174-L199) gives $w(a)>0$ and $\lambda_w\ge0$ at every place, and $\sum_w m_w\lambda_w\le nA$.
+Each $w(a)$ is at most the house of $a$, hence at most $e^A$, so $\log w(a)\le A$ ([line 180](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L180), using [lines 16–18](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L16-L18)).
+For the sum, $\sum_w m_w\log w(a)$ is the log of $\prod_w w(a)^{m_w}=|N(a)|$.
+That norm is a nonzero integer, so it is at least $1$ in absolute value and its log is nonnegative ([lines 166–172](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L166-L172)).
+Splitting $\sum_w m_w(A-\log w(a))$ as $nA$ minus that log gives the bound ([lines 185–199](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L185-L199)).
+It is used at [line 246](../Edition/P/NumberFields/S/SquarefreeExpansionByProductChains.lean#L246).
+
+The other two place lemmas apply the lattice step `small_ideal_element_of_approximation` ([lines 440–442](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L440-L442)).
+Given a nonzero fractional ideal $I$ and positive weights $N_w$ with the norm of $I$ at most $\prod_w N_w^{m_w}$, it returns $u\in I$ with $\mu N_w\le w(u)\le3\mu N_w$ at every place.
+
+[`exists_mul_infinite_place_bounds`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L201-L226) takes $I=(a)$ and $N_w=e^A$.
+The norm of $(a)$ is $|N(a)|=\prod_w w(a)^{m_w}$, and each factor is at most $e^A$ ([lines 209–217](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L209-L217)).
+The element $u$ lies in $(a)$, so $u=az$ for some integer $z$ ([lines 218–226](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L218-L226)).
+This gives the $z$ above, at [line 260](../Edition/P/NumberFields/S/SquarefreeExpansionByProductChains.lean#L260).
+
+[`exists_integer_with_place_bounds`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L228-L254) takes the unit ideal and $N_w=e^{A-x_w}$, where $\sum_w m_wx_w\le nA$.
+The unit ideal has norm $1$, and $\prod_w e^{m_w(A-x_w)}=e^{nA-\sum_w m_wx_w}\ge1$ ([lines 234–248](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L234-L248)).
+The element it returns is an integer ([lines 249–254](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L249-L254)).
+The proof takes $x_w=\lambda_w2^i/2^d$ for each $i<d$ ([lines 261–275](../Edition/P/NumberFields/S/SquarefreeExpansionByProductChains.lean#L261-L275)).
+Since $2^i/2^d\le1$, each term $m_wx_w$ is at most $m_w\lambda_w$, so the hypothesis follows from the deficit bound.
+
+[`exists_bounded_expansion_with_remainder`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L256-L301) works with the frame of [`hasBoundedTraceDualFrame`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L18).
+The frame vectors $b_i$ have house at most $2G$.
+They have a trace dual family $b'_i$, so $\mathrm{Tr}(b'_ib_j)$ is $1$ when $i=j$ and $0$ otherwise, with $\mathrm{house}(b'_i)\,G\le4$.
+The lemma takes nonzero $M_0,M_1,\dots$ with $w(M_k)\le R\,w(M_{k+1})$, and $y$ with $w(y)\le H\,w(M_0)$ at every place.
+For each $K$ it writes $y=\sum_{k\le K}M_k\sum_i n_{k,i}b_i+\rho$.
+At every place $w(\rho)\le2nG\,w(M_K)$, and every $|n_{k,i}|$ is at most $4n\max(H,2nGR)+1$.
+
+The basic step is [`exists_bounded_integral_approx`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L47-L99).
+For $\xi$ in $F$, the $b_i$ are linearly independent, since pairing a vanishing combination with $b'_i$ under the trace isolates its $i$th coefficient ([lines 51–57](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L51-L57)).
+They are therefore a basis over $\mathbb Q$, and the $i$th coordinate of $\xi$ is $\mathrm{Tr}(b'_i\xi)$ ([lines 58–61](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L58-L61)).
+The step rounds each coordinate down to an integer $n_i$ ([line 62](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L62)).
+The trace is at most $n$ times the house, so each coordinate is at most $n\cdot\mathrm{house}(b'_i)\,\mathrm{house}(\xi)\le4n\,\mathrm{house}(\xi)$, using $G\ge1$ ([lines 63–78](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L63-L78)).
+Rounding adds at most $1$.
+The leftover $\xi-\sum_in_ib_i$ is $\sum_i\mathrm{fract}(\text{coordinate})\,b_i$, with each fractional part in $[0,1)$, so its house is at most $n\cdot2G$ ([lines 79–99](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L79-L99)).
+
+[`exists_scaled_integral_approx`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L101-L120) scales this step.
+If $w(\rho)\le R\,w(M)$ at every place, the quotient $\rho/M$ has house at most $R$ ([lines 108–110](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L108-L110), using [lines 20–25](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L20-L25)).
+Rounding $\rho/M$ gives integers $n_i$ with $|n_i|\le4nR+1$ ([line 111](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L111)).
+Multiplying the leftover back by $M$ gives $w(\rho-M\sum_in_ib_i)\le2nG\,w(M)$ ([lines 113–120](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L113-L120)).
+
+The expansion is an induction on $K$.
+At $K=0$ the scaled step applies to $y$ and $M_0$ with ratio $H$ ([lines 266–271](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L266-L271)).
+For the step to $K+1$, the old remainder satisfies $w(\rho)\le2nG\,w(M_K)\le2nGR\,w(M_{K+1})$ ([lines 274–280](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L274-L280)).
+The scaled step applied to $\rho$ and $M_{K+1}$ with ratio $2nGR$ gives the new coefficients and remainder ([line 281](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L281)).
+The new term joins the sum, and the earlier coefficients are unchanged ([lines 282–295](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L282-L295)).
+Both ratios are at most $\max(H,2nGR)$, which gives the common coefficient bound ([lines 296–301](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L296-L301)).
+The proof applies it to $y=ax$ with $H=\mathrm{house}(ax)$, which works because $w(M_0)\ge1$, and $K=2^d-1$ ([lines 30–37](../Edition/P/NumberFields/S/SquarefreeExpansionByProductChains.lean#L30-L37)).
 
 #### Dyadic jet shift
 
