@@ -4,11 +4,17 @@
 
 ## Determinant products and the characteristic-zero specialization
 
-The assembly at [P.M30292 113–116](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L113-L116) ([reading edition 118–121](../../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L118-L121)) first obtains `w175945` from `w451891` and `w868753` from `w632206`. It then uses these, together with the other named inputs, to obtain `w459012` (`w567192` in the assembly). The latter is one input of `w873850` at line 116. These are calls to the original results, not new assumptions or a replacement argument.
+Why take ratios of determinants? The proof first bounds a product of determinants up to a common scalar. Permuting the embeddings gives many products with the **same** scalar. Taking the ratio of two scaled products cancels that scalar.
 
-### The exact interfaces of the determinant witness
+Here is the route through [P.M30292 113–116](../../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L118-L121).
 
-Original: [P.M69038 27–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L27-L44); reading: [WronskianCertificatesAndFiberPowerCriteria 33–50](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9780e3dae32be75ae2d8cb1ce3e3bfa6e087500b/Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L33-L50).
+1. [The first theorem](../../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L71-L72) (`w451891`) proves an [implication with five inputs](../../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L58) (`w175945`). The next [supplies the fourth](../../Edition/P/AdditionalResults/U/UltrafilterWeightedZeroLimits.lean#L60) (`w632206`). It gives a common characteristic-zero solution of the weighted-homogeneous equations that vanish on reduction along the ultrafilter, with a nonzero coordinate in each block.
+2. Archive line 115 combines this with the dual derivation, local Jacobian and independent compositum results and the [mod-$p$ span theorem](../../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L106). The result `w567192` is the [growth bound on determinant products](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L68-L69).
+3. Archive line 116 passes that bound as the last input to the [general-type subfield argument](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L95-L97). For the field data below, it gives **one** $n>0$ such that in **every** independent compositum $L$ of $n$ copies of $R$ over $\Omega$ there is a subfield $W$ of general type over $k=\overline{\mathbb Q}$ with $L$ algebraic over $\Omega(W)$. The subfield may depend on the compositum.
+
+### What the determinant bound controls
+
+[P.M69038 27–44](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L33-L50) defines the coordinates, determinant product and quantifiers.
 
 Write $k=\overline{\mathbb Q}$ in the final witness. The outer quantifier `w671555` ranges over fields $\Omega,R$ with the scalar tower $k\to\Omega\to R$, finite index types $\tau,\kappa$ with decidable equality, and tuples $t:\tau\to\Omega$, $y:\kappa\to R$ with derivations $D$ of $R$ over $\Omega$.
 The outer hypotheses include finite generation of $\Omega/k$, transcendence-basis status of $t$, the three fields of `w387038` for $(y,D)$, relative algebraic closedness of $\Omega$ in $R$, and the general-type property `w909576 Ω R`. In particular the frame hypothesis already includes finite generation of $R/\Omega$.
@@ -49,7 +55,25 @@ $$
 g\mathbin{\cdot}\prod_{\lambda\in\Lambda}\det\bigl(\iota_{(\lambda,a)}(\psi_b)\bigr)_{a,b\in\operatorname{Fin}(r)}.
 $$
 
-No choice of $g$ depending on a particular target embedding family is allowed by this conclusion. This is why the assembly below transfers growth to all such families before specializing the coefficients.
+### How a single scalar controls every ratio
+
+Write $\Delta(\iota)$ for the displayed product without $g$. For every permutation $\pi$ of **all** the slots $\Lambda\times\operatorname{Fin}(r)$, put
+
+$$
+x_\pi=\frac{\Delta(\iota\circ\pi)}{\Delta(\iota)}.
+$$
+
+A permutation can move rows between blocks. The [product embedding theorem](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L88-L90) gives $\Delta(\iota)\ne0$. The proof [chooses $g$ before introducing $L$ and $\iota$](../../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L143-L146), so it can use that same $g$ for every rearrangement. With $H=g\Delta(\iota)$ we have
+
+$$
+H x_\pi = g\Delta(\iota\circ\pi).
+$$
+
+This is the cancellation in [P.M27906 125–130](../../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L131-L136). After [changing the dual frame](../../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L190-L203), the local Jacobian estimate therefore holds for every $H x_\pi$, including $H$ itself at the identity permutation. A separate scalar for each family would leave an uncontrolled ratio of scalars here.
+
+The proof [takes $W=k(x_\pi:\pi)$](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L37-L40), denoted $\Phi(k,\psi,\iota)$. It first works over an intermediate coefficient field $k\subseteq F\subseteq\Omega$. The [last descent step](../../Edition/P/AdditionalResults/B/BlockMonomialProductFactorization.lean#L204-L212) gives general type over $k$ and uses $F(x_\pi:\pi)\subseteq\Omega(W)$ to pass algebraicity to the required base.
+
+### The two specialization inputs
 
 Original: [P.M32608 42–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L42-L53); reading: [ModPSpanWitnessesAndAnalyticLifts 48–59](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9780e3dae32be75ae2d8cb1ce3e3bfa6e087500b/Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L48-L59).
 
@@ -84,11 +108,13 @@ T_p\subseteq\operatorname{span}_{\overline\Omega_p}(T_p\cap q_{L,p}(M)).
 $$
 
 It is a spanning assertion involving an intersection, not a requirement that each generating product is itself the reduction of an element of $M$. The determinant extraction exploits this distinction.
-The other input `w868753` (`UltralimitVanishing`) uses an ultrafilter below the prime-at-top filter, a family of block lengths $n:\mathbb N\to\mathbb N$, and tuples $T_p$ in the ground field indexed by the dependent sum of these blocks.
+
+The other input [`UltralimitVanishing`](../../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L48-L51) (`w868753`) uses an ultrafilter below the prime-at-top filter, a family of block lengths $n:\mathbb N\to\mathbb N$, and tuples $T_p$ in the ground field indexed by the dependent sum of these blocks.
 For each $N$ the hypothesis is $\sup_{i\in\operatorname{Fin}(n(N))}v_{W_{k,p}}(T_p(N,i))=1$ eventually. The supremum here is not the height with an extra $1$ inserted.
 The conclusion gives a single tuple $T'$ in the same ground field, nonzero in each block, which kills every weighted-homogeneous polynomial with coefficients in an extension $\Omega$ having the `w682062` structure, if its values on $T_p$ have valuation below one eventually in $W_{\Omega,p}$.
 The weighted degree of a variable in block $N$ is the finitely supported vector $\mathbf e_N$; the coefficient field does not contribute to this degree.
-The implication `w175945` retains five antecedents, in the order `w846000`, `w931621`, `w896348`, `w868753`, `w350496`. In P.M58826 66 the proof introduces the second antecedent anonymously; this does not remove it from the published statement.
+
+In [P.M58826 66](../../Edition/P/AdditionalResults/R/ReductionOfIntegralCombinations.lean#L72) the proof introduces the local Jacobian input anonymously. It remains the second hypothesis of the implication.
 The independent-compositum input `w896348` supplies existence of a field for any finite index type; its second component has the hypotheses of finite generation and relative algebraic closedness of the source extension. It provides finite generation of the target, relative algebraic closedness there, preservation of the point property, the combined transcendence basis, independence of all products, the complementary-field base change property, and maps to other independent families along embeddings of index types. See [P.M32657 90–97](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L90-L97) ([reading 96–103](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/9780e3dae32be75ae2d8cb1ce3e3bfa6e087500b/Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L96-L103)).
 Only the components needed in `w451891` are used below; in particular, the product independence is over $\Omega$ while the eventual coefficient normalization is over $k$.
 

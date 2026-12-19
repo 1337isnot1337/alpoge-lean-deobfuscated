@@ -2411,16 +2411,20 @@ Both directions follow by converting the integral-subtype witness using w357954.
 This equivalence allows the forward step w710748, formulated in terms of residue images, to be used in the graph induction.
 See [reading lines 15–16](../../Edition/P/AdditionalResults/R/ResidueImageMembershipAndAssembly.lean#L15-L16).
 
-In v220345 (original lines 13–31) take the coefficient tower and adapted local map of w976268.
-Let $k=\overline{\mathbb Q}$ and $E=k(s)$.
-The source equips $\Omega$ and $`E`$ with characteristic zero.
-Translate the coefficient and nondistinguished-coordinate hypotheses into graph pairs.
-Apply frames to obtain the original basis $y$ of $L/\Omega$, independent tuple $s$, and the residual basis $y'$ of $S/E$ with its graph relations.
-Apply the analytic-frame input w676138 to obtain $D$ and $\Delta$ for those bases.
-The hypothesis that $S/E$ is of general type supplies finite generation for the second application.
-The model theorem then gives $M,x',\theta,e,N$ and the certificate w457948, including $e>0$.
-For each coordinate of $x'$ choose an integral lift $x_m$ in $O$ by surjectivity of $\phi$.
-Use their underlying field elements as the source tuple $x$.
+The direction of [the specialization theorem](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L72-L76)
+is from the residue field back to the original field.
+Let $k=\overline{\mathbb Q}$, take the tower $k\subseteq\Omega\subseteq L$ with $L/k$ finitely generated,
+and let $t$ be a transcendence basis of $\Omega/k$.
+Suppose the combined tuple $(t,y)$ is adapted to $O$ at $t_i$ and the surjective local map $\phi:O\to S$
+respects $k$ and sends $t_j$ to $s_j$ for $j\ne i$.
+Put $E=k(s)$. Given general type of $S/E$, how do we prove general type of $L/\Omega$?
+
+[The proof](../../Edition/P/AdditionalResults/R/ResidueImageMembershipAndAssembly.lean#L18-L28) (v220345)
+obtains [transcendence bases](../../Edition/P/AdditionalResults/R/ResidueGraphSubringAndTranscendence.lean#L272-L275)
+$y$ of $L/\Omega$ and $y'=\phi(y)$ of $S/E$, and chooses their dual derivations $D,\Delta$.
+The general-type hypothesis on $S/E$ gives a [certificate](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L22-L27)
+with generators $x'$, a nonzero multiplier $\theta$ and integers $e>0$, $N\ge0$.
+Choose lifts $x$ of $x'$ once, before choosing the size of the independent family.
 
 Write $q=|\kappa|$ and fix
 
@@ -2445,38 +2449,52 @@ $$
 This is the natural-number inequality verified at original line 25.
 The weight $a$ is fixed, independent of $J$.
 
-Invoke v896483 using the family of submodules w296947 with frame $D$ and the weight $O'\mapsto ht(x,O')^a$.
-The first coefficient input is w397363, lifting elements of $`E`$.
-The second is v784864, giving algebraicity over $`E`$ of graph-related residues of coefficients of $\Omega$.
-The independent basis of the residue extension is the one supplied by frames.
-The model certificate is the one already obtained from general type of $S/E$.
+Let $F_w$ be the [space of sections](../../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L21-L26) of degree $w$ for $D$ with weight $O'\mapsto ht(x,O')^a$,
+and put $R_w=\mathcal R_\phi(F_w)$.
+The [two coefficient facts](../../Edition/P/AdditionalResults/R/ResidueGraphSubringAndTranscendence.lean#L86-L110)
+serve different purposes. Every element of $E$ has a lift in $\Omega$, so $R_w$ is an $E$-space.
+In the other direction, the proof only needs the residue of each element of $\Omega\cap O$ to be algebraic over $E$.
+This explains why [the independence argument](../../Edition/P/AdditionalResults/R/ResidueGraphSubringAndTranscendence.lean#L269-L271)
+works over the relative algebraic closure of $E$ in $S$.
 
-The degree-zero starting condition uses v929462 for the power of the range of $x'$ with exponent $a$.
-Its lift has valuation at most $ht(x,O')^a$ at all places.
-The degree-zero determinant predicate is equivalent to this valuation inequality by w622566.
-The membership equivalence w106561 therefore puts the lift in the degree-zero submodule.
+Write $V$ for the $k$-span of $x'$ and $W$ for the $k$-span of the
+[Wronskians](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L16-L20)
+formed from $q+1$ entries of $x'$ using $\Delta$.
+[Multiplying the chosen lifts](../../Edition/P/AdditionalResults/R/ResidueGraphSubringAndTranscendence.lean#L241-L249)
+puts every product of $a$ entries of $x'$ in $R_0$, hence $V^a\subseteq R_0$.
+The [forward step](../../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L60-L66)
+(w710748) trades $q+1$ factors for one Wronskian. For every $\rho\in S$ and $w,c\ge0$,
 
-For the step, convert the graph-lifting hypothesis for each member of the input power to the residue-image membership using w079738.
-Use w106561 to rewrite section-space membership as the weighted predicate.
-Apply w710748 with the original frames and graph-related coordinate data to get the residue-image membership in degree one greater.
-Convert that conclusion back to a graph lift, and then back to submodule membership.
-This verifies st in v896483, with exactly the same fixed weight $a$.
-Its conclusion supplies an $\Omega$-independent family in degree $(qJ+1)e$.
-Use w106561 in the opposite direction to obtain the individual weighted predicates required by v761359.
-The counting theorem gives general type of $L/\Omega$.
+$$
+\rho V^{c+q+1}\subseteq R_w
+\quad\Longrightarrow\quad
+\rho W V^c\subseteq R_{w+1}.
+$$
+
+The section degree increases by one. The weight exponent $a$ stays fixed.
+[Applying the graph equivalence](../../Edition/P/AdditionalResults/R/ResidueImageMembershipAndAssembly.lean#L31-L36)
+lets the proof use this implication in the [induction on section spaces](../../Edition/P/AdditionalResults/R/ResidueGraphSubringAndTranscendence.lean#L251-L268).
+Since each $R_w$ is an $E$-space, the induction extends this step to the $E$-spans used by the certificate.
+For each $J$ it lifts the $(J+1)^q$ independent scaled monomials
+$\theta^{qJ+1}\prod_i (y'_i)^{\alpha_i}$, $0\le\alpha_i\le J$, to an $\Omega$-independent family in $F_{(qJ+1)e}$.
+This is exactly [the growth hypothesis](../../Edition/P/AdditionalResults/R/ResidueGraphSubringAndTranscendence.lean#L193-L200)
+of the counting theorem (`P.M52166`, `v761359`), so $L/\Omega$ is of general type.
 See [P.M60396 13–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60396.lean#L13-L31)
 and [reading lines 18–36](../../Edition/P/AdditionalResults/R/ResidueImageMembershipAndAssembly.lean#L18-L36).
 
 The original top-level assembly makes the dependency order explicit in
 [P.M30292 120–128](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L120-L128) and [reading lines 125–133](../../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L125-L133).
-First w068739 supplies w109474 by v220345, and w146085 supplies w838171 by w236196.
-The forward implication w286083 is w709969.
-The logarithmic input w259043 is v222264 applied to the adapted-basis and derivation-integrality results.
-The reduction input w926567 is w339510 applied to the frame and local monogenicity results.
-The application w082449 uses these inputs with the already established local Jacobian, restriction and ultralimit results to obtain w710748.
-Then w501429 applies the final assembly with the dimension estimate, model and bounded presentation inputs, obtaining w976268.
-The later calls w994682 and w065292 use this result as an input to the more general specialization statement.
-In particular the proof of w976268 does not assume the later specialization conclusion that uses it.
+
+* [Lines 125–126](../../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L125-L126)
+  give the conditional specialization argument just proved and the uniform subspace estimate used in the count.
+* [Lines 127–130](../../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L127-L130)
+  supply the forward step. Its inputs include [compatibility of the nondistinguished derivations with reduction](../../Edition/P/AdditionalResults/W/WronskianCertificatesAndFiberPowerCriteria.lean#L78-L80)
+  and [preservation of the growth condition under reduction](../../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L44-L47).
+* [Line 131](../../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L131)
+  combines the forward step, the subspace estimate and the other [inputs to the argument](../../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L68)
+  to prove specialization over $\overline{\mathbb Q}$ (w501429).
+  Only then do [lines 132–133](../../Edition/P/AdditionalResults/U/UniformBoundsPrerequisiteAssembly.lean#L132-L133)
+  pass to the [more general base field and special-fibre statements](../../Edition/P/AdditionalResults/U/UniformBoundsDeductionPipeline.lean#L14-L20).
 
 ---
 
