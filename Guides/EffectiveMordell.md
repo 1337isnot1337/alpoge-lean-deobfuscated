@@ -130,9 +130,9 @@ nonconstant parameter, but the comparison needs only one.
 
 ## How the arithmetic bound uses the genus
 
-The [plane curve guide](MordellPlaneCurves.md) develops the related project 11 argument. In project 03, `P.M12426 8–11` assembles the change of model. Its precise output is [`P.M24014 118–123`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L124-L129). The key condition on a covering parameter $t$ of degree $N$ and a generator $s$ appears at [`P.M24014 18–22`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L24-L28) and [`P.M24014 76–79`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L82-L85). The poles of $t$ are simple. At a finite ramification point of index $e$, $ds/dt$ has pole order $e-1$.
+The [plane curve guide](MordellPlaneCurves.md) develops the related project 11 argument. In project 03, [`P.M12426 8–11`](../Edition/P/Arithmetic/E/EffectiveMordellAssemblyPart2.lean#L14-L19) assembles the change of model. Its precise output is [`P.M24014 118–123`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L124-L129). The key condition on a covering parameter $t$ of degree $N$ and a generator $s$ appears at [`P.M24014 18–22`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L24-L28) and [`P.M24014 76–79`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L82-L85). The poles of $t$ are simple. At a finite ramification point of index $e$, $ds/dt$ has pole order $e-1$.
 
-The divisor $\operatorname{div}(dt)+2(t)_\infty$ has degree $2g-2+2N>2N$ and is supported over finite branch values ([`P.M02308 60–87`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L66-L93)). Adding a suitable integer to $ds/dt$ prevents zeroes on other sheets from cancelling these poles in the norm ([`P.M02308 128–146`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L134-L152)). Summing the resulting divisibility bounds forces every denominator of the norm to have degree greater than $2N$ ([`P.M02308 248–255`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L254-L261)). This is the strict margin that enters the common-divisor condition of `P.M40876 26–32`.
+The divisor $\operatorname{div}(dt)+2(t)_\infty$ has degree $2g-2+2N>2N$ and is supported over finite branch values ([`P.M02308 60–87`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L66-L93)). Adding a suitable integer to $ds/dt$ prevents zeroes on other sheets from cancelling these poles in the norm ([`P.M02308 128–146`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L134-L152)). Summing the resulting divisibility bounds forces every denominator of the norm to have degree greater than $2N$ ([`P.M02308 248–255`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L254-L261)). This is the strict margin that enters the common-divisor condition of [`P.M40876 26–32`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L32-L39).
 
 ### Why the added integer cannot cancel a ramified pole
 
@@ -166,16 +166,16 @@ $$
 h(P_j)\le(\delta+2)^6(H+1+h(t_0)).
 $$
 
-The second case uses the estimate with $Y=15aNd$ from `P.M92723 8–9` and `P.M97649 7–11`,
+The second case uses the estimate with $Y=15aNd$ from [`P.M92723 8–9`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L14-L15) and [`P.M97649 7–11`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatements.lean#L12-L17),
 
 $$
 h(t_0)\le Y^{16\cdot10^7d}(1+\Sigma+\log|\operatorname{disc}K|)
 +Y^{31\cdot10^{14}d}.
 $$
 
-Its proof at `P.M73700 83–105` uses the contradiction in `P.M73700 38–62`. A height above the threshold produces integral coordinates. A prime and $d$ maps into Witt vectors force vanishing on a specified polynomial space (`P.M56484 123–138`). The local witnesses yield an element contradicting this vanishing.
+Its proof at [`P.M73700 83–105`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L89-L111) uses the contradiction in [`P.M73700 38–62`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L44-L68). A height above the threshold produces integral coordinates. A prime and $d$ maps into Witt vectors force vanishing on a specified polynomial space ([`P.M56484 123–138`](../Edition/P/Arithmetic/E/ExposureRuleSystemsAndValuations.lean#L136-L151)). The local witnesses yield an element contradicting this vanishing.
 
-Finally `P.M87023 9–33` proves $Y\le(15\delta d)^{10}$ and reserves powers for both height transfers. In particular $10(16\cdot10^7d)+402\le2\cdot10^9d$. The two cases finish at `P.M87023 45–50`. The public proof in `Statements.EffectiveMordellProved 13–23` uses this version of `w284285` in namespace `w439130.w180618`. A second theorem of the same short name at `P.M12426 13–17` belongs to a different namespace.
+Finally [`P.M87023 9–33`](../Edition/P/Arithmetic/I/ImportedPlaneCurveHeightTheoremPart2.lean#L15-L39) proves $Y\le(15\delta d)^{10}$ and reserves powers for both height transfers. In particular $10(16\cdot10^7d)+402\le2\cdot10^9d$. The two cases finish at [`P.M87023 45–50`](../Edition/P/Arithmetic/I/ImportedPlaneCurveHeightTheoremPart2.lean#L51-L56). The public proof in `Statements.EffectiveMordellProved 13–23` uses this version of `w284285` in namespace `w439130.w180618`. A second theorem of the same short name at [`P.M12426 13–17`](../Edition/P/Arithmetic/E/EffectiveMordellAssemblyPart2.lean#L21-L25) belongs to a different namespace.
 
 The final step in `Statements.EffectiveMordellDefinitions 25–45` translates the smooth curve structures and applies the geometric-to-divisor implication to the hypothesis of `JointStatement`. The bound stays unchanged.
 

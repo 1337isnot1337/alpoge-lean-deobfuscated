@@ -34,7 +34,7 @@ Here $C(d,t)=\operatorname{tower}(100(d+1),d+t)$, with $\operatorname{tower}(0,x
 
 ### How the local terms lead to the exponent
 
-[`P.M52474 44–47`](../Edition/P/Arithmetic/I/ImportedConstantSpecifications.lean#L50-L53) invokes `w664660` with the number-field abc estimate `w882926`. Its input is spelled out in `P.M24050 10–12` and `P.M71087 21–25`. For $x\ne0,1$, absolute logarithmic height $h$ and $\epsilon=1/(t+1)$, it gives
+[`P.M52474 44–47`](../Edition/P/Arithmetic/I/ImportedConstantSpecifications.lean#L50-L53) invokes `w664660` with the number-field abc estimate `w882926`. Its input is spelled out in [`P.M24050 10–12`](../Edition/P/AdditionalResults/U/UniformNumberFieldAbcStatements.lean#L15-L17) and [`P.M71087 21–25`](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L26-L30). For $x\ne0,1$, absolute logarithmic height $h$ and $\epsilon=1/(t+1)$, it gives
 
 $$
 h(x)\le (1+\epsilon)(R(x)+L)+C(d,t).
@@ -60,9 +60,9 @@ $$
 g_v+r_v\le a_v+b_v+f_v+4\operatorname{ord}_v6.
 $$
 
-Why is there a correction at 2 and 3? `P.M75699 38–112` uses a uniformizer $\pi$ and a short Weierstrass model. If the minimal invariants are divisible to orders $4t$ and $6t$, rescaling by $\pi^t/6$ would contradict minimality whenever $t>\operatorname{ord}_v6$. `P.M31966 166–229` chooses a minimizing model with `Nat.sInf_mem` and uses this restriction in the three conductor cases. For example, at a prime away from 6 with $m_v>0$ and $a_v=0$, the common order $g_v$ vanishes and $f_v=1$ already covers $r_v$.
+Why is there a correction at 2 and 3? [`P.M75699 38–112`](../Edition/P/Consequences/M/MinimalModelInvariantDivisibility.lean#L43-L117) uses a uniformizer $\pi$ and a short Weierstrass model. If the minimal invariants are divisible to orders $4t$ and $6t$, rescaling by $\pi^t/6$ would contradict minimality whenever $t>\operatorname{ord}_v6$. [`P.M31966 166–229`](../Edition/P/Consequences/M/MinimalModelLocalOrderReduction.lean#L171-L234) chooses a minimizing model with `Nat.sInf_mem` and uses this restriction in the three conductor cases. For example, at a prime away from 6 with $m_v>0$ and $a_v=0$, the common order $g_v$ vanishes and $f_v=1$ already covers $r_v$.
 
-Write $A,B,G$ for the normalized sums of $a_v,b_v,g_v$ against $\log Nv$ and $H=h(x)+G$. The estimates in [`P.M44073 201–214`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L207-L220), proved in `P.M28203 269–352` and `P.M37077 325–374`, separate two cases.
+Write $A,B,G$ for the normalized sums of $a_v,b_v,g_v$ against $\log Nv$ and $H=h(x)+G$. The estimates in [`P.M44073 201–214`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L207-L220), proved in [`P.M28203 269–352`](../Edition/P/Consequences/N/NormalizedJHeightBounds.lean#L274-L357) and [`P.M37077 325–374`](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L330-L379), separate two cases.
 
 * When both invariants are nonzero, $D\le H$, $3A\le H$ and $2B\le H+\log 2$. Thus $A+B\le 5H/6+(\log 2)/2$.
 * When either invariant vanishes, $D\le 5T+12\log 6$. Here $j$ is 0 or 1728. The proof handles this case before the call to abc at $x$.
@@ -188,10 +188,10 @@ $$
 B=6\big(K(36N)^{1+\epsilon}\big)^{1/(2(1-5\epsilon))}.
 $$
 
-`P.M04824 9–10, 15–25` supplies integer abc at index $n+5$ via [`P.M15099 12–18`](../Edition/P/Arithmetic/E/ExplicitTowerConstantsPrimitiveRecursive.lean#L18-L24) and `P.M51623 25–35`. The input in `P.M71087 10–13` bounds $c$ for positive coprime $a+b=c$ by $K\operatorname{rad}(abc)^{1+\epsilon}$. Follow [`P.M56423 9–11`](../Edition/P/Consequences/C/CombinedAndSecondaryBoundAssembly.lean#L15-L17) into `P.M75345 16–19, 63–76`.
+`P.M04824 9–10, 15–25` supplies integer abc at index $n+5$ via [`P.M15099 12–18`](../Edition/P/Arithmetic/E/ExplicitTowerConstantsPrimitiveRecursive.lean#L18-L24) and [`P.M51623 25–35`](../Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelectionBoundsPart2.lean#L30-L43). The input in [`P.M71087 10–13`](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L15-L18) bounds $c$ for positive coprime $a+b=c$ by $K\operatorname{rad}(abc)^{1+\epsilon}$. Follow [`P.M56423 9–11`](../Edition/P/Consequences/C/CombinedAndSecondaryBoundAssembly.lean#L15-L17) into `P.M75345 16–19, 63–76`.
 
-1. Choose the largest positive $u$ with $c_4=u^4x$ and $c_6=u^6y$ for integers $x,y$. `P.M15763 10–19, 42–61` compares the integral short model with coefficients $-27x,-54y$ to the original. Its discriminant is $(6/u)^{12}\Delta$, so minimality forces $u\le6$. This explains the bounded search in `P.M63382 49–73`. No prime can divide $x$ to order at least 4 and $y$ to order at least 6 simultaneously.
-2. Put $z=x^3-y^2\ne0$, $M=\max(|x|^3,y^2,|z|)$. For $xy\ne0$, divide the signed triple $x^3,-y^2,z$ by $g=\gcd(x^3,-y^2)$ before applying abc ([`P.M86726 36–55`](../Edition/P/Consequences/A/AbcBoundForIntegerTriples.lean#L41-L60)). The prime-by-prime divisibility at `P.M72165 64–109` gives $g\operatorname{rad}(|q|)\mid |xy|Q(x,z)$ for $q$ the product of the divided terms. Thus $M\le K(|xy|Q(x,z))^{1+\epsilon}$. Since $|xy|^6\le M^5$, this gives $M^{(1-5\epsilon)/6}\le K Q(x,z)^{1+\epsilon}$. `P.M72165 149–268` handles zero invariants separately and carries out the estimate.
+1. Choose the largest positive $u$ with $c_4=u^4x$ and $c_6=u^6y$ for integers $x,y$. `P.M15763 10–19, 42–61` compares the integral short model with coefficients $-27x,-54y$ to the original. Its discriminant is $(6/u)^{12}\Delta$, so minimality forces $u\le6$. This explains the bounded search in [`P.M63382 49–73`](../Edition/P/Consequences/W/WeightedRadicalToInvariantPower.lean#L54-L78). No prime can divide $x$ to order at least 4 and $y$ to order at least 6 simultaneously.
+2. Put $z=x^3-y^2\ne0$, $M=\max(|x|^3,y^2,|z|)$. For $xy\ne0$, divide the signed triple $x^3,-y^2,z$ by $g=\gcd(x^3,-y^2)$ before applying abc ([`P.M86726 36–55`](../Edition/P/Consequences/A/AbcBoundForIntegerTriples.lean#L41-L60)). The prime-by-prime divisibility at [`P.M72165 64–109`](../Edition/P/Consequences/W/WeightedRadicalBoundFromScaledAbc.lean#L69-L114) gives $g\operatorname{rad}(|q|)\mid |xy|Q(x,z)$ for $q$ the product of the divided terms. Thus $M\le K(|xy|Q(x,z))^{1+\epsilon}$. Since $|xy|^6\le M^5$, this gives $M^{(1-5\epsilon)/6}\le K Q(x,z)^{1+\epsilon}$. [`P.M72165 149–268`](../Edition/P/Consequences/W/WeightedRadicalBoundFromScaledAbc.lean#L154-L273) handles zero invariants separately and carries out the estimate.
 3. Since $u^{12}z=1728\Delta$, the extra primes 2 and 3 contribute at most $2^2 3^2=36$ to $Q(x,z)$ beyond $T_W$. `P.M63382 75–108` restores the factor $u^{12}$ and `P.M75345 21–30, 40–49, 63–76` uses monotonicity to obtain
    $$
    \max(|c_4|^3,c_6^2,1728|\Delta|)\le B^{12}.

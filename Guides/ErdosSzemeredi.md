@@ -113,7 +113,7 @@ to one, a finite prime set $S$, and positive integers $\Delta_q$ for $q\in S$.
 [`P.M64160 63–87`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L69-L93) lists the arithmetic inputs used to rule this out. They
 bound the number of elements of small height, the proportion of tuples with
 a small polynomial relation, and how often units can be close to one at
-the primes of $S$. “Small” in `P.M51105 19–26` means a nonzero integral
+the primes of $S$. “Small” in [`P.M51105 19–26`](../Edition/P/Vojta/E/EffectiveGrowthAndPolynomialPredicates.lean#L25-L32) means a nonzero integral
 polynomial of total degree at most $E$ and sum of absolute coefficients at
 most $2^E$. The unit estimate requires the absence of such a relation on
 the specified tuple, including the auxiliary element.

@@ -44,7 +44,7 @@ The divisorial test asks for a **single** tuple $u$ with $J(u)\ne0$ and $f/(x_b^
 
 1. [`P.M98187 13–43`](../Edition/P/Arithmetic/B/BoundedGaussianRankForms.lean#L18-L48) puts the arguments of a finite family of local expressions into one list, adding $x_i/x_b$ and $1+x_i/x_b$. [`P.M06974 11–41`](../Edition/P/Arithmetic/P/PeriodRepresentationFromCover.lean#L16-L46) uses these extra choices to ensure at least one admissible tuple.
 2. Among admissible tuples choose one maximizing the multiplicative valuation of its determinant $J$. Every determinant occurring in the local expression, divided by $J$, belongs to $O$. A zero determinant gives zero. For a nonzero one the unit condition ensures it participated in the comparison.
-3. Divide each of the $m$ factors by $J$. The local coefficients and the resulting products lie in $O$ (`P.M06974 43–79`). [`P.M67226 10–11`](../Edition/P/Arithmetic/B/BoundedPresentationsOfLogForms.lean#L15-L16) and `P.M25194 26–34` apply the construction to a family of one form.
+3. Divide each of the $m$ factors by $J$. The local coefficients and the resulting products lie in $O$ (`P.M06974 43–79`). [`P.M67226 10–11`](../Edition/P/Arithmetic/B/BoundedPresentationsOfLogForms.lean#L15-L16) and [`P.M25194 26–34`](../Edition/P/Arithmetic/E/ExplicitInequalitiesAssemblyPart4.lean#L32-L40) apply the construction to a family of one form.
 
 ### Why the maximum determinant works
 
@@ -92,20 +92,20 @@ $$
 The evaluated coefficients $c_{i,a}$ belong to $O$ by `w492101`, and
 $s^{-1}$ is a unit ([`P.M06974 69–79`](../Edition/P/Arithmetic/P/PeriodRepresentationFromCover.lean#L74-L84)). Only the coefficients depend
 on $i$ on the right, so the same tuple works for every form.
-[`P.M67226 10–11`](../Edition/P/Arithmetic/B/BoundedPresentationsOfLogForms.lean#L15-L16) packages the result and `P.M25194 26–34` recovers
+[`P.M67226 10–11`](../Edition/P/Arithmetic/B/BoundedPresentationsOfLogForms.lean#L15-L16) packages the result and [`P.M25194 26–34`](../Edition/P/Arithmetic/E/ExplicitInequalitiesAssemblyPart4.lean#L32-L40) recovers
 a single form by setting $N=1$ and taking component $0$.
 
 ### Why the point height can be isolated
 
-`P.M54371 33–57` chooses integer polynomials $p_i$ representing the $f_i$ up to a common multiplier. Write $X=h_F(y)/d$, $Y=h_F((p_i(y))_i)/d$, $t=N_B(y)/d$ and $A=G_0(2g)$ for the intermediate bound function. Outside an exceptional relation the comparison gives $X\le A(1+Y)$.
+[`P.M54371 33–57`](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L38-L62) chooses integer polynomials $p_i$ representing the $f_i$ up to a common multiplier. Write $X=h_F(y)/d$, $Y=h_F((p_i(y))_i)/d$, $t=N_B(y)/d$ and $A=G_0(2g)$ for the intermediate bound function. Outside an exceptional relation the comparison gives $X\le A(1+Y)$.
 
-`P.M93061 14–38` chooses $g'+1=2A$ for the next estimate. Outside a second exceptional relation it gives $Y\le mt+X/(2A)+R$, where $R$ is the error term. Substitution leaves only $X/2$ on the right. Thus
+[`P.M93061 14–38`](../Edition/P/Arithmetic/L/LiftedLangVojtaBoundsPart2.lean#L20-L44) chooses $g'+1=2A$ for the next estimate. Outside a second exceptional relation it gives $Y\le mt+X/(2A)+R$, where $R$ is the error term. Substitution leaves only $X/2$ on the right. Thus
 
 $$
 X\le 2Am\,t+2A(1+R).
 $$
 
-The arithmetic is isolated at `P.M54371 13–20`. `P.M15044 51–57` enlarges the exceptional size and both coefficients using `P.M25194 24`. `Statements.BombieriLangHeightsProvedC 21–35` converts the pair records and combines the bound with the implication about forms.
+The arithmetic is isolated at [`P.M54371 13–20`](../Edition/P/Arithmetic/L/LangVojtaBoundsFromPairHeightsPart2.lean#L18-L25). [`P.M15044 51–57`](../Edition/P/Arithmetic/A/AssembledExplicitInequalitiesPart2.lean#L56-L62) enlarges the exceptional size and both coefficients using [`P.M25194 24`](../Edition/P/Arithmetic/E/ExplicitInequalitiesAssemblyPart4.lean#L30). `Statements.BombieriLangHeightsProvedC 21–35` converts the pair records and combines the bound with the implication about forms.
 
 ## From equations in project-04
 
