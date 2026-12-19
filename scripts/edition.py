@@ -2,6 +2,7 @@
 import argparse
 import csv
 from dataclasses import dataclass
+from functools import cache
 import gzip
 import hashlib
 from pathlib import Path
@@ -17,6 +18,7 @@ CODE = re.compile(rb"[vw][0-9]{6}")
 # meanings vary by scope, so only the per-module index may assign them names.
 NUMERIC_NAME = re.compile(rb"(?<![\w'])[A-Za-z][0-9]{6}(?![\w'])")
 WORD = re.compile(rb"[A-Za-z_][A-Za-z_0-9]*")
+WORD_PARTS = re.compile(b"(" + WORD.pattern + b")")
 # "open private ... from" can span lines and list several modules.
 MODULE = re.compile(rb"[PQR]\.[a-zA-Z0-9_.]+")
 PRIVATE_FROM = re.compile(
@@ -66,8 +68,9 @@ def restore_names(body, inverse, aliases=None):
             return aliases[name]
         return inverse.get(name)
 
-    def undo(match):
-        name = match[0]
+    # Repeated tokens share a decoding only within this module's alias scope.
+    @cache
+    def undo(name):
         if original := lookup(name):
             return original
         # Lean capitalizes the type name in an anonymous Fintype instance.
@@ -79,7 +82,9 @@ def restore_names(body, inverse, aliases=None):
         if name.endswith(b"_assoc") and (lemma := lookup(name[:-6])):
             return lemma + b"_assoc"
         return name
-    return WORD.sub(undo, body)
+    parts = WORD_PARTS.split(body)
+    parts[1::2] = map(undo, parts[1::2])
+    return b"".join(parts)
 
 
 def adjust_indents(body, changes, reverse=False):
@@ -140,8 +145,8 @@ def inventory():
 
 
 class Library:
-    def __init__(self):
-        self.hashes = inventory()
+    def __init__(self, hashes=None):
+        self.hashes = inventory() if hashes is None else hashes
         self.inverse = dictionary()
         self.by_source = {}
         self.by_name = {}

@@ -1,5 +1,8 @@
 name: Source checks
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
+concurrency:
+  group: source-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -10,4 +13,19 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - run: python3 scripts/check.py
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/check_guide_changes.py
+            /Guides/
+      - name: Check references in edited guides
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 scripts/check_guide_changes.py
+      - name: Check all source, import and build records
+        if: steps.scope.outputs.guides_only != 'true'
+        run: |
+          git sparse-checkout disable
+          python3 -m unittest discover -s scripts
+          python3 scripts/check.py

@@ -15,6 +15,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def imports(source):
     """Ignore apparent imports inside Lean comments, including nested module docs."""
+    # Drop a leading, unnested reading header, including any example imports
+    # inside it. Other block comments still go through the nested parser.
+    if source.startswith(b"/-"):
+        end = source.find(b"-/\n", 2)
+        if end >= 0 and b"/-" not in source[2:end] and b"-/" not in source[2:end]:
+            source = source[end + 3:]
     matches = list(IMPORT.finditer(source))
     if matches and b"/-" in source[:matches[-1].start()]:
         header = source[:matches[-1].end()].decode()
@@ -85,7 +91,7 @@ def replay(files):
 def fingerprint(directory):
     """Record the exact local proofs, comparison files and transitive library imports."""
     pending, files = plan(directory)
-    inputs = {file for file, _ in files}
+    inputs = {file: sha256(file.read_bytes()).digest() for file, _ in files}
     while pending:
         name = pending.pop()
         head = name.split(".")[0]
@@ -94,13 +100,15 @@ def fingerprint(directory):
         base = ROOT / "Edition" if head in {"P", "Q", "R", "Statements"} else ROOT
         source = base / Path(*name.split(".")).with_suffix(".lean")
         if source not in inputs:
-            inputs.add(source)
-            pending.extend(imports(source.read_bytes()))
-    inputs.update(ROOT / key for key in ("lakefile.toml", "lean-toolchain", "lake-manifest.json"))
+            data = source.read_bytes()
+            inputs[source] = sha256(data).digest()
+            pending.extend(imports(data))
+    for key in ("lakefile.toml", "lean-toolchain", "lake-manifest.json"):
+        inputs[ROOT / key] = sha256((ROOT / key).read_bytes()).digest()
     digest = sha256()
     for source in sorted(inputs):
         digest.update(source.relative_to(ROOT).as_posix().encode() + b"\0")
-        digest.update(sha256(source.read_bytes()).digest())
+        digest.update(inputs[source])
     return digest.hexdigest()
 
 

@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -23,6 +24,11 @@ class ExamplePlanTests(unittest.TestCase):
             )
             targets, _ = plan(folder)
             self.assertEqual(targets, ["Batteries.Tactic.OpenPrivate", "EffectiveSubspace"])
+
+    def test_header_with_imports_does_not_hide_later_comments(self):
+        source = (b"/- Reading edition\nimport Hidden\n-/\nimport First\n"
+                  b"/- Outer /- More -/\nimport AlsoHidden\n-/\nimport Last\n")
+        self.assertEqual(check_examples.imports(source), ["First", "Last"])
 
     def test_shared_helper_and_all_import(self):
         with TemporaryDirectory() as tmp:
@@ -109,7 +115,7 @@ class ExamplePlanTests(unittest.TestCase):
             self.assertEqual(files[0], (helper, folder))
 
 
-@unittest.skipUnless(shutil.which("lake"), "needs the Lean toolchain")
+@unittest.skipUnless(shutil.which("lean"), "needs the Lean toolchain")
 class ReplayTest(unittest.TestCase):
     def test_incomplete_proofs_cannot_replace_a_successful_record(self):
         with TemporaryDirectory() as tmp:
@@ -125,11 +131,14 @@ class ReplayTest(unittest.TestCase):
             check = root / "Example/Check.lean"
             proof.write_text("-- set_option warn.sorry false\nexample : True := trivial\n")
             check.write_text("import Example.Proof\n")
-            command = ["lake", "env", sys.executable, str(root / "scripts/check_examples.py"),
+            # This fixture only imports Lean core. Give it an isolated path so
+            # running the tests in a fresh checkout never downloads Mathlib.
+            command = [sys.executable, str(root / "scripts/check_examples.py"),
                        "Example", "--record"]
 
             def run():
-                return subprocess.run(command, cwd=check_examples.ROOT, capture_output=True, text=True)
+                return subprocess.run(command, cwd=root, capture_output=True, text=True,
+                                      env={**os.environ, "LEAN_PATH": str(root)})
 
             result = run()
             self.assertEqual(result.returncode, 0, result.stderr)

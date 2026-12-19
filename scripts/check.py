@@ -266,11 +266,13 @@ def check_reading_bindings(library):
 def main():
     sources = {}
     hashes = {}
+    graph = {}
     for row in rows("source-files.tsv.gz"):
         key = row["project"], row["module"]
         check(key not in sources, f"Duplicate source path {key}")
         sources[key] = int(row["lines"])
         hashes[key] = row["sha256"]
+        graph[key] = tuple((key[0], m) for m in row["imports"].split())
     progress = Path("PROGRESS.md").read_text()
     modules = re.findall(verification.MODULE_ROW, progress, re.M)
     check(len({m for m, _ in modules}) == len(modules), "Duplicate source in PROGRESS.md")
@@ -285,8 +287,7 @@ def main():
     check_evidence(sources)
     upstream = check_imports(sources)
     readme = Path("README.md").read_text()
-    library = edition.Library()
-    graph, sizes = routes.inputs()
+    library = edition.Library(hashes)
     library.verify(graph)
     check_reading_bindings(library)
     check_abc_guide(library, graph, Path("RATIONAL_ABC.md").read_text())
@@ -312,7 +313,8 @@ def main():
     check_local_assembly.check_sources(source)
     print(f"Checked {len(projections)} coefficient projection pairs")
     print(f"Checked {len(pairs)} complete-module pairs and {len(elimination)} elimination pairs")
-    check(routes.status(library, graph, sizes, edition_builds.read()) == routes.STATUS.read_text(),
+    builds = edition_builds.read()
+    check(routes.status(library, graph, sources, builds) == routes.STATUS.read_text(),
           "Update proof coverage with python3 scripts/routes.py --update")
     recovered = len(library.by_source)
     check(f"{recovered:,} of {len(sources):,} original paths" in readme, "Update path coverage in README.md")
@@ -320,12 +322,12 @@ def main():
     check_count(readme, "proposed names", len(library.inverse), "README.md")
     entries = check_entries(sources, library, graph)
     verify_entry.check_catalog(library)
-    compiled = edition_builds.check(library, graph, readme)
+    compiled = edition_builds.check(library, graph, readme, builds)
     print(f"Checked build records for {compiled} renamed modules")
     print(f"Checked replay records for {check_examples.check_records()} teaching examples")
     total = len(modules)
     targets = verify_entry.catalog()
-    entry_checks = verify_entry.check_records(library, edition_builds.read())
+    entry_checks = verify_entry.check_records(library, builds)
     results = Path("EntryPoints/README.md").read_text().partition("## Results\n\n")[2]
     check(results == update_progress.entry_table(targets, entry_checks),
           "Refresh entry results with python3 scripts/update_progress.py")
