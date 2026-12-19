@@ -6,7 +6,7 @@ The [entry point](../EntryPoints/project-11/EffectiveSubspace.lean#L25-L42) iden
 
 ## Read the height definitions first
 
-In `Statements.EffectiveSubspace 18–40, 61–68` take $d=[K:\mathbb Q]$, $r\ge2$ variables and a list of $R$ linear forms with coefficients in $K$. At every infinite place and every finite place in $T$, select $r$ linearly independent forms from the list. Call them $L_{v,i}$. Put $m_v=$ `w.mult` at an infinite place and $m_v=1$ at a finite place. For $x\ne0$, write
+In [`Statements.EffectiveSubspace 18–40`](../Edition/Statements/EffectiveSubspace.lean#L18-L40), [`61–68`](../Edition/Statements/EffectiveSubspace.lean#L61-L68) take $d=[K:\mathbb Q]$, $r\ge2$ variables and a list of $R$ linear forms with coefficients in $K$. At every infinite place and every finite place in $T$, select $r$ linearly independent forms from the list. Call them $L_{v,i}$. Put $m_v=$ `w.mult` at an infinite place and $m_v=1$ at a finite place. For $x\ne0$, write
 
 $$
 \|x\|_v=\max_i |x_i|_v,\qquad
@@ -21,7 +21,7 @@ $$
 A=2^{[16(r+R+1)]^{3r+70}(d+1)^7(n+1)^6[\ell((d+1)(n+1))+1]^7}.
 $$
 
-`Statements.EffectiveSubspace 50–68` requires both
+[`Statements.EffectiveSubspace 50–68`](../Edition/Statements/EffectiveSubspace.lean#L50-L68) requires both
 
 $$
 \prod_{v\mid\infty\ \text{or}\ v\in T}\prod_{i=1}^r

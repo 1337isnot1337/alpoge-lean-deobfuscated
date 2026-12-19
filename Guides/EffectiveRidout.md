@@ -19,14 +19,14 @@ P_S=\prod_{p\in S}|x|_p |y|_p.
 $$
 
 Use natural logarithms and the normalization $|p|_p=1/p$.
-The explicit constant in `Statements.EffectiveRidout 44–51` is easiest to
+The explicit constant in [`Statements.EffectiveRidout 44–51`](../Edition/Statements/EffectiveRidout.lean#L44-L51) is easiest to
 read by breaking up the right-associated powers.
 
 $$
 b=(2d+4)^{24(t+1)^2+2},\qquad z=(d+t+2)^b,\qquad C=2^{(z+2)^{16000}}.
 $$
 
-Then `Statements.EffectiveRidout 16` and `Statements.EffectiveRidout 28–36` give
+Then [`Statements.EffectiveRidout 16`](../Edition/Statements/EffectiveRidout.lean#L16) and [`Statements.EffectiveRidout 28–36`](../Edition/Statements/EffectiveRidout.lean#L28-L36) give
 
 $$
 \log y\ge C(1+\log L+\sigma)
@@ -45,7 +45,7 @@ unreduced fractions.
 ## The imported estimate
 
 The [adapter](../EntryPoints/project-03/EffectiveRidout.lean#L20-L33) follows
-`Statements.EffectiveRidoutProved 4–17`. It identifies five definitions by
+[`Statements.EffectiveRidoutProved 4–17`](../Edition/Statements/EffectiveRidoutProved.lean#L9-L22). It identifies five definitions by
 `rfl` and uses `w079463` directly. In [`P.M59793 81–82`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L92-L93) the projection
 `.2.2.2.1` selects the fourth component of [`P.M86714 22–26`](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L28-L32).
 [`P.M41319 155–165`](../Edition/P/Roth/R/ReductionChainToMainBounds.lean#L159-L169) constructs that component by feeding a binary-form

@@ -13,7 +13,7 @@ h=\frac{\operatorname{logHeight}_1(x)}d,\qquad
 R=\frac1d\sum_{\substack{v\text{ finite}\\v(x)\ne1\ \text{or}\ v(x-1)\ne1}}\log N\mathfrak p_v.
 $$
 
-The valuations are multiplicative. The sum uses the absolute norm of each prime ideal, with each selected place counted once. These are `Statements.AbcInequalityFields 15–21`. Write $T_0(z)=z$ and $T_{j+1}(z)=2^{T_j(z)}$ as at lines 31–33. Let $\varepsilon_n=1/(n+1)$, with $n$ a natural number.
+The valuations are multiplicative. The sum uses the absolute norm of each prime ideal, with each selected place counted once. These are [`Statements.AbcInequalityFields 15–21`](../Edition/Statements/AbcInequalityFields.lean#L15-L21). Write $T_0(z)=z$ and $T_{j+1}(z)=2^{T_j(z)}$ as at lines 31–33. Let $\varepsilon_n=1/(n+1)$, with $n$ a natural number.
 
 | Public definition | Lines | Bound |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ The valuations are multiplicative. The sum uses the absolute norm of each prime 
 
 Both sharp bounds quantify over **every** $d,n$ and then every field whose degree is $d$. The name “fixed degree” does not restrict the second result to one chosen number field. In the third result $t$ and $F$ are quantified directly, and the coefficient of $D$ grows with $t$. The logarithmic dependence on the degree sits inside the error term.
 
-The public conjunction at lines 82–85 is right-associated. In `Statements.AbcInequalityFieldsProved 7–22`, seven comparisons are by `rfl`. The `type_of%` expression identifies the statement with the conjunction of the three proof types. Lines 24–27 actually build the nested pair of proofs. The first term applies a theorem to an input. The second and third are direct references.
+The public conjunction at lines 82–85 is right-associated. In [`Statements.AbcInequalityFieldsProved 7–22`](../Edition/Statements/AbcInequalityFieldsProved.lean#L14-L29), seven comparisons are by `rfl`. The `type_of%` expression identifies the statement with the conjunction of the three proof types. Lines 24–27 actually build the nested pair of proofs. The first term applies a theorem to an input. The second and third are direct references.
 
 For project 13 use parts 11 and 12 of the [MIT archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 

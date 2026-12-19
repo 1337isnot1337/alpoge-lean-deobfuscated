@@ -13,13 +13,13 @@ h(P_j)\le (15\delta d)^{2\cdot10^9 d}
 (1+H+\log|\operatorname{disc}K|)+(15\delta d)^{4\cdot10^{16}d}.
 $$
 
-See `Statements.EffectiveMordell 15` and `Statements.EffectiveMordell 47–52`. The theorem concerns points on the specified affine equation. It does not supply an algorithm for finding such an equation from an abstract curve.
+See [`Statements.EffectiveMordell 15`](../Edition/Statements/EffectiveMordell.lean#L15) and [`Statements.EffectiveMordell 47–52`](../Edition/Statements/EffectiveMordell.lean#L47-L52). The theorem concerns points on the specified affine equation. It does not supply an algorithm for finding such an equation from an abstract curve.
 
 The actual `Statement` is a conjunction (`Statements.EffectiveMordell 101–107`). Its first part assumes `HasLargeHeight`, which encodes the following function-field condition. Its second part, `PlaneGenus`, proves the equivalence with a geometric condition. The corollary `JointStatement` uses the geometric hypothesis directly (`Statements.EffectiveMordell 109–119`).
 
 Both conditions require $G$ to be irreducible after mapping its coefficients into $k$. Both ask for $x,y$ in a function field $L=k(x,y)$ with $x$ transcendental over $k$ and $G(x,y)=0$. These generators are distinct in role from the coordinates of $P$.
 
-* **Divisors.** A place is a surjective discrete valuation trivial on $k^\times$. For a divisor $D$, let $\mathcal L(D)$ be the span of the functions $f$ with $\operatorname{ord}_v(f)\ge-D_v$ at every place. The condition asks for $g\ge2$ such that for every $D$ of sufficiently large degree, $\dim_k\mathcal L(D)+g=\deg D+1$. Lean writes the bound in multiplicative notation as `v.1 f ≤ WithZero.exp (D v)` (`Statements.EffectiveMordell 29–37`).
+* **Divisors.** A place is a surjective discrete valuation trivial on $k^\times$. For a divisor $D$, let $\mathcal L(D)$ be the span of the functions $f$ with $\operatorname{ord}_v(f)\ge-D_v$ at every place. The condition asks for $g\ge2$ such that for every $D$ of sufficiently large degree, $\dim_k\mathcal L(D)+g=\deg D+1$. Lean writes the bound in multiplicative notation as `v.1 f ≤ WithZero.exp (D v)` ([`Statements.EffectiveMordell 29–37`](../Edition/Statements/EffectiveMordell.lean#L29-L37)).
 * **Differentials.** Here $L=k(C)$ for a smooth, proper, geometrically integral curve over $k$. For each point $q$ take the subspace of $\Omega_{L/k}$ spanned by $c\,du$ for $c,u$ in the image of the local ring at $q$. The intersection over all $q$ must have dimension at least two (`Statements.EffectiveMordell 62–77` and `Statements.EffectiveMordell 83–91, 102`). Smoothness is required of $C$. The plane equation itself may have singularities.
 
 ## Obtaining a smooth model
@@ -177,7 +177,7 @@ Its proof at `P.M73700 83–105` uses the contradiction in `P.M73700 38–62`. A
 
 Finally `P.M87023 9–33` proves $Y\le(15\delta d)^{10}$ and reserves powers for both height transfers. In particular $10(16\cdot10^7d)+402\le2\cdot10^9d$. The two cases finish at `P.M87023 45–50`. The public proof in `Statements.EffectiveMordellProved 13–23` uses this version of `w284285` in namespace `w439130.w180618`. A second theorem of the same short name at `P.M12426 13–17` belongs to a different namespace.
 
-The final step in `Statements.EffectiveMordellDefinitions 25–45` translates the smooth curve structures and applies the geometric-to-divisor implication to the hypothesis of `JointStatement`. The bound stays unchanged.
+The final step in [`Statements.EffectiveMordellDefinitions 25–45`](../Edition/Statements/EffectiveMordellDefinitions.lean#L30-L50) translates the smooth curve structures and applies the geometric-to-divisor implication to the hypothesis of `JointStatement`. The bound stays unchanged.
 
 ## Unpacking the final assembly: nine free identifications, then two theorems
 

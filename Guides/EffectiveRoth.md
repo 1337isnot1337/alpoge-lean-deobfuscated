@@ -6,7 +6,7 @@ The [Roth entry point](../EntryPoints/project-11/EffectiveRoth.lean#L12-L25) com
 
 ## What the threshold measures
 
-Write $d=\deg f\ge 2$, $L=\sum_i |f_i|$, $T=n+1$ and $\ell(a)=\lfloor\log_2 a\rfloor$ for positive integers $a$. Assume $f\in\mathbb Z[X]$ is irreducible over $\mathbb Q$ and $f(\alpha)=0$ with $\alpha$ real. For integers $x,y$ with $y>0$, `Statements.EffectiveRoth 12–25` gives
+Write $d=\deg f\ge 2$, $L=\sum_i |f_i|$, $T=n+1$ and $\ell(a)=\lfloor\log_2 a\rfloor$ for positive integers $a$. Assume $f\in\mathbb Z[X]$ is irreducible over $\mathbb Q$ and $f(\alpha)=0$ with $\alpha$ real. For integers $x,y$ with $y>0$, [`Statements.EffectiveRoth 12–25`](../Edition/Statements/EffectiveRoth.lean#L12-L25) gives
 
 $$
 \log y\ \ge\ 2^{2^{64}T^6(\ell(dT)+2)^5}(1+\log L)
@@ -16,7 +16,7 @@ $$
 
 The unmarked logarithms are natural. The large multiplier applies to **logarithmic** denominator size. The hypothesis allows equality and the conclusion is strict. For $n=0$ and $d=2$ the multiplier is already $2^{243\cdot 2^{64}}$. No coprimality assumption appears here.
 
-`Statements.EffectiveRothProved 4–13` points to [`P.M45653 6–15`](../Edition/P/ExplicitBounds/A/AlgebraicRootApproximationThreshold.lean#L15-L24). Its last application substitutes the actual degree of $f$ into `w978737` in [`P.M00090 98–142`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L110-L156). In that proof $t$ denotes the public $n$.
+[`Statements.EffectiveRothProved 4–13`](../Edition/Statements/EffectiveRothProved.lean#L9-L18) points to [`P.M45653 6–15`](../Edition/P/ExplicitBounds/A/AlgebraicRootApproximationThreshold.lean#L15-L24). Its last application substitutes the actual degree of $f$ into `w978737` in [`P.M00090 98–142`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L110-L156). In that proof $t$ denotes the public $n$.
 
 ## Where the lower bound comes from
 

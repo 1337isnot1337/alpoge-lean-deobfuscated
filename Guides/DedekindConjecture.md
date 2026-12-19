@@ -9,7 +9,7 @@ The internal theorems below are imported from the archive. This account traces t
 
 ## Two parts of the published statement
 
-`Statements.DedekindConjecture 10–22` defines `Statement` as a conjunction.
+[`Statements.DedekindConjecture 10–22`](../Edition/Statements/DedekindConjecture.lean#L10-L22) defines `Statement` as a conjunction.
 For each row one seeks an entire $f$ satisfying the given identity for all $\Re s>1$.
 
 | Entry | Fields | Identity |
@@ -468,7 +468,7 @@ V=U_{H_K}/U_{H_k},\qquad \chi_V=\pi_{H_K}-\pi_{H_k}.
 $$
 
 The fixed functions are constant and already lie in $U_{H_k}$. Applying the analytic input and adding $\mathcal L(\pi_{H_k},s)$ to $\mathcal L(\chi_V,s)$ gives the desired product identity after exponentiating.
-`Statements.DedekindConjectureProvedC 8–32` contains several tactic alternatives. With the type of `w715011` in view, the order $k,K$ and symmetry of the equation suffice.
+[`Statements.DedekindConjectureProvedC 8–32`](../Edition/Statements/DedekindConjectureProvedC.lean#L13-L37) contains several tactic alternatives. With the type of `w715011` in view, the order $k,K$ and symmetry of the equation suffice.
 
 ## E. Why the intersection factor has a plus sign
 
@@ -538,11 +538,11 @@ $f(s)\zeta_{\mathbb Q}(s)=\zeta_{\mathbb Q(\omega)}(s)$.
 ### Returning to the algebraic closure
 
 [The transport lemma](../EntryPoints/project-zeros/DedekindConjectureE.lean#L19-L36) matches ideals of each norm through a ring equivalence.
-`Statements.DedekindConjectureProvedE 11–28` obtains norm preservation by comparing the finite quotient rings. This gives equality of the defining coefficients of both zeta functions.
+[`Statements.DedekindConjectureProvedE 11–28`](../Edition/Statements/DedekindConjectureProvedE.lean#L16-L33) obtains norm preservation by comparing the finite quotient rings. This gives equality of the defining coefficients of both zeta functions.
 
 [The normal closure argument](../EntryPoints/project-zeros/DedekindConjectureE.lean#L38-L59) takes the normal closure of $K_1K_2$ inside the given algebraic closure.
 `Statements.DedekindConjectureProvedE 30–51` restricts both fields to this finite ambient field, applies the intermediate-field result and identifies both join and meet after lifting.
-The first route in `Statements.DedekindConjectureProvedE 87–99` has the required types after reversing the equality.
+The first route in [`Statements.DedekindConjectureProvedE 87–99`](../Edition/Statements/DedekindConjectureProvedE.lean#L92-L104) has the required types after reversing the equality.
 The additional routes via subfields or complex embeddings are tactic alternatives. They impose no extra hypotheses.
 
 ## Line-anchored passage translation: the regrouping of the local series

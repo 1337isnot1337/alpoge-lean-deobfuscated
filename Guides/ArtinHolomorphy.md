@@ -9,7 +9,7 @@ The guide traces the argument in the archive without a fresh Lean build or indep
 
 ## The precise target
 
-In `Statements.ArtinHolomorphy 42–58`, $L/K$ is Galois and $\rho$ is a finite-dimensional complex representation of $\operatorname{Gal}(L/K)$.
+In [`Statements.ArtinHolomorphy 42–58`](../Edition/Statements/ArtinHolomorphy.lean#L42-L58), $L/K$ is Galois and $\rho$ is a finite-dimensional complex representation of $\operatorname{Gal}(L/K)$.
 The space is nonzero, every stable submodule is zero or the whole space, and some group element acts nontrivially.
 
 1. For each finite prime $v$ of $K$ there exists a valid Euler factor $P_v$.
@@ -21,7 +21,7 @@ $$
 
 `HasProd` asserts convergence to this value. The statement does not require the Euler product to converge on the rest of the plane.
 
-The source entry `Statements.ArtinHolomorphyProved 1–4` uses `w920300.v556251.w562178` directly.
+The source entry [`Statements.ArtinHolomorphyProved 1–4`](../Edition/Statements/ArtinHolomorphyProved.lean#L6-L9) uses `w920300.v556251.w562178` directly.
 [`P.M58662 25–38`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L31-L44) and [`P.M58662 52–61`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L58-L67) spell out the matching internal definitions.
 The route through [`P.M13623 13–14`](../Edition/P/Zeta/C/ClosedArtinHolomorphy.lean#L19-L20), [`P.M86128 18–19`](../Edition/P/Zeta/C/ConditionalArtinHolomorphy.lean#L23-L24) and [`P.M18124 25–29`](../Edition/P/Zeta/C/ClassicalZeroFreeImplications.lean#L38-L42) reaches `w831666` in [`P.M20676 64–87`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L70-L93).
 
@@ -34,7 +34,7 @@ Irreducibility therefore gives $m=0$. The public theorem keeps the entire contin
 
 ## Local factors, including the ramified ones
 
-`Statements.ArtinHolomorphy 27–40` chooses a prime $Q$ over $v$ and an arithmetic Frobenius lift $\sigma$ acting as $x\mapsto x^{Nv}$ modulo $Q$.
+[`Statements.ArtinHolomorphy 27–40`](../Edition/Statements/ArtinHolomorphy.lean#L27-L40) chooses a prime $Q$ over $v$ and an arithmetic Frobenius lift $\sigma$ acting as $x\mapsto x^{Nv}$ modulo $Q$.
 The operator $A$ acts by $\rho(\sigma)$ on $V^{I_Q}$, the subspace fixed by inertia, and $P_v(z)=\det(1-zA)$.
 This local invariant space can differ from the global invariant space determining $m$.
 

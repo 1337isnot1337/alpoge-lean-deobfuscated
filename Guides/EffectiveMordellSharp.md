@@ -1,12 +1,12 @@
 # Effective Mordell Sharp and the four height estimates
 
-There are **four conclusions in two projects**. Project 03 proves `Special` for two classes of equations. Project 06 proves `AllDegrees`, with separate estimates for ordinary points and $S$-integral points. The two copies of `Statements.EffectiveMordellSharp` are byte-identical. Lines `Statements.EffectiveMordellSharp 115–122` define `Statement` as the conjunction of the two pairs. The reading edition exposes a separate proof for each pair.
+There are **four conclusions in two projects**. Project 03 proves `Special` for two classes of equations. Project 06 proves `AllDegrees`, with separate estimates for ordinary points and $S$-integral points. The two copies of `Statements.EffectiveMordellSharp` are byte-identical. Lines [`Statements.EffectiveMordellSharp 115–122`](../Edition/Statements/EffectiveMordellSharp.lean#L115-L122) define `Statement` as the conjunction of the two pairs. The reading edition exposes a separate proof for each pair.
 
 This guide traces the Alpöge–Anonymous–Claude source. It does not report a fresh Lean check or independent verification. In both projects write $d=[K:\mathbb Q]$, $D_K=|\operatorname{disc}K|$ and $h(z)=\mathrm{logHeight}_1(z)/d$ (`Statements.EffectiveMordellSharp 14`). The source references in each section belong to the project in its heading.
 
 ## Project 03 · Special
 
-The [first entry point](../EntryPoints/project-03/EffectiveMordellSharpA.lean#L28-L38) pairs two results from `P.M73700`. Both use a **sum** of absolute logarithmic heights of nonzero coefficients, denoted here by $A$. This is `hP` or `hU` in `Statements.EffectiveMordellSharp 34–36`. Define
+The [first entry point](../EntryPoints/project-03/EffectiveMordellSharpA.lean#L28-L38) pairs two results from `P.M73700`. Both use a **sum** of absolute logarithmic heights of nonzero coefficients, denoted here by $A$. This is `hP` or `hU` in [`Statements.EffectiveMordellSharp 34–36`](../Edition/Statements/EffectiveMordellSharp.lean#L34-L36). Define
 
 $$
 B(b,A)=(15bd)^{2\cdot10^8d}(1+A+\log D_K)
@@ -18,7 +18,7 @@ $$
 | Smooth plane | $G$ homogeneous in three variables of degree $N\ge4$, smooth as below, $G(P)=0$, $P_i\ne0$ | $h(P_j/P_i)\le B(N,A)$ for every $j$ |
 | Superelliptic | $s^N=f(t)$ with $s,t\in K$, $f$ squarefree of degree $m$, and the numerical conditions below | $h(t)\le B(m+1,A)$ |
 
-In `Statements.EffectiveMordellSharp 22–26` smoothness asks that some partial derivative be nonzero at **every** nonzero vector over the algebraic closure. The superelliptic conditions are $N\ge2$ and the existence of a natural number $a$ with $a(N-1)\ge3$ and $m=aN$ or $m+1=aN$. For instance, $N=2$ admits degrees five and six with $a=3$. The superelliptic conclusion bounds the input $t$ alone (`Statements.EffectiveMordellSharp 73–83`).
+In [`Statements.EffectiveMordellSharp 22–26`](../Edition/Statements/EffectiveMordellSharp.lean#L22-L26) smoothness asks that some partial derivative be nonzero at **every** nonzero vector over the algebraic closure. The superelliptic conditions are $N\ge2$ and the existence of a natural number $a$ with $a(N-1)\ge3$ and $m=aN$ or $m+1=aN$. For instance, $N=2$ admits degrees five and six with $a=3$. The superelliptic conclusion bounds the input $t$ alone ([`Statements.EffectiveMordellSharp 73–83`](../Edition/Statements/EffectiveMordellSharp.lean#L73-L83)).
 
 ### Why these two equations can share an estimate
 
@@ -105,7 +105,7 @@ T_K=\frac{\log D_K}{d}+(1+\log d)^{2^{55}},\qquad
 L_S=\frac{1}{d}\sum_{\mathfrak p\in S}\log\operatorname{Norm}(\mathfrak p).
 $$
 
-Both conclusions hold for every coordinate of $P\in K^2$ satisfying $G(P)=0$ (`Statements.EffectiveMordellSharp 100–111`).
+Both conclusions hold for every coordinate of $P\in K^2$ satisfying $G(P)=0$ ([`Statements.EffectiveMordellSharp 100–111`](../Edition/Statements/EffectiveMordellSharp.lean#L100-L111)).
 
 * **Mordell** gives $h(P_j)\le\delta^{2^{420}}(H+T_K)$ under `HasLargeHeight`. This is the irreducible function-field model with genus at least two from `Statements.EffectiveMordellSharp 53–66`. See [Effective Mordell](EffectiveMordell.md) for the interpretation of genus.
 * **Siegel** gives $h(P_j)\le\delta^{2^{420}}(H+L_S+T_K)$. Here $S$ is a finite set of nonzero prime ideals of $\mathcal O_K$ and both coordinates must be integral outside $S$. The irreducible function-field model has genus $g$ and $n$ distinct places where either generator $x$ or $y$ has a pole (`Statements.EffectiveMordellSharp 90–93`). It requires $2g+n>2$. Thus a genus-zero model needs at least three such places, a genus-one model at least one. A pole shared by both functions counts once.

@@ -193,7 +193,7 @@ Near zero the first singularity has exponent $1+\delta<2$, and at
 infinity the decay exponent is $2+\delta>2$. The poles at $-1/4$ and
 $-1$ each have order one. The indicator keeps the second integrand
 away from zero, and it decays cubically at infinity
-(`P.M61702 27–34, 118–124, 235–249`).
+([`P.M61702 27–34`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L32-L39), [`118–124`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L123-L129), [`235–249`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L240-L254)).
 
 The area element changes by $(4t)^2$, so the integral is at most
 
@@ -204,7 +204,7 @@ $$
 $$
 
 Here $t\ge1$ and $0<\delta\le\min(1,\varepsilon)$. The extra $1$ makes
-the constant strictly positive (`P.M61702 246–251, 261–307`).
+the constant strictly positive ([`P.M61702 246–251`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L251-L256), [`261–307`](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L266-L312)).
 
 ### How one integer controls $X$ and fixes $k$
 
@@ -234,7 +234,7 @@ $$
 
 ([`P.M34878 11–47`](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L16-L52)). Each prime of $S$ appears once, as in $X$.
 With $T=k\log2=\log t$ and $D=\log|\operatorname{disc}K|$, the bound
-$n\le32t$ gives $X\le\log32+T+D/d$ (`P.M11499 113–123, 133–137`).
+$n\le32t$ gives $X\le\log32+T+D/d$ ([`P.M11499 113–123`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L118-L128), [`133–137`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L138-L142)).
 
 The [final comparison](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L129-L148)
 has two sides. The lower bound is
@@ -247,7 +247,7 @@ aX+C\le a'\Bigl(\log32+T+\frac Dd\Bigr)+C
 $$
 
 where $B=a'(\log32+D/d)+C+\tfrac g2\log(2C_\varepsilon)$
-(`P.M11499 58–60, 132–142`). The quantity $B$ does not depend on $k$.
+([`P.M11499 58–60`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L63-L65), [`132–142`](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L137-L147)). The quantity $B$ does not depend on $k$.
 Subtracting the upper estimate from the lower bound gives $\tfrac\delta2T-B$. To make this positive, the proof chooses a
 [natural number](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L67-L74)
 $k>\max\bigl(B/(\tfrac\delta2\log2),1\bigr)$. Then $B<\tfrac\delta2T$

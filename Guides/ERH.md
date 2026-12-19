@@ -9,7 +9,7 @@ The mathematics below is in the original archive. This is a source walkthrough, 
 
 ## Start with the quantifiers
 
-`Statements.ExtendedRiemannHypothesis 8–12` asks whether every number field $K$ in `Type` admits an entire function $Z$ satisfying
+[`Statements.ExtendedRiemannHypothesis 8–12`](../Edition/Statements/ExtendedRiemannHypothesis.lean#L8-L12) asks whether every number field $K$ in `Type` admits an entire function $Z$ satisfying
 
 $$
 Z(s)=(s-1)\zeta_K(s)\quad(\Re s>1),\qquad
@@ -27,7 +27,7 @@ The archive gives two declarations the code `w012975`. The reading edition names
 
 | Source in `project-zeros` | Step in the reading edition |
 | --- | --- |
-| `Statements.ExtendedRiemannHypothesisProvedB 8–10` | [The wrapper](../Edition/Statements/ExtendedRiemannHypothesisProvedB.lean#L13-L15) checks the statement equality by `rfl` (`w118672`). The proof `published_result` (`w765667`) uses `Consequences.erhProof` directly. |
+| [`Statements.ExtendedRiemannHypothesisProvedB 8–10`](../Edition/Statements/ExtendedRiemannHypothesisProvedB.lean#L13-L15) | [The wrapper](../Edition/Statements/ExtendedRiemannHypothesisProvedB.lean#L13-L15) checks the statement equality by `rfl` (`w118672`). The proof `published_result` (`w765667`) uses `Consequences.erhProof` directly. |
 | [`P.M62342 13–16`](../Edition/P/Zeta/A/ArtinRiemannHypothesisStatements.lean#L19-L22) | [`internalERH`](../Edition/P/Zeta/A/ArtinRiemannHypothesisStatements.lean#L19-L22) (`w920300.w740790`) spells out the quantifiers above. |
 | [`P.M80051 11–12`](../Edition/P/Zeta/U/UnconditionalRiemannConsequences.lean#L17-L18) | [The outer proof](../Edition/P/Zeta/U/UnconditionalRiemannConsequences.lean#L17-L18) applies `internal_erh_of_inputs` (`w551064`) to [the functional equation](../Edition/P/Analytic/Z/ZetaCharacterCompatibility.lean#L41) (`w797686`) and [the zero-free region](../Edition/P/ZeroEstimates/F/FieldHypothesesAssembly.lean#L18-L23) (`w578280`). |
 | [`P.M05175 72–73`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L77-L78) | [`internal_erh_of_inputs`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L77-L78) passes both arguments to the inner proof in [`P.M33739 66–69`](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L71-L74). |

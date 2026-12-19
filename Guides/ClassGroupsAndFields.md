@@ -6,7 +6,7 @@ This guide follows the Alpöge–Anonymous–Claude project 11 source. The [read
 
 ## Two sets of quantifiers
 
-`Statements.ClassGroupsAndFields 30–39` counts finite-degree **subfields of a fixed algebraic closure** of $\mathbb Q$. Distinct conjugate subfields can therefore be counted separately. `AtMost` includes both finiteness and a real upper bound on the cardinality. Put $\Delta_K=|\operatorname{disc}K|$ and $\varepsilon=1/(g+1)$.
+[`Statements.ClassGroupsAndFields 30–39`](../Edition/Statements/ClassGroupsAndFields.lean#L30-L39) counts finite-degree **subfields of a fixed algebraic closure** of $\mathbb Q$. Distinct conjugate subfields can therefore be counted separately. `AtMost` includes both finiteness and a real upper bound on the cardinality. Put $\Delta_K=|\operatorname{disc}K|$ and $\varepsilon=1/(g+1)$.
 
 | Objects counted | Bound apart from the constant |
 | --- | --- |
@@ -18,7 +18,7 @@ This guide follows the Alpöge–Anonymous–Claude project 11 source. The [read
 
 Here $m,D,a,\ell$ are positive integers and $X\ge1$. In the last row $\ell$ need not be prime. The field in this row can be any number field of the stated degree.
 
-Let $T_0(u)=u$ and $T_{j+1}(u)=2^{T_j(u)}$ (`Statements.ClassGroupsAndFields 14–16`).
+Let $T_0(u)=u$ and $T_{j+1}(u)=2^{T_j(u)}$ ([`Statements.ClassGroupsAndFields 14–16`](../Edition/Statements/ClassGroupsAndFields.lean#L14-L16)).
 
 * **Five iterations.** The first four rows use $C(d,g)=T_5(2^{7(d+4)^4}(g+1)^6)$. The last uses $C((d+1)\ell,g)$. The parameter $g$ is independent of $d$ and $\ell$ (`Statements.ClassGroupsAndFields 104–120` and `Statements.ClassGroupsAndFields 129–138`).
 * **Six iterations.** All rows use $T_6((g+2)^{27})$ with $d\le g$ and, for the last row, $\ell\le g$ (`Statements.ClassGroupsAndFields 53–68` and `Statements.ClassGroupsAndFields 80–96`).

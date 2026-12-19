@@ -19,7 +19,7 @@ The coefficient list $a$ is in increasing order of powers in the recurrence
 $u_{m+k}=\sum_{i<k} a_i u_{m+i}$. In the example above use `[-2, 3]`.
 The characteristic polynomial is $X^k-\sum_{i<k}a_i X^i$ (**P** 16–22).
 The list predicate `IsRecList` requires equal lengths and a nonzero constant term. `IsSimpleList` also requires separability (**P** 49–55 and 75–76).
-The [zero detection entry point](../EntryPoints/project-03/SkolemProblem.lean#L50-L75) also includes a different recurrence convention. Its `recSeqList` reverses the coefficient order (`Statements.SkolemProblem 20–31`).
+The [zero detection entry point](../EntryPoints/project-03/SkolemProblem.lean#L50-L75) also includes a different recurrence convention. Its `recSeqList` reverses the coefficient order ([`Statements.SkolemProblem 20–31`](../Edition/Statements/SkolemProblem.lean#L20-L31)).
 
 Fix an order $k$ and an absolute bound $H$ on coefficients and the first $k$ terms.
 The sequence predicate `IsRecurrence` requires the recurrence and the nonzero constant term, allowing repeated roots.
@@ -806,7 +806,7 @@ When $d=0$, $D(x,m)=E(m)$ independently of $x$. Either a negative value exists o
 For simple lists the root expansion has constant coefficients. After taking $L$th powers, distinct roots may merge, but a sum of constants is still constant.
 [`P.M30657 13–64`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L19-L70) uses uniqueness to show that **every** polynomial in any class form has degree zero.
 `P.M30657 66–92` applies both dominant-degree-zero decision procedures.
-`Statements.SkolemPositivityProved 55–76` also identifies the simple global result with the proposition used in the companion Skolem theorem. This identification concerns the correctness specification, without asserting that the Boolean functions coincide.
+[`Statements.SkolemPositivityProved 55–76`](../Edition/Statements/SkolemPositivityProved.lean#L61-L82) also identifies the simple global result with the proposition used in the companion Skolem theorem. This identification concerns the correctness specification, without asserting that the Boolean functions coincide.
 
 To trace the assembly start at [`P.M40932 11–31`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L19-L39) and [`P.M19548 11–18`](../Edition/P/Roth/M/MainClassificationFromInputs.lean#L19-L26).
 To inspect the finite tests, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.

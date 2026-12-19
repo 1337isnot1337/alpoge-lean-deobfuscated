@@ -2,7 +2,7 @@
 
 A small equation has different consequences in the two parts of this theorem. For a hypersurface, the equation itself represents the object up to a linear change of coordinates and a scalar. For a general projective variety, the proof bounds a relation among generators of a **function field**. Passing from that information to isomorphism classes requires extra hypotheses.
 
-This guide traces the two parts of `Statements.ShafarevichVarieties 234–241` in project 01 of the Alpöge–Anonymous–Claude source. It is a source walkthrough without a new Lean build or independent verification.
+This guide traces the two parts of [`Statements.ShafarevichVarieties 234–241`](../Edition/Statements/ShafarevichVarieties.lean#L234-L241) in project 01 of the Alpöge–Anonymous–Claude source. It is a source walkthrough without a new Lean build or independent verification.
 
 Fix a number field $K$, put $r=[K:\mathbb Q]$, $\Delta=|\operatorname{disc}K|$, and let $S$ be a finite set of finite primes. Both parts use
 
@@ -10,16 +10,16 @@ $$
 P_S=\prod_{v\in S}Nv,\qquad C(S)=1+\log P_S+\log\Delta.
 $$
 
-Neither the prime sum nor the coefficient height $h(a)=\operatorname{logHeight}_1(a)$ is divided by $r$ (`Statements.ShafarevichVarieties 46–57`). Each occurrence of `Computable G` concerns a function $\mathbb N\to\mathbb N$ in the exponent. A bound on the number of representatives does not by itself supply an algorithm outputting a list of representatives.
+Neither the prime sum nor the coefficient height $h(a)=\operatorname{logHeight}_1(a)$ is divided by $r$ ([`Statements.ShafarevichVarieties 46–57`](../Edition/Statements/ShafarevichVarieties.lean#L46-L57)). Each occurrence of `Computable G` concerns a function $\mathbb N\to\mathbb N$ in the exponent. A bound on the number of representatives does not by itself supply an algorithm outputting a list of representatives.
 
 ## A · One homogeneous form
 
-The [hypersurface entry point](../EntryPoints/project-01/ShafarevichVarietiesA.lean#L28-L47) pairs `Count` and `Szpiro`. Let $F$ be homogeneous of degree $d\ge3$ in $n$ variables and write $\sigma=n+d$. For each $v\notin S$ there must exist $a_v\in K^\times$ and $g_v\in\mathrm{GL}_n(K)$ such that $a_v F(g_vX)$ comes from a smooth integral form over the valuation ring. Smoothness tests every map to a field. A simultaneous zero of the form and all first partials must be the zero vector (`Statements.ShafarevichVarieties 15–19` and `Statements.ShafarevichVarieties 31–34`).
+The [hypersurface entry point](../EntryPoints/project-01/ShafarevichVarietiesA.lean#L28-L47) pairs `Count` and `Szpiro`. Let $F$ be homogeneous of degree $d\ge3$ in $n$ variables and write $\sigma=n+d$. For each $v\notin S$ there must exist $a_v\in K^\times$ and $g_v\in\mathrm{GL}_n(K)$ such that $a_v F(g_vX)$ comes from a smooth integral form over the valuation ring. Smoothness tests every map to a field. A simultaneous zero of the form and all first partials must be the zero vector ([`Statements.ShafarevichVarieties 15–19`](../Edition/Statements/ShafarevichVarieties.lean#L15-L19) and [`Statements.ShafarevichVarieties 31–34`](../Edition/Statements/ShafarevichVarieties.lean#L31-L34)).
 
 * **Szpiro.** There is a computable $G_{\rm ht}$ such that for each such $F$ there exists **one** pair $a,g$ over $K$ with $h((aF(gX))_\alpha)\le B$ for every coefficient, where $B=(2r)^{G_{\rm ht}(\sigma)}C(S)$.
 * **Count.** There is a computable $G_{\rm ct}$ such that for fixed $n,d,K,S$ one can take **one finite set** $T$ before choosing $F$. Every eligible $F$ has some $aF(gX)\in T$, and $\#T\le\exp((2r)^{G_{\rm ct}(\sigma)}C(S))$. Elements of $T$ need not represent distinct orbits or even satisfy the input hypotheses.
 
-The quantifiers are separate in `Statements.ShafarevichVarieties 49–57`. The adapter checks agreement of definitions at `Statements.ShafarevichVarietiesProvedA 4–17`. The two imports in [`P.M27131 7–8`](../Edition/P/AdditionalResults/E/EffectiveHeightResultExports.lean#L12-L13) come from [`P.M03098 101–111`](../Edition/P/Hypersurfaces/E/EffectiveHeightBoundAssembly.lean#L106-L116) and [`P.M03098 129–130`](../Edition/P/Hypersurfaces/E/EffectiveHeightBoundAssembly.lean#L134-L135). The useful line in the assembly is [`P.M40018 61–63`](../Edition/P/Hypersurfaces/F/FormulaClosureAndEffectiveFormResults.lean#L66-L68), where the proof of the height bound becomes an input to counting.
+The quantifiers are separate in [`Statements.ShafarevichVarieties 49–57`](../Edition/Statements/ShafarevichVarieties.lean#L49-L57). The adapter checks agreement of definitions at [`Statements.ShafarevichVarietiesProvedA 4–17`](../Edition/Statements/ShafarevichVarietiesProvedA.lean#L11-L24). The two imports in [`P.M27131 7–8`](../Edition/P/AdditionalResults/E/EffectiveHeightResultExports.lean#L12-L13) come from [`P.M03098 101–111`](../Edition/P/Hypersurfaces/E/EffectiveHeightBoundAssembly.lean#L106-L116) and [`P.M03098 129–130`](../Edition/P/Hypersurfaces/E/EffectiveHeightBoundAssembly.lean#L134-L135). The useful line in the assembly is [`P.M40018 61–63`](../Edition/P/Hypersurfaces/F/FormulaClosureAndEffectiveFormResults.lean#L66-L68), where the proof of the height bound becomes an input to counting.
 
 ### Normalising the local data before the two global approximations
 
@@ -243,7 +243,7 @@ $$
 \sigma=N+d,\qquad \kappa=(2r)^{G(\sigma)}.
 $$
 
-There is no $d\ge3$ restriction in this part. For fixed $N,n,d,K,S$ the three conclusions in `Statements.ShafarevichVarieties 218–228` are as follows. All require `GoodOutside`.
+There is no $d\ge3$ restriction in this part. For fixed $N,n,d,K,S$ the three conclusions in [`Statements.ShafarevichVarieties 218–228`](../Edition/Statements/ShafarevichVarieties.lean#L218-L228) are as follows. All require `GoodOutside`.
 
 1. **Bounded relation for each general $I$.** There exist a number field extension $L/K$ with $[L:\mathbb Q]\le\kappa$, a function field $R$ for $I_L$ and $n+1$ elements $t_i$ generating $R$ as a field over $L$. There is a nonzero polynomial $\chi\in K[T_0,\ldots,T_n]$ with $\chi(t)=0$, total degree at most $\kappa$ and every coefficient of height at most $\kappa C(S)$. The polynomial is over $K$ even though the generators live over $L$. Irreducibility of $\chi$ is not required.
 2. **Birational representatives over $K$.** One finite set of ideals covers all general $I$ up to `Birational K` and has cardinality at most $\exp(\kappa C(S))$.
@@ -251,7 +251,7 @@ There is no $d\ge3$ restriction in this part. For fixed $N,n,d,K,S$ the three co
 
 ### What qualifies
 
-Saturation means that for each coordinate $X_i$ some power $X_i^e$ carries the tested polynomial into the ideal. `IsSmooth` requires a prime saturated ideal with no nonzero linear form after every map of the coefficients to a field, and a tangent space of dimension $n+1$ at every nonzero point of the affine cone. `GoodOutside` permits a different matrix at each $v\notin S$. It tests the tangent-space condition on the contraction of the transformed ideal to the valuation ring (`Statements.ShafarevichVarieties 96–102`, `Statements.ShafarevichVarieties 116–121` and `Statements.ShafarevichVarieties 155–162`).
+Saturation means that for each coordinate $X_i$ some power $X_i^e$ carries the tested polynomial into the ideal. `IsSmooth` requires a prime saturated ideal with no nonzero linear form after every map of the coefficients to a field, and a tangent space of dimension $n+1$ at every nonzero point of the affine cone. `GoodOutside` permits a different matrix at each $v\notin S$. It tests the tangent-space condition on the contraction of the transformed ideal to the valuation ring ([`Statements.ShafarevichVarieties 96–102`](../Edition/Statements/ShafarevichVarieties.lean#L96-L102), [`Statements.ShafarevichVarieties 116–121`](../Edition/Statements/ShafarevichVarieties.lean#L116-L121) and [`Statements.ShafarevichVarieties 155–162`](../Edition/Statements/ShafarevichVarieties.lean#L155-L162)).
 
 `IsGeneral` adds generation up to saturation by the degree-$d$ part and a general-type condition for every function field presentation (`Statements.ShafarevichVarieties 164–166`). The field is generated by ratios of homogeneous coordinates, and homogeneous equations must cut out exactly the indicated relations (`Statements.ShafarevichVarieties 135–141`). For general type the field must be finitely generated. There must be a transcendence basis $z_i$, dual derivations $D_i$, an integer $m>0$ and a nonzero $a$ such that $a$ and all $az_i$ are regular in the following sense. At each discrete valuation ring containing $K$, each tested element must be expressible as an integral multiple of $\det(D_i u_j)^m$ for some integral $u_j$ (`Statements.ShafarevichVarieties 74–80`).
 
@@ -350,11 +350,11 @@ The same estimates close the exponent bookkeeping in the projection step ([`P.M9
 
 ### When birational representatives give isomorphism representatives
 
-`IsRigid` is a specific disjunction here. A canonically polarised variety has a generating family of regular pluricanonical coefficients presenting the same model. The other branch requires $n=2$ and a minimal surface, defined by `IsGeneral` in dimension two together with the generation condition. The latter compares valuation sizes of the generating family with powers of Jacobian determinants on local functions (`Statements.ShafarevichVarieties 187–190` and `Statements.ShafarevichVarieties 197–206`).
+`IsRigid` is a specific disjunction here. A canonically polarised variety has a generating family of regular pluricanonical coefficients presenting the same model. The other branch requires $n=2$ and a minimal surface, defined by `IsGeneral` in dimension two together with the generation condition. The latter compares valuation sizes of the generating family with powers of Jacobian determinants on local functions ([`Statements.ShafarevichVarieties 187–190`](../Edition/Statements/ShafarevichVarieties.lean#L187-L190) and [`Statements.ShafarevichVarieties 197–206`](../Edition/Statements/ShafarevichVarieties.lean#L197-L206)).
 
 For two presentations in a common field, `SameModel` requires equality of the local function sets at **every** valuation ring containing $K$ (`Statements.ShafarevichVarieties 180–185` and `Statements.ShafarevichVarieties 194–195`). [`P.M68290 78–96`](../Edition/P/Varieties/H/HeightIngredientInterfaces.lean#L84-L102) establishes one inclusion by splitting into the two rigidity cases, then exchanges the models to get equality. The selection lemma at [`P.M68290 58–60`](../Edition/P/Varieties/H/HeightIngredientInterfaces.lean#L64-L66) allows representatives to be chosen from the rigid objects themselves without increasing the list size. This makes the two-sided argument applicable.
 
-Finally [`P.M07013 10–30`](../Edition/P/Varieties/G/GeneralCaseFromSpecializations.lean#L16-L36) adds the exponents for the bounded relation and birational count to obtain one $G$ valid for all three results. [`P.M78656 18`](../Edition/P/AdditionalResults/C/CollectedHeightBoundResults.lean#L23) passes it to `Statements.ShafarevichVarietiesProvedB 24–42` and `Statements.ShafarevichVarietiesProvedB 44–61`, where the public smoothness predicates are matched and both finite sets are retained.
+Finally [`P.M07013 10–30`](../Edition/P/Varieties/G/GeneralCaseFromSpecializations.lean#L16-L36) adds the exponents for the bounded relation and birational count to obtain one $G$ valid for all three results. [`P.M78656 18`](../Edition/P/AdditionalResults/C/CollectedHeightBoundResults.lean#L23) passes it to [`Statements.ShafarevichVarietiesProvedB 24–42`](../Edition/Statements/ShafarevichVarietiesProvedB.lean#L31-L49) and [`Statements.ShafarevichVarietiesProvedB 44–61`](../Edition/Statements/ShafarevichVarietiesProvedB.lean#L51-L68), where the public smoothness predicates are matched and both finite sets are retained.
 
 ### The rigidity and adapter arguments, field by field
 
