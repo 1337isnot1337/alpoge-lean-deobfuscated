@@ -893,24 +893,24 @@ Fix a tuple $s$ whose [squarefree monomials](../Edition/P/NumberFields/W/Weighte
 Assume each scaled variable $\delta X_i$ agrees below degree $2$ with the [Taylor expansion](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L27-L28) of some integer polynomial $Q_i$, where agreement below a degree means equal coefficients in lower degrees ([lines 29–30](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L29-L30)).
 Then for every $m$ and every polynomial $\eta$ over $\mathcal O_F$, some integer polynomial has Taylor expansion agreeing with $\delta^{m^3}\eta$ below degree $m$.
 
-The case $m=0$ is empty, so take $m\ge1$ (lines 267–268).
-Surjectivity of the squarefree values lifts $\delta$ to an integer polynomial: some $D$ has $\mathrm{aeval}\ s\ D=\delta$ ([lines 149–154](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L149-L154), applied at line 270).
-Write $d$ for the Taylor expansion of $D$. Its constant term is $\delta$, so the error $C\delta-d$ vanishes below degree $1$ (lines 271–275).
-The scaled variables satisfy the same kind of estimate one degree higher: $dX_i$ differs from the Taylor expansion of $Q_i$ only in degree at least $2$ (lines 276–281).
+The case $m=0$ is empty, so take $m\ge1$ ([lines 267–268](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L267-L268)).
+Surjectivity of the squarefree values lifts $\delta$ to an integer polynomial: some $D$ has $\mathrm{aeval}\ s\ D=\delta$ ([lines 149–154](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L149-L154), applied at [line 270](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L270)).
+Write $d$ for the Taylor expansion of $D$. Its constant term is $\delta$, so the error $C\delta-d$ vanishes below degree $1$ ([lines 271–275](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L271-L275)).
+The scaled variables satisfy the same kind of estimate one degree higher: $dX_i$ differs from the Taylor expansion of $Q_i$ only in degree at least $2$ ([lines 276–281](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L276-L281)).
 That step adds two errors. The product $(C\delta-d)X_i$ vanishes below degree $2$ because each factor vanishes below degree $1$. The hypothesis on $Q_i$ supplies the rest.
 
-Now expand $C(\delta^{m^3})=(d+(C\delta-d))^{m^3}$ by the binomial theorem and multiply by $\eta$ (lines 282–285).
+Now expand $C(\delta^{m^3})=(d+(C\delta-d))^{m^3}$ by the binomial theorem and multiply by $\eta$ ([lines 282–285](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L282-L285)).
 Each term has the form $\binom{m^3}{k}d^k(C\delta-d)^{m^3-k}\eta$ for some $k\le m^3$.
 The proof sorts the terms by which factor is large.
 
-1. If $m\le m^3-k$, the error power already vanishes below degree $m$ (lines 286–294). The whole term then vanishes below degree $m$, so the zero polynomial represents it.
-2. Otherwise $k$ is close to $m^3$, and a short arithmetic lemma gives $m^2\le k$ ([lines 251–261](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L251-L261), applied at line 295).
+1. If $m\le m^3-k$, the error power already vanishes below degree $m$ ([lines 286–294](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L286-L294)). The whole term then vanishes below degree $m$, so the zero polynomial represents it.
+2. Otherwise $k$ is close to $m^3$, and a short arithmetic lemma gives $m^2\le k$ ([lines 251–261](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L251-L261), applied at [line 295](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L295)).
    A square power lemma says $d^{m^2}$ times any polynomial is represented below degree $m$ ([lines 233–249](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L233-L249)).
    The step from $j$ to $j+1$ multiplies the previous representative by $D^{2j+1}$ and adds a correction divisible by $D^{j+1}$. The exponent grows from $j^2$ to $j^2+2j+1=(j+1)^2$.
-   Multiplying that representation by the Taylor expansion of $D^{k-m^2}$ raises $d^{m^2}$ to $d^k$ and keeps the agreement below degree $m$ (lines 296–302).
+   Multiplying that representation by the Taylor expansion of $D^{k-m^2}$ raises $d^{m^2}$ to $d^k$ and keeps the agreement below degree $m$ ([lines 296–302](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L296-L302)).
 
 Representations add, so the full sum is represented below degree $m$.
-Converting back from vanishing error to equal coefficients gives the stated agreement (lines 303–304).
+Converting back from vanishing error to equal coefficients gives the stated agreement ([lines 303–304](../Edition/P/NumberFields/O/OrderIdealsAndTruncatedTaylorLifts.lean#L303-L304)).
 The cubic exponent is what makes the split work: every binomial term has either at least $m$ error factors or at least $m^2$ factors of $d$.
 
 #### The replicated shift flag
@@ -922,7 +922,7 @@ The parameters $m$, $\ell$, $H$ and $E$ stay the same. The inputs assume $m\le k
 
 Among subsets $I$ of size $1\le |I|<m$, call $I$ a profile subset when it is the canonical subset encoding its block degree $\mu$ ([line 15](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L15)).
 Profile subsets correspond to exponent vectors $\mu$ of positive degree below $m$. The other subsets are extra coordinates created by replication.
-The construction treats the two kinds differently (lines 256–266).
+The construction treats the two kinds differently ([lines 256–266](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L256-L266)).
 Profile subsets inherit the step, weight and shift data of $\mu$ from the given flag.
 Other subsets get step $1$ and weight $\ell|I|$, with shift data built directly below.
 
@@ -930,27 +930,27 @@ The matrix $g$ has substitution rows at profile subsets and identity rows elsewh
 Its determinant is a unit ([lines 47–94](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L47-L94)).
 The matrix is block triangular. The non-profile block is the identity.
 The profile block is the substitution matrix of $\Phi$, and the truncated inverse $G$ supplies its inverse.
-A nonzero entry forces $|I'|\le|I|$ (lines 267–274): off the identity rows, a substitution coefficient vanishes when the row degree is smaller.
+A nonzero entry forces $|I'|\le|I|$ ([lines 267–274](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L267-L274)): off the identity rows, a substitution coefficient vanishes when the row degree is smaller.
 
 The rank puts every non-profile subset below every profile subset ([lines 96–99](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L96-L99)).
 Below the cut, rank grows with $|I|$. Above it, rank is the old rank of $\mu$ shifted by the cut.
-The step and weight bounds are direct (lines 275–286).
+The step and weight bounds are direct ([lines 275–286](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L275-L286)).
 Off profile subsets, the house of $1$ is $1\le e^H$, and $\lvert\ell\,|I|\rvert\le\ell m\le H$.
 
-For the shift at a profile subset, the old flag gives a polynomial $P$ (lines 287–308).
+For the shift at a profile subset, the old flag gives a polynomial $P$ ([lines 287–308](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L287-L308)).
 The bound $k'\le k$ ensures that each exponent fits into its block. The [profile coefficients](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L184-L195) place the coefficients of $P$ on the corresponding profile subsets. Flattening this new family recovers $P$.
 The value stays zero, the coefficient at $I$ is $N$ times the old step, and higher profile coefficients vanish by the old rank condition.
 No non-profile subset has higher rank, so nothing else needs checking.
 The weight bound transfers from $P$ to its profile coefficients.
 
-For the shift at a non-profile subset $I$, the coefficients are $N$ at $I$ and $-N$ at the profile subset with the same block degree ([lines 158–159](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L158-L159), used at lines 309–349).
+For the shift at a non-profile subset $I$, the coefficients are $N$ at $I$ and $-N$ at the profile subset with the same block degree ([lines 158–159](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L158-L159), used at [lines 309–349](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L309-L349)).
 Equal block degrees make the flattened value zero.
 Derivative identities give coefficient $N$ at $I$, which is $N$ times the step $1$.
 Higher profile coefficients vanish because the flattened polynomial is zero.
 A higher non-profile rank forces at least as many elements, and the derivative coefficient then vanishes unless the subsets agree.
 The weight bound is direct, since the coefficients sit at two subsets of the same size.
 
-The total splits over the two kinds of subsets (lines 350–361).
+The total splits over the two kinds of subsets ([lines 350–361](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L350-L361)).
 Non-profile terms vanish, because the weight there is exactly $\ell|I|$.
 Profile terms match the old total over exponent vectors, which is at most $E$.
 So replication adds coordinates without changing the parameters or the total.
@@ -964,36 +964,36 @@ The output is [`weightedPresentationStatement`](../Edition/P/NumberFields/W/Weig
 
 First pick a small element of the different ideal.
 [`exists_small_nonzero_different`](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L60-L61) gives $\delta\ne0$ in the different, with house at most $e^{L}$, where $L$ is the log approximation scale.
-The distinguished coordinate input turns $\delta$ into $\theta$ (line 239).
-Its house is at most the ideal constant times the square of the house of $\delta$, hence at most $e^{3L}$ (lines 241–250).
+The distinguished coordinate input turns $\delta$ into $\theta$ ([line 239](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L239)).
+Its house is at most the ideal constant times the square of the house of $\delta$, hence at most $e^{3L}$ ([lines 241–250](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L241-L250)).
 
-The shifted presentation input is applied at $\theta$ (line 251).
+The shifted presentation input is applied at $\theta$ ([line 251](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L251)).
 It gives $r$ coordinates $s$, two indices, an integer shift $v$, and a scale $\ell$.
 The count satisfies $r\le 9g$, where $d=[F:\mathbb Q]$ and [the field parameter](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L15) is $g=\lceil\log_2 d\rceil+2$.
-Also $s_{i_1}=\theta+v$, no coordinate is an integer of absolute value at most $K$, and $s$ carries a frame at $\Lambda=2\cdot10^6g^2X$ (lines 251–262).
+Also $s_{i_1}=\theta+v$, no coordinate is an integer of absolute value at most $K$, and $s$ carries a frame at $\Lambda=2\cdot10^6g^2X$ ([lines 251–262](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L251-L262)).
 Here $X=L+\log(K+1)$.
 
 Two representation facts follow.
-The different lift represents each $\delta X_i$ below degree $2$ (lines 266–269). The proof drops the bound part of that input.
-The frame makes the evaluation map on integer combinations of squarefree monomials surjective (line 265).
-So the $\theta$ property gives, for each $i$, a value $a$ with $X_i-aX_{i_1}$ represented below degree $2$ (line 270).
+The different lift represents each $\delta X_i$ below degree $2$ ([lines 266–269](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L266-L269)). The proof drops the bound part of that input.
+The frame makes the evaluation map on integer combinations of squarefree monomials surjective ([line 265](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L265)).
+So the $\theta$ property gives, for each $i$, a value $a$ with $X_i-aX_{i_1}$ represented below degree $2$ ([line 270](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L270)).
 
 These two facts feed the flag input.
-For each $m$, it gives a Taylor shift flag for $s$ at width $4m$ (line 271).
+For each $m$, it gives a Taylor shift flag for $s$ at width $4m$ ([line 271](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L271)).
 The replication input then repeats each coordinate $4n$ times.
-That step needs $m\le n$, so $4m\le4n$, and a size check $\ell m\le500(m+1)^5(\Lambda+g)$ (lines 300–324).
+That step needs $m\le n$, so $4m\le4n$, and a size check $\ell m\le500(m+1)^5(\Lambda+g)$ ([lines 300–324](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L300-L324)).
 Monotonicity allows the [stated height bound and total weight bound](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L64-L70). The latter is $n^5 L$ plus the lift bound.
 
-The returned tuple has $r(4n)$ coordinates, each a repeat of some $s_i$ (line 325).
-Its count is at most $40ng$ (lines 327–330).
+The returned tuple has $r(4n)$ coordinates, each a repeat of some $s_i$ ([line 325](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L325)).
+Its count is at most $40ng$ ([lines 327–330](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L327-L330)).
 House bounds and the off-integer property come from $s$ directly.
-The size bound uses $\ell r\le\Lambda$ from the frame (lines 331–333).
+The size bound uses $\ell r\le\Lambda$ from the frame ([lines 331–333](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L331-L333)).
 
 Last, take any $x$ in the ring of integers.
-The value lift writes $x$ with [weighted coefficients](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L38-L39) $|c_J|e^{\ell |J|}$ bounded by $8d^2$ times the house of $x$, plus $e^{2\Lambda}$ (line 335).
+The value lift writes $x$ with [weighted coefficients](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L38-L39) $|c_J|e^{\ell |J|}$ bounded by $8d^2$ times the house of $x$, plus $e^{2\Lambda}$ ([line 335](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L335)).
 [`exists_replicated_coefficients`](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L205-L233) moves those coefficients to the replicated tuple.
 It puts each set in the first copy of its coordinates, so the value and the bound do not change.
-Two inequalities give the required bound. The first is $8d^2\le e^{\text{lift bound}}$ (lines 291–299). The second says that $2\Lambda$ is below the height bound (lines 284–286).
+Two inequalities give the required bound. The first is $8d^2\le e^{\text{lift bound}}$ ([lines 291–299](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L291-L299)). The second says that $2\Lambda$ is below the height bound ([lines 284–286](../Edition/P/NumberFields/W/WeightedPresentationReduction.lean#L284-L286)).
 
 #### Taylor vanishing gives a kernel power
 
@@ -1002,21 +1002,21 @@ Its type is [`taylorVanishingReduction`](../Edition/P/NumberFields/A/ArithmeticP
 That output says the following. Fix coordinates $s$ with surjective evaluation, a nonzero $\delta$, and representations of each $\delta X_i$ below degree $2$.
 If the Taylor expansion of $P$ agrees with $0$ below degree $a$, then $P$ lies in the $a$-th power of the evaluation ideal.
 
-The proof is induction on $a$ (lines 340–343). The case $a=0$ is trivial.
-For the step, the induction hypothesis puts $P$ in the $n$-th power (line 343).
-The vanishing hypothesis gives a stronger exponent after shifting variables. Over the field, the shifted polynomial belongs to the $(n+1)$-st power of the variable ideal (line 344).
+The proof is induction on $a$ ([lines 340–343](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L340-L343)). The case $a=0$ is trivial.
+For the step, the induction hypothesis puts $P$ in the $n$-th power ([line 343](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L343)).
+The vanishing hypothesis gives a stronger exponent after shifting variables. Over the field, the shifted polynomial belongs to the $(n+1)$-st power of the variable ideal ([line 344](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L344)).
 Suppose $P$ is not in the $(n+1)$-th power.
-Then the colon ideal of that power by $P$ is not everything, since $1$ in the colon would put $P$ in the power (lines 346–351).
-Take a maximal ideal $M$ containing the colon (line 352).
+Then the colon ideal of that power by $P$ is not everything, since $1$ in the colon would put $P$ in the power ([lines 346–351](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L346-L351)).
+Take a maximal ideal $M$ containing the colon ([line 352](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L352)).
 
 Two cases finish the step.
 First suppose the evaluation ideal sits inside $M$.
-The local generators input gives relations $f_i$ in the evaluation ideal and a multiplier $t\notin M$ clearing every relation into their span (line 354).
-A helper combines those generators with the two power memberships above. It gives $t^nP$ in the $(n+1)$-th power (line 355).
-So $t^n$ lies in the colon, hence in $M$. Primality of $M$ then puts $t$ in $M$, against the choice of $t$ (lines 356–357).
+The local generators input gives relations $f_i$ in the evaluation ideal and a multiplier $t\notin M$ clearing every relation into their span ([line 354](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L354)).
+A helper combines those generators with the two power memberships above. It gives $t^nP$ in the $(n+1)$-th power ([line 355](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L355)).
+So $t^n$ lies in the colon, hence in $M$. Primality of $M$ then puts $t$ in $M$, against the choice of $t$ ([lines 356–357](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L356-L357)).
 Next suppose some relation $u$ lies outside $M$.
 Then $u^{n+1}$ lies in the $(n+1)$-th power, so $u^{n+1}$ lies in the colon and hence in $M$.
-Primality again puts $u$ in $M$, a contradiction (lines 358–362).
+Primality again puts $u$ in $M$, a contradiction ([lines 358–362](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L358-L362)).
 Both helpers are private theorems of the same file. Write $\phi(Q)$ for $Q(s+X)$ over $F$ ([lines 89–90](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L89-L90)), $\mathrm{ev}(Q)=Q(s)$ ([lines 92–93](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L92-L93)), $\mathfrak m=(X_1,\dots,X_r)$ over $F$ and $I$ for the evaluation ideal.
 
 **The shifted power membership.** [`taylor_mem_vars_pow_of_congr_zero`](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L123-L128) is the step at line 344. A polynomial lies in $\mathfrak m^a$ when all its coefficients of degree below $a$ vanish. The coefficients of $\phi(P)$ are the images in $F$ of those of the Taylor expansion of $P$ ([lines 99–102](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L99-L102)), and these vanish below degree $a$ by hypothesis.
@@ -1050,13 +1050,13 @@ Fix a bounded integral presentation with frame and a polynomial $P$ whose Taylor
 It returns $P'$ with the same jet below degree $m$ and a weighted polynomial bound at degree $4m$.
 The bound is $e^{30m^3(r+g)}B+e^{200m^3\Lambda}$, where $g$ is the field parameter.
 
-The approximate lift input runs first, on the Taylor expansion of $P$ (line 518).
+The approximate lift input runs first, on the Taylor expansion of $P$ ([line 518](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L518)).
 It gives $P_0$ whose jet differs from the jet of $P$ by at most $e^{10m\Lambda}$, with a polynomial bound at degree $3m$.
-So the jet of $P-P_0$ has bound $e^{10m\Lambda}$ (lines 519–520).
-The elimination lemma produces a correction $R$ with the same Taylor coefficients as $P-P_0$ below degree $m$ and a polynomial bound at degree $4m$ (lines 522–523).
-The answer is $P'=P_0+R$ (line 524).
-Its jet agrees with the jet of $P$ below degree $m$, since the jet of $R$ supplies exactly the difference (lines 525–527).
-An addition lemma merges the two polynomial bounds. An exponential estimate absorbs the smaller terms into $e^{200m^3\Lambda}$ (line 528).
+So the jet of $P-P_0$ has bound $e^{10m\Lambda}$ ([lines 519–520](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L519-L520)).
+The elimination lemma produces a correction $R$ with the same Taylor coefficients as $P-P_0$ below degree $m$ and a polynomial bound at degree $4m$ ([lines 522–523](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L522-L523)).
+The answer is $P'=P_0+R$ ([line 524](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L524)).
+Its jet agrees with the jet of $P$ below degree $m$, since the jet of $R$ supplies exactly the difference ([lines 525–527](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L525-L527)).
+An addition lemma merges the two polynomial bounds. An exponential estimate absorbs the smaller terms into $e^{200m^3\Lambda}$ ([line 528](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L528)).
 The elimination, addition and exponential lemmas are private theorems of the same file. Write $D=e^{80m^2\Lambda}$. The frame gives $1\le\Lambda$ and $r\le\Lambda$ ([lines 317–339](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L317-L339)).
 
 **The elimination lemma.** [`iterated_taylor_elimination`](../Edition/P/NumberFields/I/IntegralApproximationAndTaylorElimination.lean#L426-L480) takes $a+n=m$ and a $Q$ whose Taylor expansion vanishes below degree $a$, with jet bound $C\ge1$ below degree $m$. It returns $R$ with the same Taylor coefficients as $Q$ below degree $m$ and a polynomial bound $nD^nC$ at degree $4m$. The proof inducts on $n$, the number of degrees still to fill.
@@ -1090,14 +1090,14 @@ Given a nonzero $\delta$, it produces a coordinate $\theta$ with house at most t
 It also gives a linear relation property. Suppose one coordinate $s_{i_1}$ equals $\theta$ plus an integer, evaluation is surjective, and each $\delta X_i$ is represented below degree $2$.
 Then each $X_i-aX_{i_1}$ is represented below degree $2$ for some $a$ in the ring of integers.
 
-A cited lemma supplies $\theta$ and its house bound (line 343).
+A cited lemma supplies $\theta$ and its house bound ([line 343](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L343)).
 Fix the coordinates and the representations of the $\delta X_i$.
-The constant term of each representation is $0$ and its linear part is $\delta$ at coordinate $i$ (lines 348–356).
+The constant term of each representation is $0$ and its linear part is $\delta$ at coordinate $i$ ([lines 348–356](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L348-L356)).
 So $\delta$ times each unit vector lies in the span of the gradients of relations at $s$.
-A cited span lemma then puts each unit vector in the sum of two pieces: multiples of the unit vector at $i_1$, and the gradient span (lines 358–359).
-Write the unit vector at $i$ as $a$ times the unit vector at $i_1$, plus a gradient-span element (lines 360–361).
-A cited lemma turns that element into a relation $P$ whose gradient it is, with value $0$ at $s$ (line 362).
-The Taylor expansion of $P$ then agrees with $X_i-aX_{i_1}$ below degree $2$: constant terms match, and linear coefficients match by the gradient equation (lines 363–370).
+A cited span lemma then puts each unit vector in the sum of two pieces: multiples of the unit vector at $i_1$, and the gradient span ([lines 358–359](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L358-L359)).
+Write the unit vector at $i$ as $a$ times the unit vector at $i_1$, plus a gradient-span element ([lines 360–361](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L360-L361)).
+A cited lemma turns that element into a relation $P$ whose gradient it is, with value $0$ at $s$ ([line 362](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L362)).
+The Taylor expansion of $P$ then agrees with $X_i-aX_{i_1}$ below degree $2$: constant terms match, and linear coefficients match by the gradient equation ([lines 363–370](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L363-L370)).
 The uniformizer, span and gradient lemmas are private lemmas of the same file.
 
 **The bounded uniformizer.** [`exists_bounded_local_uniformizer`](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L302-L339) picks, for each prime $\mathfrak p$ dividing $\delta$, an element $x_{\mathfrak p}\in\mathfrak p\setminus\mathfrak p^2$. The Chinese remainder theorem gives $y\equiv x_{\mathfrak p}\pmod{\mathfrak p^2}$ for all of them ([lines 305–319](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L305-L319)). A cited approximation lemma gives $c$ with $w(y-c\delta^2)\le\mu\,w(\delta^2)$ at every infinite place, so $\theta=y-c\delta^2$ has house at most $\mu\,\mathrm{house}(\delta)^2$ ([lines 320–325](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L320-L325)). Since $c\delta^2\in\mathfrak p^2$, $\theta\equiv x_{\mathfrak p}$ modulo $\mathfrak p^2$, so $\theta\in\mathfrak p$ and $\theta\notin\mathfrak p^2$ ([lines 326–339](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L326-L339)).
@@ -1124,14 +1124,14 @@ Each $\kappa_j$ has weighted bound $e^{8\Lambda}$ at level $2$.
 The estimates input is not used. The proof discards it and uses only the lift.
 
 A cited basis result supplies an integral basis $\omega$ with house controls ([line 271](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L271)).
-The lift writes each $\omega_i$ with weighted coefficients $L_i$ (line 272).
-The map $\sigma$ sends $x$ to the combination of the $L_i$ with the coordinates of $x$ in the basis $\omega$ (line 273).
+The lift writes each $\omega_i$ with weighted coefficients $L_i$ ([line 272](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L272)).
+The map $\sigma$ sends $x$ to the combination of the $L_i$ with the coordinates of $x$ in the basis $\omega$ ([line 273](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L273)).
 Evaluating the squarefree sum of $\sigma x$ at $s$ returns $x$ ([lines 274–286](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L274-L286)).
 Each lift evaluates to its basis element, and the coordinates rebuild $x$.
 
 The generators are indexed by pairs $(J,J')$ of subsets, reindexed by an equivalence with $\mathrm{Fin}\,(4^r)$ ([lines 287–291](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L287-L291)).
 The relation for a pair is the product of the two squarefree monomials minus the squarefree sum of $\sigma$ applied to the product of the corresponding coordinates ([lines 76–78](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L76-L78)).
-The span lemma below says these relations span the evaluation ideal, using that $\sigma$ is a section (line 292).
+The span lemma below says these relations span the evaluation ideal, using that $\sigma$ is a section ([line 292](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L292)).
 
 For the bound, write $x$ for the product of the coordinates in $J$ and $J'$.
 Each partial product has house at most $e^\Lambda$, since $\ell|J|\le\Lambda$ and $\ell|J'|\le\Lambda$.
