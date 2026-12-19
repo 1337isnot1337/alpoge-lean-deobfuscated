@@ -3047,9 +3047,41 @@ The three branches share the cover construction. The proof of P.M93940 supplies 
 ### From the indexed budget to the single Ackermann value
 
 The final comparison v761359 in [P.M93769 9–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93769.lean#L9-L15) requires $m\ge6$ and $j\le10^7$.
-The inequality w895310 first gives $J(m,j,x)\le\operatorname{ack}(m+1,j+x)$.
-To absorb the argument $j+x$, put $y=\operatorname{ack}(m+1,x)$.
-The two facts used by the source are $250\le y$, from w641148 at level $m+1$, and $x<y$.
+
+Write $A_m(x)=\operatorname{ack}(m,x)$ and let $J(m,j,x)$ be the result of
+[applying $A_m$ to $x$ exactly $j$ times](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L10-L17).
+The [first comparison](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L18-L23)
+(`P.M90400 13–18`, `w895310`) trades iterations for a larger argument.
+
+$$
+J(m,j,x)\le A_{m+1}(j+x).
+$$
+
+Indeed $x<A_{m+1}(x)$ starts the induction. Each further application of
+$A_m$ increases the argument on the right by one, since
+$A_m(A_{m+1}(u))=A_{m+1}(u+1)$.
+
+**Why level six suffices.** The [growth estimate](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L28-L39)
+(`P.M90400 23–34`, `w641148`) gets both lower bounds from three applications of $A_3$.
+For $m\ge6$, the comparison above and $3+x\le A_5(x)$ give
+
+$$
+J(3,3,x)\le A_4(3+x)\le A_4(A_5(x))=A_5(x+1)\le A_6(x)\le A_m(x).
+$$
+
+Put $u=A_3(x)$ and $v=A_3(u)$. Since $u>A_2(x)=2x+3$ and
+[$A_3(t)\ge2^t$](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L24-L27),
+we have $v\ge2^{2(x+2)}\ge(x+2)^2$ and $v\ge16$.
+Using $x+2\le 2^{x+2}$, the third application gives both
+
+$$
+(x+2)^{x+2}\le 2^{(x+2)^2}\le 2^v\le A_3(v)
+\quad\text{and}\quad
+250\le2^{16}\le A_3(v).
+$$
+
+**Absorbing the iteration count.** Put $y=A_{m+1}(x)$.
+We now have $250\le y$ and $x<y$.
 They give
 
 $$
@@ -3063,7 +3095,7 @@ $$
 For the first inequality, $j\le10^7$ and $x<y$ give $j+x\le10^7+y$. At $y=250$ this is at most $252^2(y+2)$, and the right-hand side increases by $252^2$ each time $y$ increases by one.
 For the second inequality use $252\le y+2$ twice and multiply by $y+2$.
 For the third use $3\le y+2$.
-Apply w641148 at level $m$ with argument $y$.
+Apply the power bound above at level $m$ with argument $y$.
 The resulting upper bound satisfies
 
 $$
@@ -3081,7 +3113,17 @@ J(m,j,x)&\le\operatorname{ack}(m+1,j+x)\\
 $$
 
 This proves the conversion with the restrictions on the level and iteration count preserved.
-See [reading ackIterate_le_ack](../../Edition/P/UniformPoints/C/CutOutSetsDescentAndProjection.lean#L14-L20).
+See [`ackIterate_le_ack`](../../Edition/P/UniformPoints/C/CutOutSetsDescentAndProjection.lean#L15-L21).
+
+**How the indices combine.** Write $\mathcal C(m,j,x;a)$ for the
+[bound $a\le J(m,j,x)$](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L42-L46).
+If $a$ satisfies this bound and $b\le J(r,i,a)$ with $r\le m$, then
+$b\le J(m,i,J(m,j,x))=J(m,i+j,x)$. Thus composition adds iteration counts.
+For [addition and multiplication](../../Edition/P/UniformPoints/I/IteratedAckermannBounds.lean#L50-L53),
+first raise both indices to a common $j$. If both operands are at most
+$T=J(m,j,x)$, their sum and product are each at most
+$(T+2)^2\le (T+2)^{T+2}\le A_m(T)=J(m,j+1,x)$ for $m\ge6$.
+Thus one extra iteration suffices for either operation.
 
 For [P.M87477 11–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87477.lean#L11-L15), the source first uses $N\le\sigma$ to get $N\sigma\le\sigma^2$.
 The fixed-argument control for $s=\sigma^2+\sigma$ is at index two of level $21$.
