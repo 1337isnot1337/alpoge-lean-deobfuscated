@@ -521,7 +521,7 @@ At a point with $x_b=1$ and $y_b=0$, which the two chart hypotheses give from th
 
 A chart not in use is discharged by the supplied `chart_of_invalid_chart` ([lines 46–59](../Edition/P/Consequences/C/ChartZeroCotangentRelations.lean#L46-L59)).
 
-*Bracket relation.* [`bracket_relation_holds`](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L41-L102) (`P.M76073`) proves `InfinitesimalFormClosedness`: for two derivations $D,D'$, the coefficients above satisfy the Lie bracket identity. The proof compares two ways of pushing a point $P$ into iterated dual numbers.
+*Bracket relation.* [`bracket_relation_holds`](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L41-L102) (`P.M76073`) proves [`InfinitesimalFormClosedness`](../Edition/P/Consequences/P/ProjectiveGroupFunctorCotangentCriteria.lean#L66-L72): for two derivations $D,D'$, the coefficients above satisfy the Lie bracket identity. The proof compares two ways of pushing a point $P$ into iterated dual numbers.
 
 Write $u=a+\varepsilon b$ and use $\delta$ for the outer variable. Then `dualDoubleOuter D` gives $u+\delta(Da+\varepsilon Db)$, while `dualDoubleInner D'` gives $(a+\varepsilon D'a)+\delta(b+\varepsilon D'b)$ ([lines 18–24](../Edition/P/Consequences/D/DualNumberBracketCompatibility.lean#L18-L24)).
 

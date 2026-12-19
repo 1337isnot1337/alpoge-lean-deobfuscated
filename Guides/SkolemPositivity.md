@@ -924,12 +924,12 @@ dichotomy's proof.
 
 First, the dichotomy is restated for list recurrences
 ([`list_recurrence_sign_dichotomy`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L49-L67)). Given a
-valid list input and residue $r$, height bounds make it a `BoundedRecurrenceData` (L57, imported), and the
+valid list input and residue $r$, height bounds make it a [`BoundedRecurrenceData`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L16-L18) (L57, imported), and the
 decomposition theorem ([traced above](#how-the-existence-proof-builds-a-class-form)) supplies one class form
 $\beta,Q$ for this residue (L58). If $s=0$ the form
 is empty, so $u_{Lq+r}=0$ for every $q$ (L60–L65) and the left, eventually-nonnegative outcome holds
 trivially. If $s>0$, the assumed dichotomy applies directly, using the promise that **every** nonempty form
-satisfies $P$ (L66). This is where the proof uses `AllNonemptyClassesSatisfy`.
+satisfies $P$ (L66). This is where the proof uses [`AllNonemptyClassesSatisfy`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L60-L63).
 
 Second, the finite check itself is proved correct and primitive recursive
 ([`checkNonnegativeInterval`](../Edition/P/Roth/P/PrimitiveRecursiveListRecurrences.lean#L143-L158)): it
@@ -988,7 +988,7 @@ oscillating
 Either some $E(m)<0$ (oscillating, L21–L22) or $E(m)\ge0$ for all $m$ after `push_neg` (L24). In the latter
 case every dominant polynomial has degree $\le$ the maximum $=0$, hence degree $0$ (L25–L28); taking the
 stability bound $X=0$ (L29), and since a degree-zero polynomial evaluates to its constant coefficient,
-`realDominantPart` coincides with `dominantLead2` for every $x,m$ (L30–L36),
+[`realDominantPart`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L33-L34) coincides with [`dominantLead2`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L39-L40) for every $x,m$ (L30–L36),
 so stability follows from $E(m)\ge0$
 (L37–L38). No threshold is needed: with $d=0$ the dominant part is independent of $x$. Strengthening
 transfers the tame dichotomy first to `stable ∨ oscillating`, then (by this lemma) to `maximalDominantDegree

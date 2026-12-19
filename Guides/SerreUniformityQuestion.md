@@ -384,7 +384,7 @@ $$
 
 This is the only use of the monotonicity of $A$.
 
-**7. The image bound.** `primeBoundHypothesis`, applied to $V$, gives
+**7. The image bound.** [`primeBoundHypothesis`](../Edition/P/Consequences/C/CartanImageHeightBoundStatements.lean#L41-L43), applied to $V$, gives
 $p\le10^{700}(n+h(j))^{120}$, and $n\le d$ gives $p\le10^{700}(d+h(j))^{120}$
 ([`P.M18681 102–106`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L108-L112)).
 

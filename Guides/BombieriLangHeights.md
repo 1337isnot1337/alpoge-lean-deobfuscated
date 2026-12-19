@@ -408,7 +408,7 @@ equality of the $\mathbb Q$-field it generates, i.e. $\operatorname{adjoin}\math
 ([HyperbolicConeChartDefinability:84-125](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L84-L125)).
 For an arbitrary admissible $x$ whose $x_0$ is some other root, irreducibility of $w$ gives $\sigma$ with
 $\sigma(x_0)=\theta$; definability transports admissibility to $\sigma\circ x$, the previous paragraph applies, and
-`prefixField` commutes with $\sigma$ by `adjoin_map`, so the general case transports back
+[`prefixField`](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L24) commutes with $\sigma$ by `adjoin_map`, so the general case transports back
 ([HyperbolicConeChartDefinability:127-140](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L127-L140)).
 
 **One search for all charts.** Destructure the search interface as $c,P,hPs$. The combined predicate $Q$ on input
@@ -507,7 +507,7 @@ isomorphism
 
 **The hyperbolic input.** `combine_hyperbolic_left_conclusion`
 ([BasisDataAndFormEvaluationAssembly:29](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L29))
-applies `hyperbolic_general_case_proof` to two inputs. The first is `Hyperbolic2.left_conclusion`, the
+applies [`hyperbolic_general_case_proof`](../Edition/P/Arithmetic/C/ConeVarietyHyperbolicGeneralCase.lean#L167-L182) to two inputs. The first is `Hyperbolic2.left_conclusion`, the
 chain-separation form of valuative forms from hyperbolicity. It is the second component of
 `conclusions_of_inputs_and_proofs` applied to the slope-one ingredients and the projective model
 existence input

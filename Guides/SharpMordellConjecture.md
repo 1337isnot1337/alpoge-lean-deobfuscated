@@ -179,7 +179,7 @@ The proof reads two fields of `b` directly, `curve_base_change_properties` (line
 
 [Line 112](../Edition/P/Curves/T/ThreePointedGenusZeroBaseChange.lean#L112) (`P.M42001 107`) opens `classical`.
 
-None of `CopyFamilyHypotheses`, `FieldIsoExtends` and `ThreePointLineFamilyExists` occurs in `Edition/Statements/SharpMordellConjecture.lean`, `Edition/Statements/SharpMordellConjectureDefinitions.lean`, `Edition/Statements/SharpMordellConjectureProved.lean` or the entry file.
+None of [`CopyFamilyHypotheses`](../Edition/P/Curves/L/LogHeightEstimateAssembly.lean#L11-L88), `FieldIsoExtends` and `ThreePointLineFamilyExists` occurs in `Edition/Statements/SharpMordellConjecture.lean`, `Edition/Statements/SharpMordellConjectureDefinitions.lean`, `Edition/Statements/SharpMordellConjectureProved.lean` or the entry file.
 
 [Line 113](../Edition/P/Curves/T/ThreePointedGenusZeroBaseChange.lean#L113) (`P.M42001 108`) unpacks the fourth hypothesis, `hThreePointFamily`, into a pointed family $\Phi$ with total space $X$, a pair $s$ of elements of the function field of $X$, `IsAmple2 Φ.π Φ.chartRatio` (`hPhiAux`), `Φ.FiniteModuli2 3` (`hSAux`), the presentation condition for $s$, `![1]` and $k=1$ (`hRest`), and `H`. For every rational $a$ with $a\ne0$ and $a\ne1$, `H` gives a pair $P$ over $\mathbb Q$ of genus $0$, a split $\sigma$ of $P$ over $\mathbb Q$ into $3$ points, `t : Spec (.of ℚ) ⟶ Φ.T` (written `_` in the definition, its type is inferred) and `i : σ.C.X ⟶ Φ.X` with `IsPullback i σ.C.hom Φ.π t`, $i^{-1}(\operatorname{range}\Phi.z)=\sigma.p^{-1}(\Delta)$ and image `![a, 1]` of $s$ at `σ.x.1 ≫ i`.
 

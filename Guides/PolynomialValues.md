@@ -657,7 +657,7 @@ The proof of `degreeTwoProof` in `P.M06320` takes `h` from `BinaryValues2.binary
    ([`P.M06320 9–24`](../Edition/P/Arithmetic/S/SectorDegreeTwoAssembly.lean#L14-L29)). The closing term is `sector_descent_of_inputs cut2 (sector_union_packing_degree h.exists_nat_pair_avoiding_curves
 (packing_sparsity_on_sector_union …) (section_coverage_of_counting_bounds …))` ([`P.M06320 25–28`](../Edition/P/Arithmetic/S/SectorDegreeTwoAssembly.lean#L30-L33)).
 In order, the sparsity arguments are the power-saving closure, coordinate-change transport, the rational and irrational dichotomies, the first lattice obstruction
-(`o`, the `LineFamilyNotInjective` component), few values for special forms, and a missed natural; the eventual-sections argument is `section_coverage_of_counting_bounds` proving `SectorUnionSectionsFromCurveBound` from a curve-value square-root count. The
+(`o`, the `LineFamilyNotInjective` component), few values for special forms, and a missed natural; the eventual-sections argument is `section_coverage_of_counting_bounds` proving [`SectorUnionSectionsFromCurveBound`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L48) from a curve-value square-root count. The
 assembly itself proves `sourceDegreeTwo` from these named inputs; the conditional lemmas above are where the hypotheses are consumed.
 
 ## Where rationality of the slope enters

@@ -333,7 +333,7 @@ $m'.\mathrm{Regular2}\leftrightarrow\exists a:K,\ m'.\mathrm{formIn2}\ K\ A.\mat
 (`w074788`, [`P.M60722 32–36`](../Edition/P/AbelianHeights/C/ConductorDiscriminantHeightBounds.lean#L38-L42)).
 
 The named instance is [`importedAllVarietiesOccurInFamilies`](../Edition/P/Arithmetic/A/AckermannPointsAndHeightBoundsPart2.lean#L35) (`w627143`, `P.M34430 30`): `families_step_of_theta_height_bound
-dual_points_input dual_reduction_extension dual_final_assembly small _ _ theta_height_ack_bound`. In `familiesStep` order these supply `ModelNormCompat`, `OptimalFormRegularModel`,
+dual_points_input dual_reduction_extension dual_final_assembly small _ _ theta_height_ack_bound`. In `familiesStep` order these supply `ModelNormCompat`, [`OptimalFormRegularModel`](../Edition/P/AbelianHeights/T/ThetaPeriodFrameworkDefinitions.lean#L184-L186),
 `UniformizationEighthPowerNormBounds`, and `Small2`. The two underscores are $R=\mathrm{importedProjectiveLevelBound}$ and
 $C=\mathrm{finalHeightConstant2}\ \mathrm{importedProjectiveLevelBound}\ (\lambda t,\ \mathrm{ack}\ 23\ (t+5))$, fixed by `theta_height_ack_bound` (`w997868`, [`P.M71979 235–238`](../Edition/P/Arithmetic/D/DualBoundAssemblyChainPart2.lean#L240-L243)).
 
@@ -367,7 +367,7 @@ So every $z\in K(X)$ is $i$ applied to $\varphi$ of its transported stalk germ, 
 The torsion input is supplied by [`torsion_integrality_and_reduction`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L163-L165)
 (`P.M90289`), which proves `TorsionSeparationReduction2`
 ([`P.M00430 52`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L58)): the division polynomial formula
-`DivisionPolynomialMultiplication` implies `TorsionIntegralSeparation`. The assembly passes it applied to
+[`DivisionPolynomialMultiplication`](../Edition/P/Consequences/D/DivisionPolynomialStatements.lean#L20-L24) implies `TorsionIntegralSeparation`. The assembly passes it applied to
 `division_polynomial_mul_formula`, whose proof is traced after the separation argument below.
 
 Here $v$ is a multiplicative valuation, and the hypotheses include $v(n)=v(\Delta)=1$. Integrality means valuation at most $1$.
@@ -754,7 +754,7 @@ $$
 $$
 
 with $\mathrm{ack}_{28}=\lambda g\,n\,d,\ \mathrm{ack}\ 28\ (g+n+d+5)$. [`HeightConjectureEquiv.iff`](../Edition/Statements/HeightConjectureDefinitions.lean#L139-L144) transports this, conjunct by conjunct
-via `and_congr`, to the imported `2`-versions: `StableHeightWith2` (`height`), `NeronIdealHeightBound` (`stable_neron_height_with_iff`), `DegreeIsStable2` (`degree`), `SlopeSharp2` (`slope`), and
+via `and_congr`, to the imported `2`-versions: [`StableHeightWith2`](../Edition/P/AbelianHeights/A/AbelianHeightAndReductionStatements.lean#L62-L63) (`height`), [`NeronIdealHeightBound`](../Edition/P/AbelianHeights/C/ConductorDiscriminantHeightBounds.lean#L28-L33) (`stable_neron_height_with_iff`), `DegreeIsStable2` (`degree`), [`SlopeSharp2`](../Edition/P/AbelianHeights/A/AbelianHeightAndReductionStatements.lean#L65-L68) (`slope`), and
 `AllVarietiesOccurInFamilies2` (`all_varieties_in_families_iff`) at the same $\mathrm{ack}_{28}$. Each adapter is a pair of constructor directions converting between statement-side and proof-side abelian
 varieties, top-form models, and smooth models (`toA`, `toF`, `toN` versus `toStatement…`); for the fifth conjunct both directions only repackage $\langle hS,m,\mathrm{hm},H\rangle$
 ([`HeightConjectureDefinitions 130–137`](../Edition/Statements/HeightConjectureDefinitions.lean#L130-L137)).

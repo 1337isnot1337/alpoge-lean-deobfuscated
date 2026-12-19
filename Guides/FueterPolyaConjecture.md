@@ -953,7 +953,7 @@ clearing: fix $D=u.\mathrm{den}\cdot v.\mathrm{den}\cdot u'.\mathrm{den}\cdot v'
 and cancelling $D\ne0$ in $\mathbb Q$ gives $(u,v)=(u',v')$ (`05/P.M15143 340–360`, [reading](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L345-L365)). So $x^n+3y^n$ is injective on
 $\mathbb Q^2$ for every odd $n>24+2S$. The separate argument above rules out a bijection by finding a missed rational.
 
-`05/P.M15143` uses `PrimitiveSumRadicalBound` and proves the $3$-adic lemma, both subsum lemmas, denominator clearing and the collision cases. The preceding step in `05/P.M32975` combines the three-term and four-term estimates (the tuples have length $n+1$ for $n=2,3$). It uses the uniform bound from `05/P.M86231` together with `radical_estimate_of_explicit_constant`, `primitive_integer_height_radical_bounds` and `primitive_pair_input`.
+`05/P.M15143` uses `PrimitiveSumRadicalBound` and proves the $3$-adic lemma, both subsum lemmas, denominator clearing and the collision cases. The preceding step in `05/P.M32975` combines the three-term and four-term estimates (the tuples have length $n+1$ for $n=2,3$). It uses the uniform bound from `05/P.M86231` together with [`radical_estimate_of_explicit_constant`](../Edition/P/Roth/R/RadicalExponentCorollary.lean#L19-L51), `primitive_integer_height_radical_bounds` and `primitive_pair_input`.
 
 The [recursive constant comparison](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L178-L188) illustrates the work needed to transport these bounds into the public definitions.
 For the final collision on the quadrant, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.

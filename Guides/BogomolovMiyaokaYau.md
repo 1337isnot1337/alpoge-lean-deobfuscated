@@ -257,7 +257,7 @@ Assume properness, flatness and the fibre test, and fix an affine chart $a:\oper
   $\bar K\otimes_A B$ reduced, since `has_smooth_or_nodal_fibre_chart` at the algebraically closed field
   $\bar K$ gives a smooth-or-nodal chart at every prime of $\bar K\otimes_A B$.
 - Reducedness then descends only to $K\otimes_A B$ — the conclusion needed by
-  `geometrically_reduced_of_affine_cover`, not $B$ itself: `cancelBaseChange`
+  [`geometrically_reduced_of_affine_cover`](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L34-L46), not $B$ itself: `cancelBaseChange`
   ($\bar K\otimes_K(K\otimes_A B)\simeq\bar K\otimes_A B$) injectivity gives
   $\bar K\otimes_K(K\otimes_A B)$ reduced, and `includeRight` injectivity along
   $K\hookrightarrow\bar K$ then gives $K\otimes_A B$ reduced ([geometric

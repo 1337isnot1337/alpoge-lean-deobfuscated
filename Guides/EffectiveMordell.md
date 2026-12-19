@@ -247,7 +247,7 @@ chains `ExistsPresentation → SmoothCurveOfIntegralClosureModel → CurveFromFu
 bundled fields [`ExplicitBoundsAndTwoVarietyInputs`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L177-L194)
 export what is used later: `curveFieldComparison` (function field, regular differentials =
 valuation-ring definition, Riemann–Roch genus formula, points $\simeq$ rational valuation rings),
-`reduction_input`, `transport` (`AlgEquivInvariance`), and `standard`
+`reduction_input`, `transport` ([`AlgEquivInvariance`](../Edition/P/Curves/F/FunctionFieldValuationsAndGenusCriteria.lean#L156-L159)), and `standard`
 (`IntegralClosureChartProperties`). The assembly's final tuple is built field by field from these
 ([lines 281–287](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L281-L287)). So
 `T.reduction_input` in the comparison proof is a packaged hypothesis proved upstream, not a step

@@ -478,7 +478,7 @@ Not proved there: `HasPlaneModelOfBoundedDegree` existence (hypothesis `hInitial
 
 **Initial model.** In `P.M84528`, `hModelDegree : Constructions3 modelDegreeBound` is `hAlpha7 hRegularDualBasis hDifferentialBasis`, and `hModelProp2 : HasPlaneModelOfBoundedDegree modelDegreeBound` is `bounded_model_of_differential_model hRegularDualBasis hDifferentialBasis _ hModelDegree` ([lines 252–253](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L252-L253)).
 
-`integral_basis_to_regular_dual_basis` uses the two-chart integral basis and the trace dual criterion. The same criterion gives `differential_basis_of_trace_duality` ([lines 146–149](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L146-L149)).
+[`integral_basis_to_regular_dual_basis`](../Edition/P/Consequences/T/TwoChartRegularTraceDualBasis.lean#L63-L109) uses the two-chart integral basis and the trace dual criterion. The same criterion gives [`differential_basis_of_trace_duality`](../Edition/P/Consequences/R/RegularDifferentialsFromTraceDuality.lean#L246-L267) ([lines 146–149](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L146-L149)).
 
 The trace dual criterion is `trace_dual_denominator_bounds` ([lines 168–170](../Edition/P/Consequences/T/TraceDualityByClearingDenominators.lean#L168-L170)). It applies a local criterion at each irreducible polynomial. That local input is cited by statement.
 

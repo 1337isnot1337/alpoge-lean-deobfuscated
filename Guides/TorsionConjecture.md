@@ -384,7 +384,7 @@ pair, the lift, the projector, the spanning statement, `T`, and finally
 `fixed_torsion_bound_of_cm_properties … T`
 ([lines 132–135](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L132-L135)).
 The record `o` itself is assembled by named one-line proofs
-(`torsion_count_reduction` from `P.torsion_count_reduction_of_cm_action`,
+([`torsion_count_reduction`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L103) from `P.torsion_count_reduction_of_cm_action`,
 `cmFieldPropertiesProof` from `P.cm_field_properties`,
 `fixed_torsion_bound` from
 `P.fixed_torsion_bound_of_cm_properties cmFieldPropertiesProof`, and
@@ -620,7 +620,7 @@ of factorials, and the `Le 99` combinators (`Le.pairSub`, `Le.add`,
 `Le.mul`, `Le.pow`) fed with $h'\le H\le\mathrm{ack}\,5(H+99)$.
 
 The exponent bound $E(99,R)\le\mathrm{ack}\,6(g+9)$ is a six-step climb in
-`iterated_exp_le_ack_six`. The hypothesis
+[`iterated_exp_le_ack_six`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L106-L123). The hypothesis
 $32(g+1)^2+99\le\mathrm{ack}\,6(g+2)$ is obtained from
 `change_support_weight_bound`: `Le 99 (ack 6 g) (32(g+1)^2+99)` by the
 same combinators from $g\le\mathrm{ack}\,6\,g$, a tower bound
@@ -638,7 +638,7 @@ The final calculation is
 $E(99,R)\le\mathrm{ack}\,5((\mathrm{ack}\,5(\cdots))!+999+2\cdot99)
  \le\mathrm{ack}\,5(\mathrm{ack}\,6(g+5))=\mathrm{ack}\,6(g+6)
  \le\mathrm{ack}\,6(g+9)$,
-where the first inequality is the imported `iterate_le_ack_five` and
+where the first inequality is the imported [`iterate_le_ack_five`](../Edition/P/AdditionalResults/T/TowerAndAckermannComparisons.lean#L50-L56) and
 $999+2\cdot99=1197$ matches the factorial step
 ([lines 120–123](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L120-L123)).
 Finally, for $d>0$, $d+2\le\mathrm{ack}\,6(g+9)\cdot d$ because

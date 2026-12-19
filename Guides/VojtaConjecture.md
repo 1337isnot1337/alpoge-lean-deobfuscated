@@ -77,7 +77,7 @@ log norm lying over $S$. To bound $\sum_{w\in T}n_w$, `exists_modulus_for_places
 takes $p(v)=1$ at infinity and the absolute norm of the maximal ideal
 at a finite place. Then $R=2\prod_{v\in S}p(v)$ satisfies $\|R\|_v\ne1$
 for every $v\in S$ ([`P.M11458 95–122`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L101-L128)).
-`bound_ne_one_of_liesOver` and `sum_log_bound_le` now give
+[`bound_ne_one_of_liesOver`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L100-L109) and [`sum_log_bound_le`](../Edition/P/Arithmetic/S/SummedPlaceErrorBounds.lean#L29-L35) now give
 $\sum_{w\in T}n_w\le2d\log R$. The two normalizations divide by $[F:k]$
 and $[k:\mathbb Q]$, leaving $2\log R=2(\log 2+\sum_{v\in S}n_v)$.
 

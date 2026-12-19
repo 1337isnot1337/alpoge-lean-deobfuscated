@@ -821,7 +821,7 @@ $t$. Checking this on generators suffices for the ideal inclusion by
 `Ideal.span_le`. This transports ideal membership without requiring
 the linear form to be homogeneous in the first-slot weight alone.
 For the matrix with first row $(\alpha,\beta)$ and unit determinant,
-`primitive_lift_exists` packages this transport together with
+[`primitive_lift_exists`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L208-L221) packages this transport together with
 injectivity and preservation of exact total weight.
 
 ### The auxiliary construction at depth two
@@ -1472,7 +1472,7 @@ enlarge exponent (`Nat.pow_le_pow_right`), commute powers
 [`default_ridout_const_le_explicit`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L69-L90)
 (`w757078`, `P.M59793 58–79`) uses $d+t+2\le z$, generalizes
 $(d+t+2)^b$ to $z$, unfolds `ridoutHeightBound`,
-`truncatedCountHeightBound`, `rothIndexBound`, `hTwoBound`, and closes
+[`truncatedCountHeightBound`](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L25), `rothIndexBound`, [`hTwoBound`](../Edition/P/Roth/B/BinaryFormGrowthBoundFramework.lean#L22), and closes
 the `ExpPoly z 16000 _` goal (bound $\le2^{(z+2)^{16000}}$) by
 `ExpPoly.mono` from the certificate bound and `Poly z 1 d/t/log₂(d+2)`.
 Then [`ridout_with_explicit_constant`](../Edition/P/Roth/E/ExplicitRidoutConstantBound.lean#L92-L93)

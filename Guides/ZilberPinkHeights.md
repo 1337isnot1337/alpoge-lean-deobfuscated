@@ -325,7 +325,7 @@ bounded coordinates for the point itself.
 
 Two parts of the conclusion are not used at this call site: the existential
 first conjunct of `w356777`, and the cardinality bound
-`{x | S x}.ncard ≤ A 5 R` in the countable branch. Only `hasBoundedCoords` of
+`{x | S x}.ncard ≤ A 5 R` in the countable branch. Only [`hasBoundedCoords`](../Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean#L56) of
 the normalized point, at the single coordinate `(i, ())`, is extracted.
 
 ### Upstream results used here
@@ -586,7 +586,7 @@ The same field is one of the five inputs to
 
 **How the Chebotarev inputs are built.** `chebotarev_analytic_inputs`
 ([`P.M85766`](../Edition/P/AuxiliaryBounds/S/StageHypothesesFromFieldCriterion.lean#L15))
-applies `chebotarev_inputs_of_dedekind_zero_free_region` to
+applies [`chebotarev_inputs_of_dedekind_zero_free_region`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromFieldCriterion.lean#L16-L17) to
 `ZeroEstimates.main_statement_proof`. The second term
 ([`P.M26845`](../Edition/P/AuxiliaryBounds/Q/QuantitativeFieldCriterionAssembly.lean#L26-L27))
 has type `dedekindZeroFreeRightOfHalf`
@@ -758,7 +758,7 @@ is `of` at the three `P.M90928` terms, and the entry point merely renames `of` t
 **The model equivalence.** `modularModel`
 ([`Statements.ZilberPinkHeightsDefinitions 102–108`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L107-L113))
 is the equivalence between the public `ProjectiveModel` at $L$ and the
-internal `ProjectiveModel2` at `toL L`, at the same $J_0$, $\theta$, $\Gamma$, $R$
+internal [`ProjectiveModel2`](../Edition/P/SpecialPoints/T/ThetaModelWithCountingBounds.lean#L16-L26) at `toL L`, at the same $J_0$, $\theta$, $\Gamma$, $R$
 and $\zeta$. Both directions rebuild the model record field by field.
 Five fields pass across unchanged, namely `card`, `ne`, `sep`, `alg` and `eqn`.
 Only the second field, `form`, changes type. In the forward direction the
@@ -784,7 +784,7 @@ The proof is five rewrites and one congruence step.
 ([`Statements.ZilberPinkHeightsDefinitions 116–120`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L121-L125))
 and `subgroup_bounds_of_equation_height`
 ([`Statements.ZilberPinkHeightsDefinitions 122–126`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L127-L131))
-identify the second and third predicates with `ModelBound2` and
+identify the second and third predicates with [`ModelBound2`](../Edition/P/SpecialPoints/T/ThetaModelWithCountingBounds.lean#L28-L32) and
 `optimalSubsetBounds`. The equality `om`
 ([`Statements.ZilberPinkHeightsDefinitions 91–94`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L96-L99))
 identifies `towerBound` with `SampleDomain` inside the second bound.
@@ -1089,7 +1089,7 @@ the atomwise theorem at `to_combined_input h` and `basic_companion h` (this time
 at $P$ inferred from the final type `ArithmeticIntersectionBounds`).
 [`P.M18176 9–12`](../Edition/P/SpecialPoints/A/ArithmeticBoundsFromAbelianVarietyInputs.lean#L14-L17)
 is that atomwise step: given $o,F,\mathrm{ok},\mathrm{al}$ and
-`lv : OrderedLevels`, it calls `intersection_bounds_of_reduction` with, in order,
+`lv : OrderedLevels`, it calls [`intersection_bounds_of_reduction`](../Edition/P/SpecialPoints/A/ArithmeticBoundsFromModelReduction.lean#L22-L27) with, in order,
 a principal-reduction proof (`eq_zero_of_zsmul_eq_zero` at `chart_bound_scale o`),
 the separating-basis construction (three $o$-projections), the bounded-family
 equation replacement (six named inputs ending in

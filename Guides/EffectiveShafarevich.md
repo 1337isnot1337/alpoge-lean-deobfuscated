@@ -316,11 +316,11 @@ constant $C$ depends only on $d=[F:\mathbb Q]$. The proof has three steps.
 
 *Step 1: $dn$ generators over $\mathbb Z$.* Let $\varphi:\mathcal O_F^n\to K$ send $c$ to $\sum_a(c_a/N)f_a$ (lines 57–60). The preimage $\varphi^{-1}(\Lambda)$
 is a subgroup of $\mathcal O_F^n$, and $\mathcal O_F^n$ is free of rank $dn$ over $\mathbb Z$ (lines 61–63). A subgroup of a free abelian group of rank at most
-$r$ has a basis with at most $r$ members. Padding that basis with zeros gives exactly $r$ generators (`exists_fin_spanning_family`, lines 18–38). So there are
+$r$ has a basis with at most $r$ members. Padding that basis with zeros gives exactly $r$ generators ([`exists_fin_spanning_family`](../Edition/P/Arithmetic/S/SmallHeightLatticeGenerators.lean#L18-L38), lines 18–38). So there are
 $u_1,\dots,u_{dn}\in\mathcal O_F^n$ that generate $\varphi^{-1}(\Lambda)$ over $\mathbb Z$, and each $\varphi(u_j)$ lies in $\Lambda$ (lines 64–66).
 
 *Step 2: subtract integers from the coefficients.* The vectors $\varphi(u_j)$ have coefficients $u_{ja}/N$, whose heights are not controlled. The input
-`exists_uniform_integer_approx_bound`, traced in the next passage, gives for every $x\in F$ an integer $B(x)\in\mathcal O_F$ with $|x-B(x)|_v\le E$ at every
+[`exists_uniform_integer_approx_bound`](../Edition/P/Arithmetic/N/NumberFieldIntegerApproximation.lean#L93-L121), traced in the next passage, gives for every $x\in F$ an integer $B(x)\in\mathcal O_F$ with $|x-B(x)|_v\le E$ at every
 infinite place $v$, where $E=\exp(C_0(1+\log|\mathrm{disc}\,F|))$ (lines 48 and 56). The new family consists of the $n$ vectors $f_i$ and the $dn$ vectors
 
 $$
@@ -361,11 +361,11 @@ infinite places $v$. The proof finds a power basis made of small integers and ro
 $|\theta|_w\le\sqrt{|\mathrm{disc}\,F|}\,2^d+2$ at every infinite place $w$. Put $B=\sqrt{|\mathrm{disc}\,F|}\,2^d+1$ (lines 39–40). Mathlib has two forms of
 this consequence of Minkowski's convex body theorem, `exists_primitive_element_lt_of_isReal` and `exists_primitive_element_lt_of_isComplex`. The proof picks one
 according to whether a chosen infinite place is real or complex (lines 42–43). Each form needs Minkowski's bound for the unit ideal to be smaller than a factor
-times $B$, and the factor is at least $1$ (lines 45–46 and 51–52). `minkowskiBound_lt` (lines 19–34) supplies the inequality: Mathlib's formulas turn the bound
+times $B$, and the factor is at least $1$ (lines 45–46 and 51–52). [`minkowskiBound_lt`](../Edition/P/Arithmetic/N/NumberFieldIntegerApproximation.lean#L19-L34) (lines 19–34) supplies the inequality: Mathlib's formulas turn the bound
 into $2^{-r_2}\sqrt{|\mathrm{disc}\,F|}\,2^d$, with $r_2$ the number of complex places, and this is less than $B$. The real form returns $|\theta|_w<\max(B,1)$
 and the complex form $|\theta|_w<\sqrt{1+B^2}$. Both are at most $B+1$ (lines 47–49 and 53–55).
 
-*Rounding in the power basis.* `exists_integer_approx_of_primitive_bound` (lines 57–60) takes such a $\theta$ with $|\theta|_w\le M$ for all $w$ and some
+*Rounding in the power basis.* [`exists_integer_approx_of_primitive_bound`](../Edition/P/Arithmetic/N/NumberFieldIntegerApproximation.lean#L57-L91) (lines 57–60) takes such a $\theta$ with $|\theta|_w\le M$ for all $w$ and some
 $M\ge1$. Since $\mathbb Q(\theta)=F$, the powers $1,\theta,\dots,\theta^{d-1}$ are a $\mathbb Q$-basis of $F$, and $c=\sum_ir_i\theta^i$ with $r_i\in\mathbb Q$
 (lines 62–68). Take $b=\sum_i\lfloor r_i\rfloor\theta^i$, which lies in $\mathcal O_F$ (line 65). Then $c-b=\sum_i\{r_i\}\theta^i$ with fractional parts
 $0\le\{r_i\}<1$ (lines 69–75), and the triangle inequality at each infinite place gives $|c-b|_w\le\sum_{i<d}M^i\le dM^d$ (lines 76–91).
@@ -530,8 +530,8 @@ $i\in\mathfrak l$ would put $(c!)\in\mathfrak l$, i.e. $\mathfrak l\in T$ — co
 characteristics up to $c$, which is `hasNoSmallResidueChars c`
 ([`GoodReductionCurveDatum.lean:88–90`](../Edition/P/Arithmetic/G/GoodReductionCurveDatum.lean#L88-L90)), exactly the hypothesis of the uniform threshold. The
 cost is $\log$-linear: distinct prime ideals dividing $N=c!$ have product dividing $(N)$, so $\prod N\mathfrak l\le N^d$ and $\sum_{\mathfrak l\in T}\log
-N\mathfrak l\le d\log N$ (`sum_log_abs_norm_le_finrank_mul_log4`, lines 19–33); splitting $S\cup T$ by inclusion–exclusion gives $D(S')\le D(S)+\log(c!)$, and
-$1\le D(S)$ upgrades this to $D(S')\le(1+\log c!)D(S)$ (lines 75–88; also `one_le_conductor_size`, lines 44–48).
+N\mathfrak l\le d\log N$ ([`sum_log_abs_norm_le_finrank_mul_log4`](../Edition/P/Arithmetic/C/ConductorBoundsForSmallPrimeEnlargement.lean#L19-L33), lines 19–33); splitting $S\cup T$ by inclusion–exclusion gives $D(S')\le D(S)+\log(c!)$, and
+$1\le D(S)$ upgrades this to $D(S')\le(1+\log c!)D(S)$ (lines 75–88; also [`one_le_conductor_size`](../Edition/P/Arithmetic/C/ConductorBoundsForSmallPrimeEnlargement.lean#L44-L48), lines 44–48).
 
 **Descent and conversion at $S'$.** The initial family is built at $S'$ by `exists_integral_spanning_basis`, inheriting good reduction since $S\subseteq S'$
 ([`SixJumpPlaneModelBound.lean:38–40`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L38-L40)). The threshold $h:\mathrm{UniformDatumThreshold}\ G$,
