@@ -492,11 +492,20 @@ This guide does not trace the proof of the uniform count in `P.M10758`.
 `induced_char_eq_of_finrank_one` (`w962532`) is a shortcut for $\dim V=1$ ([statement and proof](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L72-L80), `P.M53769 67–75`).
 On a one-dimensional space the trace of an endomorphism equals its determinant ([`trace_eq_det_of_finrank_one`](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L40-L45), `P.M53769 35–40`).
 So $\psi=\det\circ\rho\circ r$ is a homomorphism $H\to\mathbb C^\times$ with $\chi=\operatorname{Ind}_H^G\psi$.
-Then $\chi$ is a single induced character with coefficient $1$, and no Brauer decomposition is needed.
-`artinRH_of_inputs` does not use this lemma.
-Its one caller is `extended_riemann_of_inputs`, in the branch for $\dim V=1$ ([that branch](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L60-L64), `P.M05175 55–59`).
+This shortcut enters the [factored statement](../Edition/P/Zeta/A/ArtinRiemannHypothesisStatements.lean#L24-L34)
+(`P.M62342 18–28`). For $\Re s>1$ it gives the Euler product as
+$f(s)/(g(s)(s-1)^m)$ with $f$ and $g$ entire.
+The [quotient lemma](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L209-L219)
+(`P.M29129 197–207`) gives $g\equiv1$ when all the coefficients in the induced character sum are nonnegative.
+In the [one-dimensional branch](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L60-L67) of `artin_factorization_of_inputs`
+(`P.M05175 55–62`), the sum has just one term with coefficient $1$.
+This is why `zero_le_one` settles the condition on $g$.
+The [other branch](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L68-L75)
+uses signed Brauer coefficients and retains the denominator $g$.
 
-**The last step.**
+**The last step for the entire numerator.**
+[`artinRH_of_inputs`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L32-L58)
+(`P.M20676 26–52`) uses Brauer induction and positivity in every dimension.
 `exists_entire_factor_zeros_on_half_line` (`w991658`) concludes $\exp\mathcal L(\chi,s)=f(s)/(s-1)^m$ for $\Re s>1$ with $f$ entire ([statement](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L99-L107), `P.M29129 87–95`).
 The assembly passes `hχ`, `hpos` and `hm` to it ([the call](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L55), `P.M20676 49`).
 It then starts from the Euler product value $\exp\mathcal L(\chi_\rho,s)$, rewrites it by `logL_inflation_compat`, and rewrites the result by this formula ([the last two lines](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L57-L58), `P.M20676 51–52`).
@@ -1235,7 +1244,7 @@ The seventh component, `involution_character_decomp` (`w893056`), fixes $c$ with
 
 The trace of an idempotent is the dimension of its range ([lines 50–51](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L50-L51), `P.M75350 45–46`). Write $a$ and $b$ for the dimensions of the ranges of $P$ and $Q$. Taking traces of $1=P+Q$ gives $\chi(1)=a+b$, and taking traces of $T=P-Q$ gives $\chi(c)=a-b$ ([lines 52–55](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L52-L55), `P.M75350 47–50`). An invariant vector $v$ has $Tv=v$, so $Pv=v$ and $v$ lies in the range of $P$. This gives $a\ge\dim V^G$ ([lines 56–59](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L56-L59), `P.M75350 51–54`).
 
-`extended_riemann_of_inputs` (`w347739`) unpacks this component as `hInv` and applies it to the induced representation $\rho'$ of $\operatorname{Gal}(M/\mathbb Q)$ and an involution $\tau$. After the rewrites by `hRestrict`, $(\chi(1)+\chi(\tau))/2$ and $(\chi(1)-\chi(\tau))/2$ become the natural numbers $a$ and $b$, named `gammaExp` and `shiftedGammaExp` there, and `hdim` turns the last bound into $a\ge\dim$ of the invariants of the original $\rho$ ([the step `hN`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L50-L59), `P.M05175 45–54`).
+[`artin_factorization_of_inputs`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L40-L45) (`w347739`, `P.M05175 35–40`) unpacks this component as `hInv` and applies it to the induced representation $\rho'$ of $\operatorname{Gal}(M/\mathbb Q)$ and an involution $\tau$. After the rewrites by `hRestrict`, $(\chi(1)+\chi(\tau))/2$ and $(\chi(1)-\chi(\tau))/2$ become the natural numbers $a$ and $b$, named `gammaExp` and `shiftedGammaExp` there, and `hdim` turns the last bound into $a\ge\dim$ of the invariants of the original $\rho$ ([the step `hN`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L50-L59), `P.M05175 45–54`).
 
 ## Line-anchored passage translations
 
