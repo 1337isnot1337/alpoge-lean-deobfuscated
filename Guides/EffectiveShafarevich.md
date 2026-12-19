@@ -472,12 +472,30 @@ polynomial $G\in\bar F[X][Y]$ is monic in $Y$ with $G(u,v)=0$, total degree $\le
 [`PlaneChartsAndHomogeneousEvaluation.lean:81–90`](../Edition/P/Arithmetic/P/PlaneChartsAndHomogeneousEvaluation.lean#L81-L90)). The imported construction
 `exists_covering_separating_charts` needs $2g+1\le\deg A$ (which is $2g+1\le8g-8$ for $g\ge2$), nonzero small nat casts, $8(\deg A)^4\le c$, and
 $\mathrm{span}(e)=V_A$ ([`CoveringSeparatingPlaneCharts.lean:234–242`](../Edition/P/Arithmetic/C/CoveringSeparatingPlaneCharts.lean#L234-L242)).
-`Datum3.exists_covering_chart_pair` ([`P.M51870 118–135`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L123-L140)) supplies the span equality over $\bar F$ by `span_basis_eq_pluricanonical`, applies that input, and
-descends both chart equations from $\bar F[X][Y]$ to $F[X][Y]$ by Galois descent (`exists_chart_equation`,
-[`FourCanonicalChartDescentAndCover.lean:79–88`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L79-L88)); the descended plane model
-satisfies $F(u,v)=K$ and $\deg_YG=[K:F(u)]$ (`plane_model`, lines 90–96 of the same file), transported back because bivariate base change is injective (lines 45–47). The conversion uses only the first chart and discards the second chart, the covering
+`Datum3.exists_covering_chart_pair` ([`P.M51870 118–135`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L123-L140)) supplies the span equality over $\bar F$ by `span_basis_eq_pluricanonical`, applies that construction and calls [`exists_chart_equation`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L79-L88) for each chart.
+
+**Why the equation descends to $F$.** The chart coordinates $u,v$ belong to $K$, but the construction gives a monic equation $G\in\bar F[X][Y]$.
+Write $m=\deg_YG$. [`IsPlaneModel.galois_descent`](../Edition/P/Arithmetic/P/PlaneEquationCoefficientDescent.lean#L109-L119)
+subtracts the leading term. Then $q=G-Y^m$ has $Y$-degree less than $m$ and $q(u,v)=-v^m$ in $L$.
+
+1. Write $w=-v^m\in K$. The proof [expands $q$](../Edition/P/Arithmetic/P/PlaneEquationCoefficientDescent.lean#L62-L81) to get a relation
+   $-w+\sum_{i<N,\,j<m}c_{ij}u^iv^j=0$ over $\bar F$ for some $N$.
+   By the [pushout property](../Edition/P/Arithmetic/F/FieldBaseChangeAndTranscendence.lean#L47-L58), this relation lies in the $\bar F$-span of relations over $F$.
+   In Lean, `none` indexes $w$. If every relation over $F$ had zero in that slot, so would their span, contradicting the coefficient $-1$.
+   [Solving for $w$](../Edition/P/Arithmetic/P/PlaneEquationCoefficientDescent.lean#L82-L102) now gives $q_0\in F[X][Y]$ with $q_0(u,v)=w$ and $\deg_Y q_0<m$.
+2. Why must $q_0$ recover the **same coefficients**? After extending scalars, [the difference $q_0-q$](../Edition/P/Arithmetic/P/PlaneEquationCoefficientDescent.lean#L103-L107) vanishes at $(u,v)$.
+   Since $u$ is transcendental over $\bar F$, evaluation at $u$ is injective on $\bar F[X]$.
+   A nonzero difference would therefore give a polynomial over $\bar F(u)$ of degree below $m$ annihilating $v$,
+   [contradicting the degree of its minimal polynomial](../Edition/P/Arithmetic/P/PlaneModelsAndSeparatingParameters.lean#L84-L96).
+
+[Adding $Y^m$ back](../Edition/P/Arithmetic/P/PlaneEquationCoefficientDescent.lean#L120-L134) gives the equation over $F$.
+The same proof descends generation to $F(u,v)=K$ and uses invariance of the extension degree to obtain $m=[K:F(u)]$.
+When [`plane_model`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L90-L96) runs descent again,
+[injectivity of bivariate base change](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L45-L47) identifies the resulting equation with the one already chosen.
+
+The conversion uses only the first chart and discards the second chart, the covering
 property, and the simple-zero bound ([`PlaneModelFromHeightBoundedBasis.lean:27`](../Edition/P/Arithmetic/P/PlaneModelFromHeightBoundedBasis.lean#L27)).
-Monicity descends via `plane_model` (`IsPlaneModel.monic`, lines 90–96), while degree descends as `natDegree_eq3`/`total_degree_le`
+The degree bounds descend via `natDegree_eq3`/`total_degree_le`
 ([`FourCanonicalChartDescentAndCover.lean:98–110`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L98-L110)); nonvanishing of $s_0$, of
 $G'(u,v)$, and of $du/dx$ is `ne_zero_of_ne_zero` (lines 112–121 of the same file), and $s_0\ne0$ is what the size bound below divides by.
 

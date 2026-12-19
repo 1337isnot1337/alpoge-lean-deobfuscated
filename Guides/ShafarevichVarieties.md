@@ -25,7 +25,7 @@ The quantifiers are separate in `Statements.ShafarevichVarieties 49–57`. The a
 
 [`P.M54145 26–63`](../Edition/P/Hypersurfaces/H/HeightBoundsFromGoodReduction.lean#L32-L69) is the reading theorem `szpiro_of_form_size_bound`.
 Its arrow inputs, in order, are `ArithmeticComputability2`, `HeightScaleEstimates`, `EliminationExists`, `SubstitutionLaws`, `GoodReductionCriterion`, `ValuationIntegralityCriteria`, `SizeHeightComparison`, `LocalMatrixApproximationBound`, and `FormSizeBoundOverBase`.
-The last two are destructured at original line 28 as $\langle c_g,\cdot,hGlConj\rangle$ and $\langle c_m,k_m,hDomainMul\rangle$; the quantitative exponent is assembled in the next section below.
+The last two each supply a computable function and a bound. The [reading of lines 28–34](../Edition/P/Hypersurfaces/H/HeightBoundsFromGoodReduction.lean#L34-L40) names the bounds `hLocalApprox` and `hFormSizeBound` and evaluates the functions $c_g,c_m$ at $n+d$.
 Before either global approximation is used, the proof replaces the given local matrices by one family that is the identity outside a finite set $S_0$ determined by $F$, $d$ and a choice of certificate and nonvanishing index.
 
 1. **The elimination certificate.** From `EliminationExists` the proof takes $\langle e\rangle$ at original line 31.
@@ -215,7 +215,28 @@ The second helper chooses the scale ([`exists_nat_between_exp_bounds`](../Editio
 
 The same choice satisfies $m\le\exp(B)^4$ ([lines 55–60](../Edition/P/Hypersurfaces/N/NorthcottCounting.lean#L55-L60)), using $\exp B\ge2$. Raising to the power $r+1$ gives at most $\exp(4(r+1)B)$. Since $4(r+1)\le16r^2$ for $r\ge1$, this is at most $\exp(16r^2B)$ ([lines 62–68](../Edition/P/Hypersurfaces/N/NorthcottCounting.lean#L62-L68)).
 
-With $H=\exp B$, the size comparison input supplies exactly the denominator and conjugate bounds the encoding needs. That input remains a hypothesis. The passages above trace only the encoding, its count, and the scale choice.
+### Why the degree factor appears in only one direction
+
+The Northcott and Szpiro arguments use different parts of [`SizeHeightComparison`](../Edition/P/Hypersurfaces/A/ArithmeticHeightAndDescentStatements.lean#L68-L71).
+The proof of [`effective_height_results`](../Edition/P/Hypersurfaces/E/EffectiveHeightBoundAssembly.lean#L106-L111)
+supplies [`sh`](../Edition/P/Hypersurfaces/F/FormulaClosureAndEffectiveFormResults.lean#L53-L55) from [`algebraic_component_inputs.sizeHeightComparison`](../Edition/P/Hypersurfaces/S/SmoothHypersurfaceConclusions.lean#L103).
+That field is proved by [`height_size_comparisons`](../Edition/P/Hypersurfaces/N/NumberFieldHeightAndSizeComparisons.lean#L41-L42).
+
+* **Counting from a height bound.** [Northcott counting](../Edition/P/Hypersurfaces/N/NorthcottCountFromSizeFacts.lean#L17-L19)
+  uses `(sh K x).1`. For each embedding $\iota$, the corresponding infinite place has multiplicity at least one.
+  Every term in the height sum is nonnegative, so [`conj`](../Edition/P/Hypersurfaces/N/NumberFieldHeightAndSizeComparisons.lean#L13-L19)
+  gives $\log^+|\iota(x)|\le h(x)$.
+  Separately, [`den`](../Edition/P/Hypersurfaces/N/NumberFieldHeightAndSizeComparisons.lean#L21-L23)
+  uses `exists_nat_le_mulHeight₁` to find a positive integer $b\le\exp(h(x))$ with $bx$ integral.
+  Thus $h(x)\le B$ gives $b\le\exp B$ and $|\iota(x)|\le\exp B$ for every embedding.
+* **Bounding the height of an integral coefficient.** The [Szpiro proof](../Edition/P/Hypersurfaces/H/HeightBoundsFromGoodReduction.lean#L90-L95)
+  uses `(sh K x).2.1`. Here [`IntegralSize H x`](../Edition/P/Hypersurfaces/A/ArithmeticHeightAndDescentStatements.lean#L18-L21)
+  requires $x$ itself to be integral, so every finite place contributes zero.
+  For $H\ge1$, each infinite place contributes at most its multiplicity times $\log H$.
+  The multiplicities [sum to $r$](../Edition/P/Hypersurfaces/N/NumberFieldHeightAndSizeComparisons.lean#L25-L31),
+  giving $h(x)\le r\log H$.
+
+### Combining the estimates
 
 The assembly is [`P.M40018 48–63`](../Edition/P/Hypersurfaces/F/FormulaClosureAndEffectiveFormResults.lean#L53-L68), `cases_of_input_bound`.
 Its sixteen explicit arguments ending in `ta : TracePairingEmbeddingBound` are consumed in this order:
