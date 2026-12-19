@@ -270,7 +270,7 @@ application the norm-product formula is the component discarded by `-` in the `o
    is a polynomial $P_i$ in the three prescribed membership classes with $\mathrm{ev}(\sigma_i\circ z,P_i)\ne0$. That statement is a *definition* here; it is proved
    as the imported theorem `single_witt_witness` in
    [ExplicitWeightedCurveHeightBound.lean:82-L83](../Edition/P/ExplicitBounds/E/ExplicitWeightedCurveHeightBound.lean#L82-L83) (`P.M81657 60–61`), by applying
-   `witt_witness_of_homogenization` to its single explicit input `tower_auxiliary_nonvanishing`. The proof in `P.M10611` invokes it; it does not reprove it.
+   [`witt_witness_of_homogenization`](../Edition/P/ExplicitBounds/F/FromHomogenizationToWittWitnesses.lean#L48-L116) to its single explicit input [`tower_auxiliary_nonvanishing`](../Edition/P/ExplicitBounds/T/TowerApproximationNonvanishing.lean#L42-L351). The proof in `P.M10611` invokes it; it does not reprove it.
 
 6. **Multiply the local witnesses.** The product statement `ProductWittWitnessStatement` in
    [ExplicitCurveReductionStatements.lean:89-L109](../Edition/P/ExplicitBounds/E/ExplicitCurveReductionStatements.lean#L89-L109) (`P.M58935 79–98`) **assumes** such
@@ -304,7 +304,7 @@ Finally, specialization at $\Delta(t_0)=0$ requires a separate estimate because 
 The branch is created in `exists_bounded_quotient_relation`, before any division is specialized. For $t_0,y_0$ with $g(t_0,y_0)=0$, the proof splits on $\Delta(t_0)=0$, written `evalBivariate (RingHom.id K) t₀ y₀ (.C M.Δ) = 0`. The nonvanishing hypothesis of `eval_homogenized_charpoly_eq_zero` is exactly this second alternative, so the quotient $A(t_0,y_0)/\Delta(t_0)^n$ is only formed there ([`P.M70076 247–255`](../Edition/P/ExplicitBounds/H/HomogenizedQuotientCharacteristicRelation.lean#L254-L263)).
 
 * If $\Delta(t_0)=0$, the first alternative is `ht_root_le_coeff_log_house_add_one M.ne_zero hCoeffZero16.2`, after `simpa [evalBivariate, eval_map] using hz`. It bounds $h(t_0)$ directly from a coefficient bound for $\Delta$. No value $s_0$ and no equation for a quotient are produced, and $\Delta(t_0)$ is never inverted.
-* If $\Delta(t_0)\ne0$, the second alternative supplies $s_0=A(t_0,y_0)/\Delta(t_0)^n$ with `homogenizedQuotientCharpoly M A m n` vanishing at $(1,t_0,s_0)$, by `eval_homogenized_charpoly_eq_zero M A (RingHom.id K) t₀ y₀ h0 hz hdvd`. Here `hdvd` is `delta_pow_dvd_charpoly_coeff`, so the polynomial divisibility needed for that evaluation is already available.
+* If $\Delta(t_0)\ne0$, the second alternative supplies $s_0=A(t_0,y_0)/\Delta(t_0)^n$ with `homogenizedQuotientCharpoly M A m n` vanishing at $(1,t_0,s_0)$, by `eval_homogenized_charpoly_eq_zero M A (RingHom.id K) t₀ y₀ h0 hz hdvd`. Here `hdvd` is [`delta_pow_dvd_charpoly_coeff`](../Edition/P/ExplicitBounds/C/CharpolyCoefficientDivisibility.lean#L79-L160), so the polynomial divisibility needed for that evaluation is already available.
 
 `weighted_model_of_auxiliary_results` receives this dichotomy as `hSpecializationAlternatives`, from `hCF` at $m=14\delta^8$ and $n=2\delta^5+1$. It first splits `hInitialPointAlternatives P hP j` into a direct small-height case `h1`, absorbed by `sixth_power_height_le_two_hundredth_power`, and data $(t_0,y_0,hg_0,h_2)$. Only in the second case does it call `hSpecializationAlternatives t₀ y₀ hg₀` ([`P.M96308 182–187`](../Edition/P/ExplicitBounds/E/ExplicitHeightBoundAssembly.lean#L191-L196)).
 

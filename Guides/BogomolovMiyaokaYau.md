@@ -318,7 +318,7 @@ Everything passes through one structure. `SchemeEstimates` extends the common in
 the lattice package (`latticeData`, `lattice`, `index`, `wedge`), the gauge package (`gauge`, `pointData5`, `points`), the dimension formula (`sectionData2`), and the section identities themselves
 ([fields](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L15-L27)). The constructor `scheme_estimates_of_inputs k` builds it from named proof terms in $k$: integral normalization, chart
 differentials, atlas finiteness, log-derivative integrality, the local section lattice, scaled periods, lattice index, gauge from mass, the pluricanonical lattice, and finally
-`global_sections_input_proof` supplying `section_identities` ([construction](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L33-L45)). Those named terms are the black
+[`global_sections_input_proof`](../Edition/P/SurfaceInequalities/G/GlobalSectionsInputDerivation.lean#L16-L55) supplying `section_identities` ([construction](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L33-L45)). Those named terms are the black
 boxes of this chain; everything below is a proved reduction from the twelve fields. The four projections use one field and three proved lemmas. `section_identities` is a field,
 `edge_expansion_corollary` is `frame_degree_properties`, `degree_formula` is `FrameDegreeComparison`, and `section_rank_formula` is `frame_degree_base_change`
 ([projections](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L47-L53)).
@@ -326,7 +326,7 @@ boxes of this chain; everything below is a proved reduction from the twelve fiel
 ### The lattice is the global sections, in coordinates
 
 Fix a model over $\mathcal O_E$, $m>0$, a transcendental coordinate $t$, and the normalized derivation $d$ with $d(t)=1$ and $D_E(u)=d(u)\cdot D_E(t)$ supplied by
-`transcendental_pluriform_reduction_proof` (an input from $k$). Two fields do the section work:
+[`transcendental_pluriform_reduction_proof`](../Edition/P/SurfaceInequalities/T/TranscendentalPluriformReduction.lean#L47-L136) (an input from $k$). Two fields do the section work:
 
 - `latticeData` (`SectionsEqLattice`) says the derivation has a chart cover, and
   $\varphi\bullet(D_E t)^{\otimes m}$ lies in the integral differential lattice iff
@@ -395,7 +395,7 @@ the scaling formula, embedding sum converted by `finrank_mul_finrank ℚ F E`, a
 `index`/`wedge`/`gauge`/`points`, it uses `pointData5` (directly at lines 201–204, and
 inside `wedge_norm_eq_rpow_mul_mass_factor` at line 189), `latticeData`/`lattice` via
 `exists_derivation_lattice_of_frame` at line 197, and `curveFieldComparison` /
-`curve_base_change_properties` inherited from the extended `GaloisBasis`.
+[`curve_base_change_properties`](../Edition/P/Curves/A/AssemblyOfCurveHeightProperties.lean#L57) inherited from the extended `GaloisBasis`.
 
 `frame_degree_properties` packages the consequences in `DegreeIdentities` order ([lines 212–234](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L212-L234)): existence of a frame for
 every transcendental $t$ uses a maximal independent family $r$ in the finitely generated $M$ transported by $e$; positivity and finiteness of every wedge norm and every non-zero coefficient integral are `pointData5`
@@ -522,7 +522,7 @@ is one of the packaged inputs `Inputs.final_consequence` components feeding `imp
 
 ### Gluing two closures, and ampleness implying stability
 
-Now glue. The two-chart scheme $G$ comes from the prerequisites input `hB.hGlobalMatrixApproximationBound` and `exists_integral_closure_model_base_change`; properness of $G$ is `hB.hGlobalInput4` fed
+Now glue. The two-chart scheme $G$ comes from the prerequisites input `hB.hGlobalMatrixApproximationBound` and [`exists_integral_closure_model_base_change`](../Edition/P/SurfaceInequalities/G/GenericFiberOfIntegralClosures.lean#L117-L140); properness of $G$ is `hB.hGlobalInput4` fed
 with finiteness of *both* closures, geometric reducedness is fed with reducedness of both charts, and the generic fibre is the pullback square for $C\to G$ ([gluing
 inputs](../Edition/P/SurfaceInequalities/H/HyperellipticModelGluing.lean#L82-L104)). Flatness of $G$ is proved in-module: coordinate subalgebras over a Dedekind domain with injective structure map are
 torsion-free, hence flat, and flatness is Zariski-local at the source for the two-chart cover ([`flat`](../Edition/P/SurfaceInequalities/H/HyperellipticModelGluing.lean#L61-L80)).
@@ -537,7 +537,7 @@ $c$ equal to $1$ on the first chart and to $u$ off it is therefore a locally pri
 charts](../Edition/P/SurfaceInequalities/H/HyperellipticModelGluing.lean#L138-L181)). Each point then has a nodal chart: $c(y)\theta$ on whichever of the two charts contains $y$, using
 $\theta'=-\iota(x)^2\theta$ off the first chart. That gives `IsAdaptedModel` (pullback, proper, flat, geometrically reduced, charts), and the imported ampleness criterion
 `is_ample_iff_is_stable_of_nodal_cover` — with inputs `point_bound_inputs`, integral
-normalization, `LocalizedDerivations`, the adapted-model argument
+normalization, [`LocalizedDerivations`](../Edition/P/SurfaceInequalities/U/UnitRatioOfNodalCharts.lean#L69-L114), the adapted-model argument
 $hM:\texttt{IsAdaptedModel}$, and the nodal-cover argument
 $hU:(\forall y,\ y\in U\,y\land\texttt{IsNodalChart2}\ f\ (U\,y)\ (c\,y\bullet\omega))$
 ([statement](../Edition/P/SurfaceInequalities/S/StableModelDifferentialCharts.lean#L106-L108)) — turns the locally principal divisor $c$ into stability ([adapted model

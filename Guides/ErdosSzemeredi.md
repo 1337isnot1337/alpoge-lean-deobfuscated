@@ -259,7 +259,7 @@ Distinguish what each chain proves from what it imports: the five inputs to
 `EntropyToObstructionReduction` are hypotheses intro'd at
 [`ThreeSetEstimateAssembly`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)
 and specialized here with explicit arguments, while
-`exists_stable_state_of_small_growth` is an imported proved theorem applied at
+[`exists_stable_state_of_small_growth`](../Edition/P/Consequences/I/InitialStateAndStableRefinement.lean#L67-L78) is an imported proved theorem applied at
 [line 155](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L155-L156);
 the five unconditional input lemmas are assembled in
 [`three_set_and_many_term_bounds`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L27-L31).
@@ -350,7 +350,7 @@ dyadic setoid
 Per bad prime, valuation scale gives spread $(\Delta,m')$ and closeness
 gives near-pair mass $\ge2^{-2^{200t^3}}$
 ([per-prime](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L157-L161)).
-`local_concentration_of_stuck` yields `LocalConcentration`
+[`local_concentration_of_stuck`](../Edition/P/Consequences/S/StuckStateLocalConcentration.lean#L264-L347) yields `LocalConcentration`
 $K\ 2^{-2^{200t^3}}\ t\ R_0$; the proved
 [`valuation_condition_mono`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L42-L47)
 (same data, transitivity in the last two components) weakens it to

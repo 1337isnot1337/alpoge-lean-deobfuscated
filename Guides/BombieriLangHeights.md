@@ -214,7 +214,7 @@ The procedure takes neither $\theta$ nor a proof of hyperbolicity as input. The 
 The sections above state the three conclusions. This section expands the three places where an exceptional alternative
 is not merely quoted but processed: in `project-05` it is absorbed into the height bound, in `project-04` it is
 eliminated by a genericity hypothesis or else turned into a model failing that hypothesis, and in `project-09` it is
-searched for, chart by chart, by a partial procedure. Hypotheses named `hS`, `hV`, `field`, `sectionFamily_exists`, or
+searched for, chart by chart, by a partial procedure. Hypotheses named `hS`, `hV`, `field`, [`sectionFamily_exists`](../Edition/P/AbelianHeights/C/ChartNormBoundAssembly.lean#L77-L79), or
 `hPG` below are inputs at the layer being traced; everything derived from them by the displayed lines is proved there.
 Edition links are to the reading files.
 
@@ -467,7 +467,7 @@ The assembly behind it, `height_bound_of_ackermann_pair_bound`
 ([UnconditionalClosureInstances:46-58](../Edition/P/Arithmetic/U/UnconditionalClosureInstances.lean#L46-L58)),
 first builds two side inputs. The derivation basis becomes a dual basis with algebraic relations, and
 polynomial systems get a common denominator bound for their ideal witnesses. Both steps take signed
-polynomial correctness as an input. The main step is `search_height_bound_assembly`. It receives the pair
+polynomial correctness as an input. The main step is [`search_height_bound_assembly`](../Edition/P/Arithmetic/S/StagedSearchBoundAssembly.lean#L99-L184). It receives the pair
 height bound packaged with computability and monotonicity of the Ackermann growth function, the polynomial
 bound properties, and closure of recursively enumerable predicates. It also receives a bounded polynomial
 witness package, the single coordinate height proof, and an enumerable height or dependence criterion.

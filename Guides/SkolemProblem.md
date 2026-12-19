@@ -269,7 +269,7 @@ Given $m_0\in\mathbb N$, put $r=m_0\bmod L$, $q=\lfloor m_0/L\rfloor$, $T_0=T_0(
 
   Two of those inputs are reductions themselves. The relation basis comes from small height implying torsion, the height formula, and basic height bounds. The Laurent gap comes from perturbed minimum conditions, a critical value eigenmatrix, an unbounded root estimate, characteristic polynomial height bounds, a root lower bound, and basic height bounds.
 
-  [`positivity_auxiliary_input`](../Edition/P/Roth/P/PositivityReductionAssembly.lean#L42-L46) fills every slot with a proved theorem, in order. The window reduction is `torus_monomial_index_reduction`. The torsion bound and relation inputs follow. Then come the torus parametrization, quantitative approximation, and Laurent gap assembly, with its perturbed minimum conditions, eigenmatrix, leading coefficient, characteristic polynomial, and root inputs. No slot is left as a hypothesis.
+  [`positivity_auxiliary_input`](../Edition/P/Roth/P/PositivityReductionAssembly.lean#L42-L46) fills every slot with a proved theorem, in order. The window reduction is [`torus_monomial_index_reduction`](../Edition/P/Roth/T/TorusMonomialsAndBoundedIndices.lean#L191-L465). The torsion bound and relation inputs follow. Then come the torus parametrization, quantitative approximation, and Laurent gap assembly, with its perturbed minimum conditions, eigenmatrix, leading coefficient, characteristic polynomial, and root inputs. No slot is left as a hypothesis.
 
 
 **Lifting both cutoffs to the sevenfold tower (`P.M76209`).** Write $\mathrm{expTower}(0,x)=x$ and $\mathrm{expTower}(j+1,x)=2^{\mathrm{expTower}(j,x)}$ (`w719260`, [`P.M26075 8–10`](../Edition/P/AdditionalResults/E/ExplicitAbcTowerBounds.lean#L13-L15)), and abbreviate `ImportedBelow j y c a` (`w098372`, [`P.M26213 26`](../Edition/P/Arithmetic/E/ExplicitTowerBoundsForAbcConstants.lean#L31)) for $a\le 2^{2^{\mathrm{expTower}(j,\,y+c)}}$ — a tower of height $j+2$. Fix $y\ge 20$. `P.M76209` bounds each constituent of $N_{\mathrm{fin}}$ at degree $e=0$ and $C(k,d)=2d^3$:
@@ -494,11 +494,11 @@ solution, uniqueness, root bound, interpolation, `P.M24575`, integer-root bound,
 bound, `P.M10217`, residue collapse, root criterion, `P.M49425`, `P.M55575`) feed
 `recurrence_bound_of_hypotheses`; the variants then append:
 `early_zero_of_periodic_zeros` ([`P.M85133` bound](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L46-L53));
-`early_zero_of_periodic_zeros` and `computable_skolem_period_and_bounds` ([`P.M85133` existence](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L55-L62));
-`early_zero_of_periodic_zeros`, `computable_skolem_period_and_bounds`, `computable_recSeqList`, and `skolem_decidable_of_computable_bound` ([`P.M85133` decision](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L64-L72));
+`early_zero_of_periodic_zeros` and [`computable_skolem_period_and_bounds`](../Edition/P/Roth/S/SkolemPeriodAndBoundComputability.lean#L144-L148) ([`P.M85133` existence](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L55-L62));
+`early_zero_of_periodic_zeros`, `computable_skolem_period_and_bounds`, [`computable_recSeqList`](../Edition/P/Roth/R/RecurrenceSequenceComputability.lean#L185-L186), and `skolem_decidable_of_computable_bound` ([`P.M85133` decision](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L64-L72));
 or `computable_skolem_period_and_bounds`, `computable_recSeqList`, and `computable_zeros_of_periodicity` ([`P.M85133` zero set](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L74-L81)).
 Computability of the evaluator, of $P,B$ from computable $A,C$, and $A,C$ themselves come from those named modules;
-`P.M85133` proves the pieces fit across those four variants, and separately packages `ExistsSkolemBound` from `exists_uniform_first_zero_bound` ([`P.M85133` auxiliary input](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L83-L85)).
+`P.M85133` proves the pieces fit across those four variants, and separately packages `ExistsSkolemBound` from [`exists_uniform_first_zero_bound`](../Edition/P/Roth/R/RecurrenceFirstZeroUniformBound.lean#L38-L42) ([`P.M85133` auxiliary input](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L83-L85)).
 
 To read the two cancellation cases use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 

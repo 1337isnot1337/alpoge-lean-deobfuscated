@@ -470,8 +470,8 @@ The proof of `empty_index_and_bounds_reduction` ([`P.M78037 9–32`](../Edition/
 
 1. `LowGenusModelExistence`;
 2. a 2-adic transfer statement `TwoAdicDerivationAndComplexExistence`;
-3. `wronskian_criterion2`. Assume `RegularDerivationWithConstantKernel D` in characteristic zero and a weighted octic relation $\sum c_ia_i^8=0$. Suppose every $c_i$ and $a_i$ is nonzero, every sum of two distinct terms is nonzero and some bracket is nonzero. Then $B_{ij}\ne0$ whenever $i\ne j$, pair maxima are balanced, and at each geometric place $u$ some $g$ with $u(g)\le1$ has $u(Dg)=1$.
-4. `rational_field_derivation_exists`;
+3. [`wronskian_criterion2`](../Edition/P/Arithmetic/O/OcticWronskianCriterion.lean#L467-L570). Assume `RegularDerivationWithConstantKernel D` in characteristic zero and a weighted octic relation $\sum c_ia_i^8=0$. Suppose every $c_i$ and $a_i$ is nonzero, every sum of two distinct terms is nonzero and some bracket is nonzero. Then $B_{ij}\ne0$ whenever $i\ne j$, pair maxima are balanced, and at each geometric place $u$ some $g$ with $u(g)\le1$ has $u(Dg)=1$.
+4. [`rational_field_derivation_exists`](../Edition/P/Arithmetic/R/RationalFunctionFieldDerivationAndPlace.lean#L389-L391);
 5. `w325710` ([`PairingCriterionOfMatchedBasic`](../Edition/P/Arithmetic/D/DiagonalOcticFinitenessReductions.lean#L21), `P.M88889 15`). For every `OcticBounds.NondegenerateSolution` in a curve function field over an algebraically closed ultrametric normed field $K$ of characteristic zero with $\|2\|=1/2$, a regular derivation with constant kernel and an existing complex, it gives `OctavicParametrization (signedEighthPowers a)`.
 
 Input 5 is built by `paired_quadratics_of_local_inputs` ([`P.M88889 50–53`](../Edition/P/Arithmetic/D/DiagonalOcticFinitenessReductions.lean#L56-L59)) from `combined_stage_bounds` and further inputs.

@@ -271,8 +271,8 @@ The three roadmap statements in [`P.M99734 12–25`](../Edition/P/Varieties/F/Fi
 Its hypothesis destructures at original line 18 as the bounded-projection package $\langle e,\cdot,\chi,a,f,\mathrm{evalHom},h\chi,ha,hf,h,h'\rangle$ of [`P.M04462 48–53`](../Edition/P/Varieties/E/EffectiveFinitenessStatementsPart2.lean#L54-L59): homogeneous $a(o)$ of degree $e$, coefficient support in bounded algebraic relations, $\chi\ne0$ with coefficients in bounded $\mathrm{Val}$-expressions in $\tau$, the identities $\chi(t)=0$ and $x_i f_j(t)=x_j f_i(t)$ for coordinates satisfying $a(\mathrm{some}\,o)(x)=a(\mathrm{none})(x)t_o$ on the chart $a(\mathrm{none})(x)\ne0$, and a nonvanishing witness.
 The proof then performs four transports, in this order:
 
-1. `exists_common_field_extension` at $s+2$ moves $a,f$ to a common finite extension $L/K$ with degree bound `dg` (original lines 20–21).
-2. `exists_descent_of_supported` descends $\chi$ to $\chi'$ over $K$, returning the degree bound `hChiSpec` and the coefficientwise bounded-rational-expression property `hChiRest` used for heights (original line 22); `NumberField.of_module_finite K L` then makes $L$ a number field (original line 23).
+1. [`exists_common_field_extension`](../Edition/P/Varieties/D/DefinableCoefficientDescent.lean#L43-L59) at $s+2$ moves $a,f$ to a common finite extension $L/K$ with degree bound `dg` (original lines 20–21).
+2. [`exists_descent_of_supported`](../Edition/P/Varieties/D/DefinableCoefficientDescent.lean#L60-L65) descends $\chi$ to $\chi'$ over $K$, returning the degree bound `hChiSpec` and the coefficientwise bounded-rational-expression property `hChiRest` used for heights (original line 22); `NumberField.of_module_finite K L` then makes $L$ a number field (original line 23).
 3. `areaExport` transports the generic point to $R$ over $L$, giving `hUp`; the generation laws give `hGen` for $\operatorname{gen}G$ (original lines 24–27).
 4. `form_homogeneous_quotient` produces the tuple $t$ with `t₁` the generation equality and `t₂` the relation $\chi'(t)=0$, using $h,h'$ rewritten through `quarterMin` compatibility `mm`, `hMapComp`, and `ev` (original lines 28–37).
 

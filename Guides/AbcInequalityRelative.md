@@ -547,7 +547,7 @@ $$
 A\big(H(c)+Y_{2^{\theta}}(k)\big)\le A X\le A X(BF_s)=ABF_sX\le h.
 $$
 
-The full comparison from the first term to $h$ is `step` in the proof ([original lines 70–75](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L76-L81)). It supplies the
+The full comparison from the first term to $h$ is [`step`](../Edition/P/Auxiliary/I/IteratedExpansionContractionBounds.lean#L116-L134) in the proof ([original lines 70–75](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L76-L81)). It supplies the
 last hypothesis of `ExtensionReductionStatement`. Applying that hypothesis
 `hO` ([original line 76](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L82)) yields a system with $s$ free coordinates, size $2^{2^{L+\iota(d)}}$, the
 same point $a$, and $H(c')\le B\cdot H(c)$ as a real inequality. The size bound
