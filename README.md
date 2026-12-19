@@ -1,6 +1,6 @@
 # Alpöge’s Lean proofs, deobfuscated
 
-Lean 4.34.1 checked the renamed proofs of all 41 [Alpöge–Anonymous–Claude results](https://math.mit.edu/~drew/alpoge-anon-claude/). The [proof library](Edition/) keeps the authors’ statements, hypotheses and proof steps. Each renamed file can be converted back to the published source, byte for byte.
+**Reading edition complete.** Lean 4.34.1 checked the renamed proofs of all 41 [Alpöge–Anonymous–Claude results](https://math.mit.edu/~drew/alpoge-anon-claude/). The [proof library](Edition/) keeps the authors’ statements, hypotheses and proof steps. Each renamed file can be converted back to the published source, byte for byte.
 
 We replaced the six-digit identifiers in proof bodies with names. The [rational abc audit](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321) covers the names and explanations in that proof’s 2,511 modules. The counts below include only checks that still match this revision.
 
@@ -26,7 +26,7 @@ The [87 teaching examples](EXAMPLES.md) show how individual steps work. Each has
 <summary>Source coverage and how the counts work</summary>
 
 <!-- edition-coverage -->
-**[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,394 proposed names
+**[Proof library](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,394 proposed names
 
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->

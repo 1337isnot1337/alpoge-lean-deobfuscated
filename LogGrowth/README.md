@@ -1,7 +1,7 @@
 # How the exponent gap absorbs logarithms
 
 Original mathematics by Alpöge, Anonymous and Claude. The [teaching proof](Bounds.lean)
-imports only Mathlib. The [checker](Check.lean) imports the reading drafts separately.
+imports only Mathlib. The [checker](Check.lean) imports the renamed modules separately.
 
 For p < q, divide the target growth rate into two factors, xᵖ and x^(q − p).
 The second factor grows faster than any fixed power of log x. Mathlib expresses

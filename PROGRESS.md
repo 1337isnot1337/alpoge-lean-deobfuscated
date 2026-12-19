@@ -1,6 +1,6 @@
 # Source coverage
 
-The goal is a readable counterpart for **every Lean file** in the [14 source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html), including helpers and build entry points. Scope is tracked per original path. A translation can cover several modules, and a long module can split into several lessons.
+The completed reading edition covers **every Lean file** in the [14 source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html), including helpers and build entry points. Scope is tracked per original path. A translation can cover several modules, and a long module can split into several lessons.
 
 | Scope | Files | Lines |
 | --- | ---: | ---: |
@@ -693,9 +693,9 @@ The last column counts paths whose contents are byte-identical to a file in the 
 
 ## Published statements
 
-A statement can have multiple [proof entry points](data/targets.tsv). The table links full import trees and any standalone teaching proofs. The [coverage table](Edition/STATUS.md) also shows partial import trees. All links to library drafts here mark source coverage only. A checked result requires the complete readable proof to compile against the published statement with its dependencies and axioms reviewed.
+A statement can have multiple [proof entry points](data/targets.tsv). The table links full import trees and any standalone teaching proofs. The [coverage table](Edition/STATUS.md) lists the compiled modules for each proof. The [entry checks](EntryPoints/README.md#results) compare each conclusion with the published statement and audit its axioms.
 
-| Public statement | Entry drafts by project and part | Library drafts and teaching proofs |
+| Public statement | Entries by project and part | Proof library and teaching proofs |
 | --- | --- | --- |
 | [AbcInequalityFields](Guides/AbcInequalityFields.md) | [13](EntryPoints/project-13/AbcInequalityFields.lean) | [3,173 modules](Edition/Statements/AbcInequalityFieldsProved.lean) |
 | [AbcInequalityRationals](RATIONAL_ABC.md) | [11](EntryPoints/project-11/AbcInequalityRationals.lean) | [2,511 modules](Edition/Statements/AbcInequalityRationalsProved.lean) · [Conditional teaching draft](RationalAbc.lean) |

@@ -1,4 +1,4 @@
-# Reading the proof library · WIP
+# Reading the proof library
 
 Start with the [rational abc theorem](Statements/AbcInequalityRationalsProved.lean#L21-L22). The published proof calls `ArithmeticCore.rational_abc`, which takes [the first of two bounds](P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L56). The [joint proof](P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L30-L50) gives the precise list of inputs. [Follow them in order](../RATIONAL_ABC.md).
 
@@ -22,7 +22,7 @@ python3 scripts/edition.py --restore project-11 P.M75145
 python3 scripts/edition.py --verify
 ```
 
-The first command gives the path to the reading draft. The second reconstructs the original Lean file and checks its SHA-256 against the [inventory](../data/source-files.tsv.gz) before printing it. The third checks every draft, including the version of each import. None of these commands downloads a source archive.
+The first command gives the path to the renamed module. The second reconstructs the original Lean file and checks its SHA-256 against the [inventory](../data/source-files.tsv.gz) before printing it. The third checks every module, including the version of each import. None of these commands downloads a source archive.
 
 ## Follow a source citation
 
@@ -56,7 +56,7 @@ The plus sign selects a module. To check the published rational abc theorem, the
 
 ## How to read the counts
 
-The 15 projects contain 100,481 paths and 39,600 distinct file contents. A file can have identical text in two projects and import different versions of a lemma. We share one draft only when the original module name, file digest and all transitive imports agree. This gives 44,128 modules across the release. The 41 published statements are retained verbatim as comparison points.
+The 15 projects contain 100,481 paths and 39,600 distinct file contents. A file can have identical text in two projects and import different versions of a lemma. We share one reading module only when the original module name, file digest and all transitive imports agree. This gives 44,128 modules across the release. The 41 published statements are retained verbatim as comparison points.
 
 The [module index](Index/) lists the original projects, old and new module names, layout changes and local name overrides. Layout records refer to one-based source lines. A triple of numbers records the line, old indentation and new indentation. A `b` triple records the line and indentation of a continuation added for readability. A `t` or `T` triple records the line and number of trailing spaces or tabs removed. An `n` triple restores omitted blank lines at the end of the file.
 
@@ -89,6 +89,6 @@ Compilation checks that Lean accepts the files. [Checking a proof entry](../Entr
 
 [Named argument checks](../data/argument-bindings.tsv) tie selected call sites to the declarations that bind their parameters. They use original line numbers, so changing an opening summary or wrapping a line leaves the references intact. A label in `(parameter := value)` must agree with the binder in the declaration even when the value has a different local name.
 
-These drafts preserve the proof text through reversible changes to names, imports and indentation. Opening comments summarize the mathematics. The verifier removes each summary, reverses the edits and compares the recovered bytes with the upstream digest. That catches dropped tactics, changes to constants and imports from the wrong project variant. It cannot tell whether a mathematical explanation is good or whether Lean will resolve a new name in the intended scope.
+The reading edition preserves the proof text through reversible changes to names, imports and indentation. Opening comments summarize the mathematics. The verifier removes each summary, reverses the edits and compares the recovered bytes with the upstream digest. That catches dropped tactics, changes to constants and imports from the wrong project variant. It cannot tell whether a mathematical explanation is good or whether Lean will resolve a new name in the intended scope.
 
 The names and summaries are machine-assisted proposals. Please [report mistakes or improve a passage](../CONTRIBUTING.md). The [build table](../data/edition-builds.tsv) records which modules have compiled with their current imports. The [proof table](STATUS.md#proofs) gives the counts by statement. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) concern the original projects. Original proofs are credited to Alpöge, Anonymous and Claude. See the [license notice](../NOTICE).

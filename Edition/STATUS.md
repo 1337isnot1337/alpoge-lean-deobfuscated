@@ -1,4 +1,6 @@
-# Coverage by proof and project · WIP
+# Coverage by proof and project
+
+**Library build** · Completed (44,128 of 44,128 modules compiled)
 
 The library covers every import for **41 of 41 statements** and **56 of 56 entry points**.
 The [verification script](../scripts/edition.py) checks recovery of the original files. Lean checking and mathematical review remain separate.
@@ -10,7 +12,7 @@ Each row includes the wrapper and its entire import tree. **Paths covered** coun
 The [entry checks](../EntryPoints/README.md#checking-an-entry) compare conclusions with published statements separately.
 A statement split across several projects needs every part. Follow a statement link for the mathematical walkthrough.
 
-| Statement and part | Project | Paths covered | Lean builds | Library draft |
+| Statement and part | Project | Paths covered | Lean builds | Proof library |
 | --- | --- | ---: | ---: | --- |
 | [AbcInequalityFields](../Guides/AbcInequalityFields.md) | project-13 | 3,173 / 3,173 | 3,173 / 3,173 | [Read Lean](Statements/AbcInequalityFieldsProved.lean) |
 | [AbcInequalityRationals](../RATIONAL_ABC.md) | project-11 | 2,511 / 2,511 | 2,511 / 2,511 | [Read Lean](Statements/AbcInequalityRationalsProved.lean) |
