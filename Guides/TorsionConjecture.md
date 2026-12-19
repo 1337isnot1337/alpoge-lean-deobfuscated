@@ -192,12 +192,11 @@ $$
 
 The [compatible residue families](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L21-L23)
 form the ring `ProfiniteIntegers` (`w603599`, `P.M74371 15–17`).
-[`ProfiniteIntegerLaws`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L19-L21)
-(`w023956`, `P.M90018 13–15`) lists five properties of this ring.
-In [the assembly](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L63-L68)
-(`P.M29306 58–63`), `stable_sublattice_realization` obtains the lattice
-presentation `w627975` by applying `P.shared_intermediate_of_base`
-(`P.w313001`) to `profinite_integer_laws` (`w713147`).
+`ProfiniteIntegerLaws` (`w023956`, [`P.M90018 13–15`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L19-L21))
+lists five properties of this ring. In [`P.M29306 63`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L68),
+`stable_sublattice_realization` obtains the lattice presentation `w627975` by applying
+`P.shared_intermediate_of_base` (`P.w313001`) to `profinite_integer_laws`
+(`w713147`, [`P.M29306 58`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L63)).
 
 The latter is proved by [`base_input_of_profinite_integers`](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L113-L115)
 (`P.M23414 108–110`), which assembles the five clauses in order. The moduli $N,N',n$ are positive integers and $x_N$ denotes the component in $\mathbb Z/N\mathbb Z$.
@@ -215,7 +214,7 @@ The latter is proved by [`base_input_of_profinite_integers`](../Edition/P/Additi
 5. A componentwise unit is a unit.
    Choose a unit representing each component and take its inverse. Compatibility of $x$ and the cast homomorphisms show these inverses form a compatible family, and that family is the inverse of $x$ ([lines 98–109](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L98-L109)).
 
-**Why division by $n$ gives an action on the lattice.**
+**How division by $n$ gives a representation over the profinite integers.**
 The formula $n\rho_1(s)=T'\rho(s)T$ needs two of these laws.
 For each column of $T$, its reduction modulo $n$ belongs to $H$.
 Applying $\rho(s)$ modulo $n$ keeps it in $H$ by stability, so an integral lift lies in
