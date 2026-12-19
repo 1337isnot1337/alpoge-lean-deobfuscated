@@ -241,7 +241,7 @@ The three finishing results have the following proofs. The other results named i
 
 Fix an open set $O$ and a point $y$ in it. The complement of $O$ is finite, so its image under $W$ is a finite set of valuation rings. No ring in that image contains $W(y)$. Since $O$ contains $y$, it contains the generic point. Thus any $z$ outside $O$ is non-generic. If $W(y)\le W(z)$, `Construction4.closed` would force $z=y$, contradicting $y\in O$.
 
-A separator result ([lines 12–34](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L12-L34), `P.M95793 7–33`) then gives $m>0$ and a function $g$. At every valuation ring over $F$, $|g|\le\max(1,|u|)^m$. At $y$ equality holds. At each point outside $O$ the inequality is strict.
+A separator result ([lines 12–34](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L12-L34), `P.M95793 7–29`) then gives $m>0$ and a function $g$. At every valuation ring over $F$, $|g|\le\max(1,|u|)^m$. At $y$ equality holds. At each point outside $O$ the inequality is strict.
 
 The section $\eta^m g$ over the whole curve finishes the proof. By the chart ratio identity, $|\eta^m g/c^m|_z=|g|_z/\max(1,|u|_z)^m$ at every $z$. So the ratio is regular everywhere, a unit at $y$, and a unit only inside $O$.
 
