@@ -34,7 +34,7 @@ theorem preimage_basic_open_iff_is_unit {Y : Scheme.{0}} [IsIntegral Y] {z : Y} 
     simp at h
   · rw [h, inv_one]
 
-variable {Φ : WeilFamily2} {K : Type} [Field K] [CharZero K] (φ : Φ.RelativeHeightBounds K) {z : φ.C.X}
+variable {Φ : WeilFamily2} {K : Type} [Field K] [CharZero K] (φ : Φ.SmoothFiber K) {z : φ.C.X}
   {O : ValuationSubring φ.C.field} {d : Derivation K φ.C.field φ.C.field}
 
 omit [CharZero K] in

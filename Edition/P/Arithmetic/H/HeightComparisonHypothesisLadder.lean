@@ -148,13 +148,13 @@ def HeightRealizationAfterBaseChange : Prop := ∀ (Φ : WeilFamily2) (m : ℕ) 
   Φ.HasHeight2 Φ.s Φ.r Φ.k m P w → IsBaseChange2 p → p x.centre2 = P.x.centre2 → ∃ (t : _) (i : C.X ⟶ Φ.X),
     IsPullback i C.hom Φ.π t ∧ i ⁻¹' Set.range Φ.z = p ⁻¹' P.Δ ∧ HasHeightRatio Φ (x.1 ≫ i) w
 
-def CurveSystemExistence : Prop := ∀ (Φ : WeilFamily2) (K : Type) [Field K] [CharZero K] (φ : Φ.RelativeHeightBounds K) (x : φ.C.RationalPoint2)
+def CurveSystemExistence : Prop := ∀ (Φ : WeilFamily2) (K : Type) [Field K] [CharZero K] (φ : Φ.SmoothFiber K) (x : φ.C.RationalPoint2)
   (d : Derivation K φ.C.field φ.C.field), d ≠ 0 → φ.i x.centre2 ∉ Set.range Φ.z → ∃ S : DifferentialWeilData Φ d, S.q = φ.q ∧
     ∀ (z : φ.C.X) (O : ValuationSubring φ.C.field), O.toSubring = localRing2 z → ∃ κ, ∃ a ∈ O, S.IsAdmissibleLogWidth O (κ / a) ∧
       (∀ f ∈ O, O.valuation (d f) ≤ O.valuation κ) ∧ (∃ f ∈ O, O.valuation (d f) = O.valuation κ) ∧
       (O.valuation a < 1 → O.valuation (d a) = O.valuation κ) ∧ (O.valuation a < 1 ↔ φ.i z ∈ Set.range Φ.z)
 
-def ResidueFiltrationCompatibility : Prop := ∀ (Φ : WeilFamily2) (K : Type) [Field K] [CharZero K] (φ : Φ.RelativeHeightBounds K) (x : φ.C.RationalPoint2)
+def ResidueFiltrationCompatibility : Prop := ∀ (Φ : WeilFamily2) (K : Type) [Field K] [CharZero K] (φ : Φ.SmoothFiber K) (x : φ.C.RationalPoint2)
   (d : Derivation K φ.C.field φ.C.field) (S : DifferentialWeilData Φ d) (O : ValuationSubring φ.C.field) a b, S.q = φ.q →
   O.toSubring = localRing2 x.centre2 → IsImage2 (x.1 ≫ φ.i) Φ.s a → IsImage2 (x.1 ≫ φ.i) Φ.r b →
     GoodReductionCriterion2 O S.A a ∧ GoodReductionCriterion2 O S.B b
