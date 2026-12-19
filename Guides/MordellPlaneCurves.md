@@ -162,7 +162,19 @@ It follows that $|p(y)|_Q=\exp(-m)$. The hypothesis $|p(y)|_Q\le\exp(-e)$ then g
 
 Each factor is monic of degree $k_b$, so the product is monic of degree $\sum_{b\in S}k_b$. A divisor of a nonzero polynomial has degree at most the degree of the polynomial. Hence $\sum_{b\in S}k_b\le\deg p$. Applied with $k_b=(\pi_*R)(P'_b)$, this is the step that converts the separate divisibilities at each $b\in S$ into $\deg B\ge2g-2+2N$.
 
-The inputs below these proofs stay cited by statement. They are the integral derivative estimate for a uniformizer, the evaluation bound at an integral point, and the library facts on coprime linear factors and degrees of divisors.
+**Why the derivative of an integral function stays integral.** The integral derivative step is [`uniformizer_deriv_preserves_integral`](../Edition/P/ExplicitBounds/D/DifferentialDivisorsAndLocalOrders.lean#L66-L69) (`P.M45223 58–61`). It applies a general bound to the derivation $\partial=d/du$ along the uniformizer, for which $\partial u=1$.
+
+The general bound is `valuation_derivation_le_uniformizer` ([proof](../Edition/P/AdditionalResults/C/CanonicalDivisorsFromDerivations.lean#L34-L65), `P.M40530 29–60`). For any derivation $d$ and any $f$ with $|f|_Q\le1$, it gives $|d f|_Q\le|d u|_Q$.
+
+A finite set of local generators first gives some $\gamma$ with $|d f|_Q\le\exp\gamma$ for every integral $f$ ([lines 36–42](../Edition/P/AdditionalResults/C/CanonicalDivisorsFromDerivations.lean#L36-L42)). Induction on $n$ then improves this to $|d f|_Q\le\max(\exp(\gamma-n),|d u|_Q)$ ([lines 43–60](../Edition/P/AdditionalResults/C/CanonicalDivisorsFromDerivations.lean#L43-L60)).
+
+For the step, write $f=a+ug$ with $a\in k$ and $|g|_Q\le1$. Constants have derivative zero, so $d f=g\,d u+u\,d g$. The first term is at most $|d u|_Q$. Since $|u|_Q=\exp(-1)$, the induction bound for $g$ puts the second term below $\exp(\gamma-n-1)$ or below $|d u|_Q$.
+
+If $|d f|_Q$ were larger than $|d u|_Q$, a large enough $n$ would put $\exp(\gamma-n)$ below $|d f|_Q$ as well, a contradiction ([lines 61–65](../Edition/P/AdditionalResults/C/CanonicalDivisorsFromDerivations.lean#L61-L65)).
+
+**Why an integral point evaluates integrally.** The evaluation bound is `valuation_aeval_le_one4` ([proof](../Edition/P/AdditionalResults/F/FunctionFieldPlacesAndWeakApproximation.lean#L40-L44), `P.M01156 34–38`). If $|y|_Q\le1$ and $q\in k[X]$, then $q(y)$ is a sum of constants times powers of $y$. Each term has valuation at most $1$, so the sum does too.
+
+The inputs below these proofs stay cited by statement. They are the finite set of local generators with the bound it gives, and the library facts on coprime linear factors and degrees of divisors.
 
 ## Translate the denominator into a polynomial condition
 
