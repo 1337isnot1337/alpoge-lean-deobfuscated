@@ -185,30 +185,35 @@ to the curve's function field and identifies it with the genus
 
 ## Deep dive A. The fibre criterion, in both directions
 
-The statement to be proved is `FibreIdentities` (`Statements.BogomolovMiyaokaYau 274–278`): for a Dedekind base $A$ with number field $E$ as fraction field, a model is the same as a pullback square, properness,
-flatness, and the test that at every point $y$ over every algebraically closed field the stalk map is formally smooth or an étale node $XY=0$. Only the last two model conditions — geometrically
-reduced fibres and charts — are actually recovered from the test. Properness and flatness stay hypotheses in the reverse direction. The assembly is completely explicit:
+For a Dedekind base $A$ with number field $E$ as fraction field, the
+[fibre criterion](../Edition/P/SurfaceInequalities/A/ArithmeticHeightBoundStatements.lean#L23-L27)
+(`Statements.BogomolovMiyaokaYau 274–278`) characterizes an adapted model.
+It requires the generic fibre pullback square, properness, flatness and a
+pointwise test on every geometric fibre. At each point the stalk map must
+be formally smooth or the point must be an étale node $XY=0$.
 
-$$
-\texttt{importedFibreIdentitiesProof}
-= \texttt{bmy\_inequality\_of\_estimates}\;
-\texttt{scheme\_base\_of\_smooth\_curve\_inputs}\;
-(\texttt{node\_identities}\;\texttt{scheme\_base\_of\_smooth\_curve\_inputs})\;
-\texttt{node\_chart\_criterion\_proof}
-$$
+Where does the node chart criterion enter? In
+[`importedFibreIdentitiesProof`](../Edition/P/SurfaceInequalities/B/BmySchemeInequality.lean#L11)
+(`P.M04018 6`), write $k$ for `scheme_base_of_smooth_curve_inputs`.
+The call to [`fibre_identities_of_node_criteria`](../Edition/P/SurfaceInequalities/B/BmySchemeInequalityAssembly.lean#L13-L16)
+(`P.M52224 8–11`) has three arguments. The proof uses $k$ and
+$h_N=\texttt{node\_identities}\ k$. It never reads the third argument
+`thirdInput3`, which is [`node_chart_criterion_proof`](../Edition/P/SurfaceInequalities/E/EtaleNodeChartCriterion.lean#L22-L82).
 
-([assembly](../Edition/P/SurfaceInequalities/B/BmySchemeInequality.lean#L9-L13), [the two-direction proof](../Edition/P/SurfaceInequalities/B/BmySchemeInequalityAssembly.lean#L13-L16)). Write $k$ for
-the common `GaloisBasis` input and $h_N$ for the node identities. `node_chart_criterion_proof`
-proves `SchemeNodeMatchesAlgebraic` — the equivalence
-`IsNode2 f y b ↔ IsEtaleLocalNode (hU.primeIdealOf y).asIdeal b`
-([`EtaleNodeChartCriterion`](../Edition/P/SurfaceInequalities/E/EtaleNodeChartCriterion.lean#L22-L82),
-[definition](../Edition/P/SurfaceInequalities/A/ArithmeticCurveInputPropositions.lean#L153-L155)) —
-and is passed to `bmy_inequality_of_estimates` as its third argument `thirdInput3`, but that
-theorem's proof never uses `thirdInput3`: its reverse direction below gets reducedness and
-charts directly from `geometrically_reduced_of_smooth_or_nodal` and `toImportedCharts`
-([assembly proof](../Edition/P/SurfaceInequalities/B/BmySchemeInequalityAssembly.lean#L14-L16)).
-The forward direction uses $h_N$, whose [construction](../Edition/P/SurfaceInequalities/M/MainAssemblyOfCurveResults.lean#L25-L26) passes `node_chart_criterion_proof` to `NodeIdentityProof`. The reverse
-direction consumes $k$ only through its `nodeInput` and `derivationExists` fields and through two named local-model lemmas.
+The same criterion already enters the [construction of $h_N$](../Edition/P/SurfaceInequalities/M/MainAssemblyOfCurveResults.lean#L25-L26).
+[`NodeIdentityProof`](../Edition/P/SurfaceInequalities/N/NodeIdentitiesForNodalModels.lean#L182-L191)
+passes it as `hR` to `chart2`. On an affine open $U$ containing $y$, it
+[identifies](../Edition/P/SurfaceInequalities/A/ArithmeticCurveInputPropositions.lean#L153-L155)
+a node of the scheme with an étale local node at the corresponding prime $q$.
+The proof uses [both directions](../Edition/P/SurfaceInequalities/N/NodeIdentitiesForNodalModels.lean#L131-L141)
+at $b=\pi^m$ (`P.M55584 125–135`).
+
+* `(hRAt _).mp` converts a scheme node into an algebraic one so that the
+  node ideal criterion applies. This lets the proof
+  [compare two candidate thicknesses](../Edition/P/SurfaceInequalities/N/NodeIdentitiesForNodalModels.lean#L145-L149).
+* `(hRAt _).mpr` converts the algebraic node supplied by local differential
+  generation back into a scheme node, giving the
+  [existence of a thickness](../Edition/P/SurfaceInequalities/N/NodeIdentitiesForNodalModels.lean#L150-L154).
 
 ### Forward: a model has smooth-or-node geometric fibres
 
@@ -299,11 +304,10 @@ and the vanishing of the relevant Kähler differentials. The transported derivat
 
 The controlled-approximation step inside `transfer`'s companion is also proved in-module: Étale ring maps are formally étale and of finite type, the hypersurface chart over $\kappa$ is evaluated
 in the residue field of the chosen prime of its étale algebra, and both controlling functions vanish there, allowing the supplied local-condition implication to apply ([lines 20–53](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L20-L53)). Together
-with step 4, that is the content of `toImportedCharts` above. As noted at the assembly,
-`node_chart_criterion_proof` — proving `SchemeNodeMatchesAlgebraic`
-(`IsNode2 f y b ↔ IsEtaleLocalNode …`) — is passed to `bmy_inequality_of_estimates` as
-`thirdInput3` but never used there; reducedness and charts in that assembly are
-`geometrically_reduced_of_smooth_or_nodal` and `toImportedCharts` directly.
+with step 4, that is the content of `toImportedCharts` above. The [reverse implication](../Edition/P/SurfaceInequalities/B/BmySchemeInequalityAssembly.lean#L16)
+keeps the pullback square, properness and flatness. It obtains geometric
+reducedness from `geometrically_reduced_of_smooth_or_nodal` and the charts
+from `toImportedCharts`.
 
 ## Deep dive B. From an explicit lattice to degree and rank
 
