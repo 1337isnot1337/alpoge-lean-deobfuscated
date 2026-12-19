@@ -71,11 +71,11 @@ Homogenize in $X_b$ and multiply by one extra $X_b$ to include points off the ch
 
 ### Tracing the form conversion and the fixed-field product
 
-Two determinant identities do the coefficient work in `P.M78901`. Fix a basis $D_j$ of derivations and write $J(z)=\det(D_jz_i)$ for a tuple $z$, with $i$ indexing the entries and $j$ the derivations ([JacobianUnitCoordinateCover.lean#L127-L129](../Edition/P/Vojta/J/JacobianUnitCoordinateCover.lean#L127-L129)). The logarithmic matrix has entries $D_jz_i/z_i$; factoring $z_i^{-1}$ out of row $i$ gives
+Two determinant identities do the coefficient work in `P.M78901`. Fix a basis $D_j$ of derivations and write $J(z)=\det(D_jz_i)$ for a tuple $z$, with $i$ indexing the entries and $j$ the derivations ([JacobianUnitCoordinateCover.lean#L130-L132](../Edition/P/Vojta/J/JacobianUnitCoordinateCover.lean#L130-L132)). The logarithmic matrix has entries $D_jz_i/z_i$; factoring $z_i^{-1}$ out of row $i$ gives
 $$
 J_{\log}(z)=\det\big(D_jz_i/z_i\big)=J(z)\Big/\prod_i z_i
 $$
-([JacobianUnitCoordinateCover.lean#L158-L165](../Edition/P/Vojta/J/JacobianUnitCoordinateCover.lean#L158-L165)).
+([JacobianUnitCoordinateCover.lean#L161-L168](../Edition/P/Vojta/J/JacobianUnitCoordinateCover.lean#L161-L168)).
 In particular, for the selected transcendence basis $t$, $J(t)\ne0$ follows by `jacobian_ne_zero_of_transcendence_basis` (`P.M78901` original line 96).
 
 The wedge computation is then formal. Since $dt_l/t_l$ differs from $dt_l$ by the scalar $t_l^{-1}$ in the $l$-th factor,

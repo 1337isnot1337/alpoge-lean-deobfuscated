@@ -16,11 +16,11 @@ $$
 
 The unmarked logarithms are natural. The large multiplier applies to **logarithmic** denominator size. The hypothesis allows equality and the conclusion is strict. For $n=0$ and $d=2$ the multiplier is already $2^{243\cdot 2^{64}}$. No coprimality assumption appears here.
 
-`Statements.EffectiveRothProved 4–13` points to [`P.M45653 6–15`](../Edition/P/ExplicitBounds/A/AlgebraicRootApproximationThreshold.lean#L11-L20). Its last application substitutes the actual degree of $f$ into `w978737` in [`P.M00090 98–142`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L107-L153). In that proof $t$ denotes the public $n$.
+`Statements.EffectiveRothProved 4–13` points to [`P.M45653 6–15`](../Edition/P/ExplicitBounds/A/AlgebraicRootApproximationThreshold.lean#L15-L24). Its last application substitutes the actual degree of $f$ into `w978737` in [`P.M00090 98–142`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L110-L156). In that proof $t$ denotes the public $n$.
 
 ## Where the lower bound comes from
 
-Homogenize $f$ to $F(X,Y)=\sum_i f_i X^iY^{d-i}$ ([`P.M40701 10–11`](../Edition/P/ExplicitBounds/B/BinaryFormsToRootApproximation.lean#L16-L17)). Write $M=\max(|x|,|y|)$ and $L(F)$ for the sum of absolute coefficients. The intermediate result concerns *all* homogeneous binary forms of degree $d$ squarefree over $\mathbb Q$ (`P.M21204 14–21` and `P.M10391 75–77`). For coprime $x,y$ with $F(x,y)\ne0$, and $\log M$ sufficiently large relative to $1+\log L(F)$, it gives
+Homogenize $f$ to $F(X,Y)=\sum_i f_i X^iY^{d-i}$ ([`P.M40701 10–11`](../Edition/P/ExplicitBounds/B/BinaryFormsToRootApproximation.lean#L17-L18)). Write $M=\max(|x|,|y|)$ and $L(F)$ for the sum of absolute coefficients. The intermediate result concerns *all* homogeneous binary forms of degree $d$ squarefree over $\mathbb Q$ (`P.M21204 14–21` and `P.M10391 75–77`). For coprime $x,y$ with $F(x,y)\ne0$, and $\log M$ sufficiently large relative to $1+\log L(F)$, it gives
 
 $$
 (d-\kappa-\beta)\log M < \log|F(x,y)|.
@@ -30,7 +30,7 @@ The proof first treats positive inputs within a factor $d+2$ of each other, with
 
 1. **Encode the value.** Put $z=(x,y,F(x,y))$, so $X_2-F(X_0,X_1)$ vanishes at $z$ (`P.M05058 23–28`). Under the negation of the desired bound, set $H=\min(x,y)$ and $J=4(d+2)\log H$. `P.M07083 11–30, 51–52` and [`P.M07083 131–144`](../Edition/P/ExplicitBounds/P/PrimeSelectionToBalancedGrowth.lean#L138-L151) use coordinate log sizes divided by $J$ as weights. The two pairs of polynomials used in the argument evaluate to $(y,1)$ and $(x,y)$ (`P.M10391 36–42`). Coprimality is needed within each pair.
 2. **Select a prime.** The auxiliary construction supplies a nonzero integer $D$ depending on the form. `P.M07083 168–182` applies the selection rule with excluded integer $xyD$. The rule in `P.M56484 90–101` gives a prime $p>k$ avoiding that integer. Every polynomial in the specified `null` space evaluates to zero at the Witt-coordinate point obtained from $z$. The quantifier over polynomials comes **after** the choice of $p$.
-3. **Contradict vanishing.** The other input, `w428036` in `P.M10391 48–62`, supplies a polynomial in that very space with nonzero evaluation for any such prime once its weight inequalities hold. `P.M07083 232–247` verifies the remaining coordinate bounds and applies the universal vanishing result to this witness. [`P.M02176 37–46`](../Edition/P/ExplicitBounds/B/BinaryGrowthAndRothBoundAssembly.lean#L43-L55) assembles the parameter, positive-input and change-of-variables lemmas. The construction of the nonvanishing witness is a substantial input here.
+3. **Contradict vanishing.** The other input, `w428036` in `P.M10391 48–62`, supplies a polynomial in that very space with nonzero evaluation for any such prime once its weight inequalities hold. `P.M07083 232–247` verifies the remaining coordinate bounds and applies the universal vanishing result to this witness. [`P.M02176 37–46`](../Edition/P/ExplicitBounds/B/BinaryGrowthAndRothBoundAssembly.lean#L45-L57) assembles the parameter, positive-input and change-of-variables lemmas. The construction of the nonvanishing witness is a substantial input here.
 
 See the line-anchored passage translation below for the definitions, the quantifier order, and the weight bounds.
 
@@ -46,7 +46,7 @@ we have $G'(1,0)\ne0$, $G'(A,B)=F(x,y)$ and $v\le u+jv\le(d+2)v$. The minimum of
 
 ### The reduction to balanced inputs, step by step (`P.M11173`)
 
-The paragraph above states the change of variables; this subsection opens the module that carries it out. Archive project-11 `P.M11173` has 151 lines: four private helpers and three theorems. Its [reading edition](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L16-L156) wraps one archive line (36), so its line numbers are six above the archive numbers cited here through line 36 and seven above from line 37 on. Notation is as above: $M=\max(|x|,|y|)$ is `binaryPointSupNorm x y` (`w696871`, [`P.M21204:14`](../Edition/P/Roth/B/BinomialTailThueSiegelVariants.lean#L21)), $L(F)$ is `binaryPolyCoeffL1Norm F` (`w859874`, [`P.M97282:13`](../Edition/P/Roth/W/WeightedHomogeneousValueBounds.lean#L19)) and $F(x,y)$ is `evalBinaryPoly F x y` (`w206100`, [`P.M97282:11`](../Edition/P/Roth/W/WeightedHomogeneousValueBounds.lean#L17)). A *squarefree form of degree $d$* is `SquarefreeHomogeneousForm d F` (`w000119`, [`P.M21204:16–17`](../Edition/P/Roth/B/BinomialTailThueSiegelVariants.lean#L23-L24)): homogeneous of degree $d$, with squarefree image in $\mathbb Q[X,Y]$.
+The paragraph above states the change of variables; this subsection opens the module that carries it out. Archive project-11 `P.M11173` has 151 lines: four private helpers and three theorems. Its [reading edition](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L16-L156) wraps one archive line (36), so its line numbers are six above the archive numbers cited here through line 36 and seven above from line 37 on. Notation is as above: $M=\max(|x|,|y|)$ is `binaryPointSupNorm x y` (`w696871`, [`P.M21204:14`](../Edition/P/Roth/B/BinomialTailThueSiegelVariants.lean#L25)), $L(F)$ is `binaryPolyCoeffL1Norm F` (`w859874`, [`P.M97282:13`](../Edition/P/Roth/W/WeightedHomogeneousValueBounds.lean#L21)) and $F(x,y)$ is `evalBinaryPoly F x y` (`w206100`, [`P.M97282:11`](../Edition/P/Roth/W/WeightedHomogeneousValueBounds.lean#L19)). A *squarefree form of degree $d$* is `SquarefreeHomogeneousForm d F` (`w000119`, [`P.M21204:16–17`](../Edition/P/Roth/B/BinomialTailThueSiegelVariants.lean#L27-L28)): homogeneous of degree $d$, with squarefree image in $\mathbb Q[X,Y]$.
 
 **What is proved.** `balanced_to_general_growth` (`w952621`, [`P.M11173:85–149`](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L92-L156)) proves the proposition `RestrictedRangeImpliesFullBound` (`w231272`, [`P.M10391:89–92`](../Edition/P/Roth/R/RothParameterStatements.lean#L95-L98)). Its hypothesis is the balanced bound `RestrictedRangeFormValueBound d κ C G` (`w459539`, [`P.M10391:79–82`](../Edition/P/Roth/R/RothParameterStatements.lean#L85-L88)) for every squarefree form $G$ of degree $d$ with $G(1,0)\ne0$: for coprime positive integers $A,B$ with $A\le(d+2)B$, $B\le(d+2)A$ and $G(A,B)\ne0$,
 
@@ -54,7 +54,7 @@ $$
 C\,(1+\log L(G))\le\log\min(A,B)\quad\Longrightarrow\quad(d-\kappa)\log\min(A,B)<\log|G(A,B)|.
 $$
 
-Its conclusion is `CoprimeFormValueLogBound d κ 0 (fullRangeConstant C d) F` (`w123670`, [`P.M21204:19–21`](../Edition/P/Roth/B/BinomialTailThueSiegelVariants.lean#L26-L28)) for every squarefree form $F$ of degree $d$, with no condition at $(1,0)$: for coprime integers $x,y$ of any sign with $F(x,y)\ne0$,
+Its conclusion is `CoprimeFormValueLogBound d κ 0 (fullRangeConstant C d) F` (`w123670`, [`P.M21204:19–21`](../Edition/P/Roth/B/BinomialTailThueSiegelVariants.lean#L30-L32)) for every squarefree form $F$ of degree $d$, with no condition at $(1,0)$: for coprime integers $x,y$ of any sign with $F(x,y)\ne0$,
 
 $$
 (C+1)(d+2)^2\,(1+\log L(F))\le\log M\quad\Longrightarrow\quad(d-\kappa)\log M<\log|F(x,y)|.
@@ -64,12 +64,12 @@ Here `fullRangeConstant C d` (`w836684`, [`P.M10391:20`](../Edition/P/Roth/R/Rot
 
 **Four helpers.** [`P.M11173:10–32`](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L16-L38) holds them. `ne_zero_of_squarefree_form` (`w737927`): a squarefree form is not zero, because the zero polynomial is not squarefree. `padded_tensor_nonneg` (`w199718`): $0\le L(\Phi)$. `one_le_coeffNorm` (`w503708`): $1\le L(\Phi)$ for $\Phi\ne0$, since a nonzero integer coefficient has absolute value at least $1$ and one term is at most the whole sum. `exists_sign_mul_abs` (`w929465`): every integer $x$ has a sign $s$ with $|s|=1$ and $s|x|=x$. The code `w199718` also names a private lemma with the same statement in `P.M69746`, read there as `coeffNorm_nonneg`; the index records this module's reading name in its `locals` column.
 
-**Normalizing the point.** `exists_normalized_form` (`w819138`, [`P.M11173:34–60`](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L40-L67)) takes a squarefree form $F$ of degree $d$ and coprime $x,y$. It returns a squarefree form $G$ of the same degree and integers $u,v$ with $L(G)\le L(F)$, $0\le u\le v$, $v=\max(|x|,|y|)$, $u$ and $v$ coprime, and $G(u,v)=F(x,y)$. Lines 38–42 choose signs $s,r$ with $s|x|=x$ and $r|y|=y$ and record $sr=\pm1$ (`hSrUnit`). The tool is `linearSubst2 a b c e F` (`w505077`, [`P.M69746:9–10`](../Edition/P/ExplicitBounds/U/UnimodularSubstitutionOfBinaryForms.lean#L15-L16)), the form $F(aX+bY,\,cX+eY)$; `eval_linearSubst` (`w316350`, [`P.M69746:31–32`](../Edition/P/ExplicitBounds/U/UnimodularSubstitutionOfBinaryForms.lean#L37-L38)) evaluates it at an integer point. Line 44 splits on which absolute value is smaller:
+**Normalizing the point.** `exists_normalized_form` (`w819138`, [`P.M11173:34–60`](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L40-L67)) takes a squarefree form $F$ of degree $d$ and coprime $x,y$. It returns a squarefree form $G$ of the same degree and integers $u,v$ with $L(G)\le L(F)$, $0\le u\le v$, $v=\max(|x|,|y|)$, $u$ and $v$ coprime, and $G(u,v)=F(x,y)$. Lines 38–42 choose signs $s,r$ with $s|x|=x$ and $r|y|=y$ and record $sr=\pm1$ (`hSrUnit`). The tool is `linearSubst2 a b c e F` (`w505077`, [`P.M69746:9–10`](../Edition/P/ExplicitBounds/U/UnimodularSubstitutionOfBinaryForms.lean#L22-L23)), the form $F(aX+bY,\,cX+eY)$; `eval_linearSubst` (`w316350`, [`P.M69746:31–32`](../Edition/P/ExplicitBounds/U/UnimodularSubstitutionOfBinaryForms.lean#L44-L45)) evaluates it at an integer point. Line 44 splits on which absolute value is smaller:
 
 - if $|x|\le|y|$ ([`P.M11173:45–52`](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L52-L59)), then $G(X,Y)=F(sX,rY)$, written `linearSubst2 s 0 0 r F`, and $(u,v)=(|x|,|y|)$;
 - if $|y|\le|x|$ ([`P.M11173:53–60`](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L60-L67)), then $G(X,Y)=F(sY,rX)$, written `linearSubst2 0 s r 0 F`, and $(u,v)=(|y|,|x|)$.
 
-Both cases discharge the conditions in the same way. `linearSubst_preserves_of_unimodular` (`w419824`, [`P.M69746:63–65`](../Edition/P/ExplicitBounds/U/UnimodularSubstitutionOfBinaryForms.lean#L69-L72)) keeps a form squarefree and homogeneous when $ae-bc=\pm1$; the determinant is $sr$ in the first case and $-sr$ in the second (lines 47–49 and 55–57). `coeffNorm_linearSubst_le` (`w292945`, [`P.M69746:204–205`](../Edition/P/ExplicitBounds/U/UnimodularSubstitutionOfBinaryForms.lean#L214-L215)) bounds the coefficient sum of the substituted form by $\max(|a|+|b|,\,|c|+|e|)^d\,L(F)$, and with $|s|=|r|=1$ that factor is $1$ (lines 50 and 58). Line 43 opens the coprimality certificate $\lambda x+\mu y=1$ (the Lean names are `a` and `b`); the pair $(\lambda s,\mu r)$ then certifies that $|x|$ and $|y|$ are coprime, because $\lambda s|x|+\mu r|y|=\lambda x+\mu y$ (lines 46 and 54, with the pair swapped in the second case). The value is unchanged because $s|x|=x$ and $r|y|=y$ (lines 51–52 and 59–60).
+Both cases discharge the conditions in the same way. `linearSubst_preserves_of_unimodular` (`w419824`, [`P.M69746:63–65`](../Edition/P/ExplicitBounds/U/UnimodularSubstitutionOfBinaryForms.lean#L76-L79)) keeps a form squarefree and homogeneous when $ae-bc=\pm1$; the determinant is $sr$ in the first case and $-sr$ in the second (lines 47–49 and 55–57). `coeffNorm_linearSubst_le` (`w292945`, [`P.M69746:204–205`](../Edition/P/ExplicitBounds/U/UnimodularSubstitutionOfBinaryForms.lean#L221-L222)) bounds the coefficient sum of the substituted form by $\max(|a|+|b|,\,|c|+|e|)^d\,L(F)$, and with $|s|=|r|=1$ that factor is $1$ (lines 50 and 58). Line 43 opens the coprimality certificate $\lambda x+\mu y=1$ (the Lean names are `a` and `b`); the pair $(\lambda s,\mu r)$ then certifies that $|x|$ and $|y|$ are coprime, because $\lambda s|x|+\mu r|y|=\lambda x+\mu y$ (lines 46 and 54, with the pair swapped in the second case). The value is unchanged because $s|x|=x$ and $r|y|=y$ (lines 51–52 and 59–60).
 
 **The shear.** [`P.M11173:89–94`](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L96-L101) applies the normalization to $(x,y)$ and then `exists_small_nonvanishing_negative_point` (`w043097`, [`P.M38082:62–63`](../Edition/P/Roth/B/BinaryFormDehomogenization.lean#L68-L69)), which gives a natural number $j$ with $1\le j\le d+1$ and $G(-j,1)\ne0$. Its proof ([`P.M38082:64–81`](../Edition/P/Roth/B/BinaryFormDehomogenization.lean#L70-L87)) passes to the one-variable polynomial `binaryFormDehomogenize G` (`w612610`, [`P.M38082:9–10`](../Edition/P/Roth/B/BinaryFormDehomogenization.lean#L15-L16)), which takes the value $G(t,1)$ at $t$, is nonzero and has degree at most $d$, so it cannot vanish at all of the $d+1$ distinct points $-1,\dots,-(d+1)$. The new form is `linearSubst2 (-j) 1 1 0 G`, which is $G'(A,B)=G(B-jA,\,A)$. Its determinant is $(-j)\cdot0-1\cdot1=-1$ (line 91, `Or.inr (by ring)`), and $G'(1,0)=G(-j,1)\ne0$ (`hShearedAtOneZeroNe`, lines 92–94).
 
@@ -91,7 +91,7 @@ Its steps are $\log L'\le d\log(d+2)+\log L$ (`hLogLe`, lines 66–68) and $\log
 
 **Putting it together.** [`P.M11173:131–135`](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L138-L142) rewrites the hypothesis on $(x,y)$ as $(C+1)(d+2)^2(1+\log L(F))\le\log v$: `hCastEq` unfolds `fullRangeConstant`, and `hHeightEq` replaces $M$ by $v$. [`P.M11173:138–141`](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L145-L148) (`hC`) applies `log_bound_transfer` with $H=\log v$ and obtains $C\,(1+\log L(G'))\le\log\min(v,u+jv)$. [`P.M11173:142–146`](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L149-L153) applies the balanced hypothesis `hPos` to $G'$ at $(v,u+jv)$ and supplies, in order, $v>0$, $u+jv>0$, coprimality, $v\le(d+2)(u+jv)$, $u+jv\le(d+2)v$, $G'(v,u+jv)\ne0$ and `hC`. The result is $(d-\kappa)\log\min(v,u+jv)<\log|G'(v,u+jv)|$. [`P.M11173:147–149`](../Edition/P/ExplicitBounds/R/ReductionToNormalizedCoprimeInputs.lean#L154-L156) rewrites the minimum as $v$ and the value as $F(x,y)$, removes the $-0$ of the slot $\beta$ from the goal (`sub_zero`), and rewrites $M$ as $v$ there; the goal is then this inequality.
 
-**Where it is used.** The theorem is the argument `hS` of `binary_growth_of_prime_selection` (`w160844`, [`P.M02176:37–46`](../Edition/P/ExplicitBounds/B/BinaryGrowthAndRothBoundAssembly.lean#L43-L55)). There the family statement `CoprimeFormValueLogBoundFamily` (`w110591`, [`P.M10391:75–77`](../Edition/P/Roth/R/RothParameterStatements.lean#L81-L83)) has $\beta=1/(t+1)$. Line 45 of that module applies the theorem with exponent $\kappa+\beta$, and `binary_growth_shift_kappa` (`w684443`, [`P.M02176:20–26`](../Edition/P/ExplicitBounds/B/BinaryGrowthAndRothBoundAssembly.lean#L26-L32)) reads the resulting bound, whose slot is $0$, as the bound for $(\kappa,\beta)$. The bodies of `linearSubst_preserves_of_unimodular` and `coeffNorm_linearSubst_le` in `P.M69746` are cited here by statement only.
+**Where it is used.** The theorem is the argument `hS` of `binary_growth_of_prime_selection` (`w160844`, [`P.M02176:37–46`](../Edition/P/ExplicitBounds/B/BinaryGrowthAndRothBoundAssembly.lean#L45-L57)). There the family statement `CoprimeFormValueLogBoundFamily` (`w110591`, [`P.M10391:75–77`](../Edition/P/Roth/R/RothParameterStatements.lean#L81-L83)) has $\beta=1/(t+1)$. Line 45 of that module applies the theorem with exponent $\kappa+\beta$, and `binary_growth_shift_kappa` (`w684443`, [`P.M02176:20–26`](../Edition/P/ExplicitBounds/B/BinaryGrowthAndRothBoundAssembly.lean#L28-L34)) reads the resulting bound, whose slot is $0$, as the bound for $(\kappa,\beta)$. The bodies of `linearSubst_preserves_of_unimodular` and `coeffNorm_linearSubst_le` in `P.M69746` are cited here by statement only.
 
 ## Line-anchored passage translation: the nonvanishing witness package
 
@@ -288,32 +288,32 @@ the original project-11 range `P.Mxxxxx:a–b` and a reading-edition link.
 For `d ≥ 1` write the homogeneous binary form `F` as `P = finSuccEquiv ℤ 1 F`,
 a polynomial in `X` with coefficients in `ℤ[Y]`. Its coefficient of `X^k` is
 weighted homogeneous of degree `d − k` for the weight `1` on the remaining variable
-([`fin_succ_coeff_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L32-L41),
+([`fin_succ_coeff_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L34-L43),
 `P.M30137:26–35`), and its coefficient of `X^d` is the constant `F(1, 0)`
-([`P.M30137:47–61`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L53-L67)
-and [`eval_one_zero_eq_top_coeff`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L69-L70), `P.M30137:63–64`).
+([`P.M30137:47–61`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L55-L69)
+and [`eval_one_zero_eq_top_coeff`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L71-L72), `P.M30137:63–64`).
 Differentiation drops the weighted degree by one
-([`derivative_coeff_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L113-L125),
+([`derivative_coeff_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L115-L127),
 `P.M30137:107–119`).
 
 Sylvester entries inherit these weights
-([`sylvester_entry_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L127-L149),
+([`sylvester_entry_weighted_homogeneous`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L129-L151),
 `P.M30137:121–143`), and a determinant of weighted-homogeneous entries is weighted homogeneous of the summed column weight minus
 the row indices
-([`det_weighted_homogeneous_of_entries`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L151-L172),
+([`det_weighted_homogeneous_of_entries`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L153-L174),
 `P.M30137:145–166`). Two other lemmas give nonvanishing. Over a domain of
 characteristic zero, a squarefree polynomial and its derivative have no common
 prime factor of positive degree (`squarefree_derivative_no_common_prime`,
-[`P.M30137:214–232`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L220-L238)). Over a unique
+[`P.M30137:214–232`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L222-L240)). Over a unique
 factorization domain, if `f ≠ 0` has no positive-degree prime factor in common
 with `g`, then `resultant f g ≠ 0`
-([`resultant_ne_zero_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L240-L297),
+([`resultant_ne_zero_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L242-L299),
 `P.M30137:234–291`). The latter proof passes to the fraction ring (`P.M30137:241–249` in the same range) and clears denominators
 by integer normalization (`P.M30137:269–283`).
 
 The determinant step is a permutation expansion. Each entry in column `j`
 has weight `c j` minus its row index
-([`det_weighted_homogeneous_of_entries`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L151-L172),
+([`det_weighted_homogeneous_of_entries`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L153-L174),
 `P.M30137:145–166`). A permutation term picks one entry from each column.
 Its weight is the sum of the column weights minus the sum of the row
 indices. The permutation only reorders the row indices, so that second sum
@@ -321,17 +321,17 @@ never changes. Every term has the same weight. Signs do not affect weight,
 and a sum of equal-weight terms keeps that weight.
 
 The squarefree step writes `f = h·q` and differentiates the product
-([`squarefree_derivative_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L220-L238),
+([`squarefree_derivative_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L222-L240),
 `P.M30137:214–232`). The term `h·q′` is already divisible by `h`. So `h`
 dividing `f′` forces `h` to divide `h′·q`. Primality leaves two cases. If
 `h` divides `h′`, degrees clash. In characteristic zero the derivative of
 a positive-degree polynomial has degree exactly one less
-([`nat_degree_derivative_eq_sub_one`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L174-L185),
+([`nat_degree_derivative_eq_sub_one`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L176-L187),
 `P.M30137:168–179`), and `h′` is nonzero. If `h` divides `q`, then `h²`
 divides `f`, against squarefreeness.
 
 The resultant step argues by contradiction over the fraction ring
-([`resultant_ne_zero_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L240-L297),
+([`resultant_ne_zero_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L242-L299),
 `P.M30137:234–291`). A vanishing resultant gives a common divisor `d` of
 the images of `f` and `g` there. The divisor is not a unit, so it has
 positive degree. Writing `f = d·a′` and `g = d·b′` gives `g·a′ = f·b′`,
@@ -341,7 +341,7 @@ holds over the original ring, with the multiplier of `g` still of smaller
 degree than `f`.
 
 That last inequality is ruled out prime factor by prime factor
-([`degree_le_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L186-L218),
+([`degree_le_of_no_common_prime`](../Edition/P/ExplicitBounds/B/BinaryFormResultantHomogeneity.lean#L188-L220),
 `P.M30137:180–212`). Induction on the prime factorization of `f` handles a
 unit at once. For `f = a·q` with `q` prime, `q` divides one side of
 `g·A = f·C′`. If `q` divides `g` and has positive degree, the exclusion
@@ -414,21 +414,21 @@ coefficients ([`dehomogenize_binary_coeff`](../Edition/P/ExplicitBounds/B/Binary
 `P.M29167:84–109`).
 
 The factorization theorem is
-([`exists_separated_witt_linear_factors`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L16-L22),
+([`exists_separated_witt_linear_factors`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L19-L25),
 `P.M42982:11–17`): the `W`-lift of `F` is a product of `d` linear forms `C(α_i)·X₀ + C(β_i)·X₁`, every `(α_i)₀ ≠ 0`, and for `i ≠
 j` the determinant `(α_i·β_j − α_j·β_i)₀ ≠ 0`. The proof reduces `F(X, 1)` modulo `p`: it is squarefree of degree `d` with nonzero
 top coefficient, hence separable with `d` distinct roots `r_i`, each with nonzero derivative
-([`P.M42982:33–46`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L39-L53) and
-[`P.M42982:48–68`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L55-L75)). It then lifts the polynomial to
+([`P.M42982:33–46`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L42-L56) and
+[`P.M42982:48–68`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L58-L78)). It then lifts the polynomial to
 `W`, whose leading coefficient `F(1, 0)` is a unit, lifts each `r_i` by §2's Hensel lemma, and counts roots: the `d` distinct
 lifts exhaust the root multiset, giving `liftPoly = C(coeff_d) · ∏ (X − C(ρ_i))`
-([`P.M42982:69–92`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L76-L99) and
-[`P.M42982:93–111`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L100-L118)). Normalizing one factor's `α`
+([`P.M42982:69–92`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L79-L102) and
+[`P.M42982:93–111`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L103-L121)). Normalizing one factor's `α`
 to carry `coeff_d` and the rest to `1` keeps every `(α_i)₀ ≠ 0`
-([`P.M42982:112–125`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L119-L132)). Homogenizing the
+([`P.M42982:112–125`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L122-L135)). Homogenizing the
 one-variable factorization gives the binary product; the determinant is `α_i·α_j·(ρ_i − ρ_j)`, whose zeroth coefficient is nonzero
 because the `r_i` are distinct
-([`P.M42982:126–148`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L133-L155)).
+([`P.M42982:126–148`](../Edition/P/ExplicitBounds/S/SquarefreeBinaryWittFactorization.lean#L136-L158)).
 
 At finite depth `n` this becomes the statement consumed later
 ([`binary_witt_factorization_at_depth`](../Edition/P/ExplicitBounds/B/BinaryWittFactorizationAtFiniteDepth.lean#L14-L31),
@@ -511,44 +511,44 @@ asks for an algebra map `σ` that is injective, preserves exact weight, and carr
 into the ideal of a linear Witt form `α·X₀ + β·X₁`, for every `α, β` not both zero at level `0`
 ([`InjectiveCoordinateChange`](../Edition/P/ExplicitBounds/W/WittIndexCountingAndEmbeddingCriteria.lean#L22-L34),
 `P.M49390:16–25`). It is supplied by a Witt matrix pullback: if `IsUnit B.det`, `matrixPullback B` is injective
-([`P.M06143:111–118`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L126-L133)); it preserves exact weight
+([`P.M06143:111–118`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L129-L136)); it preserves exact weight
 because Witt coordinates pull back to weighted homogeneous polynomials of the same weight
-([`P.M06143:143–151`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L158-L167)); and it carries the
+([`P.M06143:143–151`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L161-L170)); and it carries the
 first-variable ideal to the linear-form ideal, since the zeroth row of `B` is that linear form
-([`P.M06143:167–181`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L186-L204)). Taking `B = !![α, β; 0,
+([`P.M06143:167–181`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L189-L207)). Taking `B = !![α, β; 0,
 1]` (determinant `α`) or `!![α, β; 1, 0]` (determinant `−β`) according to which of `(α)₀, (β)₀` is nonzero proves the criterion
-([`exists_injective_coordinate_change`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L208-L221),
+([`exists_injective_coordinate_change`](../Edition/P/ExplicitBounds/W/WittLinearFormEmbeddingByMatrices.lean#L211-L224),
 `P.M06143:185–198`).
 
 For each `σ_i`, let `U_i` be the image of the span of the exact-weight
 monomials of first-slot weight `≥ ν`. Each `U_i` has the same finrank
 as that monomial space, and lies in the `i`-th linear approximation ideal
-([`P.M48899:117–129`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L131-L144)). A finrank induction over
+([`P.M48899:117–129`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L132-L145)). A finrank induction over
 subsets of factors shows the exact-weight space has finrank at most the intersection's finrank plus `|s|·(#low-slot indices)`; if
 `d·(#low) < (#exact)`, the intersection of the exact-weight space with all `U_i` is nonzero
-([`P.M48899:130–163`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L145-L178)). Any nonzero `Q` there is
+([`P.M48899:130–163`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L146-L179)). Any nonzero `Q` there is
 a nonzero exact-weight-`e` polynomial in every linear-form ideal at `ν` — `existsAuxPolynomial`
 ([`P.M75506:52–57`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L61-L67)) — and
-([`aux_exists_of_count`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L180-L187), `P.M48899:165–172`)
+([`aux_exists_of_count`](../Edition/P/ExplicitBounds/A/AuxiliaryPolynomialByDimensionCount.lean#L181-L188), `P.M48899:165–172`)
 reduces this to the counting inequality.
 
 The counting inequality is proved by tilting. Split off the base index `(1, 0)`; the remaining `2n−1` indices carry tilted weights
 `(1 + lam·1_{first slot})·coordWeight`
-([`tiltedWeight`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L80-L86), `P.M09670:74–80`). Restricted to
+([`tiltedWeight`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L81-L87), `P.M09670:74–80`). Restricted to
 non-base indices, an exact-weight index has tilted weight `indexWeight₁(a) − a(base)·coordWeight(base) + lam·indexWeight_first(a)`
-([`weight_restrictNonbase`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L95-L108), `P.M09670:89–102`), so
+([`weight_restrictNonbase`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L96-L109), `P.M09670:89–102`), so
 low-first-slot indices inject into tilted-weight vectors bounded by `e + lam·ν`, counted by the volume bound
-([`ncard_lowSlot_le`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L178-L207), `P.M09670:172–201`).
+([`ncard_lowSlot_le`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L179-L208), `P.M09670:172–201`).
 Conversely, a non-base vector of untilted weight strictly below `e` can be completed
 by the required base exponent to give an exact-weight index
-([`indexWeight_completeIndex`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L226-L255),
+([`indexWeight_completeIndex`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L227-L256),
 `P.M09670:220–249`), and volume gives the lower bound `e^(2n−1) / ((2n−1)!·∏coordWeight) ≤ #(exact)`
-([`ncard_exactWeight_ge`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L257-L268), `P.M09670:251–262`).
+([`ncard_exactWeight_ge`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L258-L269), `P.M09670:251–262`).
 For `n ≥ 1`, `e > 0` and `lam ≥ 0` the volume comparison uses exponent `2n−1`.
 Since `e + lam·ν + 2(2 + lam) ≥ e`, it suffices to assume `d·(e + lam·ν + 2(2 + lam))^(2n) < (1 +
-lam)^n · e^(2n)` ([`count_comparison_of_params`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L270-L308),
+lam)^n · e^(2n)` ([`count_comparison_of_params`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L271-L309),
 `P.M09670:264–302`), packaged as `auxExistenceCountingStatement` by
-([`aux_existence_counting_holds`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L312-L314),
+([`aux_existence_counting_holds`](../Edition/P/ExplicitBounds/L/LatticePointCountingForAuxiliary.lean#L313-L315),
 `P.M09670:306–308`).
 
 **Derivative shift.** Witt derivatives lose index weight, no more: if `Q` is in the linear-form approximation ideal at `ν` and
@@ -592,7 +592,7 @@ monomial combinations in
 [`P.M46983:272–294`](../Edition/P/ExplicitBounds/M/MonomialPowerReductionViaFrobenius.lean#L299-L323).
 
 The assembly theorem now reads as a procedure
-([`binary_auxiliary_of_component_bounds`](../Edition/P/ExplicitBounds/B/BinaryAuxiliaryConstructionAssembly.lean#L26-L49),
+([`binary_auxiliary_of_component_bounds`](../Edition/P/ExplicitBounds/B/BinaryAuxiliaryConstructionAssembly.lean#L27-L50),
 `P.M10971:21–43`): get `D` from good reduction, enlarge `(2d)^3 ≤ k` by the parameter constraints to bound `integerLogHeight D`;
 for a prime `p > k` with `p ∤ x·y·D` get squarefree reduction and `p ∤ F(1, 0)`.
 The strict bound on `p` allows the homogeneous certificate theorem to be applied
@@ -612,9 +612,9 @@ statement is `assemblyStatement`: the eight component statements imply for `d �
 The parameters are chosen with `e = 32·n·d²·(t+1)`, `K = (d−1)(n+2)(e+1)`, `h =
 polynomialHTwoBound`, `k = polynomialRothIndexBound`, and `lam = κ − 2`, yielding both `RothParameterConditions` (`w053542`) at `κ
 + 1/(t+1)` and `parameterConstraints`, plus the counting inequality
-([`binary_parameters_of_simple_kappa`](../Edition/P/ExplicitBounds/A/AdmissibleBinaryParameterConstruction.lean#L99-L110),
+([`binary_parameters_of_simple_kappa`](../Edition/P/ExplicitBounds/A/AdmissibleBinaryParameterConstruction.lean#L101-L112),
 `P.M33124:94–105`, final tuple at
-[`P.M33124:205–214`](../Edition/P/ExplicitBounds/A/AdmissibleBinaryParameterConstruction.lean#L211-L220)).
+[`P.M33124:205–214`](../Edition/P/ExplicitBounds/A/AdmissibleBinaryParameterConstruction.lean#L213-L222)).
 `simple_roth_bound_of_components` then packages `⟨K, h, e, t₀, w053542, w428036⟩`
 ([`P.M75506:158–167`](../Edition/P/ExplicitBounds/R/RothMethodComponentStatements.lean#L173-L183)), and `P.M57823` instantiates
 every component concretely — `good_reduction_holds`, `binary_witt_factorization_at_depth`,
@@ -651,25 +651,25 @@ Here $d-\kappa-\beta\ge0$ matters when replacing $M$ by $y$ ([`P.M16800 160–18
 
 **Unreduced fractions require a separate check.** Reducing to $x'/y'$ can leave $y'$ below the required threshold. `P.M16800 100–130` applies the stronger bound when $d\ge3$ and $y'$ is large enough, using $\log B\le(\log y)/(12T)$. Otherwise the nonzero integer $F(x',y')$ has absolute value at least one, giving $|\alpha-x'/y'|\ge 1/(B(y')^d)$ ([`P.M13979 44–72`](../Edition/P/ExplicitBounds/H/HomogenizedRootApproximationEstimates.lean#L50-L78)). `P.M16800 131–158` handles small $y'$ and the entire quadratic case with this estimate.
 
-Finally set $P=\ell(dT)+2$. [`P.M00090 25–27`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L30-L32) and [`P.M00090 75–76`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L82-L83) control the auxiliary parameter by $2^{45PN}$ and the selection bound by $2^{2^{51}P^2N^3}$. Since $N\le12PT^2$, we have $P^2N^3\le1728P^5T^6$. [`P.M00090 110–142`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L119-L153) includes the remaining factors in the stated multiplier. This accounts for the sixth and fifth powers without claiming they are optimal.
+Finally set $P=\ell(dT)+2$. [`P.M00090 25–27`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L33-L35) and [`P.M00090 75–76`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L85-L86) control the auxiliary parameter by $2^{45PN}$ and the selection bound by $2^{2^{51}P^2N^3}$. Since $N\le12PT^2$, we have $P^2N^3\le1728P^5T^6$. [`P.M00090 110–142`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L122-L156) includes the remaining factors in the stated multiplier. This accounts for the sixth and fifth powers without claiming they are optimal.
 
 ### The explicit threshold, step by step (`P.M00090`)
 
-The paragraph above compresses archive project-11 `P.M00090` into three citations; this subsection opens the module. It has 144 archive lines, six private helpers and three theorems. Apart from the final comparison with the hypothesis and one sign check, all of it is natural-number arithmetic. Its [reading edition](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L12-L153) wraps six archive lines (35, 71, 79, 83, 121 and 136), so its line numbers run five to eleven above the archive numbers cited here. Notation is as above: $T=n+1$, $P=\ell(dT)+2$ and $N=12(\ell(d)+1)T^2+2$. In the Lean text the public $n$ is the variable `t`, and $N$ is `chernoffDimensionParameter d t` (`w591814`, [`P.M10391:24`](../Edition/P/Roth/R/RothParameterStatements.lean#L30)). The two auxiliary theorems have a variable of their own called `n`; it is written $m$ below, because $n$ is already taken.
+The paragraph above compresses archive project-11 `P.M00090` into three citations; this subsection opens the module. It has 144 archive lines, six private helpers and three theorems. Apart from the final comparison with the hypothesis and one sign check, all of it is natural-number arithmetic. Its [reading edition](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L15-L156) wraps six archive lines (35, 71, 79, 83, 121 and 136), so its line numbers run five to eleven above the archive numbers cited here. Notation is as above: $T=n+1$, $P=\ell(dT)+2$ and $N=12(\ell(d)+1)T^2+2$. In the Lean text the public $n$ is the variable `t`, and $N$ is `chernoffDimensionParameter d t` (`w591814`, [`P.M10391:24`](../Edition/P/Roth/R/RothParameterStatements.lean#L30)). The two auxiliary theorems have a variable of their own called `n`; it is written $m$ below, because $n$ is already taken.
 
-**Which number has to be bounded.** [`P.M00090:98–99`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L107-L108) states `RothTypeApproximationWithConstant` (`w006371`, [`P.M21204:46`](../Edition/P/Roth/B/BinomialTailThueSiegelVariants.lean#L53)) for the public multiplier $C=2^{2^{64}T^6P^5}$. [`P.M00090:101–107`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L110-L116) builds a different constant. `binary_growth_of_prime_selection` (`w160844`, [`P.M02176:37–46`](../Edition/P/ExplicitBounds/B/BinaryGrowthAndRothBoundAssembly.lean#L43-L55)) is applied with `J₀` and `Q` both set to `enlargeGrowth explicitGrowth 3 2` (`w761092 w257939 3 2`), and `binary_growth_to_approximation` (`w730895`, [`P.M16800:318–326`](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L327-L337)) turns the resulting bound for binary forms into a Roth bound. The selection input on lines 103–106 is the shared theorem of the next section. Unfolding `logHeightThresholdConstant`, `fullRangeConstant` and `rothConstantFromChernoff` ([`P.M10391:16–28`](../Edition/P/Roth/R/RothParameterStatements.lean#L22-L34)) shows that the constant produced is
+**Which number has to be bounded.** [`P.M00090:98–99`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L110-L111) states `RothTypeApproximationWithConstant` (`w006371`, [`P.M21204:46`](../Edition/P/Roth/B/BinomialTailThueSiegelVariants.lean#L57)) for the public multiplier $C=2^{2^{64}T^6P^5}$. [`P.M00090:101–107`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L113-L119) builds a different constant. `binary_growth_of_prime_selection` (`w160844`, [`P.M02176:37–46`](../Edition/P/ExplicitBounds/B/BinaryGrowthAndRothBoundAssembly.lean#L45-L57)) is applied with `J₀` and `Q` both set to `enlargeGrowth explicitGrowth 3 2` (`w761092 w257939 3 2`), and `binary_growth_to_approximation` (`w730895`, [`P.M16800:318–326`](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L327-L337)) turns the resulting bound for binary forms into a Roth bound. The selection input on lines 103–106 is the shared theorem of the next section. Unfolding `logHeightThresholdConstant`, `fullRangeConstant` and `rothConstantFromChernoff` ([`P.M10391:16–28`](../Edition/P/Roth/R/RothParameterStatements.lean#L22-L34)) shows that the constant produced is
 
 $$
 C_0=(d+4)\Bigl(\bigl((2B+1)(k+1)^2+1\bigr)(d+2)^2+8(d+2)T\Bigr),
 $$
 
-where $k$ is `polynomialRothIndexBound` (`w002529`, [`P.M74725:8–12`](../Edition/P/Roth/P/PolynomialTowerParameters.lean#L13-L17)) at dimension $N$, degree $d$ and step parameter $12n+11$, and $B$ is `enlargeGrowth explicitGrowth 3 2` evaluated at $N$ and $k$. The hypothesis of the theorem is $C\,(1+\log L)\le\log y$, so [`P.M00090:108–109`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L117-L118) reduces the claim to two goals: $C_0\le C$ in `ℕ`, and $0\le1+\log L$. The second is [`P.M00090:140–142`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L151-L153): `univariateCoeffL1Norm f` (`v804937`) is rewritten as the cast of the integer $\sum_i|f_i|$, and `Real.log_intCast_nonneg` applies. The rest of the module proves the first.
+where $k$ is `polynomialRothIndexBound` (`w002529`, [`P.M74725:8–12`](../Edition/P/Roth/P/PolynomialTowerParameters.lean#L14-L18)) at dimension $N$, degree $d$ and step parameter $12n+11$, and $B$ is `enlargeGrowth explicitGrowth 3 2` evaluated at $N$ and $k$. The hypothesis of the theorem is $C\,(1+\log L)\le\log y$, so [`P.M00090:108–109`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L120-L121) reduces the claim to two goals: $C_0\le C$ in `ℕ`, and $0\le1+\log L$. The second is [`P.M00090:140–142`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L154-L156): `univariateCoeffL1Norm f` (`v804937`) is rewritten as the cast of the integer $\sum_i|f_i|$, and `Real.log_intCast_nonneg` applies. The rest of the module proves the first.
 
-**Six helpers keep every bound a power of two.** [`P.M00090:7–23`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L12-L28) supplies the only tools. For $x\le2^a$ and $y\le2^b$: `mul_le_two_pow` (`v908994`) gives $xy\le2^{a+b}$; `pow_le_two_pow` (`v315885`) gives $x^k\le2^{ak}$; `raise_exponent` (`w968797`) replaces $a$ by any larger exponent; `add_le_two_pow` (`v637389`) gives $x+y\le2^{a+1}$ when $b\le a$; `succ_le_two_pow` (`v330263`) is its case $y=1$; and `le_two_pow_self` (`w660243`) is $x\le2^x$. Each proof term below is a nest of these six, with `omega` (helped a few times by `ring` or `nlinarith`) comparing the exponents, so it is enough to follow exponents.
+**Six helpers keep every bound a power of two.** [`P.M00090:7–23`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L15-L31) supplies the only tools. For $x\le2^a$ and $y\le2^b$: `mul_le_two_pow` (`v908994`) gives $xy\le2^{a+b}$; `pow_le_two_pow` (`v315885`) gives $x^k\le2^{ak}$; `raise_exponent` (`w968797`) replaces $a$ by any larger exponent; `add_le_two_pow` (`v637389`) gives $x+y\le2^{a+1}$ when $b\le a$; `succ_le_two_pow` (`v330263`) is its case $y=1$; and `le_two_pow_self` (`w660243`) is $x\le2^x$. Each proof term below is a nest of these six, with `omega` (helped a few times by `ring` or `nlinarith`) comparing the exponents, so it is enough to follow exponents.
 
-**The index bound $k\le2^{45PN}$.** `roth_aux_degree_le_two_pow` (`w431419`, [`P.M00090:75–96`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L82-L105)) assumes $3\le P$, $26\le m$, $m\le2^{5P}$, $d\le2^P$ and $dT\le2^P$, and proves that `polynomialRothIndexBound` at dimension $m$ is at most $2^{45Pm}$. At step parameter $12n+11$, `rothBaseParameter` (`w886195`, [`P.M10391:8`](../Edition/P/Roth/R/RothParameterStatements.lean#L14)) is $e=32md^2\cdot12T=384\,m\,d\,(dT)\le2^{7P+9}$ (`he`, [`P.M00090:78–80`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L85-L88)). The certificate degree `polynomialCertificateDegreeBound` (`w909624`, [`P.M74725:8`](../Edition/P/Roth/P/PolynomialTowerParameters.lean#L13)) is $(e+2(m-1)+4)^{4(m-1)+2}$ here. Its base is at most $e+4m\le2^{11P}$ and its exponent at most $4m$, so it is at most $2^{44Pm}$ (`hE`, [`P.M00090:82–85`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L90-L94)). The correction $(d-1)(m+2)(e+1)$ (`rothDegreeCorrection`, `w356611`, [`P.M10391:12`](../Edition/P/Roth/R/RothParameterStatements.lean#L18)) is at most $2^{13P+12}$, which is below the same power because $26P\le Pm$ (`hK`, [`P.M00090:86–88`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L95-L97)); so are $4m$, $e$ and $8(d+2)$ ([`P.M00090:89–92`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L98-L101)). By its definition, $k$ is six times the sum of the certificate degree, the correction and $4m$, plus $e+8(d+2)$: twenty terms, each at most $2^{44Pm}$. Hence it is at most $32\cdot2^{44Pm}\le2^{45Pm}$ ([`P.M00090:93–96`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L102-L105)).
+**The index bound $k\le2^{45PN}$.** `roth_aux_degree_le_two_pow` (`w431419`, [`P.M00090:75–96`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L85-L108)) assumes $3\le P$, $26\le m$, $m\le2^{5P}$, $d\le2^P$ and $dT\le2^P$, and proves that `polynomialRothIndexBound` at dimension $m$ is at most $2^{45Pm}$. At step parameter $12n+11$, `rothBaseParameter` (`w886195`, [`P.M10391:8`](../Edition/P/Roth/R/RothParameterStatements.lean#L14)) is $e=32md^2\cdot12T=384\,m\,d\,(dT)\le2^{7P+9}$ (`he`, [`P.M00090:78–80`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L88-L91)). The certificate degree `polynomialCertificateDegreeBound` (`w909624`, [`P.M74725:8`](../Edition/P/Roth/P/PolynomialTowerParameters.lean#L14)) is $(e+2(m-1)+4)^{4(m-1)+2}$ here. Its base is at most $e+4m\le2^{11P}$ and its exponent at most $4m$, so it is at most $2^{44Pm}$ (`hE`, [`P.M00090:82–85`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L93-L97)). The correction $(d-1)(m+2)(e+1)$ (`rothDegreeCorrection`, `w356611`, [`P.M10391:12`](../Edition/P/Roth/R/RothParameterStatements.lean#L18)) is at most $2^{13P+12}$, which is below the same power because $26P\le Pm$ (`hK`, [`P.M00090:86–88`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L98-L100)); so are $4m$, $e$ and $8(d+2)$ ([`P.M00090:89–92`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L101-L104)). By its definition, $k$ is six times the sum of the certificate degree, the correction and $4m$, plus $e+8(d+2)$: twenty terms, each at most $2^{44Pm}$. Hence it is at most $32\cdot2^{44Pm}\le2^{45Pm}$ ([`P.M00090:93–96`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L105-L108)).
 
-**The selection bound $B\le2^{2^{51}P^2N^3}$.** `roth_selection_growth_le_two_pow` (`w641949`, [`P.M00090:25–73`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L30-L80)) keeps $3\le P$ and $26\le m\le2^{5P}$, adds $k\le2^{45Pm}$, and proves $B\le2^{2^{51}P^2m^3}$ for $B$ = `enlargeGrowth explicitGrowth 3 2 n k`. Line 28 unfolds `enlargeGrowth`, `scaledGrowth` and `amplifiedGrowth` ([`P.M67108:9–13`](../Edition/P/PrimeSelection/L/LiftBoundReductionStatements.lean#L15-L19)) together with `amplificationFactor` and `squareEnvelope` ([`P.M09223:20–22`](../Edition/P/PolynomialCriteria/E/ExplicitPrimeSelectionAndRadicalBounds.lean#L26-L28)). At $a=3$ and $s=2$ the nested arguments are $(4s+2)a=30$ and $(2s+3)\cdot30=210$ (line 29). Put $X=2\cdot1000k^8+2$, $R=X^{4620m+40}$, $E=X^{20}$ (`inputScale 2 (1000 * k ^ 8)`, `w673512`) and $D$ = `auxiliaryHeight 210 n E` (`w885786`, [`P.M67108:7–8`](../Edition/P/PrimeSelection/L/LiftBoundReductionStatements.lean#L13-L14)). Then
+**The selection bound $B\le2^{2^{51}P^2N^3}$.** `roth_selection_growth_le_two_pow` (`w641949`, [`P.M00090:25–73`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L33-L83)) keeps $3\le P$ and $26\le m\le2^{5P}$, adds $k\le2^{45Pm}$, and proves $B\le2^{2^{51}P^2m^3}$ for $B$ = `enlargeGrowth explicitGrowth 3 2 n k`. Line 28 unfolds `enlargeGrowth`, `scaledGrowth` and `amplifiedGrowth` ([`P.M67108:9–13`](../Edition/P/PrimeSelection/L/LiftBoundReductionStatements.lean#L15-L19)) together with `amplificationFactor` and `squareEnvelope` ([`P.M09223:20–22`](../Edition/P/PolynomialCriteria/E/ExplicitPrimeSelectionAndRadicalBounds.lean#L26-L28)). At $a=3$ and $s=2$ the nested arguments are $(4s+2)a=30$ and $(2s+3)\cdot30=210$ (line 29). Put $X=2\cdot1000k^8+2$, $R=X^{4620m+40}$, $E=X^{20}$ (`inputScale 2 (1000 * k ^ 8)`, `w673512`) and $D$ = `auxiliaryHeight 210 n E` (`w885786`, [`P.M67108:7–8`](../Edition/P/PrimeSelection/L/LiftBoundReductionStatements.lean#L13-L14)). Then
 
 $$
 B=\Bigl(10^4k^8\bigl((G(m,(R+1)D^2)+1)\,R+1\bigr)\Bigr)^2,
@@ -677,18 +677,18 @@ $$
 
 where $G$ is `explicitGrowth` (`w257939`, [`P.M12451:6`](../Edition/P/PrimeSelection/T/TowerBoundAssembly.lean#L12)). The proof bounds the pieces from the inside out. Write $W=P^2m^2$.
 
-- `hX` ([`P.M00090:33–36`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L38-L42)): line 33 gives $k^8\le2^{360Pm}$, so $X\le2^{361Pm}$.
-- `hR` ([`P.M00090:37–39`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L43-L45)): $4620m+40\le4622m$ and $361\cdot4622=1668542$, so $R\le2^{1668542\,Pm^2}$.
-- `hE` ([`P.M00090:40`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L46)): $E\le2^{7220Pm}$.
-- `hD` ([`P.M00090:41–57`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L47-L63)): $D=4\cdot2^{u}\,v^{210m}$ with $u=210(\ell(m)+2)m^2\rho^2$, $v=128m^3\rho^2(210m)^4E^4$ and $\rho$ = `logRadius (210 * n)`. Since $6\cdot210m\le2^{5P+11}$, `logRadius_sq_le` (`w042108`, [`P.M06157:19–27`](../Edition/P/PrimeSelection/E/ExplicitPowerOfTwoBounds.lean#L25-L33)) gives $\rho^2\le8(5P+11)+26\le78P$ (`hd`), and $\ell(m)+2\le6P$ (`hl`). So $u\le98280\,W$ (`h₁`), $v\le2^{28890Pm}$ (`h₂`) and $v^{210m}\le2^{6066900\,Pm^2}$ (`h₃`). Line 31 records $3Pm^2\le W$, which is $P\ge3$, and with it $D\le2^{2130000\,W}$.
-- `hQ` ([`P.M00090:62–64`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L68-L70)): $\bigl(100\,((R+1)D^2)^3\bigr)^{200}\cdot3^{100m^2}\le2^{2^{32}W}$.
-- `hK` ([`P.M00090:65–67`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L71-L73)): `growthParameter n * 530` $\le2^{17}m$, where `growthParameter n` is $84m+94+\max(m,2000)$ ([`P.M54950:15`](../Edition/P/Arithmetic/L/LevelInductionApproximationFramework.lean#L20), [`P.M69332:6`](../Edition/P/ExplicitBounds/E/ExplicitLargeScaleThreshold.lean#L11)).
-- `hL` ([`P.M00090:68–69`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L74-L75)): $G(m,x)$ is the left side of `hQ`, with $x$ in place of $(R+1)D^2$, raised to the power `growthParameter n * 530`. So $G(m,(R+1)D^2)\le2^{2^{49}Wm}$.
-- [`P.M00090:71–73`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L77-L80): $B\le2^{2(2^{49}Wm+1668542\,Pm^2+360Pm+16)}\le2^{2^{51}Wm}$.
+- `hX` ([`P.M00090:33–36`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L41-L45)): line 33 gives $k^8\le2^{360Pm}$, so $X\le2^{361Pm}$.
+- `hR` ([`P.M00090:37–39`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L46-L48)): $4620m+40\le4622m$ and $361\cdot4622=1668542$, so $R\le2^{1668542\,Pm^2}$.
+- `hE` ([`P.M00090:40`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L49)): $E\le2^{7220Pm}$.
+- `hD` ([`P.M00090:41–57`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L50-L66)): $D=4\cdot2^{u}\,v^{210m}$ with $u=210(\ell(m)+2)m^2\rho^2$, $v=128m^3\rho^2(210m)^4E^4$ and $\rho$ = `logRadius (210 * n)`. Since $6\cdot210m\le2^{5P+11}$, `logRadius_sq_le` (`w042108`, [`P.M06157:19–27`](../Edition/P/PrimeSelection/E/ExplicitPowerOfTwoBounds.lean#L25-L33)) gives $\rho^2\le8(5P+11)+26\le78P$ (`hd`), and $\ell(m)+2\le6P$ (`hl`). So $u\le98280\,W$ (`h₁`), $v\le2^{28890Pm}$ (`h₂`) and $v^{210m}\le2^{6066900\,Pm^2}$ (`h₃`). Line 31 records $3Pm^2\le W$, which is $P\ge3$, and with it $D\le2^{2130000\,W}$.
+- `hQ` ([`P.M00090:62–64`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L71-L73)): $\bigl(100\,((R+1)D^2)^3\bigr)^{200}\cdot3^{100m^2}\le2^{2^{32}W}$.
+- `hK` ([`P.M00090:65–67`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L74-L76)): `growthParameter n * 530` $\le2^{17}m$, where `growthParameter n` is $84m+94+\max(m,2000)$ ([`P.M54950:15`](../Edition/P/Arithmetic/L/LevelInductionApproximationFramework.lean#L20), [`P.M69332:6`](../Edition/P/ExplicitBounds/E/ExplicitLargeScaleThreshold.lean#L11)).
+- `hL` ([`P.M00090:68–69`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L77-L78)): $G(m,x)$ is the left side of `hQ`, with $x$ in place of $(R+1)D^2$, raised to the power `growthParameter n * 530`. So $G(m,(R+1)D^2)\le2^{2^{49}Wm}$.
+- [`P.M00090:71–73`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L80-L83): $B\le2^{2(2^{49}Wm+1668542\,Pm^2+360Pm+16)}\le2^{2^{51}Wm}$.
 
-**Substituting $N$.** [`P.M00090:110–127`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L119-L137) checks the hypotheses at $m=N$. From $dT<2^{\ell(dT)+1}$ comes $dT\le2^P$ (lines 110 and 118). Since $d\ge2$ gives $\ell(d)\ge1$, we get $P\ge3$ (line 117) and $N\ge26$ (`n₁`, line 119). `n₂` (line 120) is $N\le12PT^2$, and lines 121–123 turn it into $N\le2^{4+P+2P}\le2^{5P}$, using $P\le2^P$ and $T\le dT\le2^P$. Lines 124–125 apply the two theorems: $k\le2^{45PN}$ (`hk`) and $B\le2^{2^{51}P^2N^3}$ (`hB`). `top` (lines 126–127) cubes `n₂`: $P^2N^3\le P^2(12PT^2)^3=1728\,T^6P^5$.
+**Substituting $N$.** [`P.M00090:110–127`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L122-L140) checks the hypotheses at $m=N$. From $dT<2^{\ell(dT)+1}$ comes $dT\le2^P$ (lines 110 and 118). Since $d\ge2$ gives $\ell(d)\ge1$, we get $P\ge3$ (line 117) and $N\ge26$ (`n₁`, line 119). `n₂` (line 120) is $N\le12PT^2$, and lines 121–123 turn it into $N\le2^{4+P+2P}\le2^{5P}$, using $P\le2^P$ and $T\le dT\le2^P$. Lines 124–125 apply the two theorems: $k\le2^{45PN}$ (`hk`) and $B\le2^{2^{51}P^2N^3}$ (`hB`). `top` (lines 126–127) cubes `n₂`: $P^2N^3\le P^2(12PT^2)^3=1728\,T^6P^5$.
 
-**The final exponent.** [`P.M00090:128–139`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L138-L150) bounds $C_0$ factor by factor. `low` and `u` (lines 128–131) are $PN\le P^2N^3$ and $26P\le PN$. Lines 132–133 give $d+4\le2^{P+1}$ and $d+2\le2^{P+1}$, and lines 134–135 restate the goal with $P$ in place of $\ell(dT)+2$. In the closing term (lines 136–139), $2B+1\le2^{2^{51}P^2N^3+2}$, $(k+1)^2\le2^{90PN+2}$, $(d+2)^2\le2^{2P+2}$ and $8(d+2)T\le2^{2P+4}$, so
+**The final exponent.** [`P.M00090:128–139`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L141-L153) bounds $C_0$ factor by factor. `low` and `u` (lines 128–131) are $PN\le P^2N^3$ and $26P\le PN$. Lines 132–133 give $d+4\le2^{P+1}$ and $d+2\le2^{P+1}$, and lines 134–135 restate the goal with $P$ in place of $\ell(dT)+2$. In the closing term (lines 136–139), $2B+1\le2^{2^{51}P^2N^3+2}$, $(k+1)^2\le2^{90PN+2}$, $(d+2)^2\le2^{2P+2}$ and $8(d+2)T\le2^{2P+4}$, so
 
 $$
 C_0\le2^{\,2^{51}P^2N^3+90PN+3P+9}.
@@ -698,7 +698,7 @@ By `top`, `low` and `u` this exponent is at most $(2^{51}+91)\cdot1728\,T^6P^5$,
 
 ## A shared theorem to inspect
 
-[`P.M00090 101–107`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L110-L116) and the [subspace argument](EffectiveSubspace.md) in [`P.M21481 40–62`](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L48-L70) both invoke `w873140.w794403`. It appears in `P.M51623 32–33` beside the rational abc results. Its proof uses an auxiliary estimate and a family of lifts directly. The [reading edition of the uniform selection step](../Integration/UniformSelection.lean#L44-L51) spells out those inputs. This separates a shared mathematical dependency from the mere fact that several theorems occupy one module.
+[`P.M00090 101–107`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L113-L119) and the [subspace argument](EffectiveSubspace.md) in [`P.M21481 40–62`](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L48-L70) both invoke `w873140.w794403`. It appears in `P.M51623 32–33` beside the rational abc results. Its proof uses an auxiliary estimate and a family of lifts directly. The [reading edition of the uniform selection step](../Integration/UniformSelection.lean#L44-L51) spells out those inputs. This separates a shared mathematical dependency from the mere fact that several theorems occupy one module.
 
 For the contradiction, use part 10 of the [MIT archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 

@@ -361,7 +361,7 @@ divisorial over $\mathbb Q$ is divisorial over $k$. These steps meet in
 `IsGeneralType2`. All $n+1$ pluriforms are regular at every divisorial
 valuation ring. The first is nonzero, and the others are its scalar multiples
 by elements of $K$ algebraically independent over $k$
-([definitions](../Edition/P/Vojta/P/ProjectiveModelsAndGeneralType.lean#L95-L119)).
+([definitions](../Edition/P/Vojta/P/ProjectiveModelsAndGeneralType.lean#L97-L121)).
 
 **Differentials.** `exists_differential_equiv_rat` ([`P.M53116 33–43`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L39-L49),
 [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L39-L49))

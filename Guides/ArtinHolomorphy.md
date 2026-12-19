@@ -23,7 +23,7 @@ $$
 
 The source entry `Statements.ArtinHolomorphyProved 1–4` uses `w920300.v556251.w562178` directly.
 [`P.M58662 25–38`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L31-L44) and [`P.M58662 52–61`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L58-L67) spell out the matching internal definitions.
-The route through [`P.M13623 13–14`](../Edition/P/Zeta/C/ClosedArtinHolomorphy.lean#L19-L20), [`P.M86128 18–19`](../Edition/P/Zeta/C/ConditionalArtinHolomorphy.lean#L23-L24) and [`P.M18124 25–29`](../Edition/P/Zeta/C/ClassicalZeroFreeImplications.lean#L31-L35) reaches `w831666` in [`P.M20676 64–87`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L70-L93).
+The route through [`P.M13623 13–14`](../Edition/P/Zeta/C/ClosedArtinHolomorphy.lean#L19-L20), [`P.M86128 18–19`](../Edition/P/Zeta/C/ConditionalArtinHolomorphy.lean#L23-L24) and [`P.M18124 25–29`](../Edition/P/Zeta/C/ClassicalZeroFreeImplications.lean#L38-L42) reaches `w831666` in [`P.M20676 64–87`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L70-L93).
 
 ### What irreducibility buys
 
@@ -177,7 +177,7 @@ the last two lines
 ### Proof trace: two inertia lemmas for a tower (`P.M67636`, `P.M42707`)
 
 The comparison of pair averages between a Galois extension $L/K$ and a larger Galois extension $M/K$ uses two lemmas about inertia groups.
-Both are applied where a pair is lifted from $L$ to $M$ ([the application](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L55), `P.M37317 49`) and where the lifts of two pairs are compared ([the first use](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L30), `P.M15587 25`; [the second use](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L34), `P.M15587 29`).
+Both are applied where a pair is lifted from $L$ to $M$ ([the application](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L55), `P.M37317 49`) and where the lifts of two pairs are compared ([the first use](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L32), `P.M15587 25`; [the second use](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L36), `P.M15587 29`).
 
 **A congruence forces $gQ=Q$.**
 `P.M67636` works with a commutative ring $S$, a finite group $G$ acting on $S$ by ring automorphisms, and a prime ideal $Q$ of $S$ ([the setting](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L18), `P.M67636 12`).
@@ -300,13 +300,13 @@ The lifting lemma gives $g$ with $(Q,g)$ in the fibre of $(P,h)$ ([the lift](../
 
 **Two pairs with the same prime.**
 Let $(P,h)$ and $(P,h')$ be in $S_L$.
-`ncard_liftFiber_eq` (`w769615`) states that their fibres have the same number of elements ([statement](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L20-L23), `P.M15587 15–18`).
-The element $i=h^{-1}h'$ lies in the inertia group of $P$ ([the inertia element](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L27-L30), `P.M15587 22–25`).
-For each prime $Q$ of $\mathcal O_M$ that contracts to $P$ choose $\ell(Q)$ in the inertia group of $Q$ with $\ell(Q)|_L=i$ ([the choice](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L31-L42), `P.M15587 26–37`).
-The map $(Q,g)\mapsto(Q,g\,\ell(Q))$ sends the fibre of $(P,h)$ into the fibre of $(P,h')$ ([the map](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L43-L54), `P.M15587 38–49`).
+`ncard_liftFiber_eq` (`w769615`) states that their fibres have the same number of elements ([statement](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L22-L25), `P.M15587 15–18`).
+The element $i=h^{-1}h'$ lies in the inertia group of $P$ ([the inertia element](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L29-L32), `P.M15587 22–25`).
+For each prime $Q$ of $\mathcal O_M$ that contracts to $P$ choose $\ell(Q)$ in the inertia group of $Q$ with $\ell(Q)|_L=i$ ([the choice](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L33-L44), `P.M15587 26–37`).
+The map $(Q,g)\mapsto(Q,g\,\ell(Q))$ sends the fibre of $(P,h)$ into the fibre of $(P,h')$ ([the map](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L45-L56), `P.M15587 38–49`).
 The congruence persists because $g^{-1}\,(g\,\ell(Q))=\ell(Q)$ is in the inertia group of $Q$, and the restriction is $hi=h'$.
-The map is injective by cancellation ([injectivity](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L55-L59), `P.M15587 50–54`).
-It is surjective, since $(Q,g')$ is the image of $(Q,g'\ell(Q)^{-1})$ ([surjectivity](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L60-L73), `P.M15587 55–68`).
+The map is injective by cancellation ([injectivity](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L57-L61), `P.M15587 50–54`).
+It is surjective, since $(Q,g')$ is the image of $(Q,g'\ell(Q)^{-1})$ ([surjectivity](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L62-L75), `P.M15587 55–68`).
 
 **Conjugate pairs.**
 For $\tau\in\operatorname{Gal}(M/K)$ let $c_\tau(Q,g)=(\tau Q,\ \tau g\tau^{-1})$ ([`conjAction4`](../Edition/P/Zeta/C/ConjugationActionOnLiftFibres.lean#L30-L31), `P.M01851 24–25`).
@@ -684,7 +684,7 @@ Mathlib's `not_dvd_discr_iff_forall_liesOver` makes every prime above $p\nmid\op
 The discriminant hypothesis thus does two jobs in `sum_frobeniusShare_eq_one`. It selects the ratio in the definition of each share, and it makes the Frobenius unique so that no prime ideal contributes to two different counts.
 
 Define $\theta_\gamma(\sigma)=\sum_k c_{\sigma k}\operatorname{ord}_{z_\gamma}(D_k)$.
-The bridge `v490586` in [`P.M28572 16–19`](../Edition/P/Zeta/Z/ZeroOrderViaDecomposition.lean#L21-L24) identifies each $\operatorname{ord}_{z_\gamma}(F_i)$ with $\sum_{\sigma\in G}\theta_\gamma(\sigma)\chi_i(\sigma)$.
+The bridge `v490586` in [`P.M28572 16–19`](../Edition/P/Zeta/Z/ZeroOrderViaDecomposition.lean#L22-L25) identifies each $\operatorname{ord}_{z_\gamma}(F_i)$ with $\sum_{\sigma\in G}\theta_\gamma(\sigma)\chi_i(\sigma)$.
 Thus [`P.M29129 134–147`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L146-L159) computes
 
 $$
@@ -706,14 +706,14 @@ This is `w959766`. Its proof needs an additional arithmetic estimate beyond the 
 1. **The central value.** [`P.M29129 104–122`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L116-L134) uses the trivial character of $G$ to identify $\sum_\sigma\theta_\gamma(\sigma)$ with the order of an entire function agreeing with $(s-1)\zeta_{\mathbb Q}(s)$.
    [`P.M88604 54–88`](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L59-L93) uses the nonvanishing of the Riemann zeta function at $1/2$, giving $\sum_\sigma\theta_0(\sigma)=0$.
    This does not say that every $F_i(1/2)$ is nonzero.
-2. **A bound involving prime powers.** [`P.M86128 7–13`](../Edition/P/Zeta/C/ConditionalArtinHolomorphy.lean#L12-L18) combines the arithmetic record `w257672` ([`P.M26845 13–15`](../Edition/P/ZeroEstimates/F/FieldHypothesesAssembly.lean#L18-L20)) and the additional estimate `w314569` ([`P.M42831 18–23`](../Edition/P/Zeta/A/AuxiliaryStatementProof.lean#L23-L28)) through [`P.M92361 17–20`](../Edition/P/Zeta/F/FrobeniusShareLayeredCorrelation.lean#L23-L26).
-   The result `w285283` in [`P.M45704 23–53`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L29-L59) bounds a weighted sum of correlations between $f_\tau(u-j\log p)$ and $f_{c^j\tau}(u)$.
+2. **A bound involving prime powers.** [`P.M86128 7–13`](../Edition/P/Zeta/C/ConditionalArtinHolomorphy.lean#L12-L18) combines the arithmetic record `w257672` ([`P.M26845 13–15`](../Edition/P/ZeroEstimates/F/FieldHypothesesAssembly.lean#L18-L20)) and the additional estimate `w314569` ([`P.M42831 18–23`](../Edition/P/Zeta/A/AuxiliaryStatementProof.lean#L25-L30)) through [`P.M92361 17–20`](../Edition/P/Zeta/F/FrobeniusShareLayeredCorrelation.lean#L23-L26).
+   The result `w285283` in [`P.M45704 23–53`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L30-L60) bounds a weighted sum of correlations between $f_\tau(u-j\log p)$ and $f_{c^j\tau}(u)$.
    Its quantifiers produce special test functions at arbitrarily large $T$. An arbitrary test function need not satisfy that bound.
    The estimate is supplied for the Frobenius share by [`frobeniusShare_layered_bound`](../Edition/P/Zeta/F/FrobeniusShareLayeredCorrelation.lean#L23-L26) (`P.M92361 17–20`).
    It takes three inputs: unbounded limit data for the field, the profile family statement `hq`, and a logarithmic-derivative decomposition record.
    The proof is one assembly step. [`layeredCorrelation_of_unbounded`](../Edition/P/Zeta/L/LayeredCorrelationAlternate.lean#L20-L22) (`P.M46108`) combines the limit data with a band approximant ([`bandApproximant_exists_field`](../Edition/P/Zeta/B/BandApproximantAssembly.lean#L22-L25), `P.M55327`), a field estimate transferred from `hq` ([`field_estimate_of_base`](../Edition/P/Zeta/F/FieldEstimateTransfer.lean#L20-L23), `P.M68669`), and a prime correlation bound.
    That bound is [`weightedExplicitBound_of_inputs`](../Edition/P/Zeta/W/WeightedExplicitBoundAssembly.lean#L22-L24) (`P.M39771`), from the same band approximant, independent sites ([`exists_independent_sites`](../Edition/P/Zeta/I/IndependentSitesFromFinitePlaces.lean#L21-L24), `P.M26760`), and a Chebotarev equidistribution input.
-   The equidistribution input is [`chebotarev_of_logDerivData`](../Edition/P/Zeta/C/ChebotarevFromLogDerivative.lean#L22-L25) (`P.M44509`), applied to the share-system proof traced above and to the decomposition record.
+   The equidistribution input is [`chebotarev_of_logDerivData`](../Edition/P/Zeta/C/ChebotarevFromLogDerivative.lean#L25-L28) (`P.M44509`), applied to the share-system proof traced above and to the decomposition record.
    In the final assembly the limit data comes from the main field hypotheses ([`galois_condition_of_hypotheses`](../Edition/P/Zeta/C/ConditionalArtinHolomorphy.lean#L12-L14), `P.M86128 7–13`).
    The main hypotheses, the profile statement, and the decomposition record stay hypotheses here. The layered assembly proof behind `layeredCorrelation_of_unbounded` is cited by statement, not traced.
 3. **Contradiction.** [`P.M20676 46–49`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L52-L55) invokes `w184098` ([`P.M71019 22–33`](../Edition/P/Zeta/C/CriticalLineOrderPositivity.lean#L28-L39)).
@@ -775,14 +775,14 @@ and of the negative quadratic core is **not** proved in `P.M90937`: both are obt
 (`w983485.w393973`, proved in its own `project-zeros` module ([negative quadratic
 bound](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L35-L40), `P.M70045 30–35`)) supplies $\psi$, $\kappa_0>0$,
 $C_0$ and the correlation estimate with leading term $-\kappa_0R^2+C_0(R+1)$. The second is
-[`exists_target_spectral_bounds`](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L57-L65) (`w983485.w199773`, `P.M36439 52–60`).
+[`exists_target_spectral_bounds`](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L60-L68) (`w983485.w199773`, `P.M36439 52–60`).
 It gives a single constant $C_1\ge0$. For each $1\le u_0\le T$ there is a threshold $\delta_0>0$ such that, for $0<\delta\le\delta_0$,
 the pairing `explicitFormulaPairing` (`w874905`) is at most $\pi$ times the correlation sum plus $C_1(R+1)$.
 For the same $T,u_0$, the energy `weightedL2Energy` (`w172219`) is at most $\mathrm{ofReal}(C_1R^2)$ for every $0<\delta\le1$.
 
 What `P.M90937` itself proves is the repackaging. It sets $\kappa=\pi\kappa_0>0$, $C=|\pi C_0|+C_1$, and the explicit
 threshold $T_1=1$ (same link, lines 27–28); it obtains $R\ge0$ at the given scales from a called logarithm estimate
-(`w684890`; proved in ([$\log2\le R$](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L45-L46), `P.M36439 40–41`));
+(`w684890`; proved in ([$\log2\le R$](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L48-L49), `P.M36439 40–41`));
 and it proves interval integrability directly, since $u_0+u>0$ on $[0,T]$ makes the target continuous there, after unfolding
 the target definition inside $[0,T]$
 ([integrability](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L41-L49), `P.M90937 35–43`). For the main
@@ -911,9 +911,9 @@ stated equality
 `P.M87396 171–182`). The record fields `hDifferentiable`, `hNonvanish` and `seriesHasSum` are used
 as hypotheses here. Their own proofs are not traced in this passage.
 
-**The spectral comparison (`P.M36439`).** The second called lemma is [`exists_target_spectral_bounds`](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L57-L65) (`w983485.w199773`, `P.M36439 52–60`), stated in the failed-positivity passage above.
-Its proof ([lines 66–325](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L66-L325)) is an assembly of called estimates.
-The choices come first ([lines 66–116](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L66-L116)).
+**The spectral comparison (`P.M36439`).** The second called lemma is [`exists_target_spectral_bounds`](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L60-L68) (`w983485.w199773`, `P.M36439 52–60`), stated in the failed-positivity passage above.
+Its proof ([lines 69–328](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L69-L328)) is an assembly of called estimates.
+The choices come first ([lines 69–119](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L69-L119)).
 For each record index $k$ and center $c\in\{0,\gamma,-\gamma\}$, a called lemma (`spectral_weight_sub_order_kernel_bdd`, traced below) gives a radius and a bound $M_f(k,c)$ on the absolute difference between the shifted spectral weight and the local Poisson kernel multiplied by the order at $c$.
 The working radius $r$ is at most $1$, at most $|\gamma|/3$ when $\gamma\ne0$, and small enough to sit below every chosen radius.
 Distinct centers are then more than $2r$ apart (`target_centers_separated`).
@@ -921,21 +921,21 @@ A second called lemma (`exists_uniform_shifted_weight_bound`, traced below) give
 The constant is $C=A(72nM+24n\,\mathrm{kernelBound}/r^2)+1+K(60n\,\mathrm{kernelBound})$, where $A$ is the coefficient norm sum, $n=|G|$, $K$ is the number of record indices, and $M$ is the sum of $|M_f(k,c)|$ over all indices and distinct centers.
 
 Write $B$ for the logarithmic mass $R$ and $N(t)=\sum_\tau\|\widehat F_\tau(t)\|^2$ for the squared transform mass.
-Pointwise, $N(t)\le 3n\cdot2(B^2+4)g(t)$, where $g$ is the sum of the three Cauchy kernels at the centers ([lines 130–141](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L130-L141)).
-At distance greater than $r$ from each center, one may replace the factor $2(B^2+4)$ by $8/r^2$ ([lines 142–158](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L142-L158)).
+Pointwise, $N(t)\le 3n\cdot2(B^2+4)g(t)$, where $g$ is the sum of the three Cauchy kernels at the centers ([lines 133–144](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L133-L144)).
+At distance greater than $r$ from each center, one may replace the factor $2(B^2+4)$ by $8/r^2$ ([lines 145–161](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L145-L161)).
 Both bounds come from called transform estimates, cited by statement.
-Integrating gives $\int N\le72nB$: the three shifted copies contribute equally by translation invariance, and each copy is at most $8B$ by a called integral estimate ([lines 161–194](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L161-L194)).
-Weighting by the shifted logarithmic derivative and using the kernel bound gives the two bounds the rest of the proof consumes, with factors $3n\cdot2(B^2+4)$ in general and $3n(8/r^2)$ away from the centers ([lines 196–235](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L196-L235)).
+Integrating gives $\int N\le72nB$: the three shifted copies contribute equally by translation invariance, and each copy is at most $8B$ by a called integral estimate ([lines 164–197](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L164-L197)).
+Weighting by the shifted logarithmic derivative and using the kernel bound gives the two bounds the rest of the proof consumes, with factors $3n\cdot2(B^2+4)$ in general and $3n(8/r^2)$ away from the centers ([lines 199–238](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L199-L238)).
 
 For the pairing bound, write $q_k(t)$ for the real part of the diagonal correlation and $m_k(c)$ for the order of $D_k$ at $1/2+ci$.
-The local Poisson integrals of $q_k$ at the centers tend to $\pi q_k(c)$ as $\delta\to0^+$ (`tendsto_local_poisson_integral`, traced below), so some $\delta_0>0$ makes their weighted sum at most the limit plus $1$ ([lines 238–259](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L238-L259)).
-For each $k$, a called comparison lemma (`integral_le_local_poisson_sum_add_error`, traced below) bounds the shifted integral by that local sum plus $(\sum_\sigma\|c_{\sigma k}\|)E$, where $E=72nMB+3n(8/r^2)\mathrm{kernelBound}$ ([lines 260–276](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L260-L276)).
+The local Poisson integrals of $q_k$ at the centers tend to $\pi q_k(c)$ as $\delta\to0^+$ (`tendsto_local_poisson_integral`, traced below), so some $\delta_0>0$ makes their weighted sum at most the limit plus $1$ ([lines 241–262](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L241-L262)).
+For each $k$, a called comparison lemma (`integral_le_local_poisson_sum_add_error`, traced below) bounds the shifted integral by that local sum plus $(\sum_\sigma\|c_{\sigma k}\|)E$, where $E=72nMB+3n(8/r^2)\mathrm{kernelBound}$ ([lines 263–279](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L263-L279)).
 In particular, the proof supplies the pointwise correlation bound and uses $M_f(k,c)\le M$ for the local error inside the chosen radius.
 Summing over $k$ turns the error into $AE$.
-The limit is identified with $\pi$ times the correlation sum over the centers by `order_sum_eq_correlationForm_re`, traced below ([lines 277–298](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L277-L298)).
+The limit is identified with $\pi$ times the correlation sum over the centers by `order_sum_eq_correlationForm_re`, traced below ([lines 280–301](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L280-L301)).
 Since $B\ge2/3$, the error and the extra $1$ are absorbed into $C(B+1)$ by `nlinarith`.
 
-The energy bound is shorter ([lines 299–325](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L299-L325)).
+The energy bound is shorter ([lines 302–328](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L302-L328)).
 Summing the weighted bound over the $K$ indices gives $K$ copies of $3n\cdot2(B^2+4)\mathrm{kernelBound}$.
 The inequality $B^2+4\le10B^2$, again from $B\ge2/3$, bounds each copy by $60n\,\mathrm{kernelBound}\,B^2$.
 The total is at most $CB^2$, by the choice of $C$.
@@ -1078,7 +1078,7 @@ This is why the Lean proof states agreement with the raw product only where the 
 The assemblies in `P.M20676` take the finite-group facts as one hypothesis `hG` of type `characterTheoryInputs` ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L79-L80), `P.M41277 73–74`).
 That hypothesis is discharged upstream.
 `bundled_inputs_hold` (`w246187`) proves it by naming one theorem for each of its eight components ([the bundle](../Edition/P/Zeta/G/GroupInputBundle.lean#L26-L27), `P.M58902 21–22`).
-The call that proves the holomorphy statement passes this theorem as `hG` ([`artin_holomorphy_of_bound`](../Edition/P/Zeta/C/ClassicalZeroFreeImplications.lean#L31-L35), `P.M18124 25–29`).
+The call that proves the holomorphy statement passes this theorem as `hG` ([`artin_holomorphy_of_bound`](../Edition/P/Zeta/C/ClassicalZeroFreeImplications.lean#L38-L42), `P.M18124 25–29`).
 
 The eight components and their theorems, in order:
 
@@ -1093,11 +1093,11 @@ The eight components and their theorems, in order:
 
 ### Proof trace: the monomial decomposition (`P.M76918`)
 
-The first component, `character_eq_int_sum_induced` (`w200920`), combines two cited inputs with one short identity ([the proof](../Edition/P/Zeta/C/CharacterInducedLinearDecomposition.lean#L22-L43), `P.M76918 16–37`). The first input writes the constant function $1$ on $G$ as an integer combination $\sum_i a_i\operatorname{Ind}_{H_i}^G 1$ of characters induced from trivial characters of quasi-elementary subgroups $H_i$ ([`exists_inducedTrivial_combination_eq_one`](../Edition/P/Zeta/T/TrivialCharacterInductionSpan.lean#L117-L119), `P.M77420 111–113`). A quasi-elementary group has a normal cyclic subgroup of order prime to some prime $p$ whose index is a power of $p$ ([definition](../Edition/P/Zeta/I/InducedCharacterPredicates.lean#L24-L26), `P.M55825 18–20`). The second input says that every character of a quasi-elementary group is an integer combination of characters induced from one-dimensional characters of its subgroups ([`character_monomial_of_quasiElementary`](../Edition/P/Zeta/Q/QuasiElementaryMonomialCharacters.lean#L87-L89), `P.M91716 81–83`).
+The first component, `character_eq_int_sum_induced` (`w200920`), combines two cited inputs with one short identity ([the proof](../Edition/P/Zeta/C/CharacterInducedLinearDecomposition.lean#L22-L43), `P.M76918 16–37`). The first input writes the constant function $1$ on $G$ as an integer combination $\sum_i a_i\operatorname{Ind}_{H_i}^G 1$ of characters induced from trivial characters of quasi-elementary subgroups $H_i$ ([`exists_inducedTrivial_combination_eq_one`](../Edition/P/Zeta/T/TrivialCharacterInductionSpan.lean#L118-L120), `P.M77420 111–113`). A quasi-elementary group has a normal cyclic subgroup of order prime to some prime $p$ whose index is a power of $p$ ([definition](../Edition/P/Zeta/I/InducedCharacterPredicates.lean#L24-L26), `P.M55825 18–20`). The second input says that every character of a quasi-elementary group is an integer combination of characters induced from one-dimensional characters of its subgroups ([`character_monomial_of_quasiElementary`](../Edition/P/Zeta/Q/QuasiElementaryMonomialCharacters.lean#L87-L89), `P.M91716 81–83`).
 
 The identity is [`character_mul_induced_one`](../Edition/P/Zeta/I/InducedCharacterProjectionIdentity.lean#L19-L29) (`P.M79939 14–24`): $\chi\cdot\operatorname{Ind}_H^G 1=\operatorname{Ind}_H^G(\chi|_H)$. Since $\chi$ is a class function, $\chi(x^{-1}gx)=\chi(g)$ for every $x$. So multiplying the induction formula for $\operatorname{Ind}_H^G 1$ by $\chi(g)$ term by term gives the induction formula for $\chi|_H$.
 
-Multiplying $\chi$ by the combination for $1$ and applying the identity to each term gives $\chi=\sum_i a_i\operatorname{Ind}_{H_i}^G(\chi|_{H_i})$ ([lines 25–34](../Edition/P/Zeta/C/CharacterInducedLinearDecomposition.lean#L25-L34)). Each restriction $\chi|_{H_i}$ is a character of the quasi-elementary group $H_i$, so it is an integer combination of induced one-dimensional characters. Inducing that combination from $H_i$ to $G$ keeps its form, by transitivity of induction: a character induced from $K\le H_i$ and then to $G$ is the character induced from $K$ viewed inside $G$ ([`isIntCombInducedLinear.inducedFunction2`](../Edition/P/Zeta/I/InductionTransitivity.lean#L123-L124), `P.M34343 117–118`). The integer combination over $i$ then keeps the same form ([lines 35–43](../Edition/P/Zeta/C/CharacterInducedLinearDecomposition.lean#L35-L43)).
+Multiplying $\chi$ by the combination for $1$ and applying the identity to each term gives $\chi=\sum_i a_i\operatorname{Ind}_{H_i}^G(\chi|_{H_i})$ ([lines 25–34](../Edition/P/Zeta/C/CharacterInducedLinearDecomposition.lean#L25-L34)). Each restriction $\chi|_{H_i}$ is a character of the quasi-elementary group $H_i$, so it is an integer combination of induced one-dimensional characters. Inducing that combination from $H_i$ to $G$ keeps its form, by transitivity of induction: a character induced from $K\le H_i$ and then to $G$ is the character induced from $K$ viewed inside $G$ ([`isIntCombInducedLinear.inducedFunction2`](../Edition/P/Zeta/I/InductionTransitivity.lean#L125-L126), `P.M34343 117–118`). The integer combination over $i$ then keeps the same form ([lines 35–43](../Edition/P/Zeta/C/CharacterInducedLinearDecomposition.lean#L35-L43)).
 
 ### Proof trace: summing the induced powers (`P.M65693`)
 
@@ -1382,11 +1382,11 @@ theorem v478720.w809984 (D : v478720 sh) (w800729 : w883580.w909312 sh) {T δ : 
 
 The damped prime-power sum equals a product of two damped integrals, plus a pole-term integral with a **positive** sign, **minus** the logarithmic-derivative integral `w874905` (`P.M04716:46–47`) divided by $2\pi$. This subtraction is why a negative upper bound on `w874905` forces the prime sum to be large, and it is the only place the sign of the order enters the arithmetic.
 
-**The prime sum on the line $\Re s=2$.** For the explicit formula, take $0<\delta\le1/4$ and put $b=1/2+\delta$ and $c=2-b$. Thus $1/2<b<1$, so moving from $2$ to $b$ crosses the pole at $1$. The [prime-power series](../Edition/P/Zeta/P/PrimePowerCorrelationSums.lean#L109-L113) (`P.M16257 103–107`) writes the damped sum as a `HasSum` over $(p,j)$: multiply `frobeniusPowerTerm` at $b$ by the shifted correlation at $y=j\log p$, then sum over $\sigma$. The theorem [`hasSum_eq_vertical_integral`](../Edition/P/Zeta/P/PrimeSumAsVerticalIntegral.lean#L20-L26) (`P.M83333 14–20`) gives a second value for that same series.
+**The prime sum on the line $\Re s=2$.** For the explicit formula, take $0<\delta\le1/4$ and put $b=1/2+\delta$ and $c=2-b$. Thus $1/2<b<1$, so moving from $2$ to $b$ crosses the pole at $1$. The [prime-power series](../Edition/P/Zeta/P/PrimePowerCorrelationSums.lean#L109-L113) (`P.M16257 103–107`) writes the damped sum as a `HasSum` over $(p,j)$: multiply `frobeniusPowerTerm` at $b$ by the shifted correlation at $y=j\log p$, then sum over $\sigma$. The theorem [`hasSum_eq_vertical_integral`](../Edition/P/Zeta/P/PrimeSumAsVerticalIntegral.lean#L21-L27) (`P.M83333 14–20`) gives a second value for that same series.
 
-Write $K_\sigma$ for `twistedCorrelationTransform` of $F$. Fourier inversion replaces the shifted correlation at $y$ by the integral of $K_\sigma(c+it)e^{-(c+it)y}$ with the factor $1/(2\pi)$ ([inverting each term](../Edition/P/Zeta/P/PrimeSumAsVerticalIntegral.lean#L102-L123), `P.M83333 96–117`). The exponential converts the factor $p^{-jb}$ to $p^{-j(2+it)}$, since $b+c=2$. Terms outside the prime-power support are zero on both sides ([moving the prime-power weight](../Edition/P/Zeta/P/PrimeSumAsVerticalIntegral.lean#L27-L45), `P.M83333 21–39`).
+Write $K_\sigma$ for `twistedCorrelationTransform` of $F$. Fourier inversion replaces the shifted correlation at $y$ by the integral of $K_\sigma(c+it)e^{-(c+it)y}$ with the factor $1/(2\pi)$ ([inverting each term](../Edition/P/Zeta/P/PrimeSumAsVerticalIntegral.lean#L103-L124), `P.M83333 96–117`). The exponential converts the factor $p^{-jb}$ to $p^{-j(2+it)}$, since $b+c=2$. Terms outside the prime-power support are zero on both sides ([moving the prime-power weight](../Edition/P/Zeta/P/PrimeSumAsVerticalIntegral.lean#L28-L46), `P.M83333 21–39`).
 
-The norm of each term at $2+it$ is the same as at $2$. These norms are summable in $(p,j)$ by `D.seriesHasSum` at $2$, while $K_\sigma(c+it)$ is integrable in $t$ ([the summable weights](../Edition/P/Zeta/P/PrimeSumAsVerticalIntegral.lean#L46-L59), `P.M83333 40–53`). The proof bounds the integral of each summand's norm by the sum over $\sigma$ of the weights times the corresponding transform's $L^1$ norm. Summing these bounds justifies exchanging the infinite sum and the integral. Now `D.seriesHasSum` at $2+it$ replaces the inner series with the pole term **minus** the weighted logarithmic derivatives ([exchanging sum and integral](../Edition/P/Zeta/P/PrimeSumAsVerticalIntegral.lean#L80-L101), `P.M83333 74–95`).
+The norm of each term at $2+it$ is the same as at $2$. These norms are summable in $(p,j)$ by `D.seriesHasSum` at $2$, while $K_\sigma(c+it)$ is integrable in $t$ ([the summable weights](../Edition/P/Zeta/P/PrimeSumAsVerticalIntegral.lean#L47-L60), `P.M83333 40–53`). The proof bounds the integral of each summand's norm by the sum over $\sigma$ of the weights times the corresponding transform's $L^1$ norm. Summing these bounds justifies exchanging the infinite sum and the integral. Now `D.seriesHasSum` at $2+it$ replaces the inner series with the pole term **minus** the weighted logarithmic derivatives ([exchanging sum and integral](../Edition/P/Zeta/P/PrimeSumAsVerticalIntegral.lean#L81-L102), `P.M83333 74–95`).
 
 **Moving the pole term past $s=1$.** For a line of real part $d\ne1$, consider $K_\sigma(d-b+it)/(d-1+it)$. The lemma [`vertical_difference_eq_residue`](../Edition/P/Zeta/V/VerticalLineIntegrals.lean#L145-L151) (`P.M46169 139–145`) says that the integral on a line $d_1>1$ minus the integral on a line $d_0<1$, each divided by $2\pi$, equals $K_\sigma(1-b)$.
 
@@ -1432,7 +1432,7 @@ Proof walk-through of `w184098` (`P.M71019:22`):
    The proof splits on whether the integrand is integrable.
    In the integrable case it negates the integral ([lines 122–123](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L122-L123)).
    In the other case the integral is zero by `integral_undef`, and $8\pi$ times the squared-norm sum is nonnegative ([lines 124–126](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L124-L126)).
-   The slack constant comes from [`exists_constant_cross_term_small`](../Edition/P/Zeta/P/ParameterChoiceInequalities.lean#L26-L70) (`w893701`, `P.M45707:20–64`).
+   The slack constant comes from [`exists_constant_cross_term_small`](../Edition/P/Zeta/P/ParameterChoiceInequalities.lean#L30-L74) (`w893701`, `P.M45707:20–64`).
    Given $\kappa>0$, a coefficient norm $A\ge0$ and the constant $C$ from the test-function package, it produces a tolerance $\tau>0$ (the witness `w873201`) with this property.
    For every real scale $B$, assume $Z\le\operatorname{ofReal}(CB^2)$ and $Z'\le 2\operatorname{ofReal}(\tau B^2/4)+2\operatorname{ofReal}(\tau B^2/4)$ in the extended nonnegative reals. Here `ENNReal.ofReal` sends negative inputs to zero. Applying `toReal` to both energies gives $A(2\sqrt{ZZ'}+Z')\le\kappa B^2/4$ (`P.M45707:20–23`), where $Z,Z'$ in this inequality denote the real values.
    The proof sets $K=\max(C,0)$ and $s=\min(1,\kappa/(4(A+1)(2\sqrt K+1)))$, then takes the tolerance to be $s^2$ (`P.M45707:24–33`).
@@ -1520,10 +1520,10 @@ Proof walk-through of `w184098` (`P.M71019:22`):
 6. Run `hK` at `ε, δ` beyond `max w744651 T1` to obtain `T`, the admissible `F`, its decomposition, the squared-norm bound `∑ τ, ∫ F τ² ≤ C0·u0` and the instantiated prime-sum upper bound `w540136` (`P.M71019:49–50`).
 7. Set `u0 := 2εT` and `R := w089582 u0 T ≥ 0`; the test-function package applies because `T1 ≤ T` and `1 ≤ u0 ≤ T` (`P.M71019:55–61`).
 8. Choose `δ' := min (min δ0 (1/4)) (1/(T(|w620971|+1)))`, where `w620971` is the product of the two mass factors divided by `|G|`. This forces `δ'·T·|w620971| ≤ 1` (`P.M71019:67–78`).
-    The first factor is [`dampedMass`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L35-L36) (`w917169`, in `P.M45704`). For a family $f$ it is $\sum_\tau\int_0^T f_\tau(u)e^{-u}\,du$.
+    The first factor is [`dampedMass`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L36-L37) (`w917169`, in `P.M45704`). For a family $f$ it is $\sum_\tau\int_0^T f_\tau(u)e^{-u}\,du$.
     At the call site $f$ is the half-twisted family, $f_\tau(u)=e^{u/2}F_\tau(u)$ ([`expHalfTwist`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L29-L30)), so the factor equals $\sum_\tau\int_0^T F_\tau(u)e^{-u/2}\,du$.
     The product comparison in step 9 proves this rewriting ([lines 57–62](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L57-L62)) and the factor's nonnegativity when $F$ is nonnegative ([lines 68–71](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L68-L71)).
-    The second factor is [`mass2`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L38-L39) (`v296260`, in `P.M45704`). For a family $f$ it is the plain mass $\sum_\tau\int_0^T f_\tau(u)\,du$, with no damping weight.
+    The second factor is [`mass2`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L39-L40) (`v296260`, in `P.M45704`). For a family $f$ it is the plain mass $\sum_\tau\int_0^T f_\tau(u)\,du$, with no damping weight.
     At the call site $f$ is the half-twisted family, so the factor equals $\sum_\tau\int_0^T F_\tau(u)e^{u/2}\,du$.
     The product comparison in step 9 proves this rewriting ([lines 63–67](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L63-L67)) and the factor's nonnegativity when $F$ is nonnegative ([lines 72–75](../Edition/P/Zeta/T/TwistedMassCauchySchwarz.lean#L72-L75)).
 9. Apply the explicit identity `D.w809984` at `δ'` (`P.M71019:79`), and collect the lower bounds: the prime-sum lower bound `w222260`, the pole-integral comparison `w906346`, and the product comparison `w723341` (`P.M71019:80–82`).
@@ -1538,7 +1538,7 @@ Proof walk-through of `w184098` (`P.M71019:22`):
     At the call site the inputs are $T$, $\delta'$, the support condition on $F$, and the nonnegativity of $F$.
     Dividing by the positive group order $|G|$ (`P.M71019:83–88`) turns the conclusion into the bound on $e^{-\delta'T}$ times the product term that step 10 uses.
 10. Since `exp(-δ'T)·w620971 ≤` the product term and `exp(-x)r ≥ r−1` when `x|r| ≤ 1` (`w509761`), the product term is at least `w620971 − 1` (`P.M71019:84–89`).
-    The estimate is [`sub_one_le_exp_neg_mul`](../Edition/P/Zeta/P/ParameterChoiceInequalities.lean#L15-L24) (`P.M45707:9–18`): for $x\ge0$ and $x|r|\le1$, it states $r-1\le e^{-x}r$.
+    The estimate is [`sub_one_le_exp_neg_mul`](../Edition/P/Zeta/P/ParameterChoiceInequalities.lean#L19-L28) (`P.M45707:9–18`): for $x\ge0$ and $x|r|\le1$, it states $r-1\le e^{-x}r$.
     If $r\ge0$, `Real.add_one_le_exp` gives $1-x\le e^{-x}$. Multiplying by $r$ and using $xr\le1$ closes the case (`P.M45707:11–15`).
     If $r<0$, then $e^{-x}\le1$. Multiplying by the negative $r$ gives $r\le e^{-x}r$, which is stronger than the stated bound (`P.M45707:16–18`).
     At the call site $x=\delta'T$ and $r$ is `w620971`. Step 8 supplies $x|r|\le1$ (`P.M71019:89`).
@@ -1703,17 +1703,17 @@ $$
 A\left[R^2\bigl(|C_1|\log u+\delta u\bigr)+(1+|C_1|)R\right].
 $$
 
-The sum itself is [`primeShiftCorrelation`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L29-L33) (`w417772`). It runs over primes $K_0<p\le e^T$. For each such prime, the power $j$ runs from $1$ to $\lfloor T/\log p\rfloor$, so $p^j\le e^T$. Each term carries a factor $\log p$.
+The sum itself is [`primeShiftCorrelation`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L30-L34) (`w417772`). It runs over primes $K_0<p\le e^T$. For each such prime, the power $j$ runs from $1$ to $\lfloor T/\log p\rfloor$, so $p^j\le e^T$. Each term carries a factor $\log p$.
 
 Inside, each group element $c$ is weighted by the share $\mathrm{sh}\,c\,p$. Each $\tau$ then contributes the integral of $f_\tau(u-j\log p)f_{c^j\tau}(u)e^{-u}$ over $[0,T]$. At the call site (`P.M32764:34`), $f$ is the half-twist [`expHalfTwist`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L29-L30), so $f_\tau(u)=e^{u/2}F_\tau(u)$. The two exponential factors and $e^{-u}$ combine to $e^{-j\log p/2}=p^{-j/2}$.
 
 The damped sum [`primeSumFunctional`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L32-L36) has the same shape, with an extra factor $e^{-\delta j\log p}$ in each term. Setting $\delta=0$ in that definition gives this sum at the same cutoff.
 
-**Choosing a profile scale for each bin.** In the construction, use bins of width $\Delta=1/m$ and put $u_0=2\varepsilon T$. For the bin starting at $r\Delta$, [`binScale_and_profileSum_bounds`](../Edition/P/Zeta/B/BinScaleAndProfileSumBounds.lean#L19-L34) (`P.M75958 13–28`) controls the integer scale $n$ supplied to the layered profile. It is the ceiling of
+**Choosing a profile scale for each bin.** In the construction, use bins of width $\Delta=1/m$ and put $u_0=2\varepsilon T$. For the bin starting at $r\Delta$, [`binScale_and_profileSum_bounds`](../Edition/P/Zeta/B/BinScaleAndProfileSumBounds.lean#L22-L37) (`P.M75958 13–28`) controls the integer scale $n$ supplied to the layered profile. It is the ceiling of
 $E=e^{\varepsilon T}\,[u_0/(u_0+r\Delta)]\,e^{r\Delta/2}/\varepsilon$.
-The ratio in brackets lies between $\varepsilon$ and $1$ for $0\le r\Delta\le T$. Thus $n\ge E\ge e^{\varepsilon T}$. For the [upper endpoint of the scale range](../Edition/P/Zeta/B/BinScaleAndProfileSumBounds.lean#L57-L92) (`P.M75958 51–86`), Lean absorbs the ceiling's extra $1$ into $(1/\varepsilon+1)e^{(\varepsilon+1/2)T}$ and uses the lower bound on $T$ to fit this below $e^{9T/10}$.
+The ratio in brackets lies between $\varepsilon$ and $1$ for $0\le r\Delta\le T$. Thus $n\ge E\ge e^{\varepsilon T}$. For the [upper endpoint of the scale range](../Edition/P/Zeta/B/BinScaleAndProfileSumBounds.lean#L60-L95) (`P.M75958 51–86`), Lean absorbs the ceiling's extra $1$ into $(1/\varepsilon+1)e^{(\varepsilon+1/2)T}$ and uses the lower bound on $T$ to fit this below $e^{9T/10}$.
 
-This places $n$ in the range where the arithmetic input controls the profile mass. If $P$ is the sum of the profile values through index $\lfloor\beta/\eta\rfloor$, the [two mass bounds](../Edition/P/Zeta/B/BinScaleAndProfileSumBounds.lean#L107-L130) (`P.M75958 101–124`) give $c_1 n\le\eta P\le n$. The lower bound comes from the arithmetic input; the upper bound uses the pointwise cap $n$ and $\eta(\lfloor\beta/\eta\rfloor+1)\le\beta+\eta\le1$. In particular $P>0$, which will allow the construction to normalize each block by its bin integral.
+This places $n$ in the range where the arithmetic input controls the profile mass. If $P$ is the sum of the profile values through index $\lfloor\beta/\eta\rfloor$, the [two mass bounds](../Edition/P/Zeta/B/BinScaleAndProfileSumBounds.lean#L110-L133) (`P.M75958 101–124`) give $c_1 n\le\eta P\le n$. The lower bound comes from the arithmetic input; the upper bound uses the pointwise cap $n$ and $\eta(\lfloor\beta/\eta\rfloor+1)\le\beta+\eta\le1$. In particular $P>0$, which will allow the construction to normalize each block by its bin integral.
 
 **A windowed block has mass and is nearly constant.** For the bin $[a,a+\Delta)$ let $H$ be the windowed, damped sum of translates of its profile, and let $P$ be the profile sum. [`windowedBlock_bounds_and_variation`](../Edition/P/Zeta/W/WindowedBlockProfileBounds.lean#L23-L43) (`P.M08832 17–37`) gives $0\le H\le P$, zero outside the bin, and total variation at most $4P$. On $[a+\beta,a+\Delta-\beta-\eta]$ it gives the stronger bound $H\ge(1-\beta)P$.
 
@@ -1754,7 +1754,7 @@ Writing $M=1+1/(2\varepsilon)$, the three sums are bounded by $\Delta+u_0\log M$
 The [assembly identity and bin sum](../Edition/P/Zeta/A/AssembledProfileCorrelationBound.lean#L143-L162) (`P.M14861 137–156`) put the correlation and the main mass product on the same $B^2$ scale. Since the bin bound no longer depends on the group coordinate, summing it over $G$ gives the coefficient $6570|G|/c_1^2$. The deterministic remainder $e^{\varepsilon T}(1+B\,\mathrm{dampedMass})$ contributes two more coefficients: the [damped integrand is bounded by $16$](../Edition/P/Zeta/A/AssembledProfileCorrelationBound.lean#L163-L188) (`P.M14861 157–182`) since the exponential twist leaves a factor $e^{-u/2}\le1$ on $[0,T]$. Using this mass bound and the definition of $B$, Lean [bounds the constant and mass parts](../Edition/P/Zeta/A/AssembledProfileCorrelationBound.lean#L190-L236) (`P.M14861 184–230`) by $B^2$ times the common envelope with coefficients $2/c_1^2$ and $80|G|/c_1$, respectively. The [last comparison](../Edition/P/Zeta/A/AssembledProfileCorrelationBound.lean#L237-L273) (`P.M14861 231–267`) absorbs all three coefficients into $7000(|G|+1)(1/c_1^2+1/c_1)$ and cancels the positive $B^2$.
 
 The additional estimate used in step 2 has a different role.
-[The proof of `w314569`](../Edition/P/Zeta/A/AuxiliaryStatementProof.lean#L23-L28)
+[The proof of `w314569`](../Edition/P/Zeta/A/AuxiliaryStatementProof.lean#L25-L30)
 (`P.M42831:18–23`) applies `w665743.w953440` to `w501828` and three
 arguments built by `v468098.w784141.w942170`, `w771498.w293010` and
 `v468098.v426013.w659873`. The middle one uses `w502244.w986831`.
