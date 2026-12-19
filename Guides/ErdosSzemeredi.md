@@ -442,23 +442,40 @@ $\exp(-2^{200t^3}\log2/2)\le(\kappa/8)e^{-8X/\kappa}$
 Squaring both sides gives the bound, because $2^{-2^{200t^3}}$ is
 the square of the left side
 ([squaring](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L308-L318)).
-**Quotient entropy.** The supplier is
+
+**Quotient entropy.** The proof uses
 [`archimedean_fiber_estimate`](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L308-L386).
 Under the uniform law on $A\times B\times C$ it bounds the entropy of the
 archimedean dyadic class of $c$ given $ac$ by $\eta\log N/70$.
 It sets $\theta=e^{-60\log36/\eta}/2$, so $0<\theta<1/4$ and
 $\log(1/(2\theta))=60\log36/\eta$
 ([choice of $\theta$](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L316-L330)).
-Call a triple good when at every infinite place $w$ the dyadic scale
-$\lfloor\log_2w(c)\rfloor$ lies among the scale differences of $A$ and $B$
-at threshold $\theta$. Since $36^{15\log N/\log(1/(2\theta))}=N^{\eta/4}$,
-a cited estimate bounds the probability of a bad triple by
+
+At each infinite place $w$, embed the sets into $\mathbb C$ and use two
+[probability distributions](../Edition/P/Consequences/A/ArchimedeanScaleDifferenceBounds.lean#L18-L26).
+On $B$ the weights are uniform. On $AC$ the weight of $y$ is the number
+of pairs $(a,c)\in A\times C$ with $ac=y$, divided by $|A||C|$.
+For either distribution, [a scale $\ell$ is selected at $x$](../Edition/P/Consequences/S/SumProductProofArchitecture.lean#L72-L73)
+when the closed ball about $x$ of radius $2^\ell$ has at most $1-\theta$
+times the mass of the ball of radius $2^{\ell+5}$.
+
+[A triple is good](../Edition/P/Consequences/A/ArchimedeanScaleDifferenceBounds.lean#L28-L33)
+when at every $w$ the integer $\lfloor\log_2 w(c)\rfloor$ is a selected
+scale at $ac$ in $AC$ minus a selected scale at $b$ in $B$.
+Using $|A+B|\le |A||B|N^{-\eta}$ and $36^{15\log N/\log(1/(2\theta))}=N^{\eta/4}$,
+[the counting estimate](../Edition/P/Consequences/A/ArchimedeanScaleDifferenceBounds.lean#L198-L203) bounds the probability of a bad triple by
 $([K:\mathbb Q]+1)N^{-\eta/4}$
 ([bad triples](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L341-L348),
 [probability](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L376-L381)).
-Given $(ac,b)$, the good triples meet at most $(k+1)^r$ classes, where
-$k=\lfloor50\log^2N/\theta^2\rfloor$ and $r\le[K:\mathbb Q]$ is the number
-of infinite places, and at most $N$ classes occur in all. A good-fibre
+
+Fixing $(ac,b)$ [fixes both lists of scales](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L221-L233)
+even as $c$ varies. The lists have [at most $10\log N/\theta$ and
+$5\log N/\theta$ entries](../Edition/P/Consequences/A/ArchimedeanScaleDifferenceBounds.lean#L132-L143)
+respectively, giving at most $k=\lfloor50\log^2 N/\theta^2\rfloor$
+differences per place. For $r\le[K:\mathbb Q]$ infinite places the proof
+[uses the upper bound $(k+1)^r$](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L234-L244)
+on the dyadic classes of $c$ among good triples in this fibre.
+At most $N$ classes occur in all. A good-fibre
 entropy bound then gives at most $\log2+r\log(k+1)+\Pr(\text{bad})\log N$
 ([fibres](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L349-L366)).
 Conditioning on $b$ as well changes nothing, since $b$ is independent of
