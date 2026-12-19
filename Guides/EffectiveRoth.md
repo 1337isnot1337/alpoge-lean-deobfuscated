@@ -109,13 +109,10 @@ nonzero evaluation once the weight inequalities hold. The citation
 property itself, and `w428036` is a hypothesis package stating that the property
 holds for all forms, points, primes and weights in range, after one excluded
 integer `D` has been fixed. This passage unpacks those definitions and the
-quantifier order. The proof that the package holds for suitable parameters is a
-separate input, packaged with the parameter conditions in `w690265`
-(`P.M10391:68–71`) and unpacked below. The later section
-[Tracing the witness construction](#tracing-the-witness-construction-from-resultant-to-w428036)
-follows the witness proof for the polynomial index bound with
-`ThueSiegelAdmissibleChernoff`. The definition here uses the
-exponential index bound.
+quantifier order. Two parameter statements pair `w428036` with the same
+conditions on the parameters. The definition `w690265` (`P.M10391:68–71`) fixes the exponential
+index bound. The proof of the explicit threshold uses the polynomial index
+bound, as traced [below](#tracing-the-witness-construction-from-resultant-to-w428036).
 
 ### Identifier dictionary
 
@@ -127,10 +124,10 @@ exponential index bound.
 | `w540466` | `P.M10391:40–42` | `def w540466 (K g : ℕ) : ℕ → Fin 2 → ℕ \| 0 => ![K, 0] \| _ + 1 => ![g, g]` | their exponents: (K, 0) at index 0, and (g, g) afterwards, called with g = 3h |
 | `w209927` | `P.M10391:44–46` | `def w209927 (γ₀ γ₁ : ℝ) : ℕ → ℝ \| 0 => γ₀ \| _ + 1 => γ₁` | the vanishing threshold selector: γ₀ at index 0, γ₁ at every successor index |
 | `w000119` | `P.M21204:16–17` | `def w000119 (d : ℕ) (F : MvPolynomial (Fin 2) ℤ) : Prop := F.IsHomogeneous d ∧ Squarefree (MvPolynomial.map (Int.castRingHom ℚ) F)` | F is a squarefree homogeneous binary form of degree d over ℚ |
-| `w206100` | `Edition/P/Roth/W/WeightedHomogeneousValueBounds.lean:17` | `def evalBinaryPoly (Φ : MvPolynomial (Fin 2) ℤ) (x y : ℤ) : ℤ := eval ![x, y] Φ` | evaluation of the binary form at (x, y) |
+| `w206100` | [`P.M97282:11`](../Edition/P/Roth/W/WeightedHomogeneousValueBounds.lean#L19) | `def evalBinaryPoly (Φ : MvPolynomial (Fin 2) ℤ) (x y : ℤ) : ℤ := eval ![x, y] Φ` | evaluation of the binary form at (x, y) |
 | `w192940` | `P.M05058:23–24` | `def w192940 (Φ : MvPolynomial (Fin 2) ℤ) : Unit → MvPolynomial (Fin 3) ℤ := fun _ => X 2 − rename (Fin.castSucc : Fin 2 → Fin 3) Φ` | the graph relation X₂ − F(X, Y): the third coordinate records the value |
 | `w041377` | `P.M05058:28` | `def w041377 (Φ : MvPolynomial (Fin 2) ℤ) (x y : ℤ) : Fin 3 → ℤ := ![x, y, w206100 Φ x y]` | the graph point (x, y, F(x, y)) |
-| `w859874` | `Edition/P/Roth/W/WeightedHomogeneousValueBounds.lean:19` | `def binaryPolyCoeffL1Norm (Φ : MvPolynomial (Fin 2) ℤ) : ℝ := ∑ m ∈ Φ.support, \|(Φ.coeff m : ℝ)\|` | the coefficient size L(F) of the form |
+| `w859874` | [`P.M97282:13`](../Edition/P/Roth/W/WeightedHomogeneousValueBounds.lean#L21) | `def binaryPolyCoeffL1Norm (Φ : MvPolynomial (Fin 2) ℤ) : ℝ := ∑ m ∈ Φ.support, \|(Φ.coeff m : ℝ)\|` | the coefficient size L(F) of the form |
 | `v023688` | `Edition/P/Roth/R/RothParameterStatements.lean:63` | `integerLogHeight D ≤ k * (1 + Real.log (binaryPolyCoeffL1Norm F))` | logarithmic size bound on the excluded integer D |
 | `w053542` | `P.M10391:64–66` | `1 ≤ t₀ ∧ 1 ≤ h ∧ 4 ≤ K + e ∧ 0 < n ∧ n ≤ k ∧ 3 * h ≤ k ∧ K + e ≤ k ∧ 4 * (d + 2) ≤ k ∧ 0 ≤ κ ∧ κ * ((t₀ : ℝ) − 1) ≤ K + e + 1 ∧ (e : ℝ) + 1 + 4 * ((d : ℝ) + 2) / k ≤ κ * ((t₀ : ℝ) − 1)` | the parameter conditions under which the package is proved to exist |
 | `w690265` | `P.M10391:68–71` | `def w690265 (adm : ℕ → ℕ → ℝ → Prop) : Prop := ∀ n d t, 2 ≤ n → 3 ≤ d → ∀ κ, adm n d κ → 1 / (t + 1) ≤ d − κ → ∃ K h e t₀, w053542 n d (w581183 n d t) K h e t₀ (κ + 1 / (t + 1)) ∧ w428036 n d (w581183 n d t) K h e t₀ (κ + 1 / (t + 1))` | for admissible parameters, some K, h, e, t₀ satisfy both the parameter conditions and the nonvanishing package at the increased κ: reading name `RothParametersExist` |
@@ -234,26 +231,27 @@ The nonvanishing proof is `w407867` and the contradiction is at line 247.
 
 ### Upstream results used here
 
-This translation verifies every cited line above directly from the recovered
-source, but the following inputs are used as black boxes at the cited call
-sites. Their own proofs were not inspected here:
-
-- The proof that `w428036` holds for suitable parameters, in the
-  literal exponential-index form `w690265` (`P.M10391:68–71`).
-  The statement itself is unpacked above. The later tracing section
-  traces the proof with `polynomialRothIndexBound` and
-  `ThueSiegelAdmissibleChernoff`. Both forms ask for `∃ K h e t₀, w053542 ∧ w428036`
-  at `κ + 1 / (t + 1)`, but the bound in the present
-  statement is `k = w581183 n d t`.
-- The Witt substitution machinery is traced here. The Witt variables
-  `w317477` give, for each coordinate `l`, the Witt vector whose `j`-th
-  coefficient is the coordinate variable `X (l, j)` when `j < dep l`, and
-  `0` past the depth
-  ([`wittVariables`](../Edition/P/CoordinateModels/W/WittPolynomialCoreDefinitions.lean#L72-L74),
-  `P.M36453`). At depth `n` in all three coordinates, the graph relation is
-  therefore read in the Witt coefficients below depth `n` in each
-  coordinate. Coefficients at or past the depth vanish by
-  definition.
+- The [explicit threshold proof](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L113-L119)
+  passes `simple_binary_parameters_exist` (`w369220`, `P.M00090:107`) to
+  `binary_growth_of_prime_selection`. The [type of `w369220`](../Edition/P/ExplicitBounds/E/ExplicitRothBoundConclusion.lean#L28-L32)
+  is `RothParametersExistWith polynomialRothIndexBound ThueSiegelAdmissibleChernoff`.
+  Here [`RothParametersExistWith`](../Edition/P/Roth/P/PolynomialTowerParameters.lean#L23-L26)
+  (`w799813`, `P.M74725:17–20`) takes the index bound as an argument.
+  This matters because the [assembly](../Edition/P/ExplicitBounds/B/BinaryGrowthAndRothBoundAssembly.lean#L45-L57)
+  unpacks `hP` into the parameter conditions `hG` and nonvanishing hypothesis
+  `hN`, then combines both with prime selection at the **same**
+  index `k = polynomialRothIndexBound n d t` (`P.M02176:37–46`).
+- The [Witt variables](../Edition/P/CoordinateModels/W/WeightedWittCoordinatePolynomials.lean#L74-L76)
+  (`w317477`, `P.M36453:68–70`) have coefficient `X (l, j)` for `j < n`
+  and zero thereafter. This zero padding applies to the input vectors.
+  Witt arithmetic can produce higher coefficients in the graph relation
+  `X₂ − F(X₀, X₁)`. Why can we ignore them?
+  [`relationSpace`](../Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L89-L96)
+  (`w783971`, `P.M56484:80–86`) uses
+  [`ev`](../Edition/P/CoordinateModels/W/WeightedWittCoordinatePolynomials.lean#L68-L69)
+  to substitute coefficients of that relation into coordinate polynomials.
+  Each [variable index](../Edition/P/CoordinateModels/W/WeightedWittCoordinatePolynomials.lean#L16)
+  already carries a proof of `j < n` at this depth (`P.M36453:11, 62–63`).
 - The Frobenius substitution `w199037` is the algebra map sending each
   variable `X l` to the zeroth Witt coefficient of that coordinate, raised
   to `p ^ (dep l - 1)`
@@ -266,8 +264,8 @@ sites. Their own proofs were not inspected here:
   thresholds.
 - The integer point `w664217` sends each integer coordinate `y l` to its
   image in the Witt vectors over the coefficient ring
-  ([`integerWittPoint`](../Edition/P/CoordinateModels/W/WittPolynomialCoreDefinitions.lean#L92-L93),
-  `P.M36453`). Evaluation then reads the Witt coefficients of
+  ([`integerWittPoint`](../Edition/P/CoordinateModels/W/WeightedWittCoordinatePolynomials.lean#L95-L96),
+  `P.M36453:88–89`). Evaluation reads the first `n` Witt coefficients of
   `(x, y, F(x, y))`. The ring `w080701.w702044 p` itself stays at its type
   here. Its construction is not traced in this passage.
 - The universal vanishing component `w307406` at `P.M07083:177`, used at line
@@ -649,7 +647,21 @@ $$
 
 Here $d-\kappa-\beta\ge0$ matters when replacing $M$ by $y$ ([`P.M16800 160–187`](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L166-L193) and [`P.M16800 201–243`](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L207-L251)). The remaining $1/(12T)$ in the public exponent absorbs $B$.
 
-**Unreduced fractions require a separate check.** Reducing to $x'/y'$ can leave $y'$ below the required threshold. `P.M16800 100–130` applies the stronger bound when $d\ge3$ and $y'$ is large enough, using $\log B\le(\log y)/(12T)$. Otherwise the nonzero integer $F(x',y')$ has absolute value at least one, giving $|\alpha-x'/y'|\ge 1/(B(y')^d)$ ([`P.M13979 44–72`](../Edition/P/ExplicitBounds/H/HomogenizedRootApproximationEstimates.lean#L50-L78)). `P.M16800 131–158` handles small $y'$ and the entire quadratic case with this estimate.
+### Why the strict bound survives reduction
+
+The binary form estimate needs coprime inputs. [Reducing the fraction](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L115-L120) to $x/y=x'/y'$ gives $1\le y'\le y$, but $y'$ may fall below its cutoff. In [`roth_bound_of_reduced_error_bound`](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L62-L68) (`w958552`, `P.M16800:57–63`), write $U=1+\log L$ and let $C\ge0$ be the coefficient in the reduced cutoff $CU$. The hypothesis on the **original** denominator is
+
+$$
+\log y\ge(d+4)\bigl(C+8(d+2)T\bigr)U.
+$$
+
+This gives $8(d+4)(d+2)U\le(\log y)/T$. Together with [the bound](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L113-L114) $\log B\le 2dU$ it implies $\log B\le(\log y)/(12T)$ ([`P.M16800:90–98`](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L95-L103), [`P.M16800:127–130`](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L133-L136)). An error greater than $1$ already suffices. For an error at most $1$, the proof splits as follows.
+
+- **$d\ge3$ and $\log y'\ge CU$.** The [reduced estimate](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L121-L136) is strict. Its lower bound $(y')^{-2-11/(12T)}/B$ is at least $y^{-2-1/T}$ since $y'\le y$ and $B\le y^{1/(12T)}$.
+- **$d\ge3$ and $\log y'<CU$.** The nonzero integer $F(x',y')$ gives $|\alpha-x'/y'|\ge 1/(B(y')^d)$ ([`P.M13979:44–72`](../Edition/P/ExplicitBounds/H/HomogenizedRootApproximationEstimates.lean#L50-L78)). Here strictness comes from the failed cutoff. Indeed $\log B+d\log y'<2dU+dCU\le2\log y$ ([`P.M16800:131–151`](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L137-L157)).
+- **$d=2$.** The same integer estimate applies at every $y'$. Now $2\log y'\le2\log y$ and $\log B\le4U< (\log y)/T$ since the original threshold gives $(\log y)/T\ge192U$ ([`P.M16800:152–158`](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L158-L164)).
+
+In both uses of the integer estimate, $\log(B(y')^d)<(2+1/T)\log y$. Taking reciprocals after exponentiating gives the required strict inequality.
 
 Finally set $P=\ell(dT)+2$. [`P.M00090 25–27`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L33-L35) and [`P.M00090 75–76`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L85-L86) control the auxiliary parameter by $2^{45PN}$ and the selection bound by $2^{2^{51}P^2N^3}$. Since $N\le12PT^2$, we have $P^2N^3\le1728P^5T^6$. [`P.M00090 110–142`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L122-L156) includes the remaining factors in the stated multiplier. This accounts for the sixth and fifth powers without claiming they are optimal.
 
