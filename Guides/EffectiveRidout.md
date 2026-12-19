@@ -58,7 +58,10 @@ Split that sum into primes in $S$ and those outside. The former contribute
 at most $(n-1)\sigma$, the latter at most $V_S(m)$
 ([`P.M65598 10–16`](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L17-L23) and [`P.M96789 8–27`](../Edition/P/Roth/T/TruncatedCountReduction.lean#L14-L33)).
 
-Write $H=\log\max(|x|,y)$. For an integral homogeneous binary form $G$
+For arbitrary coprime integers $x,y$, write $H=\log\max(|x|,|y|)$.
+The [pair height](../Edition/P/Roth/A/AdmissibleKappaFormBoundsCopy.lean#L22)
+(`w696871`, `P.M21204:15`) is the maximum itself. Both estimates take
+its logarithm once. For an integral homogeneous binary form $G$
 of degree $D$ squarefree over $\mathbb Q$, the resulting estimate has the form
 
 $$
@@ -83,8 +86,8 @@ the inequality. Here is how the names in the archive match the formulas.
 | `w372658` | `P.M65598:10–11` | `def w372658 (r : ℕ) (m : ℤ) : ℝ := ∑ l ∈ m.natAbs.primeFactors, ((min r (m.natAbs.factorization l) : ℕ) : ℝ) * Real.log l` | the capped prime-factor sum at cap `r` |
 | `w832505` | `P.M65598:13–14` | `def w832505 (S : Finset ℕ) (m : ℤ) : ℝ := ∑ l ∈ m.natAbs.primeFactors \ S, (m.natAbs.factorization l : ℝ) * Real.log l` | the guide's `V_S(m)`, primes outside `S` with full multiplicity |
 | `w990363` | `P.M65598:16` | `def w990363 (S : Finset ℕ) : ℝ := ∑ l ∈ S, Real.log l` | the guide's `σ`, sum of `log p` over `S` |
-| `w285561` | `P.M65598:20–22` | `def w285561 (n d) (κ β C) (F) : Prop := ∀ x y, IsCoprime x y → F(x,y) ≠ 0 → C * (1 + log (coeffNorm F)) ≤ log H → (d − κ − 2β) * log H < w372658 (n−1) (F(x,y))` | the capped estimate predicate, before the split |
-| `w235207` | `P.M65598:34–37` | same shape, conclusion `(d − κ − 2β) * log H < w832505 S (F(x,y)) + ((n−1 : ℕ) : ℝ) * w990363 S` | the split estimate predicate, after the split |
+| `w285561` | `P.M65598:20–22` | `def w285561 (n d) (κ β C) (F) : Prop := ∀ x y, IsCoprime x y → F(x,y) ≠ 0 → C * (1 + log (coeffNorm F)) ≤ H → (d − κ − 2β) * H < w372658 (n−1) (F(x,y))` | the capped estimate predicate, before the split |
+| `w235207` | `P.M65598:34–37` | for every finite set of primes `S`, under the same hypotheses, conclude `(d − κ − 2β) * H < w832505 S (F(x,y)) + ((n−1 : ℕ) : ℝ) * w990363 S` | the split estimate predicate, after the split |
 | `w767777` | `P.M96789:8–23` | `theorem w767777 (r) (S) (m) : w372658 r m ≤ w832505 S m + (r : ℝ) * w990363 S` | the splitting inequality |
 
 #### The split in [P.M96789 8–23](../Edition/P/Roth/T/TruncatedCountReduction.lean#L14-L29)
@@ -113,9 +116,8 @@ $\mathrm{adm}(n,d,\kappa)$. Both set $\beta=1/(t+1)$.
 [The proof](../Edition/P/Roth/T/TruncatedCountReduction.lean#L31-L33)
 (`w755930`, `P.M96789 25–27`) applies the assumed capped bound, then uses
 `.trans_le` with the splitting inequality. This preserves the strict
-inequality without changing the cutoff or the coefficient norm. In
-`P.M21204 15`, `w696871 x y` is the maximum of the absolute values of
-the coordinates. The guide's $H$ is its logarithm.
+inequality. The last argument `hH` passes the cutoff on $H$ unchanged
+to the capped bound. Only the right side of the conclusion changes.
 
 The split predicate requires every member of $S$ to be prime.
 The splitting lemma itself works for any finite set of natural numbers.
