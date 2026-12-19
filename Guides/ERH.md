@@ -1182,7 +1182,32 @@ Thus `P.M18855 92–124` continues $G(s)=\sum_p r_K(p)(\log p)p^{-s}-1/(s-1)$.
 [`P.M66954 33–68`](../Edition/P/ZeroEstimates/H/HolomorphicHalfPlaneGluing.lean#L38-L73) glues the continuations by uniqueness on overlaps, so the open half-plane $U$ is covered without taking $\delta=1/2$.
 
 **3. Build the nowhere zero function.** Put $P(s)=\sum_p r_K(p)p^{-s}$ on $\Re s>1$.
-[`P.M48857 15–26`](../Edition/P/ZeroEstimates/D/DedekindZetaExponentialPrimeExpansion.lean#L21-L32) gives $\zeta_K(s)=\exp(P(s)+h(s))$ there with $h$ holomorphic on $U$.
+Why does counting just the prime ideals of norm $p$ suffice?
+For each nonzero prime ideal $\mathfrak p$ over $p$, write
+$N\mathfrak p=p^f$ and $z=(N\mathfrak p)^{-s}$.
+The [Euler product](../Edition/P/ZeroEstimates/D/DedekindZetaAsNaturalNumberDirichletSeries.lean#L195-L200)
+writes $\zeta_K(s)$ as the exponential of the sum of $-\log(1-z)$ for $\Re s>1$.
+[Grouping the terms $z$ with $f=1$ by their norms](../Edition/P/ZeroEstimates/P/PrimeNormIdealDirichletSeries.lean#L61-L90)
+gives exactly $P(s)$. The [remainder at each ideal](../Edition/P/ZeroEstimates/D/DedekindEulerRemainderAnalyticity.lean#L26-L28)
+is $R_{\mathfrak p}(s)=-\log(1-z)-\mathbf{1}_{f=1}z$.
+
+Fix $\sigma>1/2$ and take $\Re s\ge\sigma$. There are two ways to gain a second power of $p^{-\sigma}$.
+
+* **[Residue degree one](../Edition/P/ZeroEstimates/D/DedekindEulerRemainderAnalyticity.lean#L84-L121).**
+  Subtracting the linear term gives $|R_{\mathfrak p}(s)|\le |z|^2/(2(1-|z|))$.
+  Since $|z|^2\le1/2$, we have $|z|\le3/4$, so this is at most $2p^{-2\sigma}$.
+* **[Higher residue degree](../Edition/P/ZeroEstimates/D/DedekindEulerRemainderAnalyticity.lean#L122-L146).**
+  Already $|z|\le p^{-2\sigma}\le1/2$. The full logarithm has absolute value at most $3|z|/2$.
+
+Each term is [holomorphic](../Edition/P/ZeroEstimates/D/DedekindEulerRemainderAnalyticity.lean#L148-L168)
+because $1-z$ has positive real part. The [number of prime ideals over each $p$](../Edition/P/ZeroEstimates/D/DedekindEulerRemainderAnalyticity.lean#L170-L198) is at most $[K:\mathbb Q]$,
+so the majorant sums to at most $2[K:\mathbb Q]\sum_p p^{-2\sigma}<\infty$.
+Choosing $\sigma$ strictly between $1/2$ and $\Re s_0$ at each $s_0\in U$
+gives [locally uniform convergence](../Edition/P/ZeroEstimates/D/DedekindEulerRemainderAnalyticity.lean#L200-L240).
+Thus $h=\sum_{\mathfrak p} R_{\mathfrak p}$ is holomorphic on $U$, while
+[`P.M48857 15–26`](../Edition/P/ZeroEstimates/D/DedekindZetaExponentialPrimeExpansion.lean#L21-L32)
+gives $\zeta_K(s)=\exp(P(s)+h(s))$ for $\Re s>1$.
+
 Since $P'=-G-1/(s-1)$, the derivative of $\log(s-1)+P(s)+h(s)$ is $h'-G$.
 This derivative extends to $U$. [`P.M53963 34–39`](../Edition/P/ZeroEstimates/H/HolomorphicPrimitiveOnRightHalfPlane.lean#L39-L44) supplies a primitive $V$ there.
 [`P.M15506 14–55`](../Edition/P/ZeroEstimates/D/DedekindZetaZeroFreeHalfPlaneCriterion.lean#L20-L61) shows that $V$ differs from the displayed logarithm by a constant $b$ on $\Re s>1$.
