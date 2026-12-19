@@ -626,43 +626,43 @@ So $r$ local generators suffice after one multiplier outside $M$.
 
 The proof reduces the generator count by passing to the image of $M$.
 
-1. Let $\varphi$ be evaluation at $s$ as a ring map. It is surjective. Every integer combination of squarefree monomials is a polynomial evaluation ([lines 158–161](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L158-L161)), and those values cover $\mathcal{O}_F$ by hypothesis (lines 164–170).
-   The relation ideal is the kernel of $\varphi$ by definition (lines 171–172), and it sits inside $M$.
-2. The preimage of the image ideal $\varphi(M)$ is $M$ itself (lines 173–175). Surjectivity gives the preimage as $M$ joined with the kernel, and the kernel already sits inside $M$.
-3. The image ideal $\varphi(M)$ is maximal (lines 176–178). Under a surjective map it is either everything or maximal, and everything would pull back to everything, against $M$ maximal.
-   It is also nonzero (lines 179–182): the zero ideal maximal would make $\mathcal{O}_F$ a field.
-   The kernel is not $M$ (lines 183–185), since equality would make the image ideal zero. The kernel is prime (line 186).
-4. The residue field $\mathcal{O}_F/\varphi(M)$ has prime characteristic $q$, and the constant polynomial $q$ lies in $M$ (lines 187–192). The cast of $q$ vanishes in the quotient, so it lies in $\varphi(M)$, and step 2 pulls it back into $M$.
-   The input hypothesis then gives $r+1$ polynomials spanning $M$ (line 193).
-5. In the Dedekind domain $\mathcal{O}_F$, the nonzero prime ideal $\varphi(M)$ has a local principal generator: some $\pi\in\varphi(M)$ and $a\notin\varphi(M)$ with $ax=c\pi$ solvable for every $x\in\varphi(M)$ ([lines 138–156](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L138-L156), applied at line 194).
-   Surjectivity lifts $\pi$ and $a$ to polynomials $\pi'$ and $a'$, and step 2 gives $\pi'\in M$ and $a'\notin M$ (lines 195–198).
+1. Let $\varphi$ be evaluation at $s$ as a ring map. It is surjective. Every integer combination of squarefree monomials is a polynomial evaluation ([lines 158–161](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L158-L161)), and those values cover $\mathcal{O}_F$ by hypothesis ([lines 164–170](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L164-L170)).
+   The relation ideal is the kernel of $\varphi$ by definition ([lines 171–172](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L171-L172)), and it sits inside $M$.
+2. The preimage of the image ideal $\varphi(M)$ is $M$ itself ([lines 173–175](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L173-L175)). Surjectivity gives the preimage as $M$ joined with the kernel, and the kernel already sits inside $M$.
+3. The image ideal $\varphi(M)$ is maximal ([lines 176–178](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L176-L178)). Under a surjective map it is either everything or maximal, and everything would pull back to everything, against $M$ maximal.
+   It is also nonzero ([lines 179–182](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L179-L182)): the zero ideal maximal would make $\mathcal{O}_F$ a field.
+   The kernel is not $M$ ([lines 183–185](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L183-L185)), since equality would make the image ideal zero. The kernel is prime ([line 186](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L186)).
+4. The residue field $\mathcal{O}_F/\varphi(M)$ has prime characteristic $q$, and the constant polynomial $q$ lies in $M$ ([lines 187–192](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L187-L192)). The cast of $q$ vanishes in the quotient, so it lies in $\varphi(M)$, and step 2 pulls it back into $M$.
+   The input hypothesis then gives $r+1$ polynomials spanning $M$ ([line 193](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L193)).
+5. In the Dedekind domain $\mathcal{O}_F$, the nonzero prime ideal $\varphi(M)$ has a local principal generator: some $\pi\in\varphi(M)$ and $a\notin\varphi(M)$ with $ax=c\pi$ solvable for every $x\in\varphi(M)$ ([lines 138–156](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L138-L156), applied at [line 194](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L194)).
+   Surjectivity lifts $\pi$ and $a$ to polynomials $\pi'$ and $a'$, and step 2 gives $\pi'\in M$ and $a'\notin M$ ([lines 195–198](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L195-L198)).
 6. The closing lemma [`exists_local_prime_generators`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L39-L44) takes a prime ideal strictly contained in a maximal ideal of a Noetherian ring, $r+1$ generators of the maximal ideal, and a pair $\pi',a'$ with $a'x-c\pi'$ in the prime ideal solvable for every $x$ in the maximal ideal. It returns the $r$ generators and the multiplier.
-   The pair condition transfers from step 5: for $x$ in $M$, $\varphi(x)$ lies in $\varphi(M)$, so $a\varphi(x)=c\pi$ for some $c$, and lifting $c$ puts $a'x-c'\pi'$ in the kernel (lines 199–202).
+   The pair condition transfers from step 5: for $x$ in $M$, $\varphi(x)$ lies in $\varphi(M)$, so $a\varphi(x)=c\pi$ for some $c$, and lifting $c$ puts $a'x-c'\pi'$ in the kernel ([lines 199–202](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L199-L202)).
 
 The step 5 helper has a short proof ([lines 138–156](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L138-L156)).
 A nonzero prime ideal $p$ in a Dedekind domain strictly contains its square.
-So some $\pi$ lies in $p$ but not in $p^2$ (line 141).
-The principal ideal $(\pi)$ sits inside $p$, so it factors as $(\pi)=pq$ for some ideal $q$ (lines 142–143).
+So some $\pi$ lies in $p$ but not in $p^2$ ([line 141](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L141)).
+The principal ideal $(\pi)$ sits inside $p$, so it factors as $(\pi)=pq$ for some ideal $q$ ([lines 142–143](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L142-L143)).
 That factor $q$ is not contained in $p$.
-Otherwise $(\pi)=pq$ would sit inside $p^2$, against the choice of $\pi$ (lines 144–150).
-Pick $a$ in $q$ but outside $p$ (line 151).
-For every $x$ in $p$, the product $ax$ lies in $pq=(\pi)$ (lines 153–155).
-Membership in $(\pi)$ is exactly an equation $ax=c\pi$ (line 156).
+Otherwise $(\pi)=pq$ would sit inside $p^2$, against the choice of $\pi$ ([lines 144–150](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L144-L150)).
+Pick $a$ in $q$ but outside $p$ ([line 151](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L151)).
+For every $x$ in $p$, the product $ax$ lies in $pq=(\pi)$ ([lines 153–155](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L153-L155)).
+Membership in $(\pi)$ is exactly an equation $ax=c\pi$ ([line 156](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L156)).
 Thus $ap\subseteq(\pi)\subseteq p$. After localizing at $p$, the same $a$ is a unit, so $\pi$ generates the localized ideal.
 
 The step 6 helper has a longer proof ([lines 39–136](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L39-L136)). Write $I$ for the prime ideal and $t$ for $a'$.
-First, $\pi'\notin I$. If $\pi'$ were in $I$, the pair condition and primality would put every $x\in M$ in $I$, since $t\notin I$ (lines 50–56).
-Apply the pair condition to each generator $g_i$. This gives $h_i=tg_i-c_i\pi'\in I$ (lines 57–59).
-Writing $\pi'=\sum b_i g_i$ gives $(t-\sum b_i c_i)\pi'=\sum b_i h_i\in I$, so $t-\sum b_i c_i\in I$ (lines 60–69).
-Some $c_j$ lies outside $M$. Otherwise $\sum b_i c_i\in M$, and the last display would put $t$ in $M$ (lines 70–73).
-Also $g_j\notin I$, since $c_j\pi'=tg_j-h_j$ and neither $c_j$ nor $\pi'$ lies in $I$ (lines 74–82).
+First, $\pi'\notin I$. If $\pi'$ were in $I$, the pair condition and primality would put every $x\in M$ in $I$, since $t\notin I$ ([lines 50–56](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L50-L56)).
+Apply the pair condition to each generator $g_i$. This gives $h_i=tg_i-c_i\pi'\in I$ ([lines 57–59](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L57-L59)).
+Writing $\pi'=\sum b_i g_i$ gives $(t-\sum b_i c_i)\pi'=\sum b_i h_i\in I$, so $t-\sum b_i c_i\in I$ ([lines 60–69](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L60-L69)).
+Some $c_j$ lies outside $M$. Otherwise $\sum b_i c_i\in M$, and the last display would put $t$ in $M$ ([lines 70–73](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L70-L73)).
+Also $g_j\notin I$, since $c_j\pi'=tg_j-h_j$ and neither $c_j$ nor $\pi'$ lies in $I$ ([lines 74–82](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L74-L82)).
 
-The $r$ returned generators are $f_k=e_{j.\mathrm{succAbove}\,k}$, where $e_i=c_jh_i-c_ih_j$ (lines 83–85).
-Each $f_k$ lies in $I$, and every $e_i$ lies in their span $J$, because $e_j=0$ (lines 86–96).
-For $P\in I$, write $P=\sum a_i g_i$. Then $c_jtP=\sum a_ie_i+wg_j$ with $w=\sum a_ic_it$. Also $w\in I$, because $wg_j\in I$ while $g_j\notin I$ (lines 98–111).
-Modulo $J$, this identity puts the image of $I$ inside $M$ times that image. The step uses $c_jt\notin M$ to write $1$ as a multiple of $c_jt$ plus an element of $M$. In $R/J$ the first resulting term is a multiple of $g_j$ times the image of $w\in I$, and the second lies in $M$ times the image of $P$ (lines 112–128).
-The image is finitely generated because the ring is Noetherian (line 113).
-Nakayama's lemma in determinant form then gives a multiplier $t'$ congruent to $1$ modulo $M$ that kills the image. In particular $t'\notin M$. So $t'P\in J$ for every $P\in I$ (lines 129–136).
+The $r$ returned generators are $f_k=e_{j.\mathrm{succAbove}\,k}$, where $e_i=c_jh_i-c_ih_j$ ([lines 83–85](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L83-L85)).
+Each $f_k$ lies in $I$, and every $e_i$ lies in their span $J$, because $e_j=0$ ([lines 86–96](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L86-L96)).
+For $P\in I$, write $P=\sum a_i g_i$. Then $c_jtP=\sum a_ie_i+wg_j$ with $w=\sum a_ic_it$. Also $w\in I$, because $wg_j\in I$ while $g_j\notin I$ ([lines 98–111](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L98-L111)).
+Modulo $J$, this identity puts the image of $I$ inside $M$ times that image. The step uses $c_jt\notin M$ to write $1$ as a multiple of $c_jt$ plus an element of $M$. In $R/J$ the first resulting term is a multiple of $g_j$ times the image of $w\in I$, and the second lies in $M$ times the image of $P$ ([lines 112–128](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L112-L128)).
+The image is finitely generated because the ring is Noetherian ([line 113](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L113)).
+Nakayama's lemma in determinant form then gives a multiplier $t'$ congruent to $1$ modulo $M$ that kills the image. In particular $t'\notin M$. So $t'P\in J$ for every $P\in I$ ([lines 129–136](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L129-L136)).
 
 #### Maximal generators over a prime
 
@@ -672,21 +672,21 @@ This is the input consumed at step 4 of the `base17` trace above.
 The proof never uses $p$. Both the primality hypothesis and the membership hypothesis are discarded, and the bound holds for every maximal ideal ([lines 422–423](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L422-L423)).
 
 The argument is induction on $r$ ([`maximal_generators_mv_polynomial_int`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L403-L420)).
-At $r=0$ there are no variables. The constant map from $\mathbb{Z}$ is surjective, so the ring is a principal ideal ring and $M$ has one generator $a$. The constant family with value $a$ spans $M$ (lines 407–412).
+At $r=0$ there are no variables. The constant map from $\mathbb{Z}$ is surjective, so the ring is a principal ideal ring and $M$ has one generator $a$. The constant family with value $a$ spans $M$ ([lines 407–412](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L407-L412)).
 For the step, the equivalence `MvPolynomial.finSuccEquiv` reads polynomials in $r+1$ variables as polynomials in one variable over polynomials in $r$ variables.
-Maximality pulls back along this equivalence, the one-variable step below gives $r+2$ generators, and the equivalence carries them back (lines 413–420).
+Maximality pulls back along this equivalence, the one-variable step below gives $r+2$ generators, and the equivalence carries them back ([lines 413–420](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L413-L420)).
 
 The one-variable step is [`maximal_generators_polynomial_step`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L346-L390).
 Let $A$ be a Jacobson ring in which every maximal ideal has $n+1$ generators, and let $N$ be a maximal ideal of $A[X]$. The claim is that $N$ has $n+2$ generators.
 
-1. Contract $N$ along the constant map $C\colon A\to A[X]$. The contraction is maximal because $A$ is Jacobson, by the Mathlib lemma `Polynomial.isMaximal_comap_C_of_isJacobsonRing` (lines 350–351). The hypothesis on $A$ gives generators $g$ of the contraction (line 352).
-2. Reduce coefficients modulo the contraction. This gives a surjective map $\varphi\colon A[X]\to (A/\text{contraction})[X]$ (lines 353–355). The target is a polynomial ring over a field, so the image ideal $\varphi(N)$ is principal. Lift its generator back to a polynomial $f$ (lines 356–357).
-3. The kernel of $\varphi$ sits inside the span of the constant generators $C\circ g$. Every coefficient of a kernel element lies in the contraction, which the $g$ span (lines 358–364). That span also sits inside $N$, since each $g_i$ contracts from $N$ (lines 365–369). It follows that $f\in N$. Its image lies in $\varphi(N)$, the preimage of $\varphi(N)$ is $N$ joined with the kernel, and both parts land in $N$ (lines 370–374).
-4. The returned generators are $f$ together with the constant generators $C\circ g$ (lines 375–376). They lie in $N$ by step 3. For the other inclusion, take $x\in N$. Its image $\varphi(x)$ is a multiple of the principal generator, and lifting the multiplier gives $c'$ with $x-c'f$ in the kernel of $\varphi$, hence in the span of $C\circ g$ (lines 381–390).
+1. Contract $N$ along the constant map $C\colon A\to A[X]$. The contraction is maximal because $A$ is Jacobson, by the Mathlib lemma `Polynomial.isMaximal_comap_C_of_isJacobsonRing` ([lines 350–351](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L350-L351)). The hypothesis on $A$ gives generators $g$ of the contraction ([line 352](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L352)).
+2. Reduce coefficients modulo the contraction. This gives a surjective map $\varphi\colon A[X]\to (A/\text{contraction})[X]$ ([lines 353–355](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L353-L355)). The target is a polynomial ring over a field, so the image ideal $\varphi(N)$ is principal. Lift its generator back to a polynomial $f$ ([lines 356–357](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L356-L357)).
+3. The kernel of $\varphi$ sits inside the span of the constant generators $C\circ g$. Every coefficient of a kernel element lies in the contraction, which the $g$ span ([lines 358–364](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L358-L364)). That span also sits inside $N$, since each $g_i$ contracts from $N$ ([lines 365–369](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L365-L369)). It follows that $f\in N$. Its image lies in $\varphi(N)$, the preimage of $\varphi(N)$ is $N$ joined with the kernel, and both parts land in $N$ ([lines 370–374](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L370-L374)).
+4. The returned generators are $f$ together with the constant generators $C\circ g$ ([lines 375–376](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L375-L376)). They lie in $N$ by step 3. For the other inclusion, take $x\in N$. Its image $\varphi(x)$ is a multiple of the principal generator, and lifting the multiplier gives $c'$ with $x-c'f$ in the kernel of $\varphi$, hence in the span of $C\circ g$ ([lines 381–390](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L381-L390)).
 
 The induction needs $\mathbb{Z}$ to be a Jacobson ring ([`int_is_jacobson_ring`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L392-L401)).
-For the zero ideal, membership in the Jacobson radical makes $1+x^2$ a unit, which forces $x=0$ (lines 394–399).
-A nonzero prime ideal of $\mathbb{Z}$ is maximal, and a maximal ideal is its own Jacobson radical (lines 400–401).
+For the zero ideal, membership in the Jacobson radical makes $1+x^2$ a unit, which forces $x=0$ ([lines 394–399](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L394-L399)).
+A nonzero prime ideal of $\mathbb{Z}$ is maximal, and a maximal ideal is its own Jacobson radical ([lines 400–401](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L400-L401)).
 
 #### The monomial coefficient identity
 
