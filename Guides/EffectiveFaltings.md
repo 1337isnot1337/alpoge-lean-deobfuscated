@@ -180,7 +180,7 @@ converts a bound with five iterates of an Ackermann function to a bound
 with a single Ackermann value.
 
 For a function $G:\mathbb N\to\mathbb N$, write $G^{\circ n}$ for its
-$n$-fold iterate. The rule in `P.M51105 11` is
+$n$-fold iterate. The rule in [`P.M51105 11`](../Edition/P/Vojta/E/EffectiveGrowthAndPolynomialPredicates.lean#L17) is
 
 $$
 J(G)(b)=G^{\circ (G^{\circ 99}(b))}(b).
@@ -198,7 +198,7 @@ keep the number of iterates fixed while the index changes.
 * **Induction.** For every $i,b\in\mathbb N$, this gives $J^{\circ i}(B_0)(b)\le A_{4+i}^{\circ 5}(b)$ (`P.M12325 44–49`).
 
 The starting function $V=J^{\circ7}(B_0)$ already contains seven steps
-(`P.M51912 92–95` and `P.M32890 153`). The final witness is
+([`P.M51912 92–95`](../Edition/P/Vojta/E/EffectiveHeightBoundsFromPrimeSelection.lean#L97-L100) and [`P.M32890 153`](../Edition/P/Arithmetic/E/EffectiveVojtaBoundsAssembly.lean#L159)). The final witness is
 $a=J^{\circ5}(V)$ ([`P.M74759 30–32`](../Edition/P/Arithmetic/I/IteratedJumpFaltingsBounds.lean#L42-L47)). Thus the induction alone gives
 $a(b)\le A_{16}^{\circ 5}(b)$.
 

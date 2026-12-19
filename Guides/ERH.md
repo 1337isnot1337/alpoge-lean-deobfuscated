@@ -104,9 +104,9 @@ The [two Dirichlet statements](../Edition/P/ZeroEstimates/D/DirichletZeroFreeReg
 
 [Arithmetic parameters and the finite bound](#passage-1-how-large-must-the-arithmetic-witness-be) · [Weighted integrability](#passage-2-why-a-one-sided-bound-gives-weighted-absolute-integrability) · [Source dictionary](#source-dictionary)
 
-The second argument of [`P.M80051 11–12`](../Edition/P/Zeta/U/UnconditionalRiemannConsequences.lean#L17-L18) leads to `P.M26845 13–18`.
+The second argument of [`P.M80051 11–12`](../Edition/P/Zeta/U/UnconditionalRiemannConsequences.lean#L17-L18) leads to [`P.M26845 13–18`](../Edition/P/ZeroEstimates/F/FieldHypothesesAssembly.lean#L18-L23).
 There `w257672` assembles five fields of `w568843`, and `w578280` applies `w442776` to that record.
-To see what the record buys, read `P.M13249 24–37` from the inside out.
+To see what the record buys, read [`P.M13249 24–37`](../Edition/P/ZeroEstimates/F/FieldCriterionFromMainHypotheses.lean#L30-L43) from the inside out.
 
 Fix a Galois number field $L/\mathbb Q$ and let $\Gamma=\operatorname{Gal}(L/\mathbb Q)$ have order $n$.
 For a rational prime $p$ away from the discriminant, let $a_c(p)$ be the fraction of primes over $p$ at which $c\in\Gamma$ is arithmetic Frobenius.
@@ -182,7 +182,7 @@ The eight proof lines put these together. The proof rewrites $\zeta_K(w)$ with f
 
 ### How the cutoff disappears
 
-`w528948` (`P.M13249 24–32`) first gives `w536640` ([`P.M29208 34–39`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L40-L45)), a bound for all primes through some $Z_0\ge X^2$ with $X=qx$.
+`w528948` ([`P.M13249 24–32`](../Edition/P/ZeroEstimates/F/FieldCriterionFromMainHypotheses.lean#L30-L38)) first gives `w536640` ([`P.M29208 34–39`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L40-L45)), a bound for all primes through some $Z_0\ge X^2$ with $X=qx$.
 The second endpoint may be $x'\in[X(1-\varepsilon),X]$ where $\varepsilon=x^{-\delta}$.
 `w979540` in [`P.M98999 12–129`](../Edition/P/ZeroEstimates/S/ShiftedPrimeSumUpgrade.lean#L17-L134) splits an arbitrary $S$ at $Z_0$.
 

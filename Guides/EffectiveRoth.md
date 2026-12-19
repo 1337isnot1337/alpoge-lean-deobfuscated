@@ -20,17 +20,17 @@ The unmarked logarithms are natural. The large multiplier applies to **logarithm
 
 ## Where the lower bound comes from
 
-Homogenize $f$ to $F(X,Y)=\sum_i f_i X^iY^{d-i}$ ([`P.M40701 10–11`](../Edition/P/ExplicitBounds/B/BinaryFormsToRootApproximation.lean#L17-L18)). Write $M=\max(|x|,|y|)$ and $L(F)$ for the sum of absolute coefficients. The intermediate result concerns *all* homogeneous binary forms of degree $d$ squarefree over $\mathbb Q$ (`P.M21204 14–21` and `P.M10391 75–77`). For coprime $x,y$ with $F(x,y)\ne0$, and $\log M$ sufficiently large relative to $1+\log L(F)$, it gives
+Homogenize $f$ to $F(X,Y)=\sum_i f_i X^iY^{d-i}$ ([`P.M40701 10–11`](../Edition/P/ExplicitBounds/B/BinaryFormsToRootApproximation.lean#L17-L18)). Write $M=\max(|x|,|y|)$ and $L(F)$ for the sum of absolute coefficients. The intermediate result concerns *all* homogeneous binary forms of degree $d$ squarefree over $\mathbb Q$ ([`P.M21204 14–21`](../Edition/P/Roth/B/BinomialTailThueSiegelVariants.lean#L25-L32) and [`P.M10391 75–77`](../Edition/P/Roth/R/RothParameterStatements.lean#L81-L83)). For coprime $x,y$ with $F(x,y)\ne0$, and $\log M$ sufficiently large relative to $1+\log L(F)$, it gives
 
 $$
 (d-\kappa-\beta)\log M < \log|F(x,y)|.
 $$
 
-The proof first treats positive inputs within a factor $d+2$ of each other, with $F(1,0)\ne0$. In this version the size is the **minimum** of the inputs (`P.M10391 79–87`).
+The proof first treats positive inputs within a factor $d+2$ of each other, with $F(1,0)\ne0$. In this version the size is the **minimum** of the inputs ([`P.M10391 79–87`](../Edition/P/Roth/R/RothParameterStatements.lean#L85-L93)).
 
-1. **Encode the value.** Put $z=(x,y,F(x,y))$, so $X_2-F(X_0,X_1)$ vanishes at $z$ (`P.M05058 23–28`). Under the negation of the desired bound, set $H=\min(x,y)$ and $J=4(d+2)\log H$. `P.M07083 11–30, 51–52` and [`P.M07083 131–144`](../Edition/P/ExplicitBounds/P/PrimeSelectionToBalancedGrowth.lean#L138-L151) use coordinate log sizes divided by $J$ as weights. The two pairs of polynomials used in the argument evaluate to $(y,1)$ and $(x,y)$ (`P.M10391 36–42`). Coprimality is needed within each pair.
-2. **Select a prime.** The auxiliary construction supplies a nonzero integer $D$ depending on the form. `P.M07083 168–182` applies the selection rule with excluded integer $xyD$. The rule in `P.M56484 90–101` gives a prime $p>k$ avoiding that integer. Every polynomial in the specified `null` space evaluates to zero at the Witt-coordinate point obtained from $z$. The quantifier over polynomials comes **after** the choice of $p$.
-3. **Contradict vanishing.** The other input, `w428036` in `P.M10391 48–62`, supplies a polynomial in that very space with nonzero evaluation for any such prime once its weight inequalities hold. `P.M07083 232–247` verifies the remaining coordinate bounds and applies the universal vanishing result to this witness. [`P.M02176 37–46`](../Edition/P/ExplicitBounds/B/BinaryGrowthAndRothBoundAssembly.lean#L45-L57) assembles the parameter, positive-input and change-of-variables lemmas. The construction of the nonvanishing witness is a substantial input here.
+1. **Encode the value.** Put $z=(x,y,F(x,y))$, so $X_2-F(X_0,X_1)$ vanishes at $z$ ([`P.M05058 23–28`](../Edition/P/Roth/A/AuxiliaryPolynomialReductions.lean#L33-L38)). Under the negation of the desired bound, set $H=\min(x,y)$ and $J=4(d+2)\log H$. `P.M07083 11–30, 51–52` and [`P.M07083 131–144`](../Edition/P/ExplicitBounds/P/PrimeSelectionToBalancedGrowth.lean#L138-L151) use coordinate log sizes divided by $J$ as weights. The two pairs of polynomials used in the argument evaluate to $(y,1)$ and $(x,y)$ (`P.M10391 36–42`). Coprimality is needed within each pair.
+2. **Select a prime.** The auxiliary construction supplies a nonzero integer $D$ depending on the form. `P.M07083 168–182` applies the selection rule with excluded integer $xyD$. The rule in [`P.M56484 90–101`](../Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L101-L113) gives a prime $p>k$ avoiding that integer. Every polynomial in the specified `null` space evaluates to zero at the Witt-coordinate point obtained from $z$. The quantifier over polynomials comes **after** the choice of $p$.
+3. **Contradict vanishing.** The other input, `w428036` in [`P.M10391 48–62`](../Edition/P/Roth/R/RothParameterStatements.lean#L54-L68), supplies a polynomial in that very space with nonzero evaluation for any such prime once its weight inequalities hold. `P.M07083 232–247` verifies the remaining coordinate bounds and applies the universal vanishing result to this witness. [`P.M02176 37–46`](../Edition/P/ExplicitBounds/B/BinaryGrowthAndRothBoundAssembly.lean#L45-L57) assembles the parameter, positive-input and change-of-variables lemmas. The construction of the nonvanishing witness is a substantial input here.
 
 See the line-anchored passage translation below for the definitions, the quantifier order, and the weight bounds.
 
@@ -105,7 +105,7 @@ live in the reading edition and are cited as `Edition/...lean:a–b`.
 
 Step 3 above says that `w428036` supplies a polynomial in the null space with
 nonzero evaluation once the weight inequalities hold. The citation
-`P.M10391 48–62` spans definitions, not a proof. `w307991` is the nonvanishing
+[`P.M10391 48–62`](../Edition/P/Roth/R/RothParameterStatements.lean#L54-L68) spans definitions, not a proof. `w307991` is the nonvanishing
 property itself, and `w428036` is a hypothesis package stating that the property
 holds for all forms, points, primes and weights in range, after one excluded
 integer `D` has been fixed. This passage unpacks those definitions and the
@@ -173,7 +173,7 @@ separation is the whole reason the selector `w209927` exists.
    `k * (1 + log L(F))`. Everything after this point may depend on `D`, and the
    prime is required not to divide `x * y * D`. In step 2 of the guide, `D` is
    the integer supplied by the auxiliary construction, and the selection rule
-   `P.M56484 90–101` chooses `p > k` avoiding `x * y * D`.
+   [`P.M56484 90–101`](../Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L101-L113) chooses `p > k` avoiding `x * y * D`.
 3. **The point.** Any positive coprime `x, y` with `F(x, y) ≠ 0`.
 4. **The prime.** Any prime `p > k` with `p ∤ x * y * D`. The quantifier over
    polynomials in `w307991` comes after the choice of `p`, as step 2 stresses.
@@ -637,7 +637,7 @@ N=12(\ell(d)+1)T^2+2,\qquad
 \beta=\frac1{12T}.
 $$
 
-`P.M10391 24–28` uses the integer parameter $12n+11$ so that its successor is $12T$. The admissibility test in `P.M21204 33` requires $d[4(\kappa-1)]^N\le\kappa^{2N}$. To see why $N$ works, set $s=((\kappa-2)/\kappa)^2$. Then $4(\kappa-1)/\kappa^2=1-s$, and $12T^2s\ge1$. Each block of $12T^2$ powers costs at most $e^{-1}\le1/2$, so $\ell(d)+1$ blocks suffice ([`P.M16800 246–316`](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L254-L325)).
+[`P.M10391 24–28`](../Edition/P/Roth/R/RothParameterStatements.lean#L30-L34) uses the integer parameter $12n+11$ so that its successor is $12T$. The admissibility test in [`P.M21204 33`](../Edition/P/Roth/B/BinomialTailThueSiegelVariants.lean#L44) requires $d[4(\kappa-1)]^N\le\kappa^{2N}$. To see why $N$ works, set $s=((\kappa-2)/\kappa)^2$. Then $4(\kappa-1)/\kappa^2=1-s$, and $12T^2s\ge1$. Each block of $12T^2$ powers costs at most $e^{-1}\le1/2$, so $\ell(d)+1$ blocks suffice ([`P.M16800 246–316`](../Edition/P/ExplicitBounds/B/BinaryGrowthToRothApproximation.lean#L254-L325)).
 
 For $|\alpha-x/y|\le1$, [`P.M13979 9–14`](../Edition/P/ExplicitBounds/H/HomogenizedRootApproximationEstimates.lean#L14-L19) bounds $|F(x,y)|$ from above by $y^d B|\alpha-x/y|$ with $B=dL(L+1)^d$. Combining with the lower bound and $M\ge y$ gives
 
@@ -710,7 +710,7 @@ By `top`, `low` and `u` this exponent is at most $(2^{51}+91)\cdot1728\,T^6P^5$,
 
 ## A shared theorem to inspect
 
-[`P.M00090 101–107`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L113-L119) and the [subspace argument](EffectiveSubspace.md) in [`P.M21481 40–62`](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L48-L70) both invoke `w873140.w794403`. It appears in `P.M51623 32–33` beside the rational abc results. Its proof uses an auxiliary estimate and a family of lifts directly. The [reading edition of the uniform selection step](../Integration/UniformSelection.lean#L44-L51) spells out those inputs. This separates a shared mathematical dependency from the mere fact that several theorems occupy one module.
+[`P.M00090 101–107`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L113-L119) and the [subspace argument](EffectiveSubspace.md) in [`P.M21481 40–62`](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L48-L70) both invoke `w873140.w794403`. It appears in [`P.M51623 32–33`](../Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L52-L54) beside the rational abc results. Its proof uses an auxiliary estimate and a family of lifts directly. The [reading edition of the uniform selection step](../Integration/UniformSelection.lean#L44-L51) spells out those inputs. This separates a shared mathematical dependency from the mere fact that several theorems occupy one module.
 
 For the contradiction, use part 10 of the [MIT archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 

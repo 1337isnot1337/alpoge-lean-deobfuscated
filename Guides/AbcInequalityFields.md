@@ -34,7 +34,7 @@ python3 scripts/inventory.py --read . project-13 P.M11723 | cat -n | sed -n '37,
 
 ## Why the first two constants survive specialization
 
-In `P.M29007 6–12`, the relative bound over $F/k$ takes the form
+In [`P.M29007 6–12`](../Edition/P/Arithmetic/R/RelativeRadicalHeightInequality.lean#L11-L18), the relative bound over $F/k$ takes the form
 
 $$
 h\le(1+\varepsilon_n)(R+D)+C\left(
@@ -42,10 +42,10 @@ h\le(1+\varepsilon_n)(R+D)+C\left(
 (1+\log[k:\mathbb Q])^E\right).
 $$
 
-For $k=\mathbb Q$ the bracket is $0+1^E=1$. The extension degree becomes the absolute degree of $F$. The hypothesis `hF` rewrites the denominator $[F:\mathbb Q]$ in $D$ to the explicit $d$ required by `P.M24050 9–11`. The radical and height remain those of $x$ in $F$. This operation specializes the base field while leaving the top field arbitrary. It does not invoke the [rational abc theorem](../RATIONAL_ABC.md).
+For $k=\mathbb Q$ the bracket is $0+1^E=1$. The extension degree becomes the absolute degree of $F$. The hypothesis `hF` rewrites the denominator $[F:\mathbb Q]$ in $D$ to the explicit $d$ required by [`P.M24050 9–11`](../Edition/P/AdditionalResults/U/UniformNumberFieldAbcStatementsPart3.lean#L14-L16). The radical and height remain those of $x$ in $F$. This operation specializes the base field while leaving the top field arbitrary. It does not invoke the [rational abc theorem](../RATIONAL_ABC.md).
 
 * **First conjunct.** [`P.M26645 22–35`](../Edition/P/Arithmetic/E/ExplicitRelativeHeightBounds.lean#L27-L40) supplies `w290036`, the second projection of a pair containing two relative estimates. [`P.M79240 7–11`](../Edition/P/Arithmetic/R/RationalBaseHeightSpecialization.lean#L12-L16) applies this input at $\mathbb Q$, rewrites the degree, and simplifies the discriminant and tower. With $Z=((d+3)!)^{80(d+1)}(n+2)^{d+1}$ the relative constants were $C=T_3(Z)$ and $E=T_2(Z)$. Only $C$ remains.
-* **Second conjunct.** [`P.M23062 54–56`](../Edition/P/Arithmetic/F/FixedDegreeAbcProofAssembly.lean#L59-L61) supplies `w343941` to `w981245` in `P.M01979 7–15`. This time the relative constants are $T_2(U)$ and $2^U$, with $U=((d+3)!)^{160}(n+2)^2$. This is the relative theorem featured in [the companion guide](AbcInequalityRelative.md). The first conjunct uses a separate descent with different numerical estimates.
+* **Second conjunct.** [`P.M23062 54–56`](../Edition/P/Arithmetic/F/FixedDegreeAbcProofAssembly.lean#L59-L61) supplies `w343941` to `w981245` in [`P.M01979 7–15`](../Edition/P/Arithmetic/E/ExplicitFactorialHeightBoundPart2.lean#L13-L21). This time the relative constants are $T_2(U)$ and $2^U$, with $U=((d+3)!)^{160}(n+2)^2$. This is the relative theorem featured in [the companion guide](AbcInequalityRelative.md). The first conjunct uses a separate descent with different numerical estimates.
 
 ### Where the triple power of two comes from
 
@@ -67,7 +67,7 @@ $$
 N_G(a,b)=\frac1d\sum_{v(G(a,b))<\max(v(a),v(b))^q}\log N\mathfrak p_v.
 $$
 
-The definition uses the integral valuations (`P.M57941 14–19`). The power of the maximum removes the effect of rescaling both coordinates. The estimate `w074723` in `P.M55066 28–40` takes $H\ge0$ with each coefficient's house at most $e^H$. For $b\ne0$, $G(a,b)\ne0$, and $x=a/b$, it says
+The definition uses the integral valuations ([`P.M57941 14–19`](../Edition/P/NumberFields/D/DiscriminantAndBinaryFormHeightData.lean#L19-L24)). The power of the maximum removes the effect of rescaling both coordinates. The estimate `w074723` in [`P.M55066 28–40`](../Edition/P/NumberFields/E/ExplicitAbcParametersAndBoundPredicates.lean#L34-L46) takes $H\ge0$ with each coefficient's house at most $e^H$. For $b\ne0$, $G(a,b)\ne0$, and $x=a/b$, it says
 
 $$
 C(H+L^E+D)\le h\quad\Longrightarrow\quad(q-2-\delta)h\le N_G(a,b).
@@ -83,17 +83,17 @@ $$
 \left(1+\frac1{t+1}\right)\left(3-2-\frac1{t+2}\right)=1.
 $$
 
-Thus $(1-\delta)h\le N_G(a,b)\le R$ gives $h\le(1+\varepsilon_t)R$ in the large case (lines 60–69). The preliminary constants at `P.M55066 16–21` are enlarged in `P.M11723 217–219, 274–278, 288–293`. For $\ell=1488(t+2)$ the exponent is at most $2^{3\ell+83}\le B_t$, while the coefficient is bounded by $C_t$. This enlargement uses $D\ge0$ and $L\ge1$.
+Thus $(1-\delta)h\le N_G(a,b)\le R$ gives $h\le(1+\varepsilon_t)R$ in the large case (lines 60–69). The preliminary constants at [`P.M55066 16–21`](../Edition/P/NumberFields/E/ExplicitAbcParametersAndBoundPredicates.lean#L22-L27) are enlarged in `P.M11723 217–219, 274–278, 288–293`. For $\ell=1488(t+2)$ the exponent is at most $2^{3\ell+83}\le B_t$, while the coefficient is bounded by $C_t$. This enlargement uses $D\ge0$ and $L\ge1$.
 
 ## Inside the binary-form estimate
 
 The difficult implication is `w024765` at [`P.M84219 72–249`](../Edition/P/NumberFields/C/ConstraintWeightsForBinaryFormRadicals.lean#L77-L254). The proof assumes the large-height hypothesis and negates the lower bound for $N_G$. Here is where those assumptions enter.
 
-* **Construct the data.** Lines 79–143 use the height threshold to control auxiliary sizes and replace $G$ by $G'(X,Y)=G(X-jY,Y)$ (`P.M09725 20–22`). Lines 151–165 use the small value of $N_G$ when establishing one of two numerical constraints on selected coordinates.
-* **Keep one coordinate invertible.** Lines 172–237 check the hypotheses of a reduction result for auxiliary equations. Its content is in `P.M47063 26–44`. For a prescribed nonzero product of controlled size, it supplies a prime $p>k$ and a ring map $\sigma:\mathcal O_F\to W(\overline{\mathbb F}_p)$ under which that product is a unit. Here $k$ is a numerical cutoff. The Witt-vector type and residue field are given in `P.M47063 10` and `P.M13756 20`. In particular, the factor $\sigma(z_{\mathrm{inl}\,0})$ is a unit.
-* **Force a contradiction.** At lines 238–249 the certificate supplies a transformed coordinate power belonging to the collection of polynomials guaranteed to evaluate to zero. The equality `hρ` transports that membership to the actual mapped equations. But evaluation of this transformed power at a unit is nonzero by `P.M47644 24–27` and [`P.M70271 95–99`](../Edition/P/NumberFields/W/WittGraphAndBinaryFormLifting.lean#L101-L105). This is where the choice of product matters.
+* **Construct the data.** Lines 79–143 use the height threshold to control auxiliary sizes and replace $G$ by $G'(X,Y)=G(X-jY,Y)$ ([`P.M09725 20–22`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L26-L28)). Lines 151–165 use the small value of $N_G$ when establishing one of two numerical constraints on selected coordinates.
+* **Keep one coordinate invertible.** Lines 172–237 check the hypotheses of a reduction result for auxiliary equations. Its content is in [`P.M47063 26–44`](../Edition/P/NumberFields/W/WittVanishingAndRuleInequalities.lean#L33-L51). For a prescribed nonzero product of controlled size, it supplies a prime $p>k$ and a ring map $\sigma:\mathcal O_F\to W(\overline{\mathbb F}_p)$ under which that product is a unit. Here $k$ is a numerical cutoff. The Witt-vector type and residue field are given in [`P.M47063 10`](../Edition/P/NumberFields/W/WittVanishingAndRuleInequalities.lean#L16) and [`P.M13756 20`](../Edition/P/PrimeCoordinates/W/WeightedFamilyTransportAndLineNorms.lean#L26). In particular, the factor $\sigma(z_{\mathrm{inl}\,0})$ is a unit.
+* **Force a contradiction.** At lines 238–249 the certificate supplies a transformed coordinate power belonging to the collection of polynomials guaranteed to evaluate to zero. The equality `hρ` transports that membership to the actual mapped equations. But evaluation of this transformed power at a unit is nonzero by [`P.M47644 24–27`](../Edition/P/NumberFields/W/WittGraphRadicalBoundParameters.lean#L30-L33) and [`P.M70271 95–99`](../Edition/P/NumberFields/W/WittGraphAndBinaryFormLifting.lean#L101-L105). This is where the choice of product matters.
 
-The reduction theorem and certificate are substantial inputs. One route into the former goes from [`P.M30189 22–29`](../Edition/P/NumberFields/B/BoundedAbcInequalities.lean#L27-L34) through `P.M23577 7–10` to `P.M74154 36–47`, where two **distinct** primes occur. The auxiliary prime there is bounded by $2J^{10}$. It has a different role from the final prime $p$ and from the degree $q$ of a binary form.
+The reduction theorem and certificate are substantial inputs. One route into the former goes from [`P.M30189 22–29`](../Edition/P/NumberFields/B/BoundedAbcInequalities.lean#L27-L34) through [`P.M23577 7–10`](../Edition/P/NumberFields/E/ExplicitAlmostSuperadditivityHypothesis.lean#L12-L17) to [`P.M74154 36–47`](../Edition/P/NumberFields/S/ScaledLatticeRealizationAndFrobeniusData.lean#L48-L63), where two **distinct** primes occur. The auxiliary prime there is bounded by $2J^{10}$. It has a different role from the final prime $p$ and from the degree $q$ of a binary form.
 
 See the line-anchored passage translation below for the three statements in order and the role of each prime.
 
@@ -101,7 +101,7 @@ See the line-anchored passage translation below for the three statements in orde
 
 Follow [`binary_form_bound_of_witt_vanishing`](../Edition/P/NumberFields/C/ConstraintWeightsForBinaryFormRadicals.lean#L77-L254). The line numbers below refer to `P.M84219` in project 13 unless another module is named.
 
-Assume $q\ge3$. Write $d=[F:\mathbb Q]$, $D_F=\log|\operatorname{disc}F|/d$, $h=h(a/b)$ and $N=N_G(a,b)$. Let $\operatorname{lh}(x)$ be the logarithmic house `w168457` and $\lambda(x)=\log\max(1,|N_{F/\mathbb Q}(x)|)/d$ the normalized logarithmic norm (`P.M47063 12–13`). Lines 81–89 of `P.M84219` fix the integer parameters before the field enters. They choose $\ell=6(n+1)(q+1)(s+1)$, then $m$ and $\kappa$ at $\ell$, $r=6q(n+1)$, the cutoff $k$ (`w160667`, `P.M70210 10–12`), $Q=B(k)$ and $K=4q(m+1)$ (`P.M66040 39`). The arithmetic lemma `w098952` (stated in `P.M70210 44–51`, proved starting at [`P.M17004 35`](../Edition/P/Arithmetic/S/SquarefreeFormInstanceSizeBounds.lean#L40)) gives, among other inequalities,
+Assume $q\ge3$. Write $d=[F:\mathbb Q]$, $D_F=\log|\operatorname{disc}F|/d$, $h=h(a/b)$ and $N=N_G(a,b)$. Let $\operatorname{lh}(x)$ be the logarithmic house `w168457` and $\lambda(x)=\log\max(1,|N_{F/\mathbb Q}(x)|)/d$ the normalized logarithmic norm ([`P.M47063 12–13`](../Edition/P/NumberFields/W/WittVanishingAndRuleInequalities.lean#L18-L19)). Lines 81–89 of `P.M84219` fix the integer parameters before the field enters. They choose $\ell=6(n+1)(q+1)(s+1)$, then $m$ and $\kappa$ at $\ell$, $r=6q(n+1)$, the cutoff $k$ (`w160667`, [`P.M70210 10–12`](../Edition/P/Arithmetic/S/SquarefreeFormStageWeightParameters.lean#L15-L17)), $Q=B(k)$ and $K=4q(m+1)$ ([`P.M66040 39`](../Edition/P/Arithmetic/S/SquarefreeFormWittConstraintDefinitions.lean#L45)). The arithmetic lemma `w098952` (stated in [`P.M70210 44–51`](../Edition/P/Arithmetic/S/SquarefreeFormStageWeightParameters.lean#L49-L56), proved starting at [`P.M17004 35`](../Edition/P/Arithmetic/S/SquarefreeFormInstanceSizeBounds.lean#L40)) gives, among other inequalities,
 
 $$
 q+r^4+K+1\le k,\qquad m+1\le k,\qquad 10(2K+9q)\le k,\qquad r\ge2.
@@ -109,7 +109,7 @@ $$
 
 Lines 166–171 add $r^2+11\le k$, the number of coordinates.
 
-**The height threshold.** Put $o=100(q+r)^5(H+1+\log d+D_F)$ (`P.M09725 37–38`) and $\Phi=100(q+r)^5(3W+9+Q)+Q$, where $W$ is the natural number `w701306` of `P.M66040 40`. Assume $\Phi\bigl(H+(1+\log d)^{e_0}+D_F\bigr)\le h$ and suppose the claimed lower bound for $N$ fails (`P.M55066 33–40`, lines 78–80 here). Since $e_0\ge1$ and $1+\log d\ge1$, lines 114–122 give
+**The height threshold.** Put $o=100(q+r)^5(H+1+\log d+D_F)$ ([`P.M09725 37–38`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L43-L44)) and $\Phi=100(q+r)^5(3W+9+Q)+Q$, where $W$ is the natural number `w701306` of [`P.M66040 40`](../Edition/P/Arithmetic/S/SquarefreeFormWittConstraintDefinitions.lean#L46). Assume $\Phi\bigl(H+(1+\log d)^{e_0}+D_F\bigr)\le h$ and suppose the claimed lower bound for $N$ fails ([`P.M55066 33–40`](../Edition/P/NumberFields/E/ExplicitAbcParametersAndBoundPredicates.lean#L39-L46), lines 78–80 here). Since $e_0\ge1$ and $1+\log d\ge1$, lines 114–122 give
 
 $$
 \Phi H+\Phi(1+\log d+D_F)=(3W+9+Q)\,o+Q\,(H+1+\log d+D_F)\le h .
@@ -117,13 +117,13 @@ $$
 
 Hence $(3W+9+Q)\,o\le h$, and lines 128–131 extract $o\le h$, $(3W+8)\,o\le h$ and $Qo\le h$. Line 123 also gives $Q((1+\log d)^{e_0}+D_F)\le h$, the size condition later demanded by `hB`.
 
-**The shift.** At line 133 the inequality $o\le h$, with $r\ge2$, is the height hypothesis of the witness-system input `w072961` (`P.M09725 40–48`). It returns $j\in\mathbb N$, a real $A$, coordinates $z$ indexed by $r^2+11$ symbols, and $s_0,n_0,M\in\mathcal O_F$ satisfying the conditions of `P.M09725 24–35` for
+**The shift.** At line 133 the inequality $o\le h$, with $r\ge2$, is the height hypothesis of the witness-system input `w072961` ([`P.M09725 40–48`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L46-L54)). It returns $j\in\mathbb N$, a real $A$, coordinates $z$ indexed by $r^2+11$ symbols, and $s_0,n_0,M\in\mathcal O_F$ satisfying the conditions of [`P.M09725 24–35`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L30-L41) for
 
 $$
 G'(X,Y)=G(X-jY,Y).
 $$
 
-The proof does not compute $j$. The conditions require $G'(0,1)=G(-j,1)\ne0$, which excludes at most $q$ integers because $G(T,1)$ is a nonzero polynomial of degree at most $q$. They also bound by $o$ the logarithmic houses of $n_0$, $M$ and every coefficient of $G'$, and $r\operatorname{lh}(s_0)$. Writing $z_i$ for the coordinate at $\mathrm{inl}\,i$, two of the five relations in `P.M09725 12–18` read
+The proof does not compute $j$. The conditions require $G'(0,1)=G(-j,1)\ne0$, which excludes at most $q$ integers because $G(T,1)$ is a nonzero polynomial of degree at most $q$. They also bound by $o$ the logarithmic houses of $n_0$, $M$ and every coefficient of $G'$, and $r\operatorname{lh}(s_0)$. Writing $z_i$ for the coordinate at $\mathrm{inl}\,i$, two of the five relations in [`P.M09725 12–18`](../Edition/P/NumberFields/G/GraphWittFamilyHeightSetup.lean#L18-L24) read
 
 $$
 z_4z_2+z_5z_7=s_0,\qquad z_8z_0+z_9z_1=M.
@@ -131,7 +131,7 @@ $$
 
 The radical enters the conditions only through $K(h-o)+(1-2/r)A-N-o\le\lambda(z_7)$. Line 159 weakens the strict inequality from the contradiction hypothesis to $N\le(q-2-\tfrac{1}{n+1})h$. Lines 160–161 and 191–201 use it to obtain the weighted constraint for $z_7$. The constraint for $z_0$ (lines 202–207) uses $h-o\le\lambda(z_0)$, the nonvanishing of $z_0$ and the second numerical bound (lines 162–165), independently of $N$. Both steps keep the same shift $j$.
 
-**The scale.** Line 139 sets $J=10(2K+9q)\,h$ (`P.M70210 19`, with its first argument fixed at 1, independently of the field degree $d$). Lines 147–150 give $J>0$, $8(K+q+1)h\le J$, $90qh\le J$ and $2h\le J$. The second feeds the coordinate weights at lines 151–157, and the last, with line 123, gives the size condition of `hB` at line 176. Thus $k$ depends only on $q,s,n$ and the two auxiliary functions, while $J$ is linear in the height.
+**The scale.** Line 139 sets $J=10(2K+9q)\,h$ ([`P.M70210 19`](../Edition/P/Arithmetic/S/SquarefreeFormStageWeightParameters.lean#L24), with its first argument fixed at 1, independently of the field degree $d$). Lines 147–150 give $J>0$, $8(K+q+1)h\le J$, $90qh\le J$ and $2h\le J$. The second feeds the coordinate weights at lines 151–157, and the last, with line 123, gives the size condition of `hB` at line 176. Thus $k$ depends only on $q,s,n$ and the two auxiliary functions, while $J$ is linear in the height.
 
 **The six factors.** The product passed to the reduction theorem at line 236 is
 
@@ -139,7 +139,7 @@ $$
 \Pi=s_0\,n_0\,M\,z_0\,G'(0,1)\,\beta .
 $$
 
-Here $\beta$ comes from `w618993` (lines 137–138, statement `P.M47644 29–37`). With $g(T)=G'(1,T)$ there are $u,w\in\mathcal O_F[T]$ such that $ug+wg'=\beta$, $\beta\ne0$ and $\operatorname{lh}(\beta)\le8q^2(o+1)$. The other five factors are nonzero by the witness conditions (lines 208–211). Their logarithmic houses are at most $o,o,o,h+o,o$. For $G'(0,1)$ this is the bound on the coefficient of $Y^q$ (lines 220–223). The logarithmic house is subadditive and dominates $\lambda$ (`P.M47644 21–22`). With $o\le h$, $90q\le k$ and $90qh\le J$, lines 212–235 obtain $\lambda(\Pi)\le kJ$. These are the two hypotheses on the product in `P.M47063 35–44`. The reduction theorem returns a prime $p>k$ and $\sigma:\mathcal O_F\to W(\overline{\mathbb F}_p)$ with $\sigma(\Pi)$ a unit. A product in a commutative ring is a unit exactly when each factor is, so line 238 splits it into six units. Each has its own consumer.
+Here $\beta$ comes from `w618993` (lines 137–138, statement [`P.M47644 29–37`](../Edition/P/NumberFields/W/WittGraphRadicalBoundParameters.lean#L35-L43)). With $g(T)=G'(1,T)$ there are $u,w\in\mathcal O_F[T]$ such that $ug+wg'=\beta$, $\beta\ne0$ and $\operatorname{lh}(\beta)\le8q^2(o+1)$. The other five factors are nonzero by the witness conditions (lines 208–211). Their logarithmic houses are at most $o,o,o,h+o,o$. For $G'(0,1)$ this is the bound on the coefficient of $Y^q$ (lines 220–223). The logarithmic house is subadditive and dominates $\lambda$ ([`P.M47644 21–22`](../Edition/P/NumberFields/W/WittGraphRadicalBoundParameters.lean#L27-L28)). With $o\le h$, $90q\le k$ and $90qh\le J$, lines 212–235 obtain $\lambda(\Pi)\le kJ$. These are the two hypotheses on the product in [`P.M47063 35–44`](../Edition/P/NumberFields/W/WittVanishingAndRuleInequalities.lean#L42-L51). The reduction theorem returns a prime $p>k$ and $\sigma:\mathcal O_F\to W(\overline{\mathbb F}_p)$ with $\sigma(\Pi)$ a unit. A product in a commutative ring is a unit exactly when each factor is, so line 238 splits it into six units. Each has its own consumer.
 
 * $\sigma(G'(0,1))$ and $\sigma(\beta)$ are the unit hypotheses of the factorization lemma `w948340` (line 240, statement `P.M47644 39–46`). It writes the mapped form as $\sigma(G'(0,1))\prod_v(Y-\theta_vX)$ with distinct zeroth coefficients $\theta_v(0)$. The Bézout relation maps across $\sigma$. Since its right side $\sigma(\beta)$ is a unit, the two reduced polynomials are coprime.
 * $\sigma(s_0)$, $\sigma(n_0)$ and $\sigma(M)$, together with $\sigma(G'(0,1))$, are hypotheses of the certificate `w851393.w944140` (lines 241–243). By the relations above, a unit $\sigma(M)$ makes $\sigma(z_0),\sigma(z_1)$ generate the unit ideal, and a unit $\sigma(s_0)$ does the same for $\sigma(z_2),\sigma(z_7)$.

@@ -51,7 +51,7 @@ $$
 
 Here $\varpi$ is the normalized weighted prime sum at poles of $j$ away from $6p$ ([`P.M61427 102–108`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L108-L114)). The coefficient of $h(j)$ on the right is $21/22$. This leaves a positive margin for the remaining estimates. [`P.M57827 144–163`](../Edition/P/AdditionalResults/H/HeightBoundsAndRadicalExtensions.lean#L150-L169) proves the displayed inequality, and [`P.M44732 13–18`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L18-L23) lists the simultaneous bounds on $\varpi$, the discriminant and $k$ that lead to contradiction.
 
-Finally `P.M46991 7–9` and [`P.M99069 26–28`](../Edition/P/NumberFields/F/FixedDegreeAbcDerivation.lean#L31-L33) supply abc at $t=10$, so $A=T(a)$ and $E=2^e$ with $a=2^{16}\cdot12=786432$ and $e=2^{13}\cdot12=98304$. By `P.M26075 8–10` and [`P.M87355 14–38`](../Edition/P/AdditionalResults/H/HeightBoundsToGaloisImageEstimates.lean#L19-L43) the coefficient $C$ is at most $T(b)$ whenever $9\le e\le a$ and $a+e+36\le b$. Taking $b=2^{20}$ works. [`P.M34273 24–27`](../Edition/P/AdditionalResults/G/GaloisImageStructuralInputs.lean#L29-L32) and [`P.M38520 7–11`](../Edition/P/AdditionalResults/E/ExplicitUniformGaloisImageBound.lean#L12-L16) assemble the strengthened result. `Statements.SerreUniformityQuestionProvedWA 16–22` keeps the quartic implication.
+Finally [`P.M46991 7–9`](../Edition/P/NumberFields/D/DoubleTowerAbcInequality.lean#L12-L14) and [`P.M99069 26–28`](../Edition/P/NumberFields/F/FixedDegreeAbcDerivation.lean#L31-L33) supply abc at $t=10$, so $A=T(a)$ and $E=2^e$ with $a=2^{16}\cdot12=786432$ and $e=2^{13}\cdot12=98304$. By [`P.M26075 8–10`](../Edition/P/AdditionalResults/E/ExplicitAbcTowerBounds.lean#L13-L15) and [`P.M87355 14–38`](../Edition/P/AdditionalResults/H/HeightBoundsToGaloisImageEstimates.lean#L19-L43) the coefficient $C$ is at most $T(b)$ whenever $9\le e\le a$ and $a+e+36\le b$. Taking $b=2^{20}$ works. [`P.M34273 24–27`](../Edition/P/AdditionalResults/G/GaloisImageStructuralInputs.lean#L29-L32) and [`P.M38520 7–11`](../Edition/P/AdditionalResults/E/ExplicitUniformGaloisImageBound.lean#L12-L16) assemble the strengthened result. `Statements.SerreUniformityQuestionProvedWA 16–22` keeps the quartic implication.
 
 ### Tracing the WA contradiction, step by step
 
@@ -157,11 +157,11 @@ The proof bounds the base by $2^{2^{a+1}}$ using $10^n\le2^{2^a}$ for $4n\le2^a$
 raises it to $2^{e+35}$, and absorbs the exponents by
 $2^{a+1}\cdot2^{e+35}=2^{a+e+36}\le2^b$
 ([`P.M87355 19–28`](../Edition/P/AdditionalResults/H/HeightBoundsToGaloisImageEstimates.lean#L24-L33)).
-The abc input at $t=10$ is the definition in `P.M46991 7–9`
+The abc input at $t=10$ is the definition in [`P.M46991 7–9`](../Edition/P/NumberFields/D/DoubleTowerAbcInequality.lean#L12-L14)
 ([lines 12–14](../Edition/P/NumberFields/D/DoubleTowerAbcInequality.lean#L12-L14)),
 proved as a theorem in [`P.M99069 26–28`](../Edition/P/NumberFields/F/FixedDegreeAbcDerivation.lean#L31-L33)
 ([lines 31–33](../Edition/P/NumberFields/F/FixedDegreeAbcDerivation.lean#L31-L33)):
-`expTower` is the iterated exponential (`P.M26075 8–10`,
+`expTower` is the iterated exponential ([`P.M26075 8–10`](../Edition/P/AdditionalResults/E/ExplicitAbcTowerBounds.lean#L13-L15),
 [lines 13–15](../Edition/P/AdditionalResults/E/ExplicitAbcTowerBounds.lean#L13-L15)),
 so at $t=10$ the coefficient is $A=2^{2^{2^{16}\cdot12}}=T(a)$ with
 $a=786432$ and the exponent is $E=2^{2^{13}\cdot12}=2^e$ with $e=98304$.
@@ -344,8 +344,8 @@ $\log D_K\le d\log\operatorname{rad}D_K+d^2\log d$ ([`P.M18681 61–68`](../Edit
 
 **4. The abc input and the number 288.** Put $c=A(n)(1+\log D_K)$, with $A$ taken at the
 true degree $n$.
-`field_bound_of_height_conductor` (`P.M47168 19–21`, [lines 24–26](../Edition/P/Consequences/E/ExplicitHeightConductorBounds.lean#L24-L26)) specializes `FieldInequalityAt n (1/6) (A n)`
-(`P.M71087 27–29`, [lines 32–34](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L32-L34)) to the field $K$:
+`field_bound_of_height_conductor` ([`P.M47168 19–21`](../Edition/P/Consequences/E/ExplicitHeightConductorBounds.lean#L24-L26), [lines 24–26](../Edition/P/Consequences/E/ExplicitHeightConductorBounds.lean#L24-L26)) specializes `FieldInequalityAt n (1/6) (A n)`
+([`P.M71087 27–29`](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L32-L34), [lines 32–34](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L32-L34)) to the field $K$:
 $h(x)\le\frac76R_K(x)+c$ for every $x\in K$ other than $0$ and $1$ ([`P.M18681 69–74`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L75-L80)).
 Here $R_K(x)$ is `logarithmicRadical2 x`, the radical term $R_F(x)$ defined near the start
 of this guide.
@@ -786,7 +786,7 @@ h(j)\le(\log p)^{21}
 R_F(j/1728)\le\frac{47}{48}h(j)+(\log p)^4
 $$
 
-([`P.M07643 22`](../Edition/P/Consequences/C/CartanImageHeightBoundStatements.lean#L28), [`P.M63409 21–24`](../Edition/P/Consequences/T/TorsionLineStabilityAndImageThresholds.lean#L27-L30) and [`P.M24807 136–142`](../Edition/P/Arithmetic/F/FullImageProofAssembly.lean#L142-L148)). Put $A=T(252500\cdot2^d)$. The abc input uses $n=99$, giving slope $101/100$ and additive term $A(1+\log D)$ (`P.M71087 21–29` and [`P.M31148 26–35`](../Edition/P/Arithmetic/S/SerreUniformityFullImageBounds.lean#L32-L41)). The product $(101/100)(47/48)=4747/4800$ is strictly less than one. The proof handles $j/1728=0,1$ separately and obtains
+([`P.M07643 22`](../Edition/P/Consequences/C/CartanImageHeightBoundStatements.lean#L28), [`P.M63409 21–24`](../Edition/P/Consequences/T/TorsionLineStabilityAndImageThresholds.lean#L27-L30) and [`P.M24807 136–142`](../Edition/P/Arithmetic/F/FullImageProofAssembly.lean#L142-L148)). Put $A=T(252500\cdot2^d)$. The abc input uses $n=99$, giving slope $101/100$ and additive term $A(1+\log D)$ ([`P.M71087 21–29`](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L26-L34) and [`P.M31148 26–35`](../Edition/P/Arithmetic/S/SerreUniformityFullImageBounds.lean#L32-L41)). The product $(101/100)(47/48)=4747/4800$ is strictly less than one. The proof handles $j/1728=0,1$ separately and obtains
 
 $$
 h(j)\le(\log p)^{21}+100A(1+\log D).
@@ -810,7 +810,7 @@ The WC argument in `P.M90705` is a proved implication from three inputs: the
 height-or-radical alternative `SmallJHeightOrRadicalOfSmallImage`, a polynomial prime
 bound $p\le c(d+h(j))^\gamma$ when SL fails, and the field abc inequality at
 $\varepsilon=1/100$. The abc input is the definition `FieldInequalityAt`
-(`P.M71087 27–29`, [lines 32–34](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L32-L34)):
+([`P.M71087 27–29`](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L32-L34), [lines 32–34](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L32-L34)):
 $h(x)\le(1+\varepsilon)R_F(x)+A(1+\log|\operatorname{disc}F|)$ for $x\ne0,1$.
 At $n=99$ this is [`abc_variant_hundredth`](../Edition/P/Arithmetic/S/SerreUniformityFullImageBounds.lean#L36-L39) ([`P.M31148 30–33`](../Edition/P/Arithmetic/S/SerreUniformityFullImageBounds.lean#L36-L39),
 [lines 36–39](../Edition/P/Arithmetic/S/SerreUniformityFullImageBounds.lean#L36-L39)),
@@ -967,7 +967,7 @@ itself is upstream of this passage, in `w593791`.
 
 ## WD · Project 07 · A direct rational estimate
 
-`Statements.SerreUniformityQuestion 87–96` defines the rational assertion at an arbitrary threshold. Start with the integer abc bound for positive coprime $a,b$ and $a+b=c$ in `P.M71087 10–13`. Taking parameter five gives
+`Statements.SerreUniformityQuestion 87–96` defines the rational assertion at an arbitrary threshold. Start with the integer abc bound for positive coprime $a,b$ and $a+b=c$ in [`P.M71087 10–13`](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L15-L18). Taking parameter five gives
 
 $$
 c\le 2^{T(150)}\operatorname{rad}(abc)^{7/6},
@@ -976,21 +976,21 @@ $$
 
 For $x=u/v\ne0,1$ in lowest terms the proof uses $u+(v-u)=v$, with signs handled in the integer estimate. The logarithm of the radical of $|u(v-u)v|$ is bounded by $R_{\mathbb Q}(x)$. Taking logarithms and using $\log 2\le1$ gives $h(x)\le(7/6)R_{\mathbb Q}(x)+T(150)$ ([`P.M53374 19–26`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L24-L31), [`P.M53374 59–85`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L64-L90) and [`P.M53374 87–90`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L92-L95)).
 
-The general implication at `P.M01398 42–51` uses a slope $1\le\kappa<6/5$ and additive constant $c_0\ge0$. It gives SL above
+The general implication at [`P.M01398 42–51`](../Edition/P/Consequences/G/GaloisImageAndModularApproximationBounds.lean#L47-L56) uses a slope $1\le\kappa<6/5$ and additive constant $c_0\ge0$. It gives SL above
 
 $$
 \left(10^{50}d^6\,2^d D
 \left(\frac{1+c_0}{1-5\kappa/6}\right)^2\right)^{640d}.
 $$
 
-The mechanism is a contradiction. Failure of SL forces a bound on $p^{1/4}$ in terms of $h(j)$ (`P.M01398 58–64`). The height estimate gives $h(j)+1\le100(1+c_0)\log p/(1-5\kappa/6)$ (`P.M94702 79–85`). `P.M15040 19–22` and `P.M15040 149–162` show these cannot both hold above the threshold.
+The mechanism is a contradiction. Failure of SL forces a bound on $p^{1/4}$ in terms of $h(j)$ ([`P.M01398 58–64`](../Edition/P/Consequences/G/GaloisImageAndModularApproximationBounds.lean#L63-L69)). The height estimate gives $h(j)+1\le100(1+c_0)\log p/(1-5\kappa/6)$ ([`P.M94702 79–85`](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L85-L91)). [`P.M15040 19–22`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L24-L27) and [`P.M15040 149–162`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L154-L167) show these cannot both hold above the threshold.
 
 With $d=D=1$, $\kappa=7/6$, $c_0=T(150)$, the threshold is at most $T(150)^{1920}\le T(161)$ since $1920\le2^{11}$. Every prime is coprime to the discriminant of $\mathbb Q$, so the full-image implication applies ([`P.M35681 26–28`](../Edition/P/Consequences/E/ExplicitFullGaloisImageCriteria.lean#L31-L33) and [`P.M53374 92–120`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L97-L125)). The same internal result has a second conclusion comparing two curves. [`P.M10056 6–14`](../Edition/P/AdditionalResults/R/RationalUniformityExplicitThreshold.lean#L12-L20) takes the first for this question, and [`Statements.SerreUniformityQuestionProvedWD 8–13`](../Edition/Statements/SerreUniformityQuestionProvedWD.lean#L14-L19) transports it to the stated bound.
 
 ### Tracing the WD rational estimate, step by step
 
 **1. From integer abc to $h(x)\le\frac76R_{\mathbb Q}(x)+T(150)$.** Integer abc at $\varepsilon,K$ says $0<a$, $0<b$, $\gcd(a,b)=1$, $a+b=c\Rightarrow c\le
-K\operatorname{rad}(abc)^{1+\varepsilon}$ (`P.M71087 12–13`, [lines 17–18](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L17-L18)). For $x\in\mathbb Q$, $x\ne0,1$, rad is first compared with $R_{\mathbb Q}$:
+K\operatorname{rad}(abc)^{1+\varepsilon}$ ([`P.M71087 12–13`](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L17-L18), [lines 17–18](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L17-L18)). For $x\in\mathbb Q$, $x\ne0,1$, rad is first compared with $R_{\mathbb Q}$:
 $\log\operatorname{rad}(|x.\mathrm{num}(x.\mathrm{den}-x.\mathrm{num})x.\mathrm{den}|) \le R_{\mathbb Q}(x)$ ([`P.M53374 19–26`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L24-L31), [lines 24–31](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L24-L31)); in the proof each prime
 factor gives a place where $x$ or $x-1$ is a non-unit, via $((x.\mathrm{num}(x.\mathrm{den}-x.\mathrm{num})x.\mathrm{den}:\mathbb Z):\mathbb Q)
 =-(x(x-1)x.\mathrm{den}^3)$ (`P.M53374 41–47`, [lines 46–52](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L46-L52)). Then [`rational_abc_of_natural_inequality`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L64-L90) allows signs: it feeds the integers $x.\mathrm{num}$,

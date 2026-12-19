@@ -69,7 +69,7 @@ $$
 $$
 
 It requires coprimality, $G(x,y)\ne0$, admissible parameters and a lower
-bound on $H$ depending on the coefficient norm. See `P.M21204 15–18`,
+bound on $H$ depending on the coefficient norm. See [`P.M21204 15–18`](../Edition/P/Roth/A/AdmissibleKappaFormBoundsCopy.lean#L22-L25),
 [`P.M65598 20–22`](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L27-L29) and [`P.M65598 34–37`](../Edition/P/Roth/T/TruncatedRadicalAndSUnitBounds.lean#L41-L44). The capped estimate itself is
 a substantive input to this reduction.
 
@@ -126,7 +126,7 @@ The later Ridout argument uses it, for example to prove nonnegativity
 of the log sum in [`P.M29870 127`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L134).
 
 This passage assumes the capped estimate for homogeneous forms squarefree
-over $\mathbb Q$ (`P.M21204 17–18`). It does not derive the estimate or
+over $\mathbb Q$ ([`P.M21204 17–18`](../Edition/P/Roth/A/AdmissibleKappaFormBoundsCopy.lean#L24-L25)). It does not derive the estimate or
 the admissibility criterion.
 <!-- passage-translation:end -->
 

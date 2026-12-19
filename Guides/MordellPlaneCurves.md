@@ -186,7 +186,7 @@ $$
 F_Z\qquad\text{and}\qquad -F_V+lU^{a-1}F_Z.
 $$
 
-Call them $D_0,D_1$. The defining condition `v999155` in `P.M40876 13–32` requires that every common divisor $H$ satisfy
+Call them $D_0,D_1$. The defining condition `v999155` in [`P.M40876 13–32`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatementsPart2.lean#L19-L39) requires that every common divisor $H$ satisfy
 
 $$
 \deg H+2N<aN(N-1).
@@ -216,17 +216,17 @@ The value $a=28\delta^9$ is assembled before this theorem is applied. [`Integral
 
 ## Where the height estimate enters
 
-The transformed equation comes with a bound on the sum $\Sigma$ of the coefficient heights of $F$ and the auxiliary data, defined in `P.M40876 44–46` and `P.M97649 7–11`. With $Y_\ast=15aNd$, the arithmetic input gives
+The transformed equation comes with a bound on the sum $\Sigma$ of the coefficient heights of $F$ and the auxiliary data, defined in [`P.M40876 44–46`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatementsPart2.lean#L51-L53) and [`P.M97649 7–11`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart2.lean#L12-L17). With $Y_\ast=15aNd$, the arithmetic input gives
 
 $$
 h(t_0)\le Y_\ast^{16\cdot10^7d}(1+\Sigma+\log|\operatorname{disc}K|)
 +Y_\ast^{31\cdot10^{14}d}
 $$
 
-when $F(1,t_0,s_0)=0$ (`P.M92723 8–9` and [`P.M10611 167–192`](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L178-L204)). Its proof is another place to study the vanishing argument used in [Effective Roth](EffectiveRoth.md), now over a number field.
+when $F(1,t_0,s_0)=0$ ([`P.M92723 8–9`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart4.lean#L14-L15) and [`P.M10611 167–192`](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L178-L204)). Its proof is another place to study the vanishing argument used in [Effective Roth](EffectiveRoth.md), now over a number field.
 
 * Assuming the height is too large, `P.M10611 113–128` invokes the construction specified in [`P.M87940 27–61`](../Edition/P/ExplicitBounds/C/CurveTransferParametersAndStatements.lean#L32-L67). There are five integral coordinates and two relations. In the notation of [`P.M58935 16–21`](../Edition/P/ExplicitBounds/E/ExplicitCurveReductionStatements.lean#L25-L30) these are a transformed equation $\widetilde F(z_0,z_2,z_1)=0$ and $m_0=z_3z_0+z_4z_2$.
-* The selection rule `P.M56484 104–119` supplies a prime avoiding an excluded integer and $d$ maps from the ring of integers into Witt vectors. Their product on each element equals its norm. The rule forces vanishing for every polynomial in a prescribed space at the combined coordinate point.
+* The selection rule [`P.M56484 104–119`](../Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L116-L131) supplies a prime avoiding an excluded integer and $d$ maps from the ring of integers into Witt vectors. Their product on each element equals its norm. The rule forces vanishing for every polynomial in a prescribed space at the combined coordinate point.
 * [`P.M10611 129–143`](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L136-L154) invokes local nonvanishing witnesses for each map. [`P.M88021 244–263`](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L253-L273) multiplies the polynomials in their separate coordinate blocks. [`P.M88021 289–293`](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L301-L305) checks membership and nonvanishing of the product. This contradicts the selection rule. The production of the local witnesses is a separate input to this argument.
 
 ### The Witt-vector contradiction inside the weighted height bound

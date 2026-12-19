@@ -35,14 +35,14 @@ for every natural $m$. The last left side uses the infinite part of the height o
 
 ### Why the constant contains $36m+42$
 
-`P.M62298 7–12, 19–27` first defines $C_0(d,t)=2^{\,2^{((d+3)!)^{160}(t+2)^2}}$. Its abc theorem comes through [`P.M84814 57–61`](../Edition/P/Arithmetic/S/SharpFixedDegreeAbcFromComponents.lean#L62-L66). In `P.M29007 7–10` a relative abc estimate has an error term
+`P.M62298 7–12, 19–27` first defines $C_0(d,t)=2^{\,2^{((d+3)!)^{160}(t+2)^2}}$. Its abc theorem comes through [`P.M84814 57–61`](../Edition/P/Arithmetic/S/SharpFixedDegreeAbcFromComponents.lean#L62-L66). In [`P.M29007 7–10`](../Edition/P/Arithmetic/E/ExplicitRelativeHeightInequality.lean#L12-L15) a relative abc estimate has an error term
 
 $$
 C_0(r,t)\left(\frac{\log|\operatorname{disc}k|}{[k:\mathbb Q]}
 +(1+\log[k:\mathbb Q])^E\right),\qquad r=[F:k].
 $$
 
-`P.M01979 7–15` sets $k=\mathbb Q$. Now $r=d$, the discriminant logarithm vanishes, and the power is 1 for any $E$. This leaves exactly $C_0(d,t)$. The [number-field abc guide](AbcInequalityFields.md) discusses the same specialization in another project.
+[`P.M01979 7–15`](../Edition/P/Arithmetic/E/ExplicitFactorialHeightBound.lean#L13-L21) sets $k=\mathbb Q$. Now $r=d$, the discriminant logarithm vanishes, and the power is 1 for any $E$. This leaves exactly $C_0(d,t)$. The [number-field abc guide](AbcInequalityFields.md) discusses the same specialization in another project.
 
 At $t=36m+40$, $\epsilon=1/(t+1)$ satisfies
 $6(1+\epsilon)/(1-5\epsilon)=6+1/(m+1)$. The $t+2$ inside $C_0$ gives $36m+42$. The equation for the function $C$ in the public statement fixes this formula. It does not allow the proof to choose an unspecified constant.
@@ -64,7 +64,7 @@ $$
 G+R(x)\le A+B+T+4\log6,\qquad 3A\le H,\qquad 2B\le H+\log2.
 $$
 
-Apply abc in the form $h(x)\le(1+\epsilon)(R(x)+L)+C_0(d,t)$ (`P.M24050 10–12` and `P.M71087 21–25`). [`P.M14037 516–538`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L521-L543) obtains
+Apply abc in the form $h(x)\le(1+\epsilon)(R(x)+L)+C_0(d,t)$ ([`P.M24050 10–12`](../Edition/P/AdditionalResults/U/UniformNumberFieldAbcStatements.lean#L15-L17) and [`P.M71087 21–25`](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L26-L30)). [`P.M14037 516–538`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L521-L543) obtains
 
 $$
 \max(D,h(j)-\log1728)\le H,\qquad
@@ -127,14 +127,14 @@ exactly the constant on the right of the archimedean bound. After
 rewriting the height as a sum over places, `linarith` cancels the two.
 <!-- passage-translation:end -->
 
-`P.M05588 19–24, 66–68` and [`P.M74488 35–38`](../Edition/P/Consequences/A/AbcFaltingsEquivalenceAssembly.lean#L41-L44) supply this comparison to `P.M09662 321–368`. The argument gives
+`P.M05588 19–24, 66–68` and [`P.M74488 35–38`](../Edition/P/Consequences/A/AbcFaltingsEquivalenceAssembly.lean#L41-L44) supply this comparison to [`P.M09662 321–368`](../Edition/P/Consequences/G/GlobalRadicalAndCommonOrderEstimate.lean#L326-L373). The argument gives
 
 $$
 \frac{1-5\epsilon}{6}H_{\mathrm{naive}}
 \le (1+\epsilon)(T+9+L)+C_0(d,t).
 $$
 
-If $c_4c_6=0$, `P.M09662 369–396` instead uses $D\le5T+12\log6$ and bounds each archimedean summand by $\log1728$. `P.M68303 26–63, 98–115` includes the field discriminant in the abc error and clears denominators to obtain the stated bound. `Statements.SzpiroConjectureSharpProvedF 8–34` identifies the public predicates with the internal ones and transfers the triple.
+If $c_4c_6=0$, [`P.M09662 369–396`](../Edition/P/Consequences/G/GlobalRadicalAndCommonOrderEstimate.lean#L374-L401) instead uses $D\le5T+12\log6$ and bounds each archimedean summand by $\log1728$. `P.M68303 26–63, 98–115` includes the field discriminant in the abc error and clears denominators to obtain the stated bound. `Statements.SzpiroConjectureSharpProvedF 8–34` identifies the public predicates with the internal ones and transfers the triple.
 
 ## Part Q in project-10
 
@@ -173,7 +173,7 @@ $$
 h_{\mathrm{int}}\le \frac1{12}\log S\le\log B.
 $$
 
-`P.M74234 58–60` and [`P.M16585 28–77`](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L33-L82) assemble this estimate first with $T_W$. `P.M75345 21–30, 51–61, 63–69, 77–79` rewrites the logarithm and enlarges the conductor to $N$.
+[`P.M74234 58–60`](../Edition/P/Consequences/M/MainCurveTheoremsPart2.lean#L64-L66) and [`P.M16585 28–77`](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L33-L82) assemble this estimate first with $T_W$. `P.M75345 21–30, 51–61, 63–69, 77–79` rewrites the logarithm and enlarges the conductor to $N$.
 
 ### Why a divisor count gives the third conclusion
 
@@ -271,7 +271,7 @@ $\log Nv\ge0$, summing, and using $\sum_v\operatorname{ord}_v6\log Nv=d\log6$ (t
 
 Now eliminate. Put $H=h(x)+G$, $L=\log|\operatorname{disc}F|/d$, $0<\epsilon<1/5$. The global comparisons
 [statement](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L207-L216) give $D\le H$,
-$3A\le H$, $2B\le H+\log2$, hence $A+B\le H/3+(H+\log2)/2=5H/6+\log2/2$. Sharp abc (`w725609`, `P.M24050 10–12`)
+$3A\le H$, $2B\le H+\log2$, hence $A+B\le H/3+(H+\log2)/2=5H/6+\log2/2$. Sharp abc (`w725609`, [`P.M24050 10–12`](../Edition/P/AdditionalResults/U/UniformNumberFieldAbcStatements.lean#L15-L17))
 for $x\ne0,1$ gives $h(x)\le(1+\epsilon)(R(x)+L)+C$, so, using $G\ge0$ and the summed bound,
 
 $$
@@ -321,7 +321,7 @@ $-(1+\epsilon)\log2\le(1+\epsilon)L+K$ into the pointwise input `w103668` and, w
 (`field_simp`/`ring` identities `hl`, `hr`, `hg`, then `nlinarith`) gives
 $M\le(6+1/(e+1))(T+E)+7K+72$. Its first projection (`w248187`, `P.M68303 98–115`) at $e=m$, index $36m+40$:
 [reading](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L103-L120). With
-`w664660` ([`P.M18111 54–55`](../Edition/P/Consequences/D/DirectCorollaryAssembly.lean#L59-L60); type `w670095`, `P.M22359 47–49`) this is `w408426` ([`P.M62298 23–27`](../Edition/P/Arithmetic/E/ExplicitDoubleExponentialSzpiroBounds.lean#L29-L33)).
+`w664660` ([`P.M18111 54–55`](../Edition/P/Consequences/D/DirectCorollaryAssembly.lean#L59-L60); type `w670095`, [`P.M22359 47–49`](../Edition/P/Consequences/E/ExplicitAbcCorollaryDependencies.lean#L53-L55)) this is `w408426` ([`P.M62298 23–27`](../Edition/P/Arithmetic/E/ExplicitDoubleExponentialSzpiroBounds.lean#L29-L33)).
 
 The constant comes from specializing relative abc (`w412950`,
 [source](../Edition/P/Arithmetic/E/ExplicitRelativeHeightInequality.lean#L12-L15), `P.M29007 7–10`) at
@@ -396,14 +396,14 @@ $\tfrac1{12}\bigl(12\log6+\tfrac6{1-5\epsilon}(\log K+(1+\epsilon)\log36T_W)\big
 =\log6+\tfrac{\log K+(1+\epsilon)\log36T_W}{2(1-5\epsilon)}$ (`field_simp; ring`) gives $\log B_{T_W}$
 (`w646609`, [`P.M16585 40–77`](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L45-L82)):
 [log computation](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L45-L82). In project-10 this
-is wired as `w022911` (`P.M74234 58–60`):
+is wired as `w022911` ([`P.M74234 58–60`](../Edition/P/Consequences/M/MainCurveTheoremsPart2.lean#L64-L66)):
 [MainCurveTheoremsPart2](../Edition/P/Consequences/M/MainCurveTheoremsPart2.lean#L64-L66), plugging `w005071` and
 `w856556` into `w587507` ([`P.M74488 54–58`](../Edition/P/Consequences/A/AbcFaltingsEquivalenceAssembly.lean#L60-L64)) to get `ExplicitAbcFaltingsBound` (`w835793`):
 [statement](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L87-L91).
 
 ### Part Q (project-10), second chain: divisor count and final assembly
 
-For $k\ge1$, $\tau(m)\le(2k)^{2^k}m^{1/k}$ (`w564066`, project-10 `P.M47223 72–104`; type `w307547`). The
+For $k\ge1$, $\tau(m)\le(2k)^{2^k}m^{1/k}$ (`w564066`, project-10 [`P.M47223 72–104`](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L78-L110); type `w307547`). The
 prime-power step is, for prime $p$,
 $e+1\le(\text{if }p<2^k\text{ then }2k\text{ else }1)(p^e)^{1/k}$ (`w891139`, `P.M47223 43–70`):
 [prime power factor](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L49-L76). Write
