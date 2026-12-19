@@ -22,7 +22,7 @@ let $P$ be a commutative $k$-algebra, $F,L,L'$ fields with the scalar
 tower $k\to F\to L'$, and let $e:P\to F$ and $j:L\to L'$
 be $k$-algebra homomorphisms.
 Write $T=P\otimes_k L$ and $E_{e,j}:T\to L'$ for the algebra map
-`w456816` (reading `tensorEval2`).
+`w456816` (reading [`tensorEval2`](../../Edition/P/UniformPoints/G/GenericPointAndTensorSpecialization.lean#L72)).
 The lift of the two commuting algebra homomorphisms has the rule
 
 $$
