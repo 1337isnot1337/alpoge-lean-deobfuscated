@@ -165,20 +165,55 @@ $N$ depends on $n$ and $H$ through $L_1$. The bound $N\le X$ does not, because $
 
 ### The doubled record and its bound
 
-`w505831` proves `w836032` from the structure `w772755` ([`P.M35410 98`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L103)). The twenty fields of `w772755` are statements used as inputs ([`P.M35410 10–30`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L15-L35)). Its fields `key` and `tor` have types `w369628` and `w804198` ([`P.M35410 14`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L19) and [`P.M35410 17`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L22)). The conclusion `w836032` asks for `v296077 L L' r c` at the bound $X=W_{60}(R,[k:\mathbb Q])$ ([`P.M90018 94–96`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L100-L102)). Here $r$ maps the automorphisms of $\mathbb C$ fixing $k$ to $\Gamma$ ([`P.M74371 88`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L94)), and $c(s)=\mathrm{conj}\circ s\circ\mathrm{conj}$ ([`P.M74371 100`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L106)).
+Why can we forget the Galois action when testing the trace, yet still need a field of definition to bound the multiplier?
 
-Let $L$ satisfy `w767388 k r χ L` (`P.M74371 103–106`). The operation `v663963 r` composes $\rho$ with $r$ (`P.M74371 43`). The operation `w199037 c` replaces $(j,\rho)$ by $(-j,\rho\circ c)$ (`P.M74371 44`). The operation `v078602` is the block diagonal sum (`P.M74371 38–39`). Write $M$ for the sum of $L\circ r$ and its conjugate. Its complex structure is $\operatorname{diag}(J,-J)$.
+Put $D=[k:\mathbb Q]$ and abbreviate $W_j(R,t)$ to $W_j(t)$ in this subsection.
+The [pair theorem](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L100-L102)
+uses $X=W_{60}(D)$ for all [eight conclusions](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L113-L121).
+Only the last, `tor`, is needed here. Its proof uses the first record $L$ and its conjugate, even though the theorem takes two records $L,L'$.
 
-1. `tor` reduces the matrix assertion at $X$ to $J^2=-1$ and `w614323 M ⊥ X` ([`P.M90018 32`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L38) and [`P.M35410 120`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L125)). $J^2=-1$ is the first clause of `v601406` inside the field `w455305 : w704041 χ L` of `w767388` ([`P.M74371 57–59`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L63-L65) and [`P.M74371 104`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L110)).
-2. `key` reduces `w614323 M ⊥ X` to `v359527 M ⊥ X` (`P.M35410 120`). This is the previous subsection with $\Delta=\bot$.
-3. Let $L_1$ be isogenous to $M$. The record $L\circ r$ has the realisation property `w704268` from `w767388` (`P.M74371 91–94` and `P.M74371 106`). The fields `w783170` and `w496204` pass it to the conjugate record and to the sum. The field `w672774` passes it along the isogeny to $L_1$ (`P.M35410 122` and `P.M90018 83–88`).
-4. `v537254` then gives $N\le W_{18}(R,[k:\mathbb Q])$ with `Proj` on `Hom (.w708695 L₁.j) (.w708695 L₁.j) ⊥` (`P.M35410 121–122`). Its size hypothesis $4\cdot2\#\iota\le32(g+1)^2$ follows from $\#\iota\le2g$ and $16g\le32(g+1)^2$ (`P.M35410 104–106` and `P.M35410 121`).
-5. `.w708695 j` is the record with complex structure $j$ over the trivial group ([`P.M74371 45`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L51)). With $\Delta=\bot$ the Galois condition in `Hom` is tested only at $s=1$, where it holds. So `Hom L₁ L₁ ⊥` equals `Hom (.w708695 L₁.j) (.w708695 L₁.j) ⊥` ([`P.M35410 53–55`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L58-L60)). Step 4 gives the required projection. Step 6 supplies the bound for `v359527` ([`P.M35410 123`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L128)).
-6. The local bound `up` gives $W_a(R,[k:\mathbb Q])\le W_{60}(R,[k:\mathbb Q])$ for $a<59$. It raises $W_{18}$ to $W_{60}$ (`P.M35410 101–102` and `P.M35410 123`).
+**Which matrices enter the trace?** Restrict the action via $r$ and form the
+[block sum](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L44-L51) $M$ with data
 
-So the trace test in the previous section only uses $z$ commuting with $\operatorname{diag}(J,-J)$. The complex structure determines this subgroup. The bound $W_{18}(R,[k:\mathbb Q])$ also uses the realization `w704268 k L₁` over $k$ (`P.M35410 64–73, 121–122`).
+$$
+\operatorname{diag}(J,-J),\qquad
+s\longmapsto\operatorname{diag}(\rho(r(s)),\rho(r(c(s)))).
+$$
 
-The first conclusion of `v537254` combines `w362200`, `w641078`, `w125672`, `w314679` and `num` ([`P.M35410 66–73`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L71-L78)). The exponents come from the following steps. `w641078` supplies the bound $W_{16}(R,[k:\mathbb Q])$ and `w125672` replaces a bound $t$ by $W_9(R,t)$ ([`P.M35410 67`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L72), [`P.M35410 70`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L75), [`P.M90018 67`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L73) and [`P.M90018 72`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L78)). `w314679` then gives $N\le W_4(R,Y)$ for $Y=W_9(R,W_{16}(R,[k:\mathbb Q]))$ ([`P.M35410 72`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L77) and [`P.M90018 74–75`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L80-L81)). Line 71 shows $Y\le W_{17}(R,[k:\mathbb Q])$. Line 73 gives $N\le W_{18}(R,[k:\mathbb Q])$. Both use the first clause of `w181703` ([`P.M90018 60`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L66)).
+Here $c(s)$ conjugates $s$ by complex conjugation. The opposite signs give the anticommutation $CJ=-JC$ used above.
+The [two reductions](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L125-L128)
+are fields of the [preliminary hypotheses](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L15-L35).
+
+1. [`tor`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L38) asks for $J^2=-1$, supplied by the [polarization form](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L63-L65), and the lattice projection property for $M$ at $\Delta=\bot$.
+2. [`key`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L35) reduces that property to a projection on $\operatorname{Hom}(L_1,L_1,\bot)$ for **each** record $L_1$ isogenous to $M$, as in the preceding subsection.
+
+At $\Delta=\bot$ the equivariance condition [tests only the identity](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L58-L60).
+Thus on $L_1$ the projection only sees integral matrices commuting with $J_1$, the complex structure of $L_1$.
+After transport to $M$ the corresponding trace test uses matrices commuting with $\operatorname{diag}(J,-J)$.
+
+**What controls the multiplier?** The [hypotheses on $L$](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L109-L112)
+give a Siegel model over $k$ after restriction. The [closure properties](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L89-L94)
+pass this model existence first to the conjugate, then to the sum, then across the isogeny to $L_1$.
+The doubled index set has size $2\#\iota$, so the dimension parameter $h=4(2\#\iota)$ satisfies
+$h\le16g\le32(g+1)^2$. This is the [size check](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L109-L111)
+needed to apply [`projection_and_generator_bounds`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L69-L79) (`v537254`).
+We need only its first conclusion. The pair theorem’s [scale hypothesis](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L107)
+therefore supplies $4h\le R$ and $R\ge65536$.
+
+* The [period construction](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L95-L96) gives a Siegel point $\tau$ satisfying [`Over k τ`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L103-L104) from which $J_1$ is an [integral retract](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L101-L102). The two integral maps intertwine the complex structures and compose to the identity on the $J_1$ side.
+* [Reduction](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L71-L73) gives a transformed point, a Lie algebra and a bound $W_{16}(D)$ on its `intStep`. The [meaning of `Small2`](../Edition/P/AdditionalResults/T/ThetaFunctionsAndHodgeLieAlgebras.lean#L80-L81) is that every element is a rational linear combination of integral matrices in the same set whose entries have absolute value at most the bound. [Passing to the partner](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L77-L78) gives the bound $Y=W_9(W_{16}(D))$. Together with reducedness this is precisely the [`Core` condition](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L105).
+* The [projection statement](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L79-L81) is used twice. First it preserves the retract under the change of point. Then, at the new point, it turns `Core` into a projection with $0<N\le W_4(Y)$.
+
+The [composition rule](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L66)
+allows $W_a(t)\le W_c(D)$ whenever $t\le W_b(D)$ and **both** $a,b<c$.
+Taking $(a,b,c)=(9,16,17)$ and then $(4,17,18)$ gives
+
+$$
+Y\le W_{17}(D),\qquad N\le W_4(Y)\le W_{18}(D).
+$$
+
+This bound is uniform in $L_1$. The [final comparison](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L106-L107)
+enlarges it to $W_{60}(D)$ to match the other conclusions of the pair theorem.
 
 ### From the auxiliary field to $d$
 
