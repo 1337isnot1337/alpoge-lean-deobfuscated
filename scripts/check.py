@@ -94,6 +94,34 @@ def check_abc_guide(library, graph, text):
                   f"RATIONAL_ABC.md has an invalid line range in {target}")
 
 
+def check_guide_citations(library, guide):
+    """Check explicit archive labels even when the target lines are still in bounds."""
+    citation = re.compile(
+        r"\[`?(P\.M[0-9]{5})`?[: ]+(\d+)(?:[–-](\d+))?`?\]"
+        r"\(((?:\.\./)*Edition/[\w/]+\.lean)(#[^)]*)?\)"
+    )
+    for number, text in enumerate(guide.read_text(encoding="utf-8").splitlines(), 1):
+        for original, first, last, link, fragment in citation.findall(text):
+            location = f"{guide}:{number}"
+            path = (guide.parent / link).resolve()
+            check(path.is_relative_to(edition.EDITION), f"{location}: invalid target {link}")
+            name = ".".join(path.relative_to(edition.EDITION).with_suffix("").parts)
+            module = library.by_name.get(name)
+            check(module and module.original == original, f"{location}: {link} does not match {original}")
+            check(int(first) <= int(last or first), f"{location}: reversed archive range")
+            try:
+                start, rows = library.reading_lines(module, int(first))
+                end = start
+                if last:
+                    end, rows = library.reading_lines(module, int(last))
+            except ValueError as error:
+                raise SystemExit(f"{location}: {original}: {error}") from error
+            end += len(rows) - 1
+            expected = f"#L{start}-L{end}"
+            check(fragment == expected or (start == end and fragment == f"#L{start}"),
+                  f"{location}: expected {link}{expected}, found {link}{fragment}")
+
+
 def check_imports(sources):
     graph = {}
     for row in rows("rational-abc-imports.tsv"):
@@ -290,6 +318,8 @@ def main():
     library = edition.Library(hashes)
     library.verify(graph)
     check_reading_bindings(library)
+    for guide in [Path("RATIONAL_ABC.md"), *sorted(Path("Guides").rglob("*.md"))]:
+        check_guide_citations(library, guide)
     check_abc_guide(library, graph, Path("RATIONAL_ABC.md").read_text())
 
     def source(module):
