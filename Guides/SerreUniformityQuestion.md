@@ -1000,28 +1000,52 @@ $2^A\operatorname{rad}^{1+\varepsilon}$ into $A\log2+(1+\varepsilon)\log\operato
 $\mathbb Q$, and the rad bound give $h(x)\le(1+\varepsilon)R_{\mathbb Q}(x)+A$ ([`P.M53374 71–85`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L76-L90)). At parameter $n=5$, integer abc holds with $\varepsilon=1/6$ and
 $K=2^{T(150)}$ since $12\cdot5+90=150$ ([`P.M53374 87–90`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L92-L95)); that is $A=T(150)$ in the previous paragraph, hence $\kappa=7/6$, $c_0=T(150)$.
 
-**2. The general contradiction above the explicit threshold.** For a field of degree $d$ and $D=|\operatorname{disc}F|$, the threshold is
-$(10^{50}d^62^dD((1+c_0)/(1-5\kappa/6))^2)^{640d}$, and the target statement is SL above it, assuming $h(x)\le\kappa R_F(x)+c_0$ (`P.M01398 42–51`, [lines 47–56](../Edition/P/Consequences/G/GaloisImageAndModularApproximationBounds.lean#L47-L56)). Failure
-of SL is assumed to give the fourth-root bound $p^{1/4}\le10^{40}d\,(10^{12}d^72^d144^{2d}D^8(h+1)^2)^{4d}(h+\log^3p)$ with $h$ denoting $h(j)$ (`P.M01398 58–64`,
-[lines 63–69](../Edition/P/Consequences/G/GaloisImageAndModularApproximationBounds.lean#L63-L69)): this is a definition, i.e. one of the hypothesis packages. The height side is also a package (`P.M94702 79–85`, [lines 85–91](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L85-L91)): from $1\le\kappa<6/5$, $0\le c_0$,
-the height-radical bound, $10^{40}(\log^3p+1)\le (1-5\kappa/6)p^{1/4}$ and $p^{1/4}\sum_{M=\lceil8/(1-5\kappa/6)\rceil}\le10^{36}(h+\log^3p)$ it concludes
-$h+1\le100(1+c_0)\log p/(1-5\kappa/6)$. The truncated prime-sum inequality is supplied, for $\Delta\ne0$, non-CM at an embedding $\sigma$, prime $p$ with $1000\le p$, $1\le M$,
-$M^2\le p$ and $\neg\mathrm{SL}$, by `ExceptionalJPrimeSumBound` (`P.M94702 68–73`, [lines 74–79](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L74-L79)). The proof of `JHeightFromTruncatedPrimeSum` is given in `P.M15040 43–82` from the assumed
-`JHeightBoundOfSmallExceptionalPlaces`, splitting $j\in\{0,1728\}$ from the rest ([lines 48–87](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L48-L87)). In `large_prime_quarter_pow_gt_bound` the proof compares the two bounds. If the threshold is below $p$ and
-$h+1\le200(1+c_0)\log p/(1-5\kappa/6)$, the fourth-root bound is false ([`P.M15040 19–22`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L24-L27)); its proof assumes the bound, extracts $1\le\log p$ from the
-threshold, bounds the threshold base below by $10^{50}d$ (using $d\le d^6$, $1\le2^d$, $D\ge1$ and $((1+c_0)/(1-5\kappa/6))^2\ge1$), and finishes with the two power
-bounds and `linarith` ([`P.M15040 23–41`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L28-L46)). [`combine_single_jHeight_estimates`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L154-L167) (statement `CombineSingleJHeightEstimates`, `P.M94702 87–88`, [lines 93–94](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L93-L94)) assembles the packages: assuming $\neg\mathrm{SL}$, the threshold
-gives $1000\le p$, $M^2\le p$ and the growth inequality; the height package plus the prime-sum bound give $h+1\le100(\cdots)$, weakened to $200(\cdots)$; the
-fourth-root package then contradicts the previous lemma, proving SL ([`P.M15040 149–162`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L154-L167)).
+**2. The general contradiction above the explicit threshold.** Assume $1\le\kappa<6/5$, $c_0\ge0$ and the
+[height-radical inequality](../Edition/P/Consequences/G/GaloisImageAndModularApproximationBounds.lean#L47-L56) over $F$.
+Put $h=h(j)$, $\eta=1-5\kappa/6>0$ and $M=\lceil 8/\eta\rceil$. Suppose SL fails at a prime $p$ above the threshold.
+The [proof by contradiction](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L154-L167)
+uses the threshold to obtain $p\ge1000$, $M^2\le p$ and $10^{40}(\log^3p+1)\le\eta p^{1/4}$.
+
+The [truncated sum $S$](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L26-L31) counts each finite place away from $6p$
+with weight $\log Nv/d$ if $j$ has a pole of order less than $M$, a zero of order not divisible by three, or $j-1728$ has a zero of odd order.
+For $W$ with $\Delta\ne0$ and non-CM at the chosen embedding, the
+[prime-sum estimate](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L74-L79) gives
+$p^{1/4}S\le10^{36}(h+\log^3p)$. Since $h+\log^3p\le(h+1)(\log^3p+1)$, the growth inequality above
+[gives $S\le\varepsilon(h+1)$](../Edition/P/Consequences/E/ExplicitLogarithmicAndContractionBoundsPart3.lean#L15-L28) with $\varepsilon=\eta/10^4$.
+
+**Why this controls the height.** For $j=0,1728$ the [direct bound](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L54-L65) is $h\le\log1728$.
+Otherwise the [abc estimate for $j/1728$](../Edition/P/Consequences/J/JRadicalAndExceptionalPlaceBoundsPart3.lean#L34-L39)
+needs two sums at $n=6p$. One counts zeros of $j$ of order one or two and zeros of $j-1728$ of order one.
+The other counts the small poles. These sets are disjoint since at a pole of $j$, $j-1728$ has the same negative order.
+Their [combined sum is therefore at most $S$](../Edition/P/Consequences/T/TruncatedJPrimeSumComparisonPart3.lean#L75-L113).
+The choice of $M$ gives $2/M\le\eta/4$, so [even doubling both errors](../Edition/P/Consequences/E/ExplicitLogarithmicAndContractionBoundsPart3.lean#L30-L52) gives
+$$
+\kappa(5/6+1/M+\varepsilon)\le\kappa(5/6+2/M+2\varepsilon)\le1-3\eta/5.
+$$
+Thus the denominator in the height estimate is at least $3\eta/5$. Using $\log(6p)=\log6+\log p$, $\log1728<8$ and $1\le\log p$
+[gives $h+1\le100(1+c_0)\log p/\eta$](../Edition/P/Consequences/S/SingleAndCoupledHeightEstimatesPart3.lean#L42-L58).
+
+Failure of SL also gives the [fourth-root bound](../Edition/P/Consequences/G/GaloisImageAndModularApproximationBounds.lean#L63-L69)
+$$
+p^{1/4}\le10^{40}d\,(10^{12}d^7 2^d144^{2d}D^8(h+1)^2)^{4d}(h+\log^3p).
+$$
+[This is impossible](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L24-L46) above the threshold even with $100$ weakened to $200$ in the height bound.
 
 **3. Evaluating at $d=D=1$.** `rational_threshold_le_double_exp` proves, for $8\le k$ and $k+11=l$, that the threshold at $\mathbb Q$ with $\kappa=7/6$ and
 $c_0=T(k)$ is at most $T(l)$: first $T(k)^{1920}\le T(l)$ since $1920\le2^{11}$ and $2^{k+11}=2^k\cdot2^{11}$ in the exponent, via `pow_mul`/`pow_add` ([`P.M53374 92–98`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L97-L103));
 then the atypical-cover bound at $d=D=1$, $A=T(k)$ (both side conditions from $2^{2^8}\le T(k)$), rewritten with $\log1=0$, $\operatorname{disc}\mathbb Q=1$ and
 $1+1/(5+1)=7/6$, gives threshold $\le T(k)^{1920\cdot1}$ ([`P.M53374 100–105`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L105-L110)). At $k=150$, $l=161$, `rational_uniformity_and_curve_relation` combines the rational abc bound of
 step 1 with this threshold bound: SL comes from the large-prime reduction above the threshold, and GL from SL since $20\le p$ and $p\nmid\operatorname{disc}\mathbb
-Q=1$ (a prime cannot divide $1$) ([`P.M53374 107–120`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L112-L125)). The first component is `RationalFullImageBound (2^2^161)`, i.e. $T(161)$ ([`P.M53374 122–123`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L127-L128)). So over $\mathbb Q$ the
-height-radical input is proved from integer abc, while the general implication of step 2 remains conditional on its three named packages, which enter the final
-application through the large-prime reduction, given the rational abc bound explicitly.
+Q=1$ (a prime cannot divide $1$) ([`P.M53374 107–120`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L112-L125)). The first component is `RationalFullImageBound (2^2^161)`, i.e. $T(161)$ ([`P.M53374 122–123`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L127-L128)).
+
+The three inputs to `combine_single_jHeight_estimates` are supplied in
+[`large_prime_reduction_property`](../Edition/P/Consequences/L/LargePrimeIsogenyCriteriaAssemblyPart2.lean#L38-L40) (`P.M43875 31–33`).
+The first [derives the height estimate](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L48-L87)
+using [`j_height_bound_of_abc_field`](../Edition/P/Consequences/J/JRadicalHeightBoundWrappersPart3.lean#L17-L19).
+Despite its name, [`single_curve_height_bound`](../Edition/P/Consequences/M/ModularCorollaryAssemblyChainPart3.lean#L99-L106) supplies the bound on $S$.
+Finally [`single_curve_prime_bound`](../Edition/P/Consequences/L/LargePrimeIsogenyCriteriaAssemblyPart2.lean#L32-L33)
+projects the fourth-root bound from the [joint theorem](../Edition/P/Consequences/L/LargePrimeIsogenyCriteriaAssemblyPart2.lean#L19-L27).
+The remaining field inequality is exactly the one proved for $\mathbb Q$ in step 1.
 
 For a first pass through the four proofs, the following modules occur respectively in parts 7, 5, 9 and 8 of the [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html). The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the original files.
 
