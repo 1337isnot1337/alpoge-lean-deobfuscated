@@ -1072,14 +1072,32 @@ Each lift evaluates to its basis element, and the coordinates rebuild $x$.
 
 The generators are indexed by pairs $(J,J')$ of subsets, reindexed by an equivalence with $\mathrm{Fin}\,(4^r)$ ([lines 287–291](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L287-L291)).
 The relation for a pair is the product of the two squarefree monomials minus the squarefree sum of $\sigma$ applied to the product of the corresponding coordinates ([lines 76–78](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L76-L78)).
-A cited span lemma says these relations span the evaluation ideal, using that $\sigma$ is a section (line 292).
+The span lemma below says these relations span the evaluation ideal, using that $\sigma$ is a section (line 292).
 
 For the bound, write $x$ for the product of the coordinates in $J$ and $J'$.
 Each partial product has house at most $e^\Lambda$, since $\ell|J|\le\Lambda$ and $\ell|J'|\le\Lambda$.
 So $x$ has house at most $e^{2\Lambda}$ ([lines 320–333](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L320-L333)).
 The coefficients $\sigma x$ then have a weighted bound from the basis coordinate bound and the lift bounds ([lines 334–343](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L334-L343)).
-A cited degree and weight estimate for the relation, plus a cited error estimate using the frame size condition, closes at $e^{8\Lambda}$ ([lines 344–355](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L344-L355)).
-The basis, span, and estimate lemmas are used at their statements.
+A degree and weight estimate for the relation, plus an error estimate using the frame size condition, closes at $e^{8\Lambda}$ ([lines 344–355](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L344-L355)).
+The basis result is used at its statement. The span lemma and the two estimates are private theorems of the same file. Below, $m_J$ is the squarefree monomial of $J$, and a squarefree sum is a combination $\sum_Jc_Jm_J$ with integer $c_J$.
+
+**The span lemma.** [`span_mul_relations_eq_eval_kernel`](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L143-L160) shows that the relations for all pairs span the evaluation ideal.
+
+1. Each relation vanishes at $s$. The two monomials evaluate to the product of the coordinates, and the squarefree sum of $\sigma$ of that product evaluates back to it, because $\sigma$ is a section ([lines 86–90](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L86-L90)). So the span lies in the evaluation ideal ([lines 147–149](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L147-L149)).
+2. Every polynomial is congruent modulo the span to a squarefree sum, by induction on the polynomial ([lines 92–125](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L92-L125)). A constant $a$ is $a\,m_\emptyset$, and sums add. For $PX_i$ with $P\equiv\sum_Jc_Jm_J$, each $m_JX_i=m_Jm_{\{i\}}$ is congruent through the relation for $(J,\{i\})$ to the squarefree sum of $\sigma$ of $s_i\prod_{j\in J}s_j$. Summing gives the squarefree sum of $\sigma$ of $\sum_Jc_J\,s_i\prod_{j\in J}s_j$ ([lines 110–125](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L110-L125)).
+3. Take $P$ in the evaluation ideal and its reduction $\sum_Jc_Jm_J$. Since $P$ and the span both vanish at $s$, so does the reduction ([lines 150–158](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L150-L158)).
+4. A squarefree sum that vanishes at $s$ lies in the span. It equals $\sum_Jc_J$ times the relation for $(\emptyset,J)$, since the subtracted parts add up to the squarefree sum of $\sigma$ of $\sum_Jc_J\prod_{j\in J}s_j$. That element is the value of the reduction at $s$, which is $0$ ([lines 45–47](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L45-L47) and [lines 127–141](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L127-L141)). So $P$ is its reduction plus an element of the span ([lines 159–160](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L159-L160)).
+
+**The degree and weight estimate.** [`mul_relation_degree_weight_bound`](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L162-L200) takes coefficients $c$ with weighted bound $B$. It shows that $m_Jm_{J'}-\sum_Kc_Km_K$ has degree at most $2$ in each variable and weighted bound $e^{2\ell r}+B$.
+
+1. The product $m_Jm_{J'}$ is a single monomial whose exponents are $1_J+1_{J'}$, each at most $2$, and a squarefree sum has exponents at most $1$ ([lines 165–181](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L165-L181)).
+2. The product monomial has total degree $|J|+|J'|\le2r$, so its weighted coefficient is at most $e^{2\ell r}$ ([lines 182–193](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L182-L193)). The coefficient of $m_K$ in the squarefree sum is $c_K$, so that part contributes at most $B$ ([lines 66–74](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L66-L74) and [lines 194–200](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L194-L200)).
+
+**The error estimate.** [`combined_error_le_pow_eight`](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L238-L267) is the arithmetic that closes the bound. For $d,S,R\ge1$, $6d^2R^2S\le E$, $H\le E^2$ and $0\le X\le E^2$, it gives $H+dSX(8d^2SR+E^2)\le E^8$.
+
+1. From $6d^2R^2S\le E$ come $E\ge6$, $dS\le E/6$ and $8d^2SR\le2E$ ([lines 241–256](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L241-L256)).
+2. So the second term is at most $\tfrac E6\cdot E^2(2E+E^2)=\tfrac13E^4+\tfrac16E^5$ ([lines 257–259](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L257-L259)).
+3. Since $E\ge1$, both $E^2$ and $E^4$ are at most $E^5$, so the total is at most $\tfrac32E^5$. Since $E^3\ge2$, this is at most $2E^5\le E^8$ ([lines 260–267](../Edition/P/NumberFields/B/BoundedSquarefreeKernelRelations.lean#L260-L267)).
 
 #### Bounded shear data
 
