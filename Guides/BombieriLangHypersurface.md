@@ -81,12 +81,12 @@ For example, if $H(Y)=Y_0^2-2$, this gives $X_b(X_{T(0)}^2-2X_b^2)$. On $x_b=0$ 
 
 ### How `P.M79390` builds `SizedDataExist`
 
-`importedSizedDataExist` ([`P.M79390 8–15`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L14-L21)) asks for $\theta,b,hb,m,T,f,g_0$ such that
+[`importedSizedDataExist`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L14-L21) ([`P.M79390 8–15`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L14-L21)) asks for $\theta,b,hb,m,T,f,g_0$ such that
 for every $g\ge g_0$, with $w=\mathtt{indeterminateValues2}\ V\ \theta\ hb$ and
 $t_l=w(\mathtt{some}\,(T\,l))$: `IntermediateField.adjoin ℚ {θ} = ⊤`,
 `AlgebraicIndependent ℚ t`, `AlgOfSize2 g t (w o)` for all `o`,
 `QuotOfSize2 g w (f i)` for all `i`, `V.M+m≤g`, and `BigDivisorial2 k m t f`.
-The proof is `importedSizedDataExistenceTheorem` ([`P.M79390 261–281`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L267-L287)).
+The proof is [`importedSizedDataExistenceTheorem`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L267-L287) ([`P.M79390 261–281`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L267-L287)).
 
 **Chart.** The [proof](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L267-L278)
 starts with a dimension `n`. The `level` it obtains from `IsGeneralType2` is the proof of
@@ -127,7 +127,7 @@ final conjunct of `iff`, and supplies it in `published_result`.
 
 ### Inside `P.M52178`: coefficient budget, counting, and homogenization
 
-The engine is `exists_uniform_vanishing_form` ([`P.M52178 249–256`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L255-L262),
+The engine is [`exists_uniform_vanishing_form`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L255-L314) ([`P.M52178 249–256`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L255-L262),
 [reading edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L255-L262)).
 For $0<n$, chart index $b$, selection $T:\mathrm{Fin}\,n\to\mathrm{Fin}(M+1)$ and bounds
 $E,d,B$, it produces $H\ne0$ in $n$ variables and a homogeneous
@@ -145,7 +145,7 @@ Write $c(P)=\sum_a|(P_a)|$ for `coeffAbsSum3` (`P.M52178 11`). Expanding
 $P,Q$ as sums of monomials gives
 $PQ=\sum_a\sum_b \mathrm{monomial}(a+b)(P_aQ_b)$ (`41–45`); the sum bound
 (`w948875`, `27–34`), applied twice, and $|P_aQ_b|=|P_a||Q_b|$ give
-$c(PQ)\le c(P)c(Q)$ (`coeffAbsSum_mul_le5`, `41–49`). Induction on the finite set,
+$c(PQ)\le c(P)c(Q)$ ([`coeffAbsSum_mul_le5`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L47-L55), `41–49`). Induction on the finite set,
 using $c(C\,1)=1$ for the empty product, gives
 $c(\prod_{i\in s}f_i)\le\prod_{i\in s}c(f_i)$ (`56–63`). In `Size2.mul`
 (`68–70`), `totalDegree_mul` bounds the product degree by the sum of the
@@ -158,7 +158,7 @@ $c(X_i^m)=1$ (`51–52`), used for $X_b$ below.
 
 **Counting $S_1$** ([`P.M52178 82–129`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L88-L135),
 [edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L88-L135)).
-`exists_finset_bounded_polynomials` enumerates all `Size2 E` polynomials in $n$
+[`exists_finset_bounded_polynomials`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L88-L135) enumerates all `Size2 E` polynomials in $n$
 variables. The coefficient map $\psi(H)(m)=H_{e(m)}$ (`85–88`) sends each such $H$
 into the box $T$ of functions $(\mathrm{Fin}\,n\to\mathrm{Fin}(E+1))\to\mathbb Z$
 with values in $[-2^E,2^E]$: if $e(m)$ is in the support, its absolute value is
@@ -199,10 +199,10 @@ lemma requiring global degree and coefficient bounds (`154–156`). It is nonzer
 $q=0$ forces every $p_im^i=0$, hence $p_i=0$, since $m\ne0$ (`173–178`), against
 $p\ne0$ (`151`). And $q(z)=p(mz)=0$ (`179–182`), by `aeval_comp` and cancelling
 $m$ against $z=w/m$ from the roots description (`150`). Coefficient extraction
-from the box is proved in this file (`abs_coeff_le_of_mem_boundedPolys`,
+from the box is proved in this file ([`abs_coeff_le_of_mem_boundedPolys`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L137-L147),
 `131–141`).
 
-Conversion to multivariate form is `size_to_mv_polynomial` (`184–203`,
+Conversion to multivariate form is [`size_to_mv_polynomial`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L190-L209) (`184–203`,
 [edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L190-L209)):
 $\mathrm{toMvPolynomial}_l\,p=\sum_{i\le d}\mathrm{monomial}(\mathrm{single}\,l\,i)(p_i)$,
 so degree $\le d$ and
@@ -317,7 +317,7 @@ appears yet; this is pure polynomial combinatorics plus the one height input.
 
 ### Excluding $\Psi$ from $I$ (`P.M97902 22–49, 77–103`)
 
-Membership is tested at the generic point. `mem_ideal_iff_aeval_genericCoord`
+Membership is tested at the generic point. [`mem_ideal_iff_aeval_genericCoord`](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L29-L39)
 ([`P.M97902 22–32`](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L29-L39),
 [edition](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L29-L39))
 identifies $\mathrm{aeval}$ at the generic coordinates with
@@ -325,7 +325,7 @@ $\mathrm{algebraMap}$ of the quotient class in the fraction field, via
 $\mathrm{IsScalarTower.toAlgHom}\circ\mathrm{Quotient.mk}_{\mathfrak a}$ and
 `aeval_X_left_apply`; vanishing there is exactly membership in $I$.
 
-Nonvanishing of the homogenized form is `aeval_map_ne_zero_of_homogenized`
+Nonvanishing of the homogenized form is [`aeval_map_ne_zero_of_homogenized`](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L41-L56)
 (`34–49`, [edition](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L41-L56)).
 Given $x_b\ne0$, algebraically independent $t$ over $\mathbb Q$ in a field $K$,
 $\varphi:K\to L$ with $\varphi(t_l)=x_{T(l)}/x_b$, $H\ne0$, and
@@ -336,7 +336,7 @@ $\mathrm{aeval}\,t(\mathrm{map}_{\mathbb Z\to\mathbb Q}H)=0$ by injectivity of
 $\varphi$ (`41–47`), and algebraic independence forces
 $\mathrm{map}_{\mathbb Z\to\mathbb Q}H=0$, hence $H=0$ (`48–49`).
 
-Assembly is `of_imported_bombieri_lang` (`77–100`,
+Assembly is [`of_imported_bombieri_lang`](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L84-L107) (`77–100`,
 [edition](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L84-L107)).
 Instantiate the engine at $E=G(g)$, $B=d\,G(g+d)(\mathrm{Nat.log}\,2\,D+2)$ (`79–80`).
 Injectivity of $T$ from independence of $t$ gives $n\le M+1$ (`81–82`), which with
@@ -374,7 +374,7 @@ $\Omega[K/\mathbb Q]\to\Omega[K/k]$ is injective. By exactness
 (`36–40`). Mathlib's `map_surjective` gives surjectivity (`41`).
 Taking the inverse gives $e$.
 
-**Pluriforms.** `exists_injective_pluriform_map_rat` (`45–58`,
+**Pluriforms.** [`exists_injective_pluriform_map_rat`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L51-L64) (`45–58`,
 [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L51-L64))
 applies $\bigwedge^n e$ inside the $m$-fold tensor power:
 $\Phi=\mathrm{PiTensorProduct.map}(\bigwedge^n e)$. It is injective with explicit
@@ -383,7 +383,7 @@ left inverse built from $e^{-1}$ (`50–54`: `map_comp`,
 of differentials over $k$, the formula on pure tensors (`55–58`) is
 $\Phi(\bigotimes_{a=1}^m \bigwedge_k z_a)=\bigotimes_{a=1}^m \bigwedge_{\mathbb Q} z_a$.
 
-**Divisorial rings pull back.** `isDivisorial_of_rat` (`60–84`,
+**Divisorial rings pull back.** [`isDivisorial_of_rat`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L66-L90) (`60–84`,
 [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L66-L90)):
 if $O$ is divisorial over $\mathbb Q$ (contains $\mathbb Q$, $O\ne\top$, with
 parameters $z_1,\dots,z_{n-1}\in O$ such that every nonzero
@@ -400,7 +400,7 @@ $\mathbb Q$-polynomial $Q$ and $R$ with $\mathrm{map}_{\mathbb Q\to k}Q = P\cdot
 and antisymmetry between $\|P(z)\|\le1$ (from $P(z)\in O$) and $1\le\|P(z)\|$ (from
 $\|R(z)\|\le1$ and `mul_le_of_le_one_right'`) forces $\|P(z)\|=1$ (`81–84`).
 
-**General type descends.** `isGeneralType_rat_of_numberField` (`86–95`,
+**General type descends.** [`isGeneralType_rat_of_numberField`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L92-L101) (`86–95`,
 [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L92-L101))
 unpacks the $k$-package
 $\langle s,m,\omega,\langle h_0,g,(\mathrm{indep}),h_\omega\rangle,h_{\mathrm{reg}}\rangle$
@@ -424,17 +424,17 @@ $\theta$ cost nothing (`101–119`). Then `chartGenerators_specialise_at_point`
 (`128–143`, [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L134-L149))
 says the point tuple $(\mathrm{algebraMap}\,k\,F\,\theta,x_i/x_b)$ satisfies every $\mathbb Z$-relation of the generic
 tuple: clear denominators to $Q$, transport the relation along the function-field
-inclusion (`specialises_ringHom`, `124–126`), get $Q\in I$ from the membership test
+inclusion ([`specialises_ringHom`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L130-L132), `124–126`), get $Q\in I$ from the membership test
 at the generic point (using $x_b^{\mathrm{gen}}\ne0$, `w867504` at `138–140`),
 and cancel $x_b^e\ne0$ at the point (`141–143`). Also
-`adjoin_indeterminate_values_eq_top` (`145–168`,
+[`adjoin_indeterminate_values_eq_top`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L151-L174) (`145–168`,
 [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L151-L174))
 shows the generic tuple generates the function field over $\mathbb Q$: it contains
 $\theta$, hence all of $k$ (`150–153`), and every ratio
 $\mathrm{coord}(i)/\mathrm{coord}(j)=(\mathrm{coord}(i)/\mathrm{coord}(b))/(\mathrm{coord}(j)/\mathrm{coord}(b))$
 with $X_j\notin I$ is a quotient of chart ratios (`156–164`, conclusion `156–168`).
 
-**Reindexing wrapper.** `height_bound_of_reindexed_generators` (`170–192`,
+**Reindexing wrapper.** [`height_bound_of_reindexed_generators`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L176-L198) (`170–192`,
 [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L176-L198))
 is where the imported logarithmic theorem is invoked. Given $c:\mathrm{Fin}(M+1)\simeq\iota$,
 $w(c0)=1$, generation, independence, `AlgOfSize2 g` bounds, general type over
@@ -451,7 +451,7 @@ $$
 \log\mathrm{Height}(y\circ c)\le G(g+\mathrm{finrank}_{\mathbb Q}F)\big(1+\log|\mathrm{disc}\,F|\big).
 $$
 
-**The $+1$ shift.** `projective_height_of_logarithmic` (`196–216`,
+**The $+1$ shift.** [`projective_height_of_logarithmic`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L202-L222) (`196–216`,
 [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L202-L222))
 proves the generic shift $G\mapsto G(\cdot+1)$. If $x_b=0$ the first disjunct holds
 (`199–200`). Otherwise take
@@ -476,7 +476,7 @@ $c^{-1}\circ\mathrm{some}$ only decreases height (`logHeight_comp_le`); finally
 matching the shifted $G$. The exceptional alternative passes through unchanged,
 still about the ratios $x_{T(l)}/x_b$.
 
-**Second assembly.** `projective_vanishing_of_height` (`218–238`,
+**Second assembly.** [`projective_vanishing_of_height`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L224-L244) (`218–238`,
 [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L224-L244))
 repeats the first assembly with $B=G(g+d)(\mathrm{Nat.log}\,2\,D+2)$ — no factor
 $d$, because the height alternative is already unnormalized
@@ -485,8 +485,8 @@ $\log\mathrm{Height}\,x$, and $\log\mathrm{Height}_1(x_{T(0)}/x_b)\le\log\mathrm
 Instantiation at the logarithmic input
 $\mathrm{ImportedGeneralCase}=\mathrm{importedLogarithmicGeneralWith}(\mathrm{ack}(19,\cdot+5))$
 ([edition](../Edition/P/Arithmetic/L/LogarithmicHeightBoundStatements.lean#L40-L42))
-gives `importedGeneralHeightTheorem` and
-`importedProjectiveHypersurfaceTheorem` at $\mathrm{ack}(19,g+6)$ (`240–243`,
+gives [`importedGeneralHeightTheorem`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L246) and
+[`importedProjectiveHypersurfaceTheorem`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L248-L249) at $\mathrm{ack}(19,g+6)$ (`240–243`,
 [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L246-L249)):
 the $+6$ is exactly the logarithmic $+5$ plus this one reindexing step. The first
 route keeps $\mathrm{ack}(17,g+5)$ because it never adjoins $\theta$.

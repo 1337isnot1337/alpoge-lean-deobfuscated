@@ -173,17 +173,17 @@ Write $f(z)$ for `val f z`, the rational value of $f$ at an integer point $z$ ([
 
 Outcomes 2 to 4 together are `SectorExceptionalCase f S` (`w733592`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L63), `07/P.M88718 57`).
 `Quantitative2` (`v690086`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L268), `07/P.M88718 262`) asserts the four-way alternative for the first quadrant when $\deg f\ge3$.
-`WholePlaneDichotomy` (`w112121`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L272), `07/P.M88718 266`) asserts it for the whole plane with no degree condition.
+[`WholePlaneDichotomy`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L272) (`w112121`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L272), `07/P.M88718 266`) asserts it for the whole plane with no degree condition.
 
 **What is used against each outcome.**
 
-- `PolynomialSectionCover` (`v984753`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L323-L326), `07/P.M88718 317–320`), for $S$ the quadrant or the plane. If outcome 1 holds and every natural number is a value of $f$ at an integer point of $S$, there are a finite list $L$ of pairs $\ell=(p,q)$ of rational polynomials and a threshold $n_0$ such that, for every natural $n\ge n_0$, some $\ell\in L$ has $\ell(n)=(p(n),q(n))$ an integer point of $S$ with $f(\ell(n))=n$. This is the eventual coverage reached at the end of the subsection above.
-- `FiniteCurvesMissPoint` (`w576023`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L330-L331), `07/P.M88718 324–325`): for every finite list $L$ there are naturals $x,y$ with $\ell(r)\ne(x,y)$ for all $\ell\in L$ and all rational $r$.
-- `LineFamilyNotInjective` (`w869498`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L290-L291), `07/P.M88718 284–285`): under outcome 2, $f$ is not injective on the integer points of $S$.
-- `QuadraticFormNotInjective` (`w896656`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L295), `07/P.M88718 289`): a polynomial with the quadratic normal form is not injective on $\mathbb Z^2$.
-- `DegenerateFormsSparse` (`w665932`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L313), `07/P.M88718 307`) and `SparseMissesNatural` (`w896614`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L317), `07/P.M88718 311`): under outcome 3 the values of $f$ obey the bound $CN/\sqrt{\log N}$ of `sourceLandauFew` (`w856689`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L25-L26), `07/P.M88718 19–20`), and a polynomial whose values obey that bound misses some natural number.
+- [`PolynomialSectionCover`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L323-L326) (`v984753`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L323-L326), `07/P.M88718 317–320`), for $S$ the quadrant or the plane. If outcome 1 holds and every natural number is a value of $f$ at an integer point of $S$, there are a finite list $L$ of pairs $\ell=(p,q)$ of rational polynomials and a threshold $n_0$ such that, for every natural $n\ge n_0$, some $\ell\in L$ has $\ell(n)=(p(n),q(n))$ an integer point of $S$ with $f(\ell(n))=n$. This is the eventual coverage reached at the end of the subsection above.
+- [`FiniteCurvesMissPoint`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L330-L331) (`w576023`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L330-L331), `07/P.M88718 324–325`): for every finite list $L$ there are naturals $x,y$ with $\ell(r)\ne(x,y)$ for all $\ell\in L$ and all rational $r$.
+- [`LineFamilyNotInjective`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L290-L291) (`w869498`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L290-L291), `07/P.M88718 284–285`): under outcome 2, $f$ is not injective on the integer points of $S$.
+- [`QuadraticFormNotInjective`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L295) (`w896656`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L295), `07/P.M88718 289`): a polynomial with the quadratic normal form is not injective on $\mathbb Z^2$.
+- [`DegenerateFormsSparse`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L313) (`w665932`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L313), `07/P.M88718 307`) and [`SparseMissesNatural`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L317) (`w896614`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L317), `07/P.M88718 311`): under outcome 3 the values of $f$ obey the bound $CN/\sqrt{\log N}$ of [`sourceLandauFew`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L25-L26) (`w856689`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L25-L26), `07/P.M88718 19–20`), and a polynomial whose values obey that bound misses some natural number.
 
-**Degree at most two for a pairing of $\mathbb N^2$.** `total_degree_le_two_of_bijection` (`w835326`, [statement and proof](../Edition/P/Arithmetic/D/DegreeBoundForBijectivePolynomials.lean#L30-L69), `07/P.M85500 24–63`) proves `PairingDegreeAssembly` (`w725853`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L340), `07/P.M88718 334`).
+**Degree at most two for a pairing of $\mathbb N^2$.** [`total_degree_le_two_of_bijection`](../Edition/P/Arithmetic/D/DegreeBoundForBijectivePolynomials.lean#L30-L69) (`w835326`, [statement and proof](../Edition/P/Arithmetic/D/DegreeBoundForBijectivePolynomials.lean#L30-L69), `07/P.M85500 24–63`) proves [`PairingDegreeAssembly`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L340) (`w725853`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L340), `07/P.M88718 334`).
 From `Quantitative2` and the hypotheses above other than `QuadraticFormNotInjective`, every `IsNatPairingPoly f` (`v436139`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L336), `07/P.M88718 330`) has total degree at most two.
 Such an $f$ comes with a bijection $e:\mathbb N^2\to\mathbb N$ and $f(x,y)=e(x,y)$ for all naturals $x,y$.
 Line 25 names the hypotheses `hQuantitative`, `hDecompose`, `hExistsPair`, `hScaleAux30`, `hScaleCond` and `hFewOpt`, in the order of the `Prop`.
@@ -196,13 +196,13 @@ Line 40 splits `Quantitative2` into the four outcomes.
 - **Outcome 3** (lines 58–59) makes $f$ miss some natural $n$, against `hsurj`.
 - **Outcome 4** (lines 60–63). The proof discards the normal form and refutes the other half: with $M=1$ and bound $0$, $f$ is bounded below on the quadrant, because its values there are the natural numbers $e(x,y)$.
 
-**No pairing of $\mathbb Z^2$ with $\mathbb Z$.** `assemble_bijection_obstructions` (`w945186`, [statement and proof](../Edition/P/Arithmetic/B/BinaryValueBijectionReduction.lean#L27-L72), `07/P.M29229 22–67`) proves `IntegerBijectionAssembly` (`w223471`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L333-L334), `07/P.M88718 327–328`).
-From `WholePlaneDichotomy` and all six hypotheses above, it derives `NoIntPairing2` (`w508086`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L34), `07/P.M88718 28`): no $f$ maps $\mathbb Z^2$ bijectively onto the integers.
+**No pairing of $\mathbb Z^2$ with $\mathbb Z$.** [`assemble_bijection_obstructions`](../Edition/P/Arithmetic/B/BinaryValueBijectionReduction.lean#L27-L72) (`w945186`, [statement and proof](../Edition/P/Arithmetic/B/BinaryValueBijectionReduction.lean#L27-L72), `07/P.M29229 22–67`) proves [`IntegerBijectionAssembly`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L333-L334) (`w223471`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L333-L334), `07/P.M88718 327–328`).
+From `WholePlaneDichotomy` and all six hypotheses above, it derives [`NoIntPairing2`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L34) (`w508086`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L34), `07/P.M88718 28`): no $f$ maps $\mathbb Z^2$ bijectively onto the integers.
 Line 23 names the hypotheses `hW`, `hCAux`, `hConeValue`, `hData`, `hQCAux`, `hTLe` and `hStep`.
 Lines 24–28 unpack the bijection into injectivity (`hInj`) and a preimage for every integer (`hpre`).
 Line 29 splits `WholePlaneDichotomy`; there is no degree assumption to make first.
 
-- **Outcome 1** (lines 30–62). The cover hypothesis is used twice. For $f$ it gives $L$ and $n_0$ (lines 30–32). For $-f$ it gives $L'$ and $n_1$ (lines 33–35). That needs outcome 1 for $-f$, which `power_saving_neg` (`w796962`, [lemma](../Edition/P/Arithmetic/B/BinaryValueBijectionReduction.lean#L18-L22), `07/P.M29229 13–17`) obtains with the same $H$, $\delta$ and $C$ from $(-f)(z)=-f(z)$ (`val_neg2`, `v286949`, [lemma](../Edition/P/Arithmetic/B/BinaryValueBijectionReduction.lean#L15-L16), `07/P.M29229 10–11`). Line 36 fixes a preimage $\mathrm{pt}(m)$ of every integer $m$, and lines 37–38 apply the miss hypothesis to $L\cup L'$ together with the constant pairs with value $\mathrm{pt}(m)$ for $-n_1<m<n_0$. Let $(x,y)$ be the missed natural point and $m=f(x,y)$, an integer by line 39. If $m\ge n_0$, a pair in $L$ evaluated at $m$ gives a point $z$ with $f(z)=m$, so $z=(x,y)$ by `hInj` (lines 40–47). If $m\le-n_1$, a pair in $L'$ evaluated at $-m$ gives $z$ with $-f(z)=-m$, and again $z=(x,y)$ (lines 48–58). Otherwise $\mathrm{pt}(m)=(x,y)$, and the constant pair for $m$ takes that value (lines 59–62).
+- **Outcome 1** (lines 30–62). The cover hypothesis is used twice. For $f$ it gives $L$ and $n_0$ (lines 30–32). For $-f$ it gives $L'$ and $n_1$ (lines 33–35). That needs outcome 1 for $-f$, which [`power_saving_neg`](../Edition/P/Arithmetic/B/BinaryValueBijectionReduction.lean#L18-L22) (`w796962`, [lemma](../Edition/P/Arithmetic/B/BinaryValueBijectionReduction.lean#L18-L22), `07/P.M29229 13–17`) obtains with the same $H$, $\delta$ and $C$ from $(-f)(z)=-f(z)$ (`val_neg2`, `v286949`, [lemma](../Edition/P/Arithmetic/B/BinaryValueBijectionReduction.lean#L15-L16), `07/P.M29229 10–11`). Line 36 fixes a preimage $\mathrm{pt}(m)$ of every integer $m$, and lines 37–38 apply the miss hypothesis to $L\cup L'$ together with the constant pairs with value $\mathrm{pt}(m)$ for $-n_1<m<n_0$. Let $(x,y)$ be the missed natural point and $m=f(x,y)$, an integer by line 39. If $m\ge n_0$, a pair in $L$ evaluated at $m$ gives a point $z$ with $f(z)=m$, so $z=(x,y)$ by `hInj` (lines 40–47). If $m\le-n_1$, a pair in $L'$ evaluated at $-m$ gives $z$ with $-f(z)=-m$, and again $z=(x,y)$ (lines 48–58). Otherwise $\mathrm{pt}(m)=(x,y)$, and the constant pair for $m$ takes that value (lines 59–62).
 - **Outcome 2** (line 63) contradicts `hInj`, with $S$ the whole plane.
 - **Outcome 3** (lines 64–66) makes $f$ miss some natural $n$, which `hpre` rules out.
 - **Outcome 4** (line 67) contradicts `hInj` through `QuadraticFormNotInjective`. Here the proof keeps the normal form and discards the unboundedness.
@@ -257,7 +257,7 @@ Write a rational quadratic of total degree at most two as
 $f=Ax^2+Bxy+C'y^2+Dx+Ey+G$ with $A,B,C',D,E,G\in\mathbb Q$, realized by a bijection
 $e:\mathbb N\times\mathbb N\simeq\mathbb N$ with $f(x,y)=e(x,y)$ on naturals
 ([The expansion and its values](../Edition/P/Arithmetic/Q/QuadraticCaseNormalization.lean#L17-L35),
-`07/P.M97034 12–30`, theorem `quadratic_case_reduction`).
+`07/P.M97034 12–30`, theorem [`quadratic_case_reduction`](../Edition/P/Arithmetic/Q/QuadraticCaseNormalization.lean#L26-L178)).
 Second differences at lattice points read off integers immediately:
 $2A=e(2,0)-2e(1,0)+e(0,0)$,
 $B=e(1,1)-e(1,0)-e(0,1)+e(0,0)$, and
@@ -308,7 +308,7 @@ If $b=0$ then $s^2=-ac<0$ (since $a,c\ge1$), impossible by `nlinarith`
 Hence $b\ge1$, i.e. $b=1$ or $b\ge2$ by `omega`.
 
 The case $b\ge2$ is ruled out by pure counting in `07/P.M68396`, whose theorem
-`false_of_pairing_quadratic_lower_bound` is proved completely in that module:
+[`false_of_pairing_quadratic_lower_bound`](../Edition/P/Arithmetic/I/IncompatibleQuadraticCountingBounds.lean#L21-L123) is proved completely in that module:
 for $F:\mathbb N\to\mathbb N\to\mathbb Q$ equal to a bijection $e$ and any $K:\mathbb N$,
 the lower bound
 $(x+y)^2+2xy-K(x+y)-K\le 2F(x,y)$ for all $x,y$ is impossible
@@ -357,7 +357,7 @@ since $e<d$, $H>0$ in $\mathbb Q$, so $H\ge1$ in $\mathbb Z$
 With $s=x+y$ the identity becomes, over $\mathbb Z$,
 $2e(x,y)=2G+s(s-1)+2sc+2Hx$, i.e.
 $f$ corresponds to $G+s(s-1)/2+c_0s+Hx$ with $c_0=c$ (`07/P.M68029 92–99`).
-The collision lemma `pairing_form_constants_eq` proves $H=1\wedge c=1\wedge G=0$
+The collision lemma [`pairing_form_constants_eq`](../Edition/P/Arithmetic/Q/QuadraticPairingBijectionCoefficients.lean#L24-L78) proves $H=1\wedge c=1\wedge G=0$
 from $1\le H$ alone (`07/P.M68029 19–22`):
 if not ($H=1$ and $1\le c$) then $c\le0$ or $2\le H$ by `omega`; take
 $t=|c|\in\mathbb N$ and $m=(H-1)t-c\ge0$ (nonnegative in both cases by `nlinarith`),
@@ -434,7 +434,7 @@ X'=p(a,b)/r(a,b)$, $\sigma Y'=q(a,b)/r(a,b)$, and the fiber equation transports 
 $\mathrm{ev}\,f(\sigma X',\sigma Y')=\mathrm{ev}\,f(a,b)$, while $(\sigma X',\sigma Y')\ne(a,b)$ because the chosen difference does not vanish at $(a,b)$; that is exactly non-injectivity (`05/P.M54614
 163–178`). Nothing here is hypothesized beyond the distinct second point.
 
-**Route 1, producing the second point (theorem proved from six inputs).** `bounded_family_reduction2` proves `BoundedFamilyReduction`, which by definition (`05/P.M89084 155–158`,
+**Route 1, producing the second point (theorem proved from six inputs).** [`bounded_family_reduction2`](../Edition/P/Arithmetic/B/BoundedFamiliesAndRationalCollisions.lean#L189-L291) proves [`BoundedFamilyReduction`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L163), which by definition (`05/P.M89084 155–158`,
 [reading](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L160-L163)) is the implication `GenericFiberDerivation → SeparatingWronskianCoefficientsExist →
 AlgebraicResidueAtInfinity → IntersectionRankAtInfinity → DerivationTaylorHomExists → SecondPointFromIntersectionRank → NoninjectivityOfBoundedFamily`. Those six arrows are inputs (`05/P.M54614
 183–184`); the module proves the arrow between them. Write $f.\mathrm{natDegree}=n+1$ (so $n+1$ is the degree in $y$). The derivation input supplies $D$ on $E$ with $D(\iota(CX))=1$ and $Dz=0\iff
@@ -504,9 +504,9 @@ the final proof consumes them.
 
 | Symbol | Source anchor | Lean excerpt or abbreviated form | Mathematical meaning |
 | --- | --- | --- | --- |
-| `w902384` | `05/P.M89084:74–78` | `ℚ⟮P.x, P.y, s⟯ = ⊤ → AlgebraicIndependent ℚ ![φ 1 / φ 0, φ 2 / φ 0] → (∀ i O, w534333 O → P.w317210 O m (φ i)) → ∃ H ≠ 0, ∀ (F) [NumberField F], {p : Fin 3 → F \| relations hold ∧ H(p 0, p 1) ≠ 0}.Finite` | finiteness outside one exceptional polynomial: reading name `RegularFormsPointFiniteness` |
-| `w306930` | `05/P.M89084:80–82` | `∀ (M) [CharZero M] [IsAlgClosed M] (O : ValuationSubring M) (K₀ : IntermediateField ℚ M) (D : Derivation ℚ M M), (∀ q : ℚ, (q : M) ∈ O) → (∀ g ∈ K₀, D g / g ∈ O) → ∀ z, IsAlgebraic K₀ z → D z / z ∈ O` | logarithmic-derivative integrality extends from a field to its algebraic elements: reading name `LogDerivativeIntegralityUnderAlgebraicity` |
-| `v209832` | `05/P.M89084:84–90` | `Transcendental k x → FiniteDimensional k⟮x⟯ K → (IsAlgebraic k z → z ∈ k) → (∃ φ, ... integrality ...) ∨ (∃ α : Fin 2 → K, ... trace and valuation ...)` | the function-field dichotomy: reading name `FunctionFieldIntegralDichotomy` |
+| `w902384` | `05/P.M89084:74–78` | `ℚ⟮P.x, P.y, s⟯ = ⊤ → AlgebraicIndependent ℚ ![φ 1 / φ 0, φ 2 / φ 0] → (∀ i O, w534333 O → P.w317210 O m (φ i)) → ∃ H ≠ 0, ∀ (F) [NumberField F], {p : Fin 3 → F \| relations hold ∧ H(p 0, p 1) ≠ 0}.Finite` | finiteness outside one exceptional polynomial: reading name [`RegularFormsPointFiniteness`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L79-L83) |
+| `w306930` | `05/P.M89084:80–82` | `∀ (M) [CharZero M] [IsAlgClosed M] (O : ValuationSubring M) (K₀ : IntermediateField ℚ M) (D : Derivation ℚ M M), (∀ q : ℚ, (q : M) ∈ O) → (∀ g ∈ K₀, D g / g ∈ O) → ∀ z, IsAlgebraic K₀ z → D z / z ∈ O` | logarithmic-derivative integrality extends from a field to its algebraic elements: reading name [`LogDerivativeIntegralityUnderAlgebraicity`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L85-L87) |
+| `v209832` | `05/P.M89084:84–90` | `Transcendental k x → FiniteDimensional k⟮x⟯ K → (IsAlgebraic k z → z ∈ k) → (∃ φ, ... integrality ...) ∨ (∃ α : Fin 2 → K, ... trace and valuation ...)` | the function-field dichotomy: reading name [`FunctionFieldIntegralDichotomy`](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L89-L95) |
 | `w993062` | `05/P.M48583:18–19` | `theorem w993062 : w902384 := w039471 _ (w439130.w340962.w966908.2 w439130.w340962.w966908.1).2.2` | supplies the finiteness input |
 | `w963168` | `05/P.M48583:21–23` | `theorem w963168 : w306930 := w522608 (w439130.V.v651840.w873343 ... )` | supplies the derivation-valuation input |
 | `w199792` | `05/P.M48583:25–29` | `theorem w199792 : v209832 := w642079 w963168 (...)` | supplies the dichotomy, using the derivation input |
@@ -573,7 +573,7 @@ proved by `w652370.top`. In the reading edition the three inputs are
 `pairing_arithmetic_input`, `pairing_extension_input` and `pairing_curve_input`
 at `Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean:23–34`, the types
 are at `Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean:79–95`,
-and the assembly is `no_rat_pairing_of_inputs` at
+and the assembly is [`no_rat_pairing_of_inputs`](../Edition/P/Arithmetic/R/RationalPairingExclusionReduction.lean#L74-L75) at
 `Edition/P/Arithmetic/R/RationalPairingExclusionReduction.lean:74`.
 
 ### Consumption in the final proof (`05/P.M89084:263–278`)
@@ -611,7 +611,7 @@ dichotomy inputs. Here is how each application works.
 
 **Logarithmic derivatives.** `w522608` (`05/P.M82312`, reading name
 [`padic_bound_from_log_deriv_control`](../Edition/P/Arithmetic/L/LogDerivativeValuationTransfer.lean#L13-L17))
-has type `PadicBoundFromLogDerivativeControl`
+has type [`PadicBoundFromLogDerivativeControl`](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L19-L20)
 ([definition](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L19-L20)):
 algebraic logarithmic derivative control implies the derivation input `w306930`.
 The control hypothesis
@@ -630,7 +630,7 @@ the same equivalence to $Dz/z\in O$, which is `w306930` at $z$.
 
 **Finiteness.** `w039471` (`05/P.M85632`, reading name
 [`regular_forms_from_bombieri_lang`](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L28-L88))
-has type `RegularFormsFromBombieriLang`
+has type [`RegularFormsFromBombieriLang`](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L16-L17)
 ([definition](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L16-L17)):
 for every bound function $G$, the imported Bombieri-Lang hypothesis for $G$
 implies the finiteness input `w902384`. The proof fixes the field, the record
@@ -668,7 +668,7 @@ in the finite Northcott set, which is `w902384` for this $F$.
 
 **Dichotomy.** `w642079` (`05/P.M82456`, reading name
 [`integral_dichotomy_from_basis_bounds`](../Edition/P/Arithmetic/I/IntegralFamiliesFromDualBasisBounds.lean#L140-L152))
-has type `IntegralDichotomyFromDualBasisBounds`
+has type [`IntegralDichotomyFromDualBasisBounds`](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L22-L24)
 ([definition](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L22-L24)):
 the derivation input, a regular dual basis existence statement, a trace dual
 criterion, and differential basis properties together imply the dichotomy
@@ -903,10 +903,10 @@ The [explicit theorem](../EntryPoints/project-03/FueterPolyaExplicit.lean#L16-L2
 
 ### From the subspace constant to $|z|\le1$, then to rational injectivity
 
-Let $U$ be the subspace constant assembled in `05/P.M86231`: the theorem `explicit_kappa40_bound` gives the uniform zero-sum radical bound for $U=\kappa_{40}(\ldots)$ (`05/P.M86231 156–158`,
+Let $U$ be the subspace constant assembled in `05/P.M86231`: the theorem [`explicit_kappa40_bound`](../Edition/P/Roth/C/ComputableSubspaceTheoremAssembly.lean#L204-L209) gives the uniform zero-sum radical bound for $U=\kappa_{40}(\ldots)$ (`05/P.M86231 156–158`,
 [bound](../Edition/P/Roth/C/ComputableSubspaceTheoremAssembly.lean#L204-L209); this Edition module records both `project-03` and `project-05`, so it is the correct `project-05` reading for
 `05/P.M86231`). Put $S=U(2,1,0)+U(3,1,0)$: in `05/P.M48583`, `importedSumOfTwoBounds A = A 2 1 0 + A 3 1 0` by `rfl`, the scalar is that sum applied to $U$, and `PrimitiveSumRadicalBound` for the
-scalar follows from `primitive_radical_bound_of_uniform_zero_sum` in `05/P.M32975` ([assembly](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L36-L47), `05/P.M48583 31–42`). From here on
+scalar follows from [`primitive_radical_bound_of_uniform_zero_sum`](../Edition/P/Arithmetic/P/PrimitiveZeroSumRadicalEstimates.lean#L45-L56) in `05/P.M32975` ([assembly](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L36-L47), `05/P.M48583 31–42`). From here on
 $A$ in `05/P.M15143` is this scalar $S$, and the hypothesis is $24+2A<n$ with $n$ odd — strict inequality, used at exactly one arithmetic step below.
 
 `05/P.M32975` first specializes the uniform estimate. Given `UniformZeroSumRadicalBound A` (the $U$ input above), $2\le n$, $x:\mathrm{Fin}(n+1)\to\mathbb Z$ with $\sum x_i=0$, no nonempty proper

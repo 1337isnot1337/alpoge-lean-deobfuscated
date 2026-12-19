@@ -71,7 +71,7 @@ division by $d$, the four errors cost at most $8\log N$
 ([`P.M95354 51–79`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L56-L84)).
 
 **Places above $S$.** The truncated sum keeps $\min\{\ell_D(F,P,w),n_w\}$
-at $w\nmid S$. For the other places `transfer_truncated_sum_bound` takes
+at $w\nmid S$. For the other places [`transfer_truncated_sum_bound`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L56-L84) takes
 $T$ to be the part of the finite support of the $D$ equation's negative
 log norm lying over $S$. To bound $\sum_{w\in T}n_w$, `exists_modulus_for_places`
 takes $p(v)=1$ at infinity and the absolute norm of the maximal ideal
@@ -190,7 +190,7 @@ $m\le g$ are immediate from the definition of $g$. This part is conditional on t
 canonical-form and bigness inputs; inside `P.M11458` those inputs are hypotheses, and at the end they are supplied by
 the named reductions in lines 310–315 of the original file.
 
-The suppliers are assembled in `importedVojtaExplicitProof` ([`P.M11458 310–315`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L316-L321);
+The suppliers are assembled in [`importedVojtaExplicitProof`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L316-L321) ([`P.M11458 310–315`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L316-L321);
 [reading edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L316-L321)).
 The atlas input is `atlas_existence_reduction2` applied to `exists_integral_primitive_element`,
 `affine_coordinates_exist`, `regular_fraction_on_affine`, and `local_diff_basis_of_fractions` at that same
@@ -255,7 +255,7 @@ are independent of $e$. For that piece, boundedness at level $e$ implies bounded
 so the same $H$ witnesses membership in $Z_{e'}$. Consequently avoiding $Z_{\max(G(g),B)}$ implies avoiding both
 $Z_{G(g)}$ and $Z_B$, which is used repeatedly below.
 
-**What avoiding $Z_e$ gives for a point.** The lemma `off_exceptional_props` ([`P.M11458 155–163`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L161-L169); [reading
+**What avoiding $Z_e$ gives for a point.** The lemma [`off_exceptional_props`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L161-L169) ([`P.M11458 155–163`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L161-L169); [reading
 edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L161-L169)) extracts, for
 $P_{\mathrm{pt}}\notin Z_e$, membership in every chart, disjointness from the three supports, $\sigma_0$ a unit at
 $P_{\mathrm{pt}}$, and absence of a bounded relation for the evaluated coordinates at every level $e'\le e$. The last
@@ -321,13 +321,13 @@ produces the truncated $D$-estimate, with the *same* error term.
 degree-dependent case the input is `ExplicitAtlasPlaceBound`: $e(g,j,d)=T(g+d,j)$ and
 $\mathrm{err}(g,j,d,L)=L+T(g+d,j)$
 ([`ExplicitAtlasPlaceBound`](../Edition/P/Vojta/P/ParameterizedAtlasPlaceBounds.lean#L36-L37); `P.M12552 30`).
-Applying the reduction gives `DegreeDependentLogDivisorBound` ([`P.M44786 41–42`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L47-L48)), proved at [`P.M53072 26`](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34)
+Applying the reduction gives [`DegreeDependentLogDivisorBound`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L47-L48) ([`P.M44786 41–42`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L47-L48)), proved at [`P.M53072 26`](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34)
 ([`degree_dependent_log_divisor_bound`](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34))
 using the explicit place-dependent bound. In the uniform case the input is
-`UniformCanonicalHeightBound` (`P.M44786 44–45`). Its two parameters are
+[`UniformCanonicalHeightBound`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L50-L51) (`P.M44786 44–45`). Its two parameters are
 $e(g,j,d)=T(g,j)$ and $\mathrm{err}(g,j,d,L)=T(g,j)\bigl(d(1+\log d)^{T(g,j)}+L\bigr)$ ([reading
 edition](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L50-L51)). Applying the same
-reduction gives `UniformLogDivisorHeightBound` (`P.M44786 47–48`), proved at [`P.M07054 21`](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28)
+reduction gives [`UniformLogDivisorHeightBound`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L53-L54) (`P.M44786 47–48`), proved at [`P.M07054 21`](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28)
 ([`uniform_log_divisor_height_bound`](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28))
 using the uniform canonical bound (`P.M07054 18–19`). The Weil-function transfer then
 turns these two log-divisor bounds into
@@ -348,15 +348,15 @@ So the degree enters the tower argument as $g+d$ because the supplied place boun
 
 **Who supplies the uniform pair.** The pair $e(g,j,d)=T(g,j)$ and $\mathrm{err}=T(g,j)\bigl(d(1+\log d)^{T(g,j)}+L\bigr)$ is the definition of `UniformCanonicalHeightBound` ([reading edition](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L50-L51), `P.M44786 44–45`).
 
-Its supplier is `uniform_canonical_height_bound` ([reading edition](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L23-L24), `P.M07054 18–19`). That proof has two parts.
+Its supplier is [`uniform_canonical_height_bound`](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L23-L24) ([reading edition](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L23-L24), `P.M07054 18–19`). That proof has two parts.
 
-First, `explicit_atlas_point_bounds` ([reading edition](../Edition/P/Vojta/A/AtlasHeightAndDiscriminantEstimates.lean#L24-L32), module `P.M26293`) gives the same shape of bound at a smaller auxiliary bound in place of $T(g,j)$.
+First, [`explicit_atlas_point_bounds`](../Edition/P/Vojta/A/AtlasHeightAndDiscriminantEstimates.lean#L24-L32) ([reading edition](../Edition/P/Vojta/A/AtlasHeightAndDiscriminantEstimates.lean#L24-L32), module `P.M26293`) gives the same shape of bound at a smaller auxiliary bound in place of $T(g,j)$.
 
-Second, `height_bounds_of_tower_majorant` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L39-L40), module `P.M82060`) replaces `auxiliaryBound5` by $T(g,j)$. Its [comparison lemma](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35) works for any pointwise larger bound. The replacement is safe for three reasons, proved in the same module.
+Second, [`height_bounds_of_tower_majorant`](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L39-L40) ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L39-L40), module `P.M82060`) replaces `auxiliaryBound5` by $T(g,j)$. Its [comparison lemma](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35) works for any pointwise larger bound. The replacement is safe for three reasons, proved in the same module.
 
 A larger exceptional level only weakens the exceptional alternative, since boundedness at the smaller level implies boundedness at the larger one. The error expression grows with the bound, because $1+\log d\ge1$ and $L\ge0$. The discriminant term is nonnegative because the discriminant is a nonzero integer.
 
-The needed comparison, auxiliary bound at most $T(g,j)$, is `level_step_le_tower_bound` ([reading edition](../Edition/P/Arithmetic/E/ExplicitTowerParameterBounds.lean#L23-L24), module `P.M28852`), proved from the base growth input. The three helper proofs behind this paragraph are traced next.
+The needed comparison, auxiliary bound at most $T(g,j)$, is [`level_step_le_tower_bound`](../Edition/P/Arithmetic/E/ExplicitTowerParameterBounds.lean#L23-L24) ([reading edition](../Edition/P/Arithmetic/E/ExplicitTowerParameterBounds.lean#L23-L24), module `P.M28852`), proved from the base growth input. The three helper proofs behind this paragraph are traced next.
 
 This is where uniformity in $d$ is bought: the tower argument stays $g$, and the degree moves into the error factor $d(1+\log d)^{T(g,j)}$.
 
@@ -386,17 +386,17 @@ Hence $X$ times its bracket plus $dT$ is at most $(X+T)$ times the bracket at $Y
 
 Raising the bound from $X$ to $X+Z+T+1$ absorbs them. Nonnegativity of the log discriminant comes from the discriminant being a nonzero integer.
 
-**How the majorant transfer works.** The replacement lemma `majorant_transfer_of_le` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35)) takes any two bound functions with the first below the second at every size and level. It applies the place bound at the smaller bound and keeps the same charts, places, divisors, and equations.
+**How the majorant transfer works.** The replacement lemma [`majorant_transfer_of_le`](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35) ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L27-L35)) takes any two bound functions with the first below the second at every size and level. It applies the place bound at the smaller bound and keeps the same charts, places, divisors, and equations.
 
 Only two things change. The exceptional alternative weakens: both bounds inside it grow with the parameter, the second by monotonicity of powers of two.
 
-The error term grows: `mul_majorant_mono` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L17-L25)) shows the product of the bound with the degree and discriminant factor is monotone, since $1+\log d\ge1$, the degree is at least one, and the log discriminant is nonnegative.
+The error term grows: [`mul_majorant_mono`](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L17-L25) ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L17-L25)) shows the product of the bound with the degree and discriminant factor is monotone, since $1+\log d\ge1$, the degree is at least one, and the log discriminant is nonnegative.
 
-That sign fact is `log_abs_discr_nonneg39` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L14-L15)): a nonzero integer has absolute value at least one, so its log is nonnegative.
+That sign fact is [`log_abs_discr_nonneg39`](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L14-L15) ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L14-L15)): a nonzero integer has absolute value at least one, so its log is nonnegative.
 
 The named transfer `height_bounds_of_tower_majorant` ([reading edition](../Edition/P/Arithmetic/T/TowerMajorantForHeightErrors.lean#L39-L40)) is this lemma at the auxiliary bound below and the tower bound above. No new place estimate enters. The same bound is restated at a larger parameter.
 
-**How the level growth bound is proved.** The comparison `level_step_le_tower_bound` is `level_growth_bound` applied to the base growth input. Its proof ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L45-L69)) first fixes the endpoint weight $W$ at level five.
+**How the level growth bound is proved.** The comparison `level_step_le_tower_bound` is [`level_growth_bound`](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L45-L97) applied to the base growth input. Its proof ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L45-L69)) first fixes the endpoint weight $W$ at level five.
 
 That weight is at least $10^{15}$, at least $g+1$, and above the level three and level four weights ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L21-L26)). Next, two raised to the log size budget sits below $(j+2)$ raised to a first-level tower at $W+2$ ([reading edition](../Edition/P/Arithmetic/L/LevelGrowthTowerBound.lean#L28-L40)).
 
@@ -439,7 +439,7 @@ them again. Since the rounding step chooses $j\le J=\lfloor\varepsilon^{-1} \rfl
 the unknown $j$ by the fixed $J$ in the final exceptional level. Monotonicity in $b$ is used differently in the two
 rows, as follows.
 
-**Removing both exceptional alternatives.** The assembly lemma `height_inequality_of_bound` ([`P.M11458 197–234`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L203-L240);
+**Removing both exceptional alternatives.** The assembly lemma [`height_inequality_of_bound`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L203-L240) ([`P.M11458 197–234`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L203-L240);
 [reading edition](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L203-L240)) takes as hypotheses,
 for every $j\le J$, the bounds $e(g,j,d)\le B$ and $\mathrm{err}(g,j,d,L)\le dX$, where $d=[F:\mathbb Q]$. It assumes
 $P$ lies outside $Z_{\max(G(g),B)}$. By monotonicity of $Z_e$, this excludes the level-$G(g)$ alternative used for the

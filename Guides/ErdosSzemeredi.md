@@ -212,7 +212,7 @@ Thus the weighted sum is at most $H_0=\log 2+2K_1\rho_1$.
 
 Let $h$ be the [logarithmic height divided by the field degree](../Edition/P/Consequences/E/EntropySumProductStateDefinitions.lean#L55)
 (`v818239`, `P.M77800 49`). The [counting lemma](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L103-L140)
-(`half_height_le_mean_ratio_height`, `w850898`, `P.M23267 98–135`)
+([`half_height_le_mean_ratio_height`](../Edition/P/Consequences/R/RatioHeightsAndValuationObstruction.lean#L103-L140), `w850898`, `P.M23267 98–135`)
 takes $H\ge0$ and a nonempty finite set $\Gamma$ of nonzero elements of $K$.
 Suppose every finite set of elements of height at most $H$ has size at most $M$,
 and write $N=|\Gamma|\ge2M$.
@@ -256,7 +256,7 @@ $g=2000u^5$, $E=T_5(10^8(g+1)^3)$ and $R_0=2^{(E+2)^g}$.
 ## Three proof chains, line by line
 
 Distinguish what each chain proves from what it imports: the five inputs to
-`EntropyToObstructionReduction` are hypotheses intro'd at
+[`EntropyToObstructionReduction`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L67) are hypotheses intro'd at
 [`ThreeSetEstimateAssembly`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)
 and specialized here with explicit arguments, while
 `exists_stable_state_of_small_growth` is an imported proved theorem applied at
@@ -266,14 +266,14 @@ the five unconditional input lemmas are assembled in
 
 ### 1. From two failed bounds to a stuck state and `LocalConcentration`
 
-The theorem is `three_set_estimate_of_inputs`
+The theorem is [`three_set_estimate_of_inputs`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L163)
 ([statement and inputs](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L52-L54)):
 it proves `EntropyToObstructionReduction`, i.e. the implication from the
 five inputs
 [`ExplicitCopyEntropyBound`, `ExplicitCopySeparationOrVanishing`,
-`QuotientEntropyGivenProductBound`, `ValuationScaleOfCopySeparation`,
+[`QuotientEntropyGivenProductBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L41-L46), [`ValuationScaleOfCopySeparation`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L48-L52),
 `ExplicitValuationClosenessBound`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L60-L67)
-to `ObstructionOfSmallSumProduct`. That target says: if
+to [`ObstructionOfSmallSumProduct`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L60-L65). That target says: if
 $T_3(3\cdot10^8(n+1)^2)\le u$, $1\le R_0$, $[K:\mathbb Q]\le u$, $A,B,C$ are nonempty and their sizes are at
 most $N$, the threshold
 $2^{(u+2)^3}(10R_0)^{10(n+1)}\le N$ holds, and **both**
@@ -303,7 +303,7 @@ $1\le(\eta/70)t$ (as $(\eta/70)t=t/s$), $1\le2^{-50s}t$
 These feed the closeness input at $t$. The copy entropy input at $(s,\eta/70)$ gives
 `CopyEntropyBound` $(\eta/70)\ (2^{-50s})$, while
 [`ExplicitCopySeparationOrVanishing`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L38-L39)
-at $(s,\eta/70)$ gives `CopySeparationOrVanishing` $(\eta/70)\ (1/t)\ t$.
+at $(s,\eta/70)$ gives [`CopySeparationOrVanishing`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L20-L36) $(\eta/70)\ (1/t)\ t$.
 
 **Logarithmic bounds from $N$.** Each factor of
 $2^{(u+2)^3}(10R_0)^{10(n+1)}\le N$ is at most $N$, so
@@ -334,7 +334,7 @@ archimedean dyadic setoid, conditional on the product of the $A$- and $C$-coordi
 
 **Finite prime set.** Each $\{q:\mathrm{ord}_q(x)\ne0\}$ is finite:
 either sign puts $q$ in the finite support of $x$ or $x^{-1}$, via
-`one_lt_of_log_pos`
+[`one_lt_of_log_pos`](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L21-L26)
 ([finite support](../Edition/P/Consequences/T/ThreeSetEstimateAssembly.lean#L21-L40)).
 Inserting one prime ideal $p$ (the ring of integers is not a field)
 into the union of these supports over $A\cup C$ gives nonempty finite
