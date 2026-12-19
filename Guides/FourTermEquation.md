@@ -395,10 +395,28 @@ Theorem `function_field_main_theorem` ([`P.M07758 165–171`](../Edition/P/Arith
 
 *Summary of the proof* ([`P.M61462 837–869`](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L843-L875)). `LowGenusModelExistence` splits the argument into two cases.
 
-1. **$L=\mathbb C(t)$** ([lines 846–851](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L846-L851)). The proof clears denominators to get a primitive polynomial tuple. It turns the order hypothesis into polynomial degree constraints. Then `CharZeroFourPolynomialDegreeBound` gives `False`.
-2. **A cubic model** ([lines 852–875](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L852-L875)). The proof chooses a ring isomorphism $\mathbb C\simeq$ `PadicAlgCl 2`. The 2-adic transfer embeds $L$ into a field $F$ with a derivation $D$. The image of $u$ there is a `NondegenerateSolution`, and the order condition carries over. `VanishingOrdersZeroOrEight` gives orders $0$ or $8$. Next, `CurveFunctionFieldLift` gives eighth roots in a genus-$\le1$ field. `LowGenusFermatClassification` yields the parametrization, which the proof then descends to the image of $u$ in $\overline L$.
+**The rational case $L=\mathbb C(t)$.** [Clear denominators and remove the common factor](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L846-L851) to write $u_i=gP_i(t)$ with $g\ne0$ and $P_i\in\mathbb C[X]$ having no common irreducible divisor. Since $t$ is transcendental, [the polynomials sum to zero](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L319-L339), and no two cancel. The transcendental ratio forces $d=\max_i\deg P_i>0$.
 
-The remaining inputs are `four_point_hypotheses_hold`, `empty_index_and_auxiliary_bounds`, the atlas theorems, and `low_genus_fermat_classification`. They enter the second case through these slots.
+[Subtracting the least order](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L289-L305) cancels the contribution of $g$. The proof uses the order hypothesis twice.
+
+* [At $t=c$](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L340-L354), some $P_i(c)$ is nonzero, so the least root multiplicity is zero. Thus every positive multiplicity is at least seven. Over $\mathbb C$ this gives $\pi^7\mid P_i$ for every irreducible $\pi\mid P_i$.
+* [At infinity](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L355-L378), the orders of the $P_i(t)$ are $-\deg P_i$. The least is $-d$, so $d-\deg P_i$ is zero or at least seven.
+
+The required elements of order one are $t-c$ and $1/t$, respectively. Hence [`CharZeroFourPolynomialDegreeBound` applies with $m=1$ and $r=0$](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L380-L414), giving the contradiction $14\le\deg 1+0=0$.
+
+**The cubic case.** The [2-adic transfer](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L852-L867) embeds $L$ into a field $F$ with derivation $D$ via $j$, using an isomorphism $\mathbb C\simeq$ `PadicAlgCl 2` on constants. The order gap carries over. If $D$ killed the image of the transcendental ratio, the constant-kernel property and injectivity of $j$ would make the original ratio constant. Thus $j(u)$ is a `NondegenerateSolution` and `VanishingOrdersZeroOrEight` gives normalized orders $0$ or $8$.
+
+To meet the hypothesis that the first coordinate is one, [divide by $j(u_0)$](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L633-L648). This shifts all orders and their minimum equally. The [point lifts](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L868) supply a nontrivial geometric valuation on $F$. [`CurveFunctionFieldLift`](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L713-L720) now gives eighth roots in a field $L'$ of genus at most one. Writing $J:L\to L'$ for the [composite embedding over $\mathbb C$](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L868-L875), we have $a_i^8=J(u_i/u_0)=w_i$.
+
+[Choose $\zeta^8=-1$ in $\mathbb C$](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L728-L736) and put $b=(a_0,\zeta a_1,\zeta a_2,a_3)$. Then
+
+$$
+(b_0^8,-b_1^8,-b_2^8,b_3^8)=w,\qquad b_0^8+b_3^8=b_1^8+b_2^8.
+$$
+
+If $b$ were [proportional to a constant tuple](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L760-L777), all $w_i/w_j$ would be constant, again contradicting the transcendental ratio. The [first three alternatives](../Edition/P/Arithmetic/O/OcticFermatGenusOneClassification.lean#L12-L14) of `LowGenusFermatClassification` [force $w_1$, $w_2$ or $w_3$ to equal $-1$](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L737-L756), since $w_0=1$. Each would give $u_0+u_i=0$ for some $i\ne0$. This leaves `OctavicParametrization` for $w$.
+
+**Returning to the original coordinates.** The [parameters are algebraic over $L$](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L802-L825) because $\alpha^4=2$ and the four other parameters have eighth powers among the $\pm w_i$. [Embed the relative algebraic closure of $L$ in $L'$ into $\overline L$ over $L$](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L827-L839). Choose $\beta^8=u_0$ there and [multiply the four parameters by $\beta$](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L791-L800), keeping $\alpha$ fixed. Both quadratic identities scale by $\beta^2$, and the eighth powers pick up the missing factor $u_0$.
 
 ### Local and directional estimates
 
