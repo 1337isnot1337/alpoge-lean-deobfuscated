@@ -233,7 +233,7 @@ the $\varphi$-chart for some $n$ — and the two maps from the spectrum of the j
 
 The division of labour matters. [`ExistsPresentation`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L78-L84)
 (nonemptiness of `Auxiliary3` for $\varphi\ne0$), separatedness, and
-`ModelPropernessAndSmoothness` (proper under finiteness of the closures, smooth under smoothness
+[`ModelPropernessAndSmoothness`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L82-L84) (proper under finiteness of the closures, smooth under smoothness
 of the chart rings) are propositions defined here. In the assembly, separatedness is
 an input. The presentation and model properties follow by applying
 [`PresentationImplication` and `ModelPropertiesOfAuxiliaryBounds`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L73-L74)
@@ -338,7 +338,7 @@ turns a Riemann–Roch hypothesis into the transcendental-plus-finite chart inpu
 
 The height half works with [`SaturatedFiltration`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L14-L31):
 transcendental $t$ with $L/k⟮t⟯$ finite, a derivation $d$ with $dt=1$, covering degree
-$N=[L:k⟮t⟯]$, places `Over` $b$ of index $e$ ($v(t-b)=\exp(-e)$). `SimplePolesOfT` says every pole
+$N=[L:k⟮t⟯]$, places `Over` $b$ of index $e$ ($v(t-b)=\exp(-e)$). [`SimplePolesOfT`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L26) says every pole
 of $t$ is simple ($\operatorname{ord}_v t = -1$). `IsGoodGenerator s` requires: $s$ integral over
 $k[t]$; $k⟮t,s⟯=L$; and at ramified places ($e\ge2$), $v(ds)=\exp(e-1)$ — a pole of order exactly
 $e-1$, no cancellation. The iterated twisted derivative folds the operators
@@ -365,7 +365,7 @@ $h(P_j) \le (\delta+2)^6\big(H+1+h(t_0)\big)$. The rest of the proof replaces $g
 equation whose parameter is height-bounded. [`BoundedAdaptedGeneratorExists`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L101-L112)
 gives a numerator $A$ with `Sized2` bounds $m=14\delta^8$ and $L=(\delta+2)^{12}(\Lambda+1)$, making
 $s = {\rm ev}\,A/{\rm ev}\,\Delta^{2\delta^5+1}$ a good generator via the twisted-derivative
-filter (`BoundedFilterNumerator`). [`BoundedIntegralGeneratorEquation`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L114-L122)
+filter ([`BoundedFilterNumerator`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L101-L105)). [`BoundedIntegralGeneratorEquation`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L114-L122)
 then gives the weighted relation of $s$: weight $2\delta m$ ($m=14\delta^8$, hence eventually
 $28\delta^9$), coefficient-height sum $\le (m+\delta+2)^{14}(L+\Lambda+1)$, and the alternative
 $h(t_0) \le \Lambda+1$ or a $K$-point of the weighted equation over $t_0$; the first alternative is

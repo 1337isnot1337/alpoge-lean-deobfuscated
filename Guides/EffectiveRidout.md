@@ -691,7 +691,7 @@ and every such family of forms.
 
 [The proof of the binomial criterion](../Edition/P/Roth/B/BinomialAuxExistence.lean#L15-L16)
 (`P.M95229 9–10`) takes `binomialWittCountComparison` as an input.
-It specializes this comparison at each prime and passes the strict count to `aux_exists_of_index_count`.
+It specializes this comparison at each prime and passes the strict count to [`aux_exists_of_index_count`](../Edition/P/Roth/A/AuxiliaryPolynomialDimensionCount.lean#L165-L170).
 [The chain assembly](../Edition/P/Roth/D/DiophantineConstantChainAssembly.lean#L19-L22)
 (`P.M86714 13–16`) supplies the comparison by applying `witt_count_lt_of_lattice_estimates`
 to the lattice bounds and the simplex volume formula. The strict tail bound then yields the common auxiliary in the $n\ge3$ branch.
@@ -1206,7 +1206,7 @@ Three computations are compressed above: $f\mapsto G=XYF$ with the primes of $S$
 ### From $f$ to $G=XYF$, and removing the primes of $S$
 
 The [homogenization](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L21-L22)
-(`homogenize5`, `w946152`, `P.M56035 10–11`) is
+([`homogenize5`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L21-L22), `w946152`, `P.M56035 10–11`) is
 $F(X,Y)=\sum_{i\in\operatorname{supp}f}f_iX^iY^{d-i}$, with
 [value the expected sum](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L37-L39).
 Casting to any field $K$ ($y\ne0$ in $K$, $\deg f\le d$) gives
@@ -1233,7 +1233,7 @@ with the same norm $L$.
 
 Squarefreeness comes first for $F$ over $\mathbb Q$
 ([`squarefree_map_homogenize_of_irreducible`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L139-L141),
-`P.M56035 128–198`). Under `binaryFinSuccEquiv` (`finSuccEquiv ℚ 1`),
+`P.M56035 128–198`). Under [`binaryFinSuccEquiv`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L24-L25) (`finSuccEquiv ℚ 1`),
 $F$ becomes $P$ with coefficient $C(f_i)X_1^{d-i}$ of $X^i$, writing $X_1$ for the remaining variable
 ([lines 147–159](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L147-L159)),
 unit leading coefficient $C(f_d)$, and $X_1\mapsto1$ recovering
@@ -1333,7 +1333,7 @@ $\operatorname{binaryCoeffNorm}G=L$,
 $C n (d+2) s\,(1+\log L)\le\text{cutoff}\cdot(1+\log L+\sigma)\le\log y\le H$
 ([`hRidoutBound`, lines 197–203](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L197-L203)),
 with $x,y$ coprime, $G(x,y)\ne0$, $2\le n$ and admissibility from
-`simpleOrSqrt_approximationDepth` ([lines 204–210](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L204-L210)).
+[`simpleOrSqrt_approximationDepth`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L34-L111) ([lines 204–210](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L204-L210)).
 Rewriting $G(x,y)=F(x,y)xy$, $\kappa=2+2\varepsilon/3$,
 $\beta=\varepsilon/12$ makes the left side $(d-5\varepsilon/6)H$
 ([lines 211–213](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L211-L213)).
