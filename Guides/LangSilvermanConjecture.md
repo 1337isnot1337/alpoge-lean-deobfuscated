@@ -392,37 +392,37 @@ The slot degree is a tower of twos,
 $\texttt{slotDegree}(k,R)=E^{20k}(R+65536)$ with $E(x)=2^x$
 ([definition](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L24), `P.M62711 12`). `TowerGrowthBounds` lists six
 properties of it ([statement](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L106-L109), `P.M62711 94–97`), and
-[slot_degree_growth_bounds](../Edition/P/AdditionalResults/S/SlotDegreeGrowthBounds.lean#L11-L14) (`P.M88236 6–9`) proves each from a
+[`slot_degree_growth_bounds`](../Edition/P/AdditionalResults/S/SlotDegreeGrowthBounds.lean#L11-L14) (`P.M88236 6–9`) proves each from a
 lemma in `P.M65822`.
 1. **Monotone and above $R+65536$.** Since $x\le2^x$ and $2^x$ is monotone,
    more iterates or a larger start give a larger value, and no iterate falls below its start
-   ([mono and le](../Edition/P/Heights/T/TowerAckermannBounds.lean#L18-L21), `P.M65822 9–11`).
+   ([mono and le](../Edition/P/Heights/T/TowerAckermannBounds.lean#L18-L20), `P.M65822 9–10`).
 2. **Factorials of five-fold powers.** If $a,b\le E^n(z)=y$ then
    $a^b\le(2^y)^y=2^{y^2}\le E^3(y)$
-   ([scale2](../Edition/P/Heights/T/TowerAckermannBounds.lean#L24-L29), `P.M65822 14–19`). Four uses bound $x^{x^{x^{x^x}}}$ by
-   $E^{n+12}(z)$, $N!\le N^N$ and a fifth use give $E^{n+15}(z)$, and $15\le20$
-   ([tower_factorial_le_iterate_two_pow](../Edition/P/Heights/T/TowerAckermannBounds.lean#L31-L34), `P.M65822 21–24`).
+   ([scale2](../Edition/P/Heights/T/TowerAckermannBounds.lean#L23-L28), `P.M65822 13–18`). For $x\le E^n(z)$, four applications bound $x^{x^{x^{x^x}}}$ by
+   $E^{n+12}(z)$. Since $N!\le N^N$, one more application bounds the factorial by $E^{n+15}(z)$. Taking $n=20k$ and $z=R+65536$ leaves five iterations to spare
+   ([tower_factorial_le_iterate_two_pow](../Edition/P/Heights/T/TowerAckermannBounds.lean#L30-L33), `P.M65822 20–23`).
 3. **Composition.** Adding the constant $65536$ to $E^n(R+65536)$ at most
    doubles it, and doubling costs one more power of two. So
    $\texttt{slotDegree}(k,\texttt{slotDegree}(k',R))\le\texttt{slotDegree}(k+k'+1,R)$
-   ([composeLeft](../Edition/P/Heights/T/TowerAckermannBounds.lean#L36-L39), `P.M65822 26–29`).
+   ([composeLeft](../Edition/P/Heights/T/TowerAckermannBounds.lean#L35-L38), `P.M65822 25–28`).
 4. **Below `ack 5`.** From $\mathrm{ack}\,3\,n=2^{n+3}-3$ one gets
-   $\mathrm{ack}\,4\,1=65533$ ([lines 46–48](../Edition/P/Heights/T/TowerAckermannBounds.lean#L46-L48), `P.M65822 36–38`) and
+   $\mathrm{ack}\,4\,1=65533$ ([lines 45–47](../Edition/P/Heights/T/TowerAckermannBounds.lean#L45-L47), `P.M65822 35–37`) and
    $\mathrm{ack}\,4\,(m+1)\ge2^{\mathrm{ack}\,4\,m}$, so $n$ iterates of $E$ starting
    at $\mathrm{ack}\,4\,m$ stay below $\mathrm{ack}\,4\,(m+n)$
-   ([hMulLeftLe](../Edition/P/Heights/T/TowerAckermannBounds.lean#L50-L57), `P.M65822 40–47`). Start at $a+65536\le\mathrm{ack}\,4\,(a+4)$.
+   ([hMulLeftLe](../Edition/P/Heights/T/TowerAckermannBounds.lean#L49-L56), `P.M65822 39–46`). For $R>0$, write $R=r+1$ and start at $R+65536\le\mathrm{ack}\,4\,(R+4)$.
    Then $\mathrm{ack}\,5\,(r+1)=\mathrm{ack}\,4(\mathrm{ack}\,5\,r)$ with
-   $\mathrm{ack}\,5\,r\ge r+65533$ absorbs up to $1980$ iterates
-   ([lines 59–69](../Edition/P/Heights/T/TowerAckermannBounds.lean#L59-L69), `P.M65822 49–59`). Since $20k\le1980$ for
+   $R+4+1980\le r+65533\le\mathrm{ack}\,5\,r$ absorbs up to $1980$ iterates
+   ([lines 58–68](../Edition/P/Heights/T/TowerAckermannBounds.lean#L58-L68), `P.M65822 48–58`). Since $20k\le1980$ for
    $k\le99$, $\texttt{slotDegree}(k,R)\le\mathrm{ack}\,5\,R$.
 5. **One Ackermann level up.** Unfolding $\mathrm{ack}\,(j+1)\,(R+3)$ three times
    gives $\mathrm{ack}\,j$ applied three times to something above $R$
-   ([ack_triple_le_ack_succ](../Edition/P/Heights/T/TowerAckermannBounds.lean#L71-L73), `P.M65822 61–63`). For $j\ge5$ and
+   ([ack_triple_le_ack_succ](../Edition/P/Heights/T/TowerAckermannBounds.lean#L70-L72), `P.M65822 60–62`). For $j\ge5$ and
    $R=r+2\ge2$, the inner $\texttt{slotDegree}(9,R)$ is at most
    $\mathrm{ack}\,5\,(r+1)\le\mathrm{ack}\,(j+1)\,r$, and the outer tower is absorbed by
    one more $\mathrm{ack}\,j$. Together these give
    $\texttt{slotDegree}(9,\mathrm{ack}\,j\,(\texttt{slotDegree}(9,R)))\le\mathrm{ack}\,(j+1)\,R$
-   ([lines 74–79](../Edition/P/Heights/T/TowerAckermannBounds.lean#L74-L79), `P.M65822 64–68`).
+   ([lines 74–79](../Edition/P/Heights/T/TowerAckermannBounds.lean#L74-L79), `P.M65822 64–67`).
 
 *Where the discriminant bound comes from.*
 [normalized_log_discr_diff_bound](../Edition/P/AdditionalResults/R/RelativeLogDiscriminantBound.lean#L12-L22)

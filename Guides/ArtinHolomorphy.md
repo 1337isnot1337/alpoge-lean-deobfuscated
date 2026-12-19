@@ -1337,12 +1337,12 @@ structure v478720 (sh : G → ℕ → ℝ) where
 
 The last field is the prime-power identity: for $\Re s>1$ the weighted prime-power series `w150584` (`P.M98670:16–20`) sums to the pole term $1/(|G|(s-1))$ minus the coefficient-weighted logarithmic derivatives. The coefficients are conjugate-symmetric under inversion (`w611589`, `P.M98670:32`), the functions are entire, nonzero on $\Re s>1/2$, of polynomial growth on $\Re s\ge0$, and bounded below on $\Re s=2$. The order pairing is `v384309` (`P.M98670:38–39`).
 
-The series is [`frobeniusPowerTerm`](../Edition/P/Zeta/F/FrobeniusLogDerivativeData.lean#L22-L25) in the reading edition ([definition](../Edition/P/Zeta/F/FrobeniusLogDerivativeData.lean#L22-L25)).
+The series is [`frobeniusPowerTerm`](../Edition/P/Zeta/F/FrobeniusLogDerivativeData.lean#L22-L25) in the reading edition.
 A term is zero unless $p$ is prime and $j\ge1$.
 Otherwise it is $\log p$ times the sum of the shares $sh\ c\ p$ over $c^j=\sigma$, times $p^{-js}$.
-Summability for $\Re s>1$ is [`summable_frobeniusPowerTerm`](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L75-L115) ([proof](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L75-L115), `P.M90468:69–109`).
+Summability for $\Re s>1$ is [`summable_frobeniusPowerTerm`](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L75-L115) (`P.M90468:70–110`).
 Each term has norm at most $2N(\log p)p^{-\Re s}2^{-j}$, where $N$ is the order of the Galois group.
-The shares lie in $[0,1]$ ([share bounds](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L20-L39), `P.M90468:14–33`), so the share sum over $c^j=\sigma$ is at most $N$.
+The shares lie in $[0,1]$ ([share bounds](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L20-L39), `P.M90468:15–34`), so the share sum over $c^j=\sigma$ is at most $N$.
 The power bound $p^{-j\Re s}\le2p^{-\Re s}2^{-j}$ is [the geometric estimate](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L58-L71) (`P.M90468:53–66`).
 The majorant is summable as a product: $\sum_n(\log n)n^{-\Re s}$ converges ([logarithmic factor](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L41-L56), `P.M90468:36–51`) and the factor in $j$ is geometric.
 `Summable.of_norm_bounded` then gives summability of the prime-power terms.

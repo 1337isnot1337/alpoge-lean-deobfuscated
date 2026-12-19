@@ -1126,7 +1126,7 @@ $$
 v_O((m_{a,F_0})_i)\le h_z(O)^{c(d-i)}.
 $$
 
-The proof works with the multiplicative valuation groups; no archimedean absolute values, logarithms or numerical choices of extensions of $O$ enter the bound. See reading [`minpoly_coeff_mem_of_mem_all_extensions`](../../Edition/P/UniformPoints/H/HeightBoundedDerivationExtension.lean#L46-L57) and [`scalar_descends`](../../Edition/P/UniformPoints/H/HeightBoundedDerivationExtension.lean#L64-L82).
+The proof works with the multiplicative valuation groups; no archimedean absolute values, logarithms or numerical choices of extensions of $O$ enter the bound. See [`minpoly_coeff_mem_of_mem_all_extensions`](../../Edition/P/UniformPoints/H/HeightBoundedDerivationExtension.lean#L46-L57) and [`scalar_descends`](../../Edition/P/UniformPoints/H/HeightBoundedDerivationExtension.lean#L64-L82).
 
 **Evaluating shifted coefficient polynomials.** The companion lemma `ev` in [P.M82018 78–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L78-L91) takes $q\in F_0[X]$ with $q_i=n_i(m_{a,F_0})_{i+1}$, for natural integers $n_i$. For $i+1\le d$, the valuation of the term $q_i a^i$ is bounded by
 
