@@ -495,7 +495,7 @@ Bounds on how closely powers of $\ell$ approach $1$ and $z$ enter here too.
 The last step above is the theorem [`mult_six_negative_witness_computable`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L66-L109) (`w791893`, `P.M38139 59–102`).
 This subsection follows the module `P.M38139` from its two definitions to that theorem.
 Labels such as L91–L93 link to lines of the reading-edition file `MultiplicitySixEffectiveNegativity.lean`.
-The matching lines of `P.M38139` are six lower.
+Subtract seven from a reading line number to find its line in `P.M38139`.
 
 **What is proved.** The conclusion is [`CriticalNegativeEffective`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L75-L76): there is a computable $N'(N,k,H)$ for which [`CriticalNegativeWithin`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L69-L73) holds.
 That is, for every start $N$ and every class form with count six that is neither stable nor of the critical form, some $m$ with $N\le m\le N'(N,k,H)$ has $u_{Lm+r}<0$.
@@ -545,6 +545,50 @@ $$
 
 [`primrec_nat_pow`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L33-L38) (`w043436`, `P.M38139 26–31`) shows that the power of natural numbers is primitive recursive, by recursion on the exponent.
 [`computable_mult_six_neg_bound`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L40-L53) (`w223924`, `P.M38139 33–46`) then shows that $S$ is computable when its six arguments are computable functions, because it is built from constants, sums, products and powers.
+
+**Why the search uses two different intervals.** In the search theorem
+$a,g,\kappa$ stand for the normal form's $a+1,g+1,\kappa+1$. Write $R$ for the
+exponent in $S$, put $Q=8\kappa^R$ and write $\ell=e^{2\pi i\xi}$,
+$z=e^{2\pi i\eta}$. A [coprime approximation](../Edition/P/Roth/D/DirichletEquidistributionWindows.lean#L11-L23)
+gives $0<q\le Q$ with $|q\xi-p|\le 1/(Q+1)$. The
+[gap at $1$](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L207-L236)
+forces $q>R$, since otherwise
+
+$$
+\kappa^{-R}\le\kappa^{-q}\le |\ell^q-1|\le 2\pi/(Q+1)<\kappa^{-R}.
+$$
+
+Since $|q\xi-p|<1/q$ and $p,q$ are coprime, [every block of $q$ consecutive indices](../Edition/P/Roth/D/DirichletEquidistributionWindows.lean#L55-L95)
+meets any chosen open interval of length $2/q$ modulo one. Write $m$ for the
+index and $t$ for the integer with $m\xi-t$ in that interval. Put $\theta=2\pi(m\xi-t-\eta)$.
+
+* **$g_0\le-1/g$.** Center the interval at $\eta$ and
+  [start the block at $q$](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L237-L249).
+  Then $M<q\le m<2q\le S$ and $|\theta|<2\pi/q$.
+  [After multiplication by $q$](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L72-L105),
+  the two terms involving $1-\cos\theta$ and $\sin\theta$ are at most
+  $40b+20c$ and $7b$, respectively,
+  while $qg_0\le-(72b+32c)$. Either sign of $\theta$ works.
+* **$g_0=0$ and $|B|\ge7A$.** Now [start at zero](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L250-L273)
+  and take the interval immediately to the left of $\eta$ if $B>0$,
+  to the right if $B<0$. This gives $B\theta<0$, $|\theta|<4\pi/q$ and $m<q$.
+  The stronger bound on $m$ lets the sine term dominate. Indeed,
+  $1-\cos\theta\le\theta^2/2$ and $|\theta-\sin\theta|\le|\theta|^3/6$
+  reduce negativity to the [strict comparison](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L125-L183)
+
+  $$
+  (Aq+c)|\theta|/2 < 2\pi A+7A/20
+  < 7A(1-\theta^2/6) \le |B|(1-\theta^2/6).
+  $$
+
+  Here $q>18ac+24$ and $A\ge1/a$ give $qA\ge18c$,
+  so $2\pi c/q\le7A/20$. The middle inequality uses $\pi<3.15$
+  and $\theta^2\le160/576$.
+
+  Why is $m\ge M$ when the block starts at zero? Since $0<|\theta|<\pi$,
+  $\ell^m\ne z$. If $m<M$, the [gap at $z$](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L275-L305)
+  gives $\kappa^{-M}\le|\ell^m-z|\le|\theta|<4\pi/q$,
+  contradicting $q>16\kappa^M$.
 
 **A class with count six is nonempty.** [`pos_card_and_radius_of_mult_six`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L55-L64) (`w143782`, `P.M38139 48–57`) says that count six gives $s>0$ and $\rho>0$.
 If $I$ were empty, the count would be $0$ ([L57–L60](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L57-L60)).
