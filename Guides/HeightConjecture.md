@@ -779,7 +779,7 @@ equivariant_lift_exists dual_spec_holds _ ack_bound_explicit`; `importedAllVarie
 `dual_points_consequence`, `dual_foundation_triple`, `dual_final_assembly`, `small`, the packaged `top_form_height_finiteness dual_foundation dual_foundation_step dual_points_input dual_auxiliary_reduction
 dual_reduction_witness`, and `dual_spec_holds`, after which the three underscores $R,C,C'$ are fixed by `theta_height_ack_bound` ($R=\mathrm{importedProjectiveLevelBound}$,
 $C=\mathrm{finalHeightConstant2}\ R\ (\lambda t,\mathrm{ack}\ 23\ (t+5))$) and by `height_bound_ack` ($C'=\mathrm{ack}_{28}$). The remaining theorem `auxiliary_spec_holds` (`w499611`, [`P.M34430 36–37`](../Edition/P/Arithmetic/A/AckermannPointsAndHeightBoundsPart2.lean#L41-L42))
-proves `ProperModelsAllDimensions` from seven named inputs; it is not one of the five tuple entries above.
+proves [`ProperModelsAllDimensions`](../Edition/P/AbelianHeights/P/ProperModelsInAllDimensions.lean#L15-L18) from seven named inputs; it is not one of the five tuple entries above.
 
 **Inside `ArchimedeanTopFormBound`.** The statement (`w892818`, [`P.M83446 10–13`](../Edition/P/AbelianHeights/A/ArchimedeanTopFormHeightStatement.lean#L16-L19)) says that for each number field $K\subseteq\overline{\mathbb Q}$, abelian variety $A/K$ and regular top-form model $m$ on its function field there is
 $h\in\mathbb R$ with

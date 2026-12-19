@@ -390,7 +390,7 @@ are traced next. The other three inputs stay cited by statement.
 *How the tower growth bounds are proved.*
 The slot degree is a tower of twos,
 $\texttt{slotDegree}(k,R)=E^{20k}(R+65536)$ with $E(x)=2^x$
-([definition](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L24), `P.M62711 12`). `TowerGrowthBounds` lists six
+([definition](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L24), `P.M62711 12`). [`TowerGrowthBounds`](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L106-L109) lists six
 properties of it ([statement](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L106-L109), `P.M62711 94–97`), and
 [`slot_degree_growth_bounds`](../Edition/P/AdditionalResults/S/SlotDegreeGrowthBounds.lean#L11-L14) (`P.M88236 6–9`) proves each from a
 lemma in `P.M65822`.

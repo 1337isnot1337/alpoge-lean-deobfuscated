@@ -61,8 +61,8 @@ these theorems. Keeping that distinction straight is most of the trace.
 
 **1. Adjoining a cube root of $j$ and a square root of $j-1728$.**
 [`false_of_height_bound`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L70-L110) ([`P.M44732 65–68`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L70-L73), [lines 70–73](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L70-L73))
-assumes `FinitePlaceFacts2`, `Ext`, `TorsionIntegralDistinct`, `GaloisConjugateTorsion`,
-[`QuadraticLogRootDiscriminantBound`](../Edition/P/AdditionalResults/Q/QuadraticLogDiscriminantBound.lean#L15-L20) and `NonCMPrimeWeightBound`, together with the abc hypothesis
+assumes [`FinitePlaceFacts2`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L169-L173), `Ext`, [`TorsionIntegralDistinct`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L95-L96), [`GaloisConjugateTorsion`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L128-L130),
+[`QuadraticLogRootDiscriminantBound`](../Edition/P/AdditionalResults/Q/QuadraticLogDiscriminantBound.lean#L15-L20) and [`NonCMPrimeWeightBound`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L187-L189), together with the abc hypothesis
 `ArithBounds A E`, $37\le p$,
 $(A+E+10^{80})^{10^{10}(E+4)}\le p$, $(A+E+10^{80})^3d\le k$ for the weight $k$ below,
 $[K:\mathbb Q]\le60d$, a traceless witness $S$, `IsogenyDegreeCompatible p τ`, `ι j = modularJ τ`,
@@ -121,8 +121,8 @@ $3\cdot2$ is the cube-then-square extensions.
 
 **4. Why the fourth power, and the $n=2$ versus $n=4$ split.**
 The assembled theorem ([`P.M44732 107–149`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L112-L154)) assumes, besides the inputs of steps
-1 and 3, `NonCMGaloisImageReduction`, `CompatibleNonCMWitnessExists`, `Dual` and
-`BadReductionHeightBound2`, and proves [`UniformBoundStatement5`](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L55), i.e.
+1 and 3, [`NonCMGaloisImageReduction`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L190-L193), [`CompatibleNonCMWitnessExists`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L152-L153), `Dual` and
+[`BadReductionHeightBound2`](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L177-L179), and proves [`UniformBoundStatement5`](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L55), i.e.
 `Uniform3` at $C=(A+E+10^{80})^{10^{10}(E+4)}$
 ([`P.M68925 44–49`](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L50-L55), [lines 50–55](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L50-L55)).
 Its internal `key` says: for $2\le n\le4$, if $C\,d_F^{\,n}<p$ then $37\le p$ and every

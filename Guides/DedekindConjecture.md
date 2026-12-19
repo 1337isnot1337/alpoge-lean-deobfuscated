@@ -873,7 +873,7 @@ of $k_v$ fixes every residue class, so it is the identity ([`P.M24656 33–42`](
 $f\mid n$ (`P.M24656 43–45`), and $j=n/f$ gives $(q^f)^{n/f}=q^n$ (`P.M24656 46–47`). Then $j\ge 1$ (excluding $j=0$) follows at `P.M40476
 183–190` since $\mathrm{absNorm}(p)^n\ge2$. For the preimage $((v,j),(Q,\mathrm{toRelativeGal}\,\sigma))$, Lean checks the norm equation,
 the $K$-congruence at $(v,j)$ and the identity `toRationalGal_toRelativeGal` ([`P.M40476 191–198`](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L196-L203)).
-The values agree by `dif_pos` and `toRelativeGal_toRationalGal` (`P.M40476
+The values agree by `dif_pos` and [`toRelativeGal_toRationalGal`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L60-L61) (`P.M40476
 199–202`).
 
 **Which pairs survive?** The [bijection](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L134-L147)

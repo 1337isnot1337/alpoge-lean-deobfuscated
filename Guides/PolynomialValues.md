@@ -685,7 +685,7 @@ in `slopeSector α` (take $N\ge2|m_2|/\alpha+|m_1|$, $W=(N,|m_2|)$) ([`P.M83910 
 Pushing the forward image of $u$ through that translation and pulling back by `inverseLatticeMap p` gives two points of `p.set ⊆ S` differing by $u$, with equal
 $f$-values (their affine difference is $c_1u_1+c_2u_2=0$); injectivity on $S$ then forces $u=0$, contradiction. Hence $2\le f.\mathrm{totalDegree}$ ([`two_le_degree_of_packing_on_piece`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L101-L125),
 assuming only packing on $S$ and one piece inside $S$) ([`P.M83910 96–120`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L101-L125)).
-6. **Degree $\ge3$ is impossible.** [`sector_union_packing_degree`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L130-L154) proves `SectorUnionDegreeReduction`, i.e. it assumes `FiniteCurvesMissPoint`, the sparsity
+6. **Degree $\ge3$ is impossible.** [`sector_union_packing_degree`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L130-L154) proves [`SectorUnionDegreeReduction`](../Edition/P/Arithmetic/A/AngularSectorPackingFramework.lean#L53-L54), i.e. it assumes `FiniteCurvesMissPoint`, the sparsity
 conclusion of step 4, and eventual sections, then a cover and packing ([`P.M83910 125–149`](../Edition/P/Arithmetic/P/PackingDegreeOnUnimodularSectorUnions.lean#L130-L154)).
 It picks a piece $p$ from the nonempty cover, gets $2\le\deg f$ from step 5, and argues by contradiction: `¬ deg = 2` with $2\le\deg$ gives $3\le\deg$ by `omega`.
 Sparsity plus eventual sections give a finite list $L$ and threshold $n_0$; choosing $k$ with $1\le(k:\mathbb R)p.\alpha$ ($\le$) puts the whole sheared grid in $S$.

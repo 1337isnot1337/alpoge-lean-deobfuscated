@@ -462,7 +462,7 @@ Theorem `four_term_local_estimates : Loc` ([`P.M07758 122–125`](../Edition/P/A
 * [`AuxiliaryOrderAndSevenDivisibility`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L105-L108). Auxiliary values have nonnegative order, and order $0$ forces $7$ to divide every normalized order.
 * [`ComparisonSetRepresentations`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L109-L112). Suppose two valuations have the same unit ball on a bounded Laurent-product set. Then the radius, and each auxiliary value, is attained for both valuations at one common element of that set.
 
-In `four_point_hypotheses_hold` ([`P.M07758 127–130`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L132-L135)), `SubForCorrectedSteps` comes from [`sub_from_pairing_cases_holds`](../Edition/P/Arithmetic/P/PairingCaseAssembly.lean#L79-L105) ([`P.M20444 73–99`](../Edition/P/Arithmetic/P/PairingCaseAssembly.lean#L79-L105)). It splits into four cases:
+In [`four_point_hypotheses_hold`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L132-L135) ([`P.M07758 127–130`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L132-L135)), `SubForCorrectedSteps` comes from [`sub_from_pairing_cases_holds`](../Edition/P/Arithmetic/P/PairingCaseAssembly.lean#L79-L105) ([`P.M20444 73–99`](../Edition/P/Arithmetic/P/PairingCaseAssembly.lean#L79-L105)). It splits into four cases:
 
 1. If `AuxiliaryValuesBelowRadius` fails, use the unbounded-keys case.
 2. If some pairing has a gap, permute it to $\{0,1\},\{2,3\}$. The permutation invariance from `RadiusProperties` keeps the radius orders. Then use the strict-gap case.
@@ -484,10 +484,10 @@ The proof of [`empty_index_and_bounds_reduction`](../Edition/P/Arithmetic/E/Empt
 
 **The statement** ([`P.M72668 6–8`](../Edition/P/Arithmetic/O/OcticFermatGenusOneClassification.lean#L12-L14)). Let $L/\mathbb C$ be a curve function field of genus at most $1$. Let $a\in L^4$ satisfy $a_0^8+a_3^8=a_1^8+a_2^8$, and suppose $a$ is not a constant vector times one function. Then one of four things holds: $a_0^8=a_1^8$; $a_0^8=a_2^8$; $a_0^8+a_3^8=0$; or $(a_0^8,-a_1^8,-a_2^8,a_3^8)$ satisfies `OctavicParametrization`. In this namespace `signedEighthPowers a` is that tuple ([`P.M19956 100`](../Edition/P/Arithmetic/L/LocalRealizabilityConditions.lean#L106)).
 
-**Assembly.** Theorem `low_genus_fermat_classification` ([`P.M07758 154–162`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L159-L167)) applies `cone_classification`. That theorem has type [`FermatClassificationReduction`](../Edition/P/Arithmetic/O/OcticFermatGenusOneClassification.lean#L16) (`P.M72668 10`). Its five inputs are:
+**Assembly.** Theorem [`low_genus_fermat_classification`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L159-L167) ([`P.M07758 154–162`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L159-L167)) applies `cone_classification`. That theorem has type [`FermatClassificationReduction`](../Edition/P/Arithmetic/O/OcticFermatGenusOneClassification.lean#L16) (`P.M72668 10`). Its five inputs are:
 
 1. `LowGenusModelExistence`;
-2. a 2-adic transfer statement `TwoAdicDerivationAndComplexExistence`;
+2. a 2-adic transfer statement [`TwoAdicDerivationAndComplexExistence`](../Edition/P/Arithmetic/D/DiagonalOcticFinitenessReductions.lean#L22);
 3. [`wronskian_criterion2`](../Edition/P/Arithmetic/O/OcticWronskianCriterion.lean#L467-L570). Assume `RegularDerivationWithConstantKernel D` in characteristic zero and a weighted octic relation $\sum c_ia_i^8=0$. Suppose every $c_i$ and $a_i$ is nonzero, every sum of two distinct terms is nonzero and some bracket is nonzero. Then $B_{ij}\ne0$ whenever $i\ne j$, pair maxima are balanced, and at each geometric place $u$ some $g$ with $u(g)\le1$ has $u(Dg)=1$.
 4. [`rational_field_derivation_exists`](../Edition/P/Arithmetic/R/RationalFunctionFieldDerivationAndPlace.lean#L389-L391);
 5. `w325710` ([`PairingCriterionOfMatchedBasic`](../Edition/P/Arithmetic/D/DiagonalOcticFinitenessReductions.lean#L21), `P.M88889 15`). For every `OcticBounds.NondegenerateSolution` in a curve function field over an algebraically closed ultrametric normed field $K$ of characteristic zero with $\|2\|=1/2$, a regular derivation with constant kernel and an existing complex, it gives `OctavicParametrization (signedEighthPowers a)`.
@@ -520,7 +520,7 @@ on the octic relation. It also bounds a companion expression for $B$ near $1$.
 
 From $r$, the proof derives the choice statement $c$ and the selection nondegeneracy $t$. [`top_level_reduction`](../Edition/P/Arithmetic/O/OcticComplexMaximumReduction.lean#L616-L617) ([`P.M39827 610`](../Edition/P/Arithmetic/O/OcticComplexMaximumReduction.lean#L616)) then combines $t$ with five inputs to get `CoreAttainsTopLevel`:
 
-* `UniformTopDimension`;
+* [`UniformTopDimension`](../Edition/P/Arithmetic/O/OcticFourTermFinitenessAssembly.lean#L58-L59);
 * [`TopDominanceRigidity`](../Edition/P/Arithmetic/O/OcticFourTermFinitenessAssembly.lean#L60-L62);
 * [`BoundaryValuationNonneg`](../Edition/P/Arithmetic/O/OcticFourTermFinitenessAssembly.lean#L63-L64);
 * [`BoxIntegrality`](../Edition/P/Arithmetic/O/OcticFourTermFinitenessAssembly.lean#L65-L68);

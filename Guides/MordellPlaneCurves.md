@@ -164,7 +164,7 @@ Each factor is monic of degree $k_b$, so the product is monic of degree $\sum_{b
 
 **Why the derivative of an integral function stays integral.** The integral derivative step is [`uniformizer_deriv_preserves_integral`](../Edition/P/ExplicitBounds/D/DifferentialDivisorsAndLocalOrders.lean#L66-L69) (`P.M45223 58–61`). It applies a general bound to the derivation $\partial=d/du$ along the uniformizer, for which $\partial u=1$.
 
-The general bound is `valuation_derivation_le_uniformizer` ([proof](../Edition/P/AdditionalResults/C/CanonicalDivisorsFromDerivations.lean#L34-L65), `P.M40530 29–60`). For any derivation $d$ and any $f$ with $|f|_Q\le1$, it gives $|d f|_Q\le|d u|_Q$.
+The general bound is [`valuation_derivation_le_uniformizer`](../Edition/P/AdditionalResults/C/CanonicalDivisorsFromDerivations.lean#L34-L65) ([proof](../Edition/P/AdditionalResults/C/CanonicalDivisorsFromDerivations.lean#L34-L65), `P.M40530 29–60`). For any derivation $d$ and any $f$ with $|f|_Q\le1$, it gives $|d f|_Q\le|d u|_Q$.
 
 A finite set of local generators first gives some $\gamma$ with $|d f|_Q\le\exp\gamma$ for every integral $f$ ([lines 36–42](../Edition/P/AdditionalResults/C/CanonicalDivisorsFromDerivations.lean#L36-L42)). Induction on $n$ then improves this to $|d f|_Q\le\max(\exp(\gamma-n),|d u|_Q)$ ([lines 43–60](../Edition/P/AdditionalResults/C/CanonicalDivisorsFromDerivations.lean#L43-L60)).
 
