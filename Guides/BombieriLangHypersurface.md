@@ -150,7 +150,7 @@ using $c(C\,1)=1$ for the empty product, gives
 $c(\prod_{i\in s}f_i)\le\prod_{i\in s}c(f_i)$ (`56–63`). In `Size2.mul`
 (`68–70`), `totalDegree_mul` bounds the product degree by the sum of the
 degrees. The coefficient bounds multiply to $2^g2^{g'}=2^{g+g'}$.
-Uniformly, `size_prod` (`72–78`) puts a product of
+Uniformly, [`size_prod`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L78-L84) (`72–78`) puts a product of
 $s.\mathrm{card}$ factors each `Size2 g` into `Size2 (g\cdot s.\mathrm{card})$:
 degree by `totalDegree_finsetProd` and `Finset.sum_le_card_nsmul`, coefficients by
 the product bound, `Finset.prod_le_pow_card` and $\mathrm{pow\_mul}$. Also
@@ -292,7 +292,7 @@ $$
 
 `size_prod` plus `Size2.mul` give
 $\mathrm{Size2}(E|S_1|+(c+d)|S_2|)H$ (`263–265`). Two applications of
-`mul_add_one_le_two_pow` (`242–247`: $N\le2^a$, $g+a\le c\Rightarrow gN+1\le2^c$)
+[`mul_add_one_le_two_pow`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L248-L253) (`242–247`: $N\le2^a$, $g+a\le c\Rightarrow gN+1\le2^c$)
 bound the summands separately (`266–284`):
 
 * $E|S_1|+1\le2^{(E+3)^{n+1}}$, since $|S_1|\le2^{(E+2)(E+1)^n}$ and
@@ -349,7 +349,7 @@ generic ratios are $V.\mathrm{coord}(T(l))/V.\mathrm{coord}(b)$ by definition
 summarized above: $x_b=0$ by the prefactor; otherwise the imported estimate
 divides by $\mathrm{finrank}_{\mathbb Q}F$, and
 $\log\mathrm{Height}_1(x_i/x_b)\le\log\mathrm{Height}\,x$
-(`log_height_ratio_le`, `51–58`) plus `one_add_log_abs_discr_bounds` (`60–73`:
+(`log_height_ratio_le`, `51–58`) plus [`one_add_log_abs_discr_bounds`](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L67-L80) (`60–73`:
 $|\mathrm{disc}\,F|\le D<2^{\mathrm{Nat.log}\,2\,D+1}$, then logarithms and
 $\log2\le1$) put the ratio under $B$. The first route then specializes at
 $G=\mathrm{ack}(17,\cdot+5)$ (`102–103`) with no reindexing shift.

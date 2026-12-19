@@ -101,7 +101,7 @@ Indeed $P.x\circ T'=t$ (line 140), so $J_{\log}(P.x\circ T')=J(t)/\prod_lt_l$, a
 $$
 f_iJ(t)^m\Big/\Big(J(t)\Big/\prod_lt_l\Big)^m=f_i\Big(\prod_lt_l\Big)^m
 $$
-by the scalar cancellation `mul_pow_div_jacobian_pow` (JacobianUnitCoordinateCover.lean#L442-L443), using $J(t)\ne0$. This identity is the precise point at which the boundary factor $(\prod_lt_l)^m$ enters: it is not an extra hypothesis, it is forced by changing the wedge basis from $dt_l$ to $dt_l/t_l$.
+by the scalar cancellation [`mul_pow_div_jacobian_pow`](../Edition/P/Vojta/J/JacobianUnitCoordinateCover.lean#L445-L446) (JacobianUnitCoordinateCover.lean#L442-L443), using $J(t)\ne0$. This identity is the precise point at which the boundary factor $(\prod_lt_l)^m$ enters: it is not an extra hypothesis, it is forced by changing the wedge basis from $dt_l$ to $dt_l/t_l$.
 
 Regularity of $f'_i$ at divisorial valuation rings is the content of the supporting lemma at original lines 58--81, applied at lines 168--169. Fix a divisorial ring $O$. The ordinary regularity hypothesis represents
 $$

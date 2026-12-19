@@ -446,7 +446,7 @@ $$
 $$
 
 The $j=0$ fiber is empty. [The last inequality](../Edition/P/ExplicitBounds/P/PowerClassCountingByRootExtensions.lean#L183-L194)
-uses $\ell^\varepsilon\le\ell$ and produces `powerClassCountConstant`.
+uses $\ell^\varepsilon\le\ell$ and produces [`powerClassCountConstant`](../Edition/P/Arithmetic/D/DiscriminantAndTorsionCountingBounds.lean#L46).
 [Apply the bound to the ideal generators](../Edition/P/ExplicitBounds/C/ClassGroupTorsionFromPowerClasses.lean#L15-L30)
 with $m=|\operatorname{disc} K|$. The
 [final comparison](../Edition/P/ExplicitBounds/F/FiveExponentialCountingAssembly.lean#L48-L52)
