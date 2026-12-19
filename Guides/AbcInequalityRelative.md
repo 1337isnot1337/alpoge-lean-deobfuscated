@@ -321,6 +321,22 @@ Cancelling the degree gives `G ≤ Real.log N` ([line 151](../Edition/P/Arithmet
 
 Both arguments use the family of estimates `w482458` (`UniformProjectiveBound`) assembled in [`P.M21881 9–10`](../Edition/P/Arithmetic/F/FlatSlopeTwoSourceBounds.lean#L14-L16) and target the parametric predicates `sourceAllFieldsAt`, `sourceSlopeTwoWith`, and `sourceSlopeOneWith` (`P.M51186` [`6–7`](../Edition/P/Arithmetic/P/ParametricAbcHeightBounds.lean#L11-L13), [`9`](../Edition/P/Arithmetic/P/ParametricAbcHeightBounds.lean#L15), [`11`](../Edition/P/Arithmetic/P/ParametricAbcHeightBounds.lean#L17)). They use different integral coordinates and draw different conclusions from reduction at a prime. Below, the natural-number index parameter $r$ is unrelated to the relative degree $[F:k]$ in `project-13`, and we write $\mu_v=\log N\mathfrak p_v$ for `mass2 v` ([`P.M85510 24`](../Edition/P/Arithmetic/W/WittPeriodVanishingSetup.lean#L34)). For a number field $F$, note also `taylorJetHeightBound n F` $=40n^3(L_F^2+D_F)$ and `differentTimesRadical F` $=\mathfrak D_{F/\mathbb Q}\cdot\sqrt{\mathfrak D_{F/\mathbb Q}}$ (`P.M28987` [`13–14`](../Edition/P/NumberFields/C/ConstantTaylorJetsAndDifferent.lean#L18-L19), [`16–17`](../Edition/P/NumberFields/C/ConstantTaylorJetsAndDifferent.lean#L21-L22)).
 
+The archive uses `w041309` for both covers. To tell them apart, follow
+the last conclusion of `hcov` in each reduction.
+
+* [`SlopeTwoWittCover`](../Edition/P/Arithmetic/E/ExplicitAbcArithmeticStatements.lean#L76-L85)
+  (`P.M34108 67–73`) gives a rule `hadm` for **every** compatible choice of
+  Witt forms. The proof [selects a prime](../Edition/P/Arithmetic/E/ExplicitAbcSlopeTwoAssembly.lean#L149-L161)
+  and then [chooses forms with a nonzero evaluation](../Edition/P/Arithmetic/E/ExplicitAbcSlopeTwoAssembly.lean#L162-L182).
+  The rule `hadm` puts a positive power of the chosen form among the
+  polynomials whose evaluations vanish by `hEval`, giving a contradiction.
+* [`SlopeOnePeriodCover`](../Edition/P/Arithmetic/S/SlopeOnePeriodConstructionStatements.lean#L69-L75)
+  (`P.M21367 64–70`) gives `hgen`, the **existence** of a suitable nonzero
+  binary form for each prime above the cutoff. The proof
+  [passes `hgen` directly](../Edition/P/Arithmetic/B/BinaryPeriodBoundsToSlopeOne.lean#L127-L130)
+  to [`BinaryPeriodBound`](../Edition/P/Arithmetic/B/BinaryPeriodReductionStatements.lean#L20-L27)
+  to obtain a strict upper bound on the height parameter.
+
 ### Slope near two
 
 Follow [`P.M21881 15`](../Edition/P/Arithmetic/F/FlatSlopeTwoSourceBounds.lean#L21-L22) through [`P.M97438 17–21`](../Edition/P/Arithmetic/P/ProjectiveBoundsToSlopeTwoAbc.lean#L22-L26) (which verifies $2\le\texttt{projectiveExponent 2}$ by `decide`) and [`P.M75159 47–55`](../Edition/P/Arithmetic/E/ExplicitAbcAssembly.lean#L53-L61). In the record `w652370` ([`P.M41233 22–38`](../Edition/P/Arithmetic/E/ExplicitAbcAuxiliaryIngredients.lean#L27-L43), named `ExplicitAbc.slope_two_ingredients` in the reading edition), the field `slope` at [line 38](../Edition/P/Arithmetic/E/ExplicitAbcAuxiliaryIngredients.lean#L43) is filled by `w560253` (`slope_two_of_arithmetic_inputs`) in [`P.M33494 122–177`](../Edition/P/Arithmetic/E/ExplicitAbcSlopeTwoAssembly.lean#L127-L182).
