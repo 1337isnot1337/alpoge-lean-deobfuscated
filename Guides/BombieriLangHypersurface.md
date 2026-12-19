@@ -443,7 +443,7 @@ transcendence basis from trdeg cardinality (`180–182`), and applies the hypoth
 $h:\mathrm{importedLogarithmicGeneralWith}\,G$ to the packaged site with its dual
 derivation datum $D$. The proof obtains $D$ from
 `SearchHeights2.dual_derivation_basis_reduction` applied to that basis
-with `signed_polynomial_correctness` and `rational_derivation_basis` (`190–192`).
+with [`signed_polynomial_correctness`](../Edition/P/Vojta/S/SignedPolynomialEncodingCorrectness.lean#L186-L191) and `rational_derivation_basis` (`190–192`).
 The output is
 either the exceptional relation at $G(g)$, or the unnormalized bound
 

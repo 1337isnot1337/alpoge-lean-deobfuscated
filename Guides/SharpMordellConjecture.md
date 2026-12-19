@@ -221,7 +221,7 @@ One inclusion comes from `b.functionExtension`. Write $y=f(x)$. For $u$ regular 
 
 Conversely, suppose $u$ is regular at $x'$. The case $u=0$ is immediate. If $u$ does not already lie in the valuation ring at $y$, then $u^{-1}$ does. Applying the same argument to $u^{-1}$ shows that $e(u^{-1})$ is regular at $x$. Its inverse $e(u)$ is regular there by the local ring condition at $x'$. Thus $e(u^{-1})$ is a unit at $x$, so $u^{-1}$ is a unit at $y$. Its inverse $u$ belongs to the valuation ring at $y$.
 
-The fields `exists_embedding_extension`, `hSections7`, `functionExtension` and `placeResidueProperties` are used by their statements. Their proofs are not opened here.
+The fields [`exists_embedding_extension`](../Edition/P/Arithmetic/W/WeightedProjectiveHeightComparison.lean#L50-L56), `hSections7`, `functionExtension` and `placeResidueProperties` are used by their statements. Their proofs are not opened here.
 
 **The proof of `three_point_line_family_exists`.** [`three_point_line_family_exists`](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L248-L249) is one application. It applies [`final_consequence`](../Edition/P/Curves/T/ThreePointLineFamilyConstruction.lean#L211-L244) at $F=\mathbb Q$, with the identity map of $\operatorname{Spec}\mathbb Q$ as the base map.
 

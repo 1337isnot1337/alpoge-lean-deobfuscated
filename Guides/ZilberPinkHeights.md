@@ -647,7 +647,7 @@ which derives the Dirichlet GRH field from `internalERH` and calls
 That last step is a six-part tuple.
 It fills the six fields in order with the two derived inputs, then
 `dedekind_zeta_functional_equation`, `character_result`,
-`completed_hecke_growth_bound_holds` and `exists_character_of_extension`.
+[`completed_hecke_growth_bound_holds`](../Edition/P/SpecialSubvarieties/C/CompletedHeckeGrowthProof.lean#L15-L19) and `exists_character_of_extension`.
 Those four established inputs are used by statement.
 
 The Dirichlet derivation `dirichlet_grh_of_internal_erh`

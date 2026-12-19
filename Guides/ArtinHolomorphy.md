@@ -768,7 +768,7 @@ analytic on the preconnected set $\mathbb C\setminus\{1\}$, agree near $s=2$, an
 `eqOn_of_preconnected_of_eventuallyEq`; analyticity of $(s-1)\zeta(s)$ away from $1$ uses Mathlib's
 `differentiableAt_riemannZeta` ([analytic continuation](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L69-L89),
 `P.M88604 64–84`). The final step is *called*, not proved here: $\zeta(1/2)\ne0$ is `w883580.w867986` (reading name
-`riemannZeta_ne_zero_of_mem_Ioo`), with `norm_num` side conditions, and $1/2-1\ne0$ by `norm_num` ([nonvanishing at
+[`riemannZeta_ne_zero_of_mem_Ioo`](../Edition/P/ZeroEstimates/R/RiemannZetaNonvanishingOnUnitInterval.lean#L179-L194)), with `norm_num` side conditions, and $1/2-1\ne0$ by `norm_num` ([nonvanishing at
 $1/2$](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L90-L93), `P.M88604 85–88`). So the module proves continuation of
 the identification; the central nonvanishing of $\zeta$ is an imported input.
 

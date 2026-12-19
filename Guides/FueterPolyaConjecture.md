@@ -276,7 +276,7 @@ $2A(K+1)^2\le-(K+1)^2$, $2D(K+1)\le K(K+1)$, and $2G\le K$. The sum of these thr
 (`07/P.M97034 94–112`).
 The boundary cases $a=0$ and $c=0$ are different: they exhibit a linear ray family
 through the isotropic directions $(1,0)$ and $(0,1)$ via
-`quadratic_reduction_of_isotropic`, contradicting the hypothesis
+[`quadratic_reduction_of_isotropic`](../Edition/P/Arithmetic/L/LinearReductionOfIsotropicQuadratics.lean#L77-L89), contradicting the hypothesis
 `hNotQuadricRepresentation : ¬ HasLinearRayFamily f firstQuadrant` derived from the
 input `LineFamilyNotInjective` (`07/P.M97034 88–92` and `108–111`).
 So $a,c\ge1$ is proved modulo that imported line-family input, not from scratch.
@@ -453,7 +453,7 @@ the remainder has valuation $<1$; the ultrametric equality gives $O(\Phi(x_0,\rh
 $\mathrm{finrank}_E(E[X][X]/(F,\Phi))=n+1$ (order $n$ versus dimension $n+1$ is the whole point) (`05/P.M54614 279–280`; types `05/P.M89084 140–153`). Finally the second-point input produces
 $(x',y')\ne(\iota(CX),\iota X)$ with $F(x',y')=0$, i.e. $f(x',y')=\iota f$, and the proved specialization lemma finishes (`05/P.M54614 281–285`).
 
-**Route 2, the cube twist (`05/P.M54773`, theorem proved from three inputs).** Here `nonbijectivity_reduction` proves `CubeTwistObstructionReduction`, defined at `05/P.M89084` as
+**Route 2, the cube twist (`05/P.M54773`, theorem proved from three inputs).** Here [`nonbijectivity_reduction`](../Edition/P/Arithmetic/C/CubeTwistFinitenessObstructsBijection.lean#L95-L200) proves `CubeTwistObstructionReduction`, defined at `05/P.M89084` as
 `InfiniteRootlessSpecializations → CurveImageTrichotomy → CubicSubstitutionRigidity → CubeTwistFinitenessToNonbijectivity`; the last unfolding assumes a bijection $f$, $a\ne b$, $H\ne0$, and the
 finiteness hypothesis that for every $c\ne0$ only finitely many rational $z$ off $H=0$ satisfy $cs^3(f(z)-b)=f(z)-a$ for some $s$ (`05/P.M54773 90–91`; type `05/P.M89084 220–229`,
 [reading](../Edition/P/Arithmetic/R/RationalPolynomialBijectionReductions.lean#L225-L234)). Two supporting lemmas are proved in-module: a nonzero $G$ has infinitely many rational nonzeros, and if the
@@ -702,9 +702,9 @@ applied to the same regularity.
 
 The three extracted hypotheses are supplied in `05/P.M48583` itself. Each one is a short composition. The applications above then consume them.
 
-**Finiteness hypothesis.** [`pairing_arithmetic_input`](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L23-L24) has type `RegularFormsPointFiniteness`. Write $h$ for `certificate_search_and_atlas_bounds`. Its first component establishes totality of the certificate search. Applying `h.2` to `h.1` gives the atlas bounds for that search. The third component, `(h.2 h.1).2.2`, is the chart height statement used by `regular_forms_from_bombieri_lang`.
+**Finiteness hypothesis.** [`pairing_arithmetic_input`](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L23-L24) has type `RegularFormsPointFiniteness`. Write $h$ for [`certificate_search_and_atlas_bounds`](../Edition/P/Arithmetic/S/SchemeSettingImportedConsequences.lean#L12-L13). Its first component establishes totality of the certificate search. Applying `h.2` to `h.1` gives the atlas bounds for that search. The third component, `(h.2 h.1).2.2`, is the chart height statement used by `regular_forms_from_bombieri_lang`.
 
-In the same way, `bombieri_lang_of_computable_bounds` obtains the atlas bounds from its computable estimates and passes the third component to `bombieri_lang_of_chart_height`. The atlas bounds theorem is cited by statement here.
+In the same way, [`bombieri_lang_of_computable_bounds`](../Edition/P/Vojta/E/EffectiveAtlasToBombieriLang.lean#L61-L63) obtains the atlas bounds from its computable estimates and passes the third component to `bombieri_lang_of_chart_height`. The atlas bounds theorem is cited by statement here.
 
 **Derivation hypothesis.** [`pairing_extension_input`](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L26-L28) has type `LogDerivativeIntegralityUnderAlgebraicity`, the input `w306930`. It applies `padic_bound_from_log_deriv_control`, traced above, to one control statement.
 
@@ -858,24 +858,24 @@ Three of them are the consumption fields named above. The instance
 instance itself
 ([`rational_values_reduction_inputs`](../Edition/P/Arithmetic/R/RationalPairingExclusionReduction.lean#L42-L72),
 `05/P.M37896:37–67`). Most fields take a theorem of the same name. Four do
-not: `taylor` takes `derivation_taylor_hom_exists`, `simple` takes
-`monic_smooth_derivative_bezout`, `cover` takes
-`generic_cubic_cover_exists`, and `independent` takes
-`isCompositum_of_pair`. The remaining twenty-seven fields group by route.
+not: `taylor` takes [`derivation_taylor_hom_exists`](../Edition/P/Arithmetic/F/FormalTaylorHomomorphism.lean#L68-L69), `simple` takes
+[`monic_smooth_derivative_bezout`](../Edition/P/Arithmetic/S/SmoothPolynomialBezoutIdentity.lean#L62-L78), `cover` takes
+[`generic_cubic_cover_exists`](../Edition/P/Arithmetic/C/CubicExtensionDifferentialModel.lean#L109-L144), and `independent` takes
+[`isCompositum_of_pair`](../Edition/P/Arithmetic/I/IndependenceFromTranscendentalRatio.lean#L81-L122). The remaining twenty-seven fields group by route.
 Normalization and closedness: `monic_bijection_reduction`,
-`local_root_approx`, `short_interval_approximation_bound`,
-`rootless_specialization`, `surjectivity_to_closed`. The second-point route:
-`wronskian_criterion3`, `generic_fiber_derivation`,
-`separating_coeffs_of_wronskian`, `algebraic_residue_at_infinity`,
-`intersection_rank_at_infinity`, `taylor`,
-`second_point_from_intersection_rank`, `bounded_family_reduction2`. Good
-fibers: `finite_singular_fibers`, `simple`,
-`finite_exceptional_differential_fibers`, `good_fiber_reduction`. The
+[`local_root_approx`](../Edition/P/Arithmetic/L/LocalRootSeriesApproximation.lean#L299-L322), [`short_interval_approximation_bound`](../Edition/P/Arithmetic/R/ReciprocalNodeApproximationBound.lean#L322-L492),
+[`rootless_specialization`](../Edition/P/Arithmetic/R/RootlessRationalSpecializations.lean#L191-L203), [`surjectivity_to_closed`](../Edition/P/Arithmetic/S/SurjectivityAndRelativeAlgebraicClosure.lean#L128-L136). The second-point route:
+[`wronskian_criterion3`](../Edition/P/Arithmetic/W/WronskianCriterionOverConstants.lean#L97-L106), [`generic_fiber_derivation`](../Edition/P/Arithmetic/G/GenericFiberDerivationAndConstants.lean#L123-L172),
+[`separating_coeffs_of_wronskian`](../Edition/P/Arithmetic/W/WronskianSeparatingCoefficients.lean#L56-L157), [`algebraic_residue_at_infinity`](../Edition/P/Arithmetic/A/AlgebraicResiduesAtInfinity.lean#L59-L91),
+[`intersection_rank_at_infinity`](../Edition/P/Arithmetic/I/IntersectionRankViaNormDegree.lean#L222-L257), `taylor`,
+[`second_point_from_intersection_rank`](../Edition/P/Arithmetic/S/SecondPointViaLocalIntersectionRank.lean#L69-L213), `bounded_family_reduction2`. Good
+fibers: [`finite_singular_fibers`](../Edition/P/Arithmetic/F/FinitenessOfSingularFibers.lean#L232-L256), `simple`,
+[`finite_exceptional_differential_fibers`](../Edition/P/Arithmetic/S/SpecializationOfDifferentialsAtInfinity.lean#L384-L395), [`good_fiber_reduction`](../Edition/P/Arithmetic/G/GoodFiberJacobianReduction.lean#L186-L235). The
 derivation frame and the cubic cover: `lift`,
-`exists_uniformizer_with_algebraic_generation`, `vertical_expansion`,
-`horizontal_expansion_reduction`, `cubic_cover_regularity_reduction`,
-`cover`, `independent`. The cube twist: `curve_image_trichotomy`,
-`cubic_substitution_rigidity`, `nonbijectivity_reduction`. Each field type
+[`exists_uniformizer_with_algebraic_generation`](../Edition/P/Arithmetic/U/UniformizerFromValuationPowerBounds.lean#L165-L225), [`vertical_expansion`](../Edition/P/Arithmetic/V/VerticalLogJacobianExpansion.lean#L324),
+[`horizontal_expansion_reduction`](../Edition/P/Arithmetic/H/HorizontalLogJacobianExpansion.lean#L377), [`cubic_cover_regularity_reduction`](../Edition/P/Arithmetic/C/CubicCoverRegularityByValuationCases.lean#L304),
+`cover`, `independent`. The cube twist: [`curve_image_trichotomy`](../Edition/P/Arithmetic/R/RationalCurveImageTrichotomy.lean#L210-L376),
+[`cubic_substitution_rigidity`](../Edition/P/Arithmetic/C/CubicSubstitutionClassRigidity.lean#L187-L188), `nonbijectivity_reduction`. Each field type
 is a named `Prop` in the same module as the structure. The guide traces the
 mathematical content of these fields in the two routes above. The proof
 behind each named type stays cited by statement here.
