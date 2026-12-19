@@ -195,7 +195,7 @@ By the first lemma, $g_0$ and $g_0^{-1}$ map $Q$ into itself ([the two stability
 Membership in the inertia group means $g_0^{-1}g(y)-y\in Q$ for all $y$ ([the unfolding](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L45), `P.M67636 39`).
 If $g$ satisfies the congruence, subtracting the congruence for $g_0$ gives $g(y)-g_0(y)\in Q$, and applying $g_0^{-1}$ gives $g_0^{-1}g(y)-y\in Q$ ([the forward direction](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L46-L49), `P.M67636 40–43`).
 Conversely, applying $g_0$ to $g_0^{-1}g(y)-y\in Q$ gives $g(y)-g_0(y)\in Q$, and adding the congruence for $g_0$ gives the congruence for $g$ ([the converse](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L50-L52), `P.M67636 44–46`).
-`P.M43301 52–71`, cited above, proves the right-coset form of this statement for a Frobenius lift in a number field.
+[`P.M43301 52–71`](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L58-L77), cited above, proves the right-coset form of this statement for a Frobenius lift in a number field.
 
 **The kernel of restriction.**
 Now let $K\subset L\subset M$ be number fields with $L/K$ and $M/K$ Galois, and let $N$ be the kernel of the restriction map $\operatorname{Gal}(M/K)\to\operatorname{Gal}(L/K)$ ([the restriction map](../Edition/P/Zeta/T/TowerRestrictionOfFrobeniusPairs.lean#L22-L24), `P.M45387 16–18`).
@@ -390,7 +390,7 @@ Near $s=1$ the bound comes from compactness of the closed unit disc.
 Away from $s=1$ it comes from $\|f(s)/(s-1)\|\le\|f(s)\|$.
 Here $e_i=0$, so no $(s-1)$ factor is needed ([the nontrivial case](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L173-L175)).
 
-`w763718` (`P.M29129 65–71`) now gives $\prod_i F_i(s)^{n_i}=(s-1)^m\exp\mathcal L(\chi,s)$ in this half-plane.
+`w763718` ([`P.M29129 65–71`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L77-L83)) now gives $\prod_i F_i(s)^{n_i}=(s-1)^m\exp\mathcal L(\chi,s)$ in this half-plane.
 The central task of `w991658` (`P.M29129 87–104`) is to show that
 
 $$
@@ -1074,13 +1074,13 @@ The identity only renames the limit that the local Poisson integrals approach.
 
 ## Filling in the removable singularities
 
-`w725925` (`P.M30959 15–58`) uses the meromorphic normal form of the integer product.
+`w725925` ([`P.M30959 15–58`](../Edition/P/Zeta/E/EntireIntegerPowerProduct.lean#L20-L63)) uses the meromorphic normal form of the integer product.
 Its order at every point is $N(z)$, now nonnegative. Hence the normal form is entire and agrees with the product wherever all factors are nonzero.
 For example, $(s-a)^2/(s-a)$ extends with a simple zero at $a$. Equal numerator and denominator orders would instead leave a nonzero value there.
 This is why the Lean proof states agreement with the raw product only where the factors are nonzero.
 
-`P.M29129 178–195` checks the zero condition and recovers the series identity.
-`P.M20676 49–52` transfers that identity back to the original Euler product. Irreducibility removes the remaining power of $s-1$.
+[`P.M29129 178–195`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L190-L207) checks the zero condition and recovers the series identity.
+[`P.M20676 49–52`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L55-L58) transfers that identity back to the original Euler product. Irreducibility removes the remaining power of $s-1$.
 
 ## Where the finite-group input is proved
 
@@ -1798,4 +1798,4 @@ All numbered modules here are in `Arithmetic_part12of14.tar.gz`. With the archiv
 python3 scripts/inventory.py --read . project-zeros P.M29129 | cat -n | sed -n '87,195p'
 ```
 
-For a focused translation, start with `P.M30959 15–58`. For the step specific to the critical line, trace `P.M71019 22–149` alongside `P.M50667 102–109` and keep the shifts and error terms explicit.
+For a focused translation, start with [`P.M30959 15–58`](../Edition/P/Zeta/E/EntireIntegerPowerProduct.lean#L20-L63). For the step specific to the critical line, trace [`P.M71019 22–149`](../Edition/P/Zeta/C/CriticalLineOrderPositivity.lean#L28-L155) alongside [`P.M50667 102–109`](../Edition/P/Zeta/T/TruncatedLaplaceExplicitFormula.lean#L108-L115) and keep the shifts and error terms explicit.
