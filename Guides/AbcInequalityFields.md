@@ -1012,12 +1012,34 @@ Take a maximal ideal $M$ containing the colon (line 352).
 Two cases finish the step.
 First suppose the evaluation ideal sits inside $M$.
 The local generators input gives relations $f_i$ in the evaluation ideal and a multiplier $t\notin M$ clearing every relation into their span (line 354).
-A cited helper combines those generators with the two power memberships above. It gives $t^nP$ in the $(n+1)$-th power (line 355).
+A helper combines those generators with the two power memberships above. It gives $t^nP$ in the $(n+1)$-th power (line 355).
 So $t^n$ lies in the colon, hence in $M$. Primality of $M$ then puts $t$ in $M$, against the choice of $t$ (lines 356–357).
 Next suppose some relation $u$ lies outside $M$.
 Then $u^{n+1}$ lies in the $(n+1)$-th power, so $u^{n+1}$ lies in the colon and hence in $M$.
 Primality again puts $u$ in $M$, a contradiction (lines 358–362).
-The two cited helpers are used at their statements. Their proofs stay upstream.
+Both helpers are private theorems of the same file. Write $\phi(Q)$ for $Q(s+X)$ over $F$ ([lines 89–90](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L89-L90)), $\mathrm{ev}(Q)=Q(s)$ ([lines 92–93](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L92-L93)), $\mathfrak m=(X_1,\dots,X_r)$ over $F$ and $I$ for the evaluation ideal.
+
+**The shifted power membership.** [`taylor_mem_vars_pow_of_congr_zero`](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L123-L128) is the step at line 344. A polynomial lies in $\mathfrak m^a$ when all its coefficients of degree below $a$ vanish. The coefficients of $\phi(P)$ are the images in $F$ of those of the Taylor expansion of $P$ ([lines 99–102](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L99-L102)), and these vanish below degree $a$ by hypothesis.
+
+**The power step.** [`mul_pow_mem_equations_succ`](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L280-L334) is the step at line 355. It assumes $P\in I^n$, $\phi(P)\in\mathfrak m^{n+1}$, $f_i\in I$, $t\notin I$ and $tI\subseteq(f)$, and gives $t^nP\in I^{n+1}$.
+
+1. Since $tI\subseteq(f)$, $t^nP$ lies in $(t)^nI^n\subseteq(f)^n$ ([lines 301–308](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L301-L308)).
+2. Substituting $f$ for the variables maps polynomials with coefficients in $\mathbb Z[X]$ onto $\mathbb Z[X]$, and the image of the variable ideal is $(f)$ ([lines 289–296](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L289-L296)). So $t^nP=W(f)$ for some $W$ in the $n$-th power of that variable ideal ([lines 309–310](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L309-L310)).
+3. Split off the degree $n$ part $W'$ of $W$. The rest $W-W'$ lies in the $(n+1)$-st power, so $(W-W')(f)$ lies in $(f)^{n+1}\subseteq I^{n+1}$ ([lines 297–300](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L297-L300) and [lines 311–322](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L311-L322)).
+4. Then $\phi(W'(f))=\phi(t^nP)-\phi((W-W')(f))$ lies in $\mathfrak m^{n+1}$ ([lines 328–332](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L328-L332)). The first term does by hypothesis. The second does because $\phi(I)\subseteq\mathfrak m$: the constant term of $\phi(Q)$ is $\mathrm{ev}(Q)$, which is $0$ exactly when $Q\in I$ ([lines 105–120](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L105-L120) and [lines 130–142](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L130-L142)).
+5. The homogeneous case below puts $W'(f)$ in $I^{n+1}$, and adding $(W-W')(f)$ gives $t^nP\in I^{n+1}$ ([lines 333–334](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L333-L334)).
+
+**The homogeneous case.** [`homogeneous_eval_mem_equations_succ`](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L222-L278) takes $W$ homogeneous of degree $n$ with $\phi(W(f))\in\mathfrak m^{n+1}$, under the same hypotheses on $f$ and $t$, and puts $W(f)$ in $I^{n+1}$. Let $\ell_j$ be the linear part of $\phi(f_j)$ ([lines 95–96](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L95-L96)) and let $V$ be $W$ with each coefficient replaced by its value at $s$.
+
+1. Since $f_j\in I$, $\phi(f_j)$ has no constant term, so it agrees with $\ell_j$ modulo $\mathfrak m^2$ ([lines 144–155](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L144-L155)). Each coefficient $c$ of $W$ agrees with $\mathrm{ev}(c)$ modulo $\mathfrak m$ ([lines 158–164](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L158-L164)). These agreements to a given order multiply ([lines 13–47](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L13-L47)), so $\phi(W(f))$ agrees with $V(\ell)$ modulo $\mathfrak m^{n+1}$ ([lines 233–250](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L233-L250)). Hence $V(\ell)\in\mathfrak m^{n+1}$ ([lines 251–253](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L251-L253)).
+2. The left inverse below is an algebra map $\sigma$ with $\sigma(X_i)\in\mathfrak m$ and $\sigma(\ell_j)=X_j$. Applying it gives $V=\sigma(V(\ell))\in\mathfrak m^{n+1}$ ([lines 254–265](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L254-L265)).
+3. $V$ is homogeneous of degree $n$ and lies in $\mathfrak m^{n+1}$, so $V=0$. Each coefficient of $W$ then vanishes at $s$ and lies in $I$ ([lines 266–272](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L266-L272)). Each term of $W(f)$ is such a coefficient times a product of $n$ of the $f_i$, so it lies in $I\cdot I^n$ ([lines 273–278](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L273-L278)).
+
+**The left inverse.** [`exists_left_inverse_linear_taylor_parts`](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L166-L220) builds $\sigma$. Let $B_{jk}$ be the $X_k$ coefficient of $\ell_j$.
+
+1. Put $c=\mathrm{ev}(t)\,\delta$. It is nonzero, since $t\notin I$ and $\delta\ne0$ ([lines 174–175](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L174-L175)).
+2. For each $i$, the hypothesis gives $P_i$ whose Taylor expansion is $\delta X_i$ below degree $2$. Its constant term is $0$, so $P_i\in I$, and $tP_i=\sum_jg_{ij}f_j$. Compare the $X_k$ coefficients of $\phi$ of both sides. Since $\mathrm{ev}(P_i)=\mathrm{ev}(f_j)=0$, this gives $\sum_j\mathrm{ev}(g_{ij})B_{jk}=c$ if $i=k$ and $0$ otherwise ([lines 176–199](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L176-L199)).
+3. So $H=c^{-1}(\mathrm{ev}(g_{ij}))$ satisfies $HB=1$, hence $BH=1$ ([lines 200–209](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L200-L209)). Let $\sigma$ send $X_i$ to $\sum_kH_{ik}X_k$, which lies in $\mathfrak m$. Then $\sigma(\ell_j)=\sum_k(BH)_{jk}X_k=X_j$ ([lines 210–220](../Edition/P/NumberFields/T/TaylorLinearizationAndIdealPowerInduction.lean#L210-L220)).
 
 #### The exact jet lift from approximate lifts
 
