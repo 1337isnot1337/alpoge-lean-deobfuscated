@@ -501,8 +501,8 @@ The passage below is translated directly from the archive source. Every citation
 `P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
 project-11, recoverable byte-for-byte (SHA-256 checked against the source
 inventory) with `python3 scripts/edition.py --restore project-11 P.Mxxxxx`.
-No Lean build is claimed here. The verification is source-level. Renamed counterparts
-live in the reading edition and are cited as `Edition/...lean:a–b`.
+The verification here is at source level. The link in the dictionary opens
+the height inequality in the reading edition.
 
 Fix a function `w939421` of five natural arguments. The proposition
 `w155753 w939421` at `P.M51821:20–35` asks whether the function gives a
@@ -518,7 +518,7 @@ with the [specific bound used in the proof](../EffectiveSubspace/Assembly.lean#L
 | `w715702` | `P.M51821:11–12` | `def w715702 {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) : ℝ := max 1 (⨆ f, ⨆ i, ⨆ j, house ((B f i j : 𝓞 F) : F))` | house maximum of a matrix family, at least `1`: reading name `matrixFamilyHouse` |
 | `w577833` | `P.M51821:13–15` | `def w577833 (B) (f) (i) (x) : F := ∑ j, ((B f i j : 𝓞 F) : F) * x j` | one row of matrix `B f` applied to a vector `x`: reading name `blockMatrixRow` |
 | `w386711` | `P.M51821:17–18` | `def w386711 (T) (B) : ℝ := 1 + Real.log \|(discr F : ℝ)\| + Real.log (w285502 T) + Real.log (w715702 B)` | log-size budget of the field, the place set `T`, and the matrices: reading name `matrixLogBound` |
-| `v818239` | `Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean:40` | `absoluteLogProjectiveHeight ξ ≤ J / ((u : ℝ) + 1)` | absolute logarithmic projective height of the annihilating vector |
+| `v818239` | [`P.M51821:35`](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L39) | `absoluteLogProjectiveHeight ξ ≤ J / ((u : ℝ) + 1)` | absolute logarithmic projective height of the annihilating vector |
 
 ### The statement read in order (`P.M51821:20–35`)
 
