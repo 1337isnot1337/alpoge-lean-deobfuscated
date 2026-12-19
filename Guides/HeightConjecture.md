@@ -831,10 +831,30 @@ curve_product_form_bounds curve_log_differential_representation height_bound_of_
 `w590212`), `InvariantDifferentialLogForm` (`curve_log_differential_representation`, `w269442`), `HeightLowerBoundFromVolume` (`height_bound_of_log_lattice`, `w002568`), `BadPrimesNormBound`
 (`number_field_principal_ideal_result`, `w105467`), and `ExistsGoodFamilyVariety` by `exists_family_member_of_parts` with `weierstrass_abelian_variety_data`, `abelian_unit_and_product_data`,
 `torsion_integrality_and_reduction division_polynomial_mul_formula`, `closed_point_stalk_locality`, and `product_function_field_of_generic_maps closed_point_stalk_locality` in the order of [`P.M95388
-111–112`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L117-L118). Finally `models_exist_in_every_dimension` (`w647942`, [`P.M67914 70`](../Edition/P/AbelianHeights/A/AbelianHeightConjectureAssembly.lean#L75)) proves `PointedCurveExistence` for every $g$.
-It supplies $K,A,\mathcal N$ with $\dim A=g$ and $\mathcal N$ Néron with semiabelian reduction (`w710469` defined at [`P.M02850 68–69`](../Edition/P/AbelianHeights/A/AbelianHeightAndReductionStatements.lean#L73-L74))
-from `unique_compatible_group_law` and `auxiliary_height_result` (`SmoothModelIntegrality`, `P.M67914 67–68`). Like `auxiliary_spec_holds`, it is proved in the assembly file and sits outside the five
-tuple entries in `HeightConjectureProved`.
+111–112`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L117-L118).
+
+**A Néron model in every dimension.** The last theorem in the assembly,
+`models_exist_in_every_dimension` (`w647942`, [`P.M67914 70`](../Edition/P/AbelianHeights/A/AbelianHeightConjectureAssembly.lean#L75)),
+proves `SemistableNeronModelsInEveryDimension`
+(`w710469`, [`P.M02850 68–69`](../Edition/P/AbelianHeights/A/AbelianHeightAndReductionStatements.lean#L73-L74)). For each $g$ it supplies a number field $K$,
+an abelian variety $A/K$ of dimension $g$ and a Néron model over $\mathcal O_K$
+with semiabelian reduction.
+
+The [construction](../Edition/P/AbelianHeights/P/ProperModelsInEveryDimension.lean#L33-L59)
+(`P.M90535 28–54`) uses the same [field $K=\mathbb Q(t)$ with $t^3=28$](../Edition/P/AbelianHeights/E/EverywhereGoodReductionExample.lean#L17-L22)
+for every $g$. The [Weierstrass curve with coefficients $(t,0,1,0,0)$](../Edition/P/AbelianHeights/E/EverywhereGoodReductionExample.lean#L42-L53)
+has discriminant $t^3-27=1$. Starting with the point in dimension zero,
+the proof takes a product with this elliptic curve at each step, preserving
+properness and the extension property.
+
+The [last step](../Edition/P/AbelianHeights/P/ProperModelsInEveryDimension.lean#L61-L64)
+(`P.M90535 56–59`) takes a compatible group law from `unique_compatible_group_law`.
+Properness and compatibility let it apply
+[`smooth_model_integrality`](../Edition/P/AbelianHeights/A/AbelianHeightConjectureAssembly.lean#L72-L73)
+(`w688256`, `P.M67914 67–68`). The projection `.2` selects semiabelian reduction
+from the [pair of conclusions](../Edition/P/AbelianHeights/P/ProperModelIntegrality.lean#L17-L19).
+Like `auxiliary_spec_holds`, this existence theorem lies outside the
+[five assertions used in the entry](../Edition/Statements/HeightConjectureProved.lean#L12-L15).
 
 **The volume lower bound.** `height_bound_of_log_lattice` (`w002568`, [`P.M81184 52–90`](../Edition/P/AbelianHeights/N/NonpositiveFiniteHeightContribution.lean#L57-L95)) proves
 `HeightLowerBoundFromVolume` ([`P.M00430 27–30`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L33-L36)): if $0<V$, every archimedean square norm satisfies

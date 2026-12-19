@@ -190,10 +190,17 @@ $$
 
 ### Where the inputs are supplied
 
-[`P.M29306 63`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L68) proves `w627975` from `w713147 : w023956` by `P.w313001`. Here `w023956` lists properties of `w603599` ([`P.M90018 13–15`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L19-L21)) and `w713147` is its proof ([`P.M29306 58`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L63)).
+The [compatible residue families](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L21-L23)
+form the ring `ProfiniteIntegers` (`w603599`, `P.M74371 15–17`).
+[`ProfiniteIntegerLaws`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L19-L21)
+(`w023956`, `P.M90018 13–15`) lists five properties of this ring.
+In [the assembly](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L63-L68)
+(`P.M29306 58–63`), `stable_sublattice_realization` obtains the lattice
+presentation `w627975` by applying `P.shared_intermediate_of_base`
+(`P.w313001`) to `profinite_integer_laws` (`w713147`).
 
-In the reading edition `w023956` is `ApproximationStatement`, `w713147` is `base_input`, and the proof is [`base_input_of_profinite_integers`](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L113-L115) in `P.M23414`.
-It assembles the five clauses in order. The moduli $N,N',n$ are positive integers and $x_N$ denotes the component in $\mathbb Z/N\mathbb Z$.
+The latter is proved by [`base_input_of_profinite_integers`](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L113-L115)
+(`P.M23414 108–110`), which assembles the five clauses in order. The moduli $N,N',n$ are positive integers and $x_N$ denotes the component in $\mathbb Z/N\mathbb Z$.
 
 1. Membership in `w603599` can be tested against integer values.
    First `mem_profinite_iff` unfolds the subring definition. A family lies in `w603599` exactly when casting the component at $N'$ down to $N$ gives the component at $N$, for every $N\mid N'$ ([lines 13–16](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L13-L16)).
@@ -207,6 +214,26 @@ It assembles the five clauses in order. The moduli $N,N',n$ are positive integer
    The equation holds in every component $\mathbb Z/N\mathbb Z$. For $a=0$, taking $N=|b|+1$ forces $b=0$, and for $a\ne0$, taking $N=|a|$ gives $|a|\mid b$ ([lines 83–96](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L83-L96)).
 5. A componentwise unit is a unit.
    Choose a unit representing each component and take its inverse. Compatibility of $x$ and the cast homomorphisms show these inverses form a compatible family, and that family is the inverse of $x$ ([lines 98–109](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L98-L109)).
+
+**Why division by $n$ gives an action on the lattice.**
+The formula $n\rho_1(s)=T'\rho(s)T$ needs two of these laws.
+For each column of $T$, its reduction modulo $n$ belongs to $H$.
+Applying $\rho(s)$ modulo $n$ keeps it in $H$ by stability, so an integral lift lies in
+$\Lambda=T\mathbb Z^\iota$. Applying $T'$ to that lift gives a multiple of
+$n$ because $T'T=nI$. Thus [every entry of $T'\rho(s)T$ vanishes modulo $n$](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L79-L99).
+Clause 3 [supplies $\rho_1(s)$ entry by entry](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L100-L104).
+
+Clause 2 [lets us cancel $n$ in matrices](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L22-L28).
+For the identity this takes one cancellation since $n\rho_1(1)=T'T=nI$.
+For [multiplication](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L110-L119)
+(`P.M10388 105–114`) it takes two, using $TT'=nI$ in the middle.
+
+$$
+n^2\rho_1(s)\rho_1(t)
+=T'\rho(s)(TT')\rho(t)T
+=nT'\rho(st)T
+=n^2\rho_1(st).
+$$
 
 [`P.M29306 64`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L69) applies `v233583` to obtain `w369628`. [`P.M29306 67`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L72) takes `w804198` from `P.tor` ([`P.M58824 96`](../Edition/P/AdditionalResults/D/DiagonalTorsionAndFrobeniusAction.lean#L101)). These fill the `key` and `tor` fields of `w926195 : w772755` ([`P.M29306 109–110`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L114-L115)). Then `w505831 w926195` is the first field of `w433116 : w130799` ([`P.M29306 111–112`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L116-L117)). The structure `w130799` lists the inputs of `P.M84879` ([`P.M84879 12–32`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L17-L37)). `v844889` uses it as `o.w502884` ([`P.M84879 13`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L18) and [`P.M84879 56`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L61)).
 
@@ -262,7 +289,7 @@ It assembles the five clauses in order. The moduli $N,N',n$ are positive integer
 
 In `v844889`, $e$ is the fixed embedding, `Φ.L` and `Φ'.L` are the records of the two varieties ([`P.M97374 32–33`](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L38-L39)), and `v949032 e r` is $e(r(s)x)=s(e(x))$ ([`P.M97374 41`](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L47)). The name `w870640` is the type of the field $k$, opened at [`P.M74371 11`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L17). The condition `w524132 R` is the first clause of `Sc` ([`P.M74371 101`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L107)). Neither is unfolded here.
 
-This is a source review only. No Lean build is claimed. The statements traced directly in the source are `v233583` ([`P.M98369 31–65`](../Edition/P/AdditionalResults/R/RestrictionAndCompositionOfIntegralMaps.lean#L36-L70)), the conjunct `tor` of `w505831` ([`P.M35410 98–123`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L103-L128)), the identity `w323364` ([`P.M35410 53–55`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L58-L60)), the exponent count in `v537254` ([`P.M35410 71–73`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L76-L78)), the degree count in `v844889` (`P.M84879 51–53, 59–61`) and the assembly (`P.M29306 58, 63–64, 67` and [`P.M29306 109–112`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L114-L117)). The cited inputs include `res`, `w455305` and `w831843` ([`P.M84879 54–58`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L59-L63)), and the statements behind `w627975` ([`P.M10388 129`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L134)), `w907607`, `w181703`, `w663842` and the fields `w362200`, `w641078`, `w125672`, `w314679`, `w496204`, `w783170` and `w672774` of `w772755`. Their own proofs were not traced for this section, apart from the definition of $L_1$ at [`P.M10388 115–116`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L120-L121) and the five clauses of `w023956` traced above.
+This is a source review only. No Lean build is claimed. The statements traced directly in the source are `v233583` ([`P.M98369 31–65`](../Edition/P/AdditionalResults/R/RestrictionAndCompositionOfIntegralMaps.lean#L36-L70)), the conjunct `tor` of `w505831` ([`P.M35410 98–123`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L103-L128)), the identity `w323364` ([`P.M35410 53–55`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L58-L60)), the exponent count in `v537254` ([`P.M35410 71–73`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L76-L78)), the degree count in `v844889` (`P.M84879 51–53, 59–61`) and the assembly (`P.M29306 58, 63–64, 67` and [`P.M29306 109–112`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L114-L117)). The cited inputs include `res`, `w455305` and `w831843` ([`P.M84879 54–58`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L59-L63)), and the statements behind `w627975` ([`P.M10388 129`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L134)), `w907607`, `w181703`, `w663842` and the fields `w362200`, `w641078`, `w125672`, `w314679`, `w496204`, `w783170` and `w672774` of `w772755`. Their own proofs were not traced for this section, apart from the construction of $\rho_1$ and $L_1$ in [`P.M10388 74–116`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L79-L121) and the five clauses of `w023956` traced above.
 
 ## Why the factorial disappears
 
