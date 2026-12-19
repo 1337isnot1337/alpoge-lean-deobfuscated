@@ -406,7 +406,7 @@ See [P.M40362, 190–213](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8
 
 ### Independent composita of a finite family of field embeddings
 
-The two scalar-extension results from P.M40362 are packaged as w357598 by w401430 in P.M06055 (`field_base_change_properties` in the reading edition).
+The two scalar-extension results from P.M40362 are packaged as w357598 by w401430 in P.M06055 ([`field_base_change_properties`](../../Edition/P/AdditionalResults/T/TwistedTensorAdditionAndSpans.lean#L11-L17) in the reading edition).
 See [P.M06055 6–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M06055.lean#L6-L12) and [the reading edition](../../Edition/P/AdditionalResults/T/TwistedTensorAdditionAndSpans.lean#L11-L17).
 The first part concerns an embedding $j:K\to L$ over a characteristic-zero coefficient field $`k`$, with $`L`$ generated as a field over $`F`$ by the image of $K$.
 Here $K/k$ is finitely generated, $`k`$ is relatively algebraically closed in $K$, and $\operatorname{trdeg}_F L=\operatorname{trdeg}_k K$.

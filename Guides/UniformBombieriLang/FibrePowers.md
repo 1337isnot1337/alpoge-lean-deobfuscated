@@ -1126,7 +1126,7 @@ $$
 v_O((m_{a,F_0})_i)\le h_z(O)^{c(d-i)}.
 $$
 
-The proof works with the multiplicative valuation groups; no archimedean absolute values, logarithms or numerical choices of extensions of $O$ enter the bound. See [reading `minpoly_coeff_mem_of_mem_all_extensions` and `scalar_descends`](../../Edition/P/UniformPoints/H/HeightBoundedDerivationExtension.lean#L46-L82).
+The proof works with the multiplicative valuation groups; no archimedean absolute values, logarithms or numerical choices of extensions of $O$ enter the bound. See [reading [`minpoly_coeff_mem_of_mem_all_extensions`](../../Edition/P/UniformPoints/H/HeightBoundedDerivationExtension.lean#L46-L57) and `scalar_descends`](../../Edition/P/UniformPoints/H/HeightBoundedDerivationExtension.lean#L46-L82).
 
 **Evaluating shifted coefficient polynomials.** The companion lemma `ev` in [P.M82018 78–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L78-L91) takes $q\in F_0[X]$ with $q_i=n_i(m_{a,F_0})_{i+1}$, for natural integers $n_i$. For $i+1\le d$, the valuation of the term $q_i a^i$ is bounded by
 
@@ -1151,7 +1151,7 @@ r\ne0,\qquad H(k,z,c[K:F_0],\psi),\qquad
 H(k,z,c[K:F_0],r).
 $$
 
-This is the result `v111333` (reading `exists_bounded_multiple_in_adjoin`). In particular, the base-field multiple used in P.M05357 comes from the constant coefficient of a minimal polynomial, and is not an arbitrary denominator introduced without a height estimate.
+This is the result `v111333` (reading [`exists_bounded_multiple_in_adjoin`](../../Edition/P/UniformPoints/H/HeightBoundedDerivationExtension.lean#L99-L109)). In particular, the base-field multiple used in P.M05357 comes from the constant coefficient of a minimal polynomial, and is not an arbitrary denominator introduced without a height estimate.
 
 ## Where a bounded polynomial guarantees an étale generator
 
@@ -1269,7 +1269,7 @@ The earlier fibre-power lemma [P.M19827 145–181](https://github.com/Deicyde/al
 
 ## Why independent copies give the universal relation inclusion
 
-The relation-transfer step in the preceding fibre-power construction is [P.M19827 119–143](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L119-L143), original `w001061` and `w401430`, reading `exists_linear_factor_of_ker_le` and `joint_relations_of_independent_copies`. Let $\rho$ be a finite tuple in a field $R$ over $`\Omega`$, let $j_i:R\to E$ be $`\Omega`$-embeddings indexed by a finite set $I$, and let $x=(x_{i,l})$ be an array over another extension $K/\Omega$. Write $I_\Omega(z)$ for the kernel of evaluation over $`\Omega`$. Assume
+The relation-transfer step in the preceding fibre-power construction is [P.M19827 119–143](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L119-L143), original `w001061` and `w401430`, reading [`exists_linear_factor_of_ker_le`](../../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L124-L128) and [`joint_relations_of_independent_copies`](../../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L129-L148). Let $\rho$ be a finite tuple in a field $R$ over $`\Omega`$, let $j_i:R\to E$ be $`\Omega`$-embeddings indexed by a finite set $I$, and let $x=(x_{i,l})$ be an array over another extension $K/\Omega$. Write $I_\Omega(z)$ for the kernel of evaluation over $`\Omega`$. Assume
 
 $$
 I_\Omega(\rho)\subseteq I_\Omega(x_i)\qquad(i\in I).

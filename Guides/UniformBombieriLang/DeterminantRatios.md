@@ -496,7 +496,7 @@ This is the coefficient splitting step used in the weighted-limit argument `w593
 
 Original [P.M83412 90–121](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83412.lean#L90-L121); reading [ResidueReductionModPrimes 96–127](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/5857e9196bca7b8b7668559ab10cebe06ed54999/Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L96-L127).
 
-The lemma `w427647` (`reduce_linear_combination`) applies to a finite sum with $f_i\in W'$ and $c_i\in W$. It asserts both that the sum belongs to $W'$ and that its residue is the scalar combination of the residues. The first part is closure of the valuation subring under addition and compatible scalar multiplication; the second is finite-sum reduction followed by `w894245`.
+The lemma `w427647` ([`reduce_linear_combination`](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L96-L99)) applies to a finite sum with $f_i\in W'$ and $c_i\in W$. It asserts both that the sum belongs to $W'$ and that its residue is the scalar combination of the residues. The first part is closure of the valuation subring under addition and compatible scalar multiplication; the second is finite-sum reduction followed by `w894245`.
 
 Suppose the family $q_{W'}(f_i)$ is independent over the residue field of $W$. In `w086941`, start with a nonzero coefficient tuple $c$ on a finite index type. A nonzero coordinate makes the type nonempty. Choose $j$ with $v_W(c_j)$ maximal. Since at least one coordinate is nonzero, $c_j\ne0$. For every $i$,
 
@@ -516,7 +516,7 @@ But $c_j^{-1}g=\sum_i d_i f_i$, whose reduction was proved nonzero. This contrad
 
 Notice the order of this argument: integrality of the coefficients is derived from integrality of the sum, not assumed from the start. In the later application `w629876` of P.M58826 the sum has nonzero residue, which implies integrality by the definition of total reduction. This is how the hypothesis of `co` is supplied there.
 
-The last lemma in this range, `w950068` (`reduceSpan_le_span`), applies the characterization of the residue-image span by integral representatives. For an element of the reduction of the span of $f$, take an integral representative in that span and express it as a finite linear combination of the $f_i$. Apply `co` to the representative, then the residue linear-combination formula. Each reduced summand belongs to the span of the reduced family, giving the asserted containment. The proof uses the integral representative characterization from the same module rather than treating total reduction as linear everywhere.
+The last lemma in this range, `w950068` ([`reduceSpan_le_span`](../../Edition/P/AdditionalResults/R/ResidueReductionModPrimes.lean#L122-L127)), applies the characterization of the residue-image span by integral representatives. For an element of the reduction of the span of $f$, take an integral representative in that span and express it as a finite linear combination of the $f_i$. Apply `co` to the representative, then the residue linear-combination formula. Each reduced summand belongs to the span of the reduced family, giving the asserted containment. The proof uses the integral representative characterization from the same module rather than treating total reduction as linear everywhere.
 
 #### Finite generators and eventual compatibility
 
@@ -538,7 +538,7 @@ The proof of `v144078` in P.M75435 uses the existence, change-of-basis and coeff
 
 Source: [P.M28617 10–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28617.lean#L10-L34); reading edition: [ValuationSubringsFromTranscendenceBases 16–40](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L16-L40).
 
-For a tuple $z:\sigma\to K$, `ev` is the integer-polynomial evaluation homomorphism. The same definition is made for any commutative ring as codomain. In `w695311` (`ev_X`) the variable $X_i$ evaluates to $z_i$. The uniqueness assertion `w652441` (`eq_ev`) follows from the ring-homomorphism extensionality principle: on the integers both homomorphisms are the unique integer ring map, and on the variables their values agree by the hypothesis.
+For a tuple $z:\sigma\to K$, `ev` is the integer-polynomial evaluation homomorphism. The same definition is made for any commutative ring as codomain. In `w695311` (`ev_X`) the variable $X_i$ evaluates to $z_i$. The uniqueness assertion `w652441` ([`eq_ev`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L18-L19)) follows from the ring-homomorphism extensionality principle: on the integers both homomorphisms are the unique integer ring map, and on the variables their values agree by the hypothesis.
 
 Apply this uniqueness in `w201548` (`ev_map_algHom`) to the composite with a ring homomorphism $\phi:A\to B$. Its values on variables are $\phi(z_i)$, so
 
@@ -546,7 +546,7 @@ $$
 \phi\circ\operatorname{ev}_z=\operatorname{ev}_{\phi\circ z}.
 $$
 
-If $z$ is algebraically independent over $\mathbb Z$, evaluation is injective. Thus `w584159` (`ev_ne_zero`) shows that a nonzero integer polynomial $d$ cannot evaluate to zero: compare its evaluation with the evaluation of the zero polynomial.
+If $z$ is algebraically independent over $\mathbb Z$, evaluation is injective. Thus `w584159` ([`ev_ne_zero`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L22)) shows that a nonzero integer polynomial $d$ cannot evaluate to zero: compare its evaluation with the evaluation of the zero polynomial.
 
 The finite-exception result `v253188` (`auxNode`) concerns divisibility in the multivariate polynomial ring, not the value of the polynomial at a chosen point. Pick an exponent $\mu$ such that $d_\mu=\operatorname{coeff}_\mu(d)\ne0$. For every natural number $p>|d_\mu|$, divisibility of $d$ by the constant polynomial $p$ would imply divisibility of $d_\mu$ by the integer $p$. The coefficient would have to be zero, a contradiction. This gives eventual nondivisibility in the filter `atTop`, without assuming that $p$ is prime.
 
@@ -572,7 +572,7 @@ The last condition is stronger than knowing the residue characteristic. It exclu
 
 Source: [P.M28617 35–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28617.lean#L35-L60); reading edition: [41–66](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L41-L66).
 
-Let $y$ now take values in the subring $O$. Write $\bar y$ for its image under the residue homomorphism $O\to\kappa(O)$ and $z$ for its image in $K$. By `w245792` (`coe_ev`), the value in $O$ of an integer polynomial, followed by the inclusion into $K$, is exactly the evaluation at $z$. This is `w201548` applied to the inclusion. Applying the same evaluation identity to the residue homomorphism, `w768150` (`residue_eval_eq_zero_iff`) gives
+Let $y$ now take values in the subring $O$. Write $\bar y$ for its image under the residue homomorphism $O\to\kappa(O)$ and $z$ for its image in $K$. By `w245792` ([`coe_ev`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L41)), the value in $O$ of an integer polynomial, followed by the inclusion into $K$, is exactly the evaluation at $z$. This is `w201548` applied to the inclusion. Applying the same evaluation identity to the residue homomorphism, `w768150` ([`residue_eval_eq_zero_iff`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L42-L43)) gives
 
 $$
 \operatorname{ev}_{\bar y}(P)=0\quad\Longleftrightarrow\quad v(\operatorname{ev}_z(P))<1.
@@ -580,7 +580,7 @@ $$
 
 The argument uses the maximal-ideal criterion in the valuation subring, after expressing the value as an element of that ring. In particular, the criterion is not applied to a nonintegral element of the ambient field.
 
-The next statement `w119132` (`residue_eval2_eq_zero_iff`) treats a polynomial $f$ in one additional variable, with coefficients in $\mathbb Z[X_\sigma]$. Given $b\in O$, the two evaluations first evaluate the coefficients at the integral tuple and then substitute $b$. The lemma `Polynomial.hom_eval₂` commutes this operation with the residue map and also with the inclusion into $K$. It follows that
+The next statement `w119132` ([`residue_eval2_eq_zero_iff`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L44-L48)) treats a polynomial $f$ in one additional variable, with coefficients in $\mathbb Z[X_\sigma]$. Given $b\in O$, the two evaluations first evaluate the coefficients at the integral tuple and then substitute $b$. The lemma `Polynomial.hom_eval₂` commutes this operation with the residue map and also with the inclusion into $K$. It follows that
 
 $$
 f(\bar y;\bar b)=0\quad\Longleftrightarrow\quad v(f(z;b))<1.
@@ -594,7 +594,7 @@ In `w413139.int`, suppose $a\in K$ is integral for the map $\operatorname{ev}_z$
 
 The condition restricts to a subtuple along any injective index map $j:\tau\to\sigma$ in `w413139.v121055`. For the divisibility field, rename the variables of $P$ along $j$. The renamed polynomial has the same evaluation at $z$ as $P$ has at $z\circ j$. The original divisibility condition applies. Mapping the divisibility back by `killCompl j` recovers the original polynomial and preserves the constant $p$. Primality, strict inequality for $p$, and integrality are unchanged.
 
-The restriction under a field homomorphism $\alpha:K\to K'$ is different. In `w075560` (`valuation_comap_lt_one_iff3`) the statement
+The restriction under a field homomorphism $\alpha:K\to K'$ is different. In `w075560` ([`valuation_comap_lt_one_iff3`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L63-L64)) the statement
 
 $$
 v_{O'.\mathrm{comap}(\alpha)}(a)<1\quad\Longleftrightarrow\quad v_{O'}(\alpha(a))<1
@@ -619,7 +619,7 @@ The two nonunit tests agree because the local homomorphism reflects units. In th
 
 Taking $P=p$ in this equivalence gives the strict valuation of $p$. Taking $P=X_i$ in the containment of the image of the localization gives integrality of every coordinate. The implication from strict inequality to divisibility supplies `dvd`. This proves existence of the record `w413139`, without asserting uniqueness for a fixed prime. In P.M30439 111–118 this result is used with the empty tuple in the algebraic closure of $\mathbb Q$, where algebraic independence of the empty family follows from injectivity of the integer cast.
 
-The auxiliary algebraicity test `w320139` (`isAlgebraic_of_eval_eq_zero2`) concerns fields $F\subset k$, a tuple $y$ in $k$, and an element $b\in k$. Suppose an integer-polynomial expression $f(y;b)$ vanishes and at least one of its coefficients after evaluation at $y$ is nonzero. Let $A=F[y_i]$, the subalgebra generated by the tuple. Each $y_i$ has a canonical lift to $A$. Evaluating the coefficient polynomials at these lifts gives a polynomial over $A$. Its specified coefficient is nonzero because its image under inclusion into $k$ is nonzero. The polynomial annihilates $b$ by commutation of evaluation with inclusion. Consequently $b$ is algebraic over $A$. Monicity is not needed in this test; the next change-of-basis proof uses it for nonmonic equations.
+The auxiliary algebraicity test `w320139` ([`isAlgebraic_of_eval_eq_zero2`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L78-L83)) concerns fields $F\subset k$, a tuple $y$ in $k$, and an element $b\in k$. Suppose an integer-polynomial expression $f(y;b)$ vanishes and at least one of its coefficients after evaluation at $y$ is nonzero. Let $A=F[y_i]$, the subalgebra generated by the tuple. Each $y_i$ has a canonical lift to $A$. Evaluating the coefficient polynomials at these lifts gives a polynomial over $A$. Its specified coefficient is nonzero because its image under inclusion into $k$ is nonzero. The polynomial annihilates $b$ by commutation of evaluation with inclusion. Consequently $b$ is algebraic over $A$. Monicity is not needed in this test; the next change-of-basis proof uses it for nonmonic equations.
 
 ##### Eventual integrality of fixed elements and their inverses
 
@@ -675,7 +675,7 @@ The corollary `w500014` (`gauss_norm_mul`) starts instead with an algebraically 
 
 Source: [P.M28617 178–193](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28617.lean#L178-L193); reading edition: [184–199](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L184-L199).
 
-In `w623221` (`residue_coeff_eq_zero_of_sum_eq_zero`), let $K'$ be a coefficient field inside $K$, with valuation subrings $V$ and $O$ and the equality $O.\mathrm{comap}(K'\to K)=V$. A function $\beta:\kappa(V)\to\kappa(O)$ is given with the precise compatibility that the residue of an integral scalar equals the residue of its image under the algebra map after applying $\beta$. A finite family $g_i\in O$ is given. The hypothesis is the implication, for arbitrary coefficients in $K'$ whose images are integral in $O$,
+In `w623221` ([`residue_coeff_eq_zero_of_sum_eq_zero`](../../Edition/P/AdditionalResults/V/ValuationSubringsFromTranscendenceBases.lean#L184-L191)), let $K'$ be a coefficient field inside $K$, with valuation subrings $V$ and $O$ and the equality $O.\mathrm{comap}(K'\to K)=V$. A function $\beta:\kappa(V)\to\kappa(O)$ is given with the precise compatibility that the residue of an integral scalar equals the residue of its image under the algebra map after applying $\beta$. A finite family $g_i\in O$ is given. The hypothesis is the implication, for arbitrary coefficients in $K'$ whose images are integral in $O$,
 
 $$
 v_O\left(\sum_i c_i g_i\right)<1\quad\Longrightarrow\quad \forall i,\ v_O(c_i)<1,
