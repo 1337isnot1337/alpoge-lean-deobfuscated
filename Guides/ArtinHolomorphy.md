@@ -147,7 +147,7 @@ of $A$ span $W$, so a linearly independent set of eigenvectors with the same
 span is a basis $b$, and induction on $k$ gives $A^kb_i=d_i^kb_i$
 ([the eigenbasis](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L48-L65),
 `P.M41335 42–59`). In that basis $A^k$ and $1-zA$ have diagonal matrices by
-`toMatrix_eq_diagonal_of_eigenbasis` (`w791809`), which turns the trace into
+[`toMatrix_eq_diagonal_of_eigenbasis`](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L27-L36) (`w791809`), which turns the trace into
 $\sum_i d_i^k$ and the determinant into $\prod_i(1-zd_i)$
 ([the diagonal matrix](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L27-L36),
 `P.M41335 21–30`). The [note on this identity](../Notes/FiniteOrderTraceLog/README.md)
@@ -182,7 +182,7 @@ Both are applied where a pair is lifted from $L$ to $M$ ([the application](../Ed
 **A congruence forces $gQ=Q$.**
 `P.M67636` works with a commutative ring $S$, a finite group $G$ acting on $S$ by ring automorphisms, and a prime ideal $Q$ of $S$ ([the setting](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L18), `P.M67636 12`).
 Suppose $g(y)-y^n\in Q$ for all $y\in S$.
-`smul_ideal_eq_of_frob_congr` (`w048723`) concludes that $gQ=Q$ ([statement](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L22-L23), `P.M67636 16–17`).
+[`smul_ideal_eq_of_frob_congr`](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L22-L34) (`w048723`) concludes that $gQ=Q$ ([statement](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L22-L23), `P.M67636 16–17`).
 First $n\ne0$: for $n=0$ and $y=0$ the hypothesis gives $-1\in Q$, which a prime ideal excludes ([the exponent](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L24-L28), `P.M67636 18–22`).
 For a finite group it is enough to show $gQ\subseteq Q$ ([the reduction](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L29), `P.M67636 23`).
 Let $x\in gQ$, so $g^{-1}x\in Q$, and then $(g^{-1}x)^n\in Q$ because $n\ge1$ ([the power](../Edition/P/Zeta/F/FrobeniusCongruenceAndInertiaCoset.lean#L30-L32), `P.M67636 24–26`).
@@ -199,7 +199,7 @@ Conversely, applying $g_0$ to $g_0^{-1}g(y)-y\in Q$ gives $g(y)-g_0(y)\in Q$, an
 
 **The kernel of restriction.**
 Now let $K\subset L\subset M$ be number fields with $L/K$ and $M/K$ Galois, and let $N$ be the kernel of the restriction map $\operatorname{Gal}(M/K)\to\operatorname{Gal}(L/K)$ ([the restriction map](../Edition/P/Zeta/T/TowerRestrictionOfFrobeniusPairs.lean#L22-L24), `P.M45387 16–18`).
-`isInvariant_ker_restrictNormal` (`w928891`) states that every element of $\mathcal O_M$ fixed by $N$ comes from $\mathcal O_L$ ([statement](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L20-L21), `P.M42707 14–15`).
+[`isInvariant_ker_restrictNormal`](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L20-L42) (`w928891`) states that every element of $\mathcal O_M$ fixed by $N$ comes from $\mathcal O_L$ ([statement](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L20-L21), `P.M42707 14–15`).
 Let $b\in\mathcal O_M$ be fixed by $N$.
 Every $\sigma\in\operatorname{Gal}(M/L)$, viewed as an automorphism over $K$, restricts to the identity of $L$, so it lies in $N$ ([the membership](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L26-L31), `P.M42707 20–25`).
 Hence $b$ is fixed by $\operatorname{Gal}(M/L)$ ([the fixed field](../Edition/P/Zeta/S/SurjectivityOfInertiaRestriction.lean#L24-L33), `P.M42707 18–27`).
@@ -255,7 +255,7 @@ The sign is positive because the factors in $E$ are $1-a_iN_i^{-s}$. The [ramifi
 Let $K\subset L\subset M$ be number fields with $L/K$ and $M/K$ Galois, let $v$ be a prime of $K$, and put $q=Nv$.
 For a function $\varphi$ on $\operatorname{Gal}(L/K)$ write $\tilde\varphi(g)=\varphi(g|_L)$ for its inflation to $\operatorname{Gal}(M/K)$.
 Write $b^L_{v,j}$ and $b^M_{v,j}$ for the pair averages computed in $L$ and in $M$.
-`averageFrobeniusValue_tower_lift` (`w625588`) states that they agree ([statement](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L19-L22), `P.M40517 14–17`):
+[`averageFrobeniusValue_tower_lift`](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L19-L50) (`w625588`) states that they agree ([statement](../Edition/P/Zeta/F/FrobeniusAverageTowerLift.lean#L19-L22), `P.M40517 14–17`):
 
 $$
 b^{M}_{v,j}(\tilde\varphi)=b^{L}_{v,j}(\varphi).
@@ -281,7 +281,7 @@ Each fibre is a subset of $S_M$, so it is finite ([`liftFiber_finite`](../Editio
 
 **Lifting one pair.**
 Let $Q$ be a prime of $\mathcal O_M$ above $v$, put $P=Q\cap\mathcal O_L$, and let $h\in\operatorname{Gal}(L/K)$ satisfy the congruence modulo $P$.
-`exists_lift_of_power_congruence` (`w687179`) produces $g\in\operatorname{Gal}(M/K)$ with $g|_L=h$ that satisfies the congruence modulo $Q$ ([statement](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L21-L26), `P.M37317 15–20`).
+[`exists_lift_of_power_congruence`](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L21-L57) (`w687179`) produces $g\in\operatorname{Gal}(M/K)$ with $g|_L=h$ that satisfies the congruence modulo $Q$ ([statement](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L21-L26), `P.M37317 15–20`).
 Let $\sigma$ be the arithmetic Frobenius at $Q$ ([its choice](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L30-L31), `P.M37317 24–25`).
 It satisfies $\sigma(x)\equiv x^q$ modulo $Q$ ([the congruence for $\sigma$](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L33-L37), `P.M37317 27–31`).
 By induction on $k$, $\sigma^k(x)\equiv x^{q^k}$ modulo $Q$ ([the induction](../Edition/P/Zeta/L/LiftingPowerCongruenceElements.lean#L38-L45), `P.M37317 32–39`).
@@ -300,7 +300,7 @@ The lifting lemma gives $g$ with $(Q,g)$ in the fibre of $(P,h)$ ([the lift](../
 
 **Two pairs with the same prime.**
 Let $(P,h)$ and $(P,h')$ be in $S_L$.
-`ncard_liftFiber_eq` (`w769615`) states that their fibres have the same number of elements ([statement](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L22-L25), `P.M15587 15–18`).
+[`ncard_liftFiber_eq`](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L22-L75) (`w769615`) states that their fibres have the same number of elements ([statement](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L22-L25), `P.M15587 15–18`).
 The element $i=h^{-1}h'$ lies in the inertia group of $P$ ([the inertia element](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L29-L32), `P.M15587 22–25`).
 For each prime $Q$ of $\mathcal O_M$ that contracts to $P$ choose $\ell(Q)$ in the inertia group of $Q$ with $\ell(Q)|_L=i$ ([the choice](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L33-L44), `P.M15587 26–37`).
 The map $(Q,g)\mapsto(Q,g\,\ell(Q))$ sends the fibre of $(P,h)$ into the fibre of $(P,h')$ ([the map](../Edition/P/Zeta/E/EqualLiftFibreCardinalities.lean#L45-L56), `P.M15587 38–49`).
@@ -315,7 +315,7 @@ Write $\bar\tau=\tau|_L$.
 If $x$ is in the fibre of $(P,h)$, then $c_\tau(x)$ is in the fibre of $(\bar\tau P,\ \bar\tau h\bar\tau^{-1})$ ([`conjAction_mem_liftFiber`](../Edition/P/Zeta/C/ConjugationActionOnLiftFibres.lean#L51-L77), `P.M01851 45–71`).
 The proof checks the three conditions for $c_\tau(x)\in S_M$ and then computes the restriction.
 It uses that $\tau$ fixes the image of $\mathcal O_K$ ([`galois_smul_algebraMap_fixed`](../Edition/P/Zeta/C/ConjugationActionOnLiftFibres.lean#L24-L28), `P.M01851 18–22`).
-`ncard_liftFiber_conj` (`w410927`) states that the two fibres have the same number of elements ([statement and proof](../Edition/P/Zeta/C/ConjugationActionOnLiftFibres.lean#L81-L105), `P.M01851 75–99`).
+[`ncard_liftFiber_conj`](../Edition/P/Zeta/C/ConjugationActionOnLiftFibres.lean#L82-L105) (`w410927`) states that the two fibres have the same number of elements ([statement and proof](../Edition/P/Zeta/C/ConjugationActionOnLiftFibres.lean#L81-L105), `P.M01851 75–99`).
 Its proof applies the previous statement to $\tau^{-1}$ as well.
 This shows that the fibre of $(P,h)$ is exactly the preimage under $c_\tau$ of the fibre of $(\bar\tau P,\bar\tau h\bar\tau^{-1})$.
 
@@ -416,7 +416,7 @@ So $r$ is onto ([`fixing_restriction_surjective`](../Edition/P/Zeta/I/InductionF
 
 **The function $\chi$.**
 The trace of $\rho$ is the function $\chi_\rho$ on $\operatorname{Gal}(L/K)$ ([`representationTrace`](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L43-L45), `P.M82919 37–39`).
-Composed with restriction it is a function on $\operatorname{Gal}(M/K)$, and `pullbackClassFunction` reads that function on $H$ ([definition](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L80-L81), `P.M82919 74–75`).
+Composed with restriction it is a function on $\operatorname{Gal}(M/K)$, and [`pullbackClassFunction`](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L80-L81) reads that function on $H$ ([definition](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L80-L81), `P.M82919 74–75`).
 The result is $h\mapsto\chi_\rho(r(h))$.
 A function $f$ on $H$ is induced to $G$ by the averaged sum ([`inducedFunction2`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L27), `P.M41277 20–21`)
 
@@ -429,15 +429,15 @@ So far $\chi$ is only a function on $G$.
 The definition does not say that it is the character of a representation.
 
 **A representation with character $\chi$.**
-`exists_induced_rep_same_invariants` (`w803524`) supplies one ([statement](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L51-L55), `P.M53769 46–50`).
+[`exists_induced_rep_same_invariants`](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L51-L70) (`w803524`) supplies one ([statement](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L51-L55), `P.M53769 46–50`).
 It gives a finite-dimensional representation $\rho'$ of $G$ on a space $W$ with character $\chi$ and with $\dim W^G=\dim V^{\operatorname{Gal}(L/K)}=m$.
-Its hypothesis `hI` is the proposition `inducedRepresentationExists` ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L71-L77), `P.M41277 65–71`).
+Its hypothesis `hI` is the proposition [`inducedRepresentationExists`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L71-L77) ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L71-L77), `P.M41277 65–71`).
 That proposition concerns any finite group, any subgroup and any finite-dimensional representation $\tau$ of the subgroup.
 It asserts a representation of the group whose character is the induced function of the character of $\tau$ and whose invariant subspace has the same dimension as that of $\tau$.
 It is the last of the eight components of the finite-group input ([`characterTheoryInputs`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L79-L80), `P.M41277 73–74`).
 This module takes it as a hypothesis.
 The proposition is proved in `P.M30687`, which constructs the induced representation on a space of equivariant functions ([`inducedRepresentationExists_holds`](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L184-L188), `P.M30687 178–182`).
-`bundled_inputs_hold` (`w246187`) puts that theorem in the eighth place of the bundle ([the bundle](../Edition/P/Zeta/G/GroupInputBundle.lean#L26-L27), `P.M58902 21–22`).
+[`bundled_inputs_hold`](../Edition/P/Zeta/G/GroupInputBundle.lean#L26-L27) (`w246187`) puts that theorem in the eighth place of the bundle ([the bundle](../Edition/P/Zeta/G/GroupInputBundle.lean#L26-L27), `P.M58902 21–22`).
 The argument here uses only the conclusion of `P.M30687`.
 
 The proof of `exists_induced_rep_same_invariants` takes $\tau=\rho\circ r$, a representation of $H$ on $V$ ([the restricted representation](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L56), `P.M53769 51`).
@@ -451,9 +451,9 @@ The dimension clause `hdim` and `hinv` give the dimension ([the dimension clause
 **How the assembly uses $\rho'$.**
 `artinRH_of_inputs` (`w619974`) splits the finite-group input and obtains $M$ and $\rho'$ ([statement and opening steps](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L32-L40), `P.M20676 26–34`).
 Brauer induction is applied to $\rho'$, and the character clause rewrites the result as the decomposition of $\chi$ displayed above ([`hχ`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L41-L43), `P.M20676 35–37`).
-`characterPositivity` gives $\Re\sum_g\theta(g)\operatorname{tr}\rho'(g)\ge0$ for every $\theta$ of positive type ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L41-L44), `P.M41277 35–38`).
+[`characterPositivity`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L41-L44) gives $\Re\sum_g\theta(g)\operatorname{tr}\rho'(g)\ge0$ for every $\theta$ of positive type ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L41-L44), `P.M41277 35–38`).
 The same rewrite makes it a statement about $\chi$ ([`hpos`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L44-L47), `P.M20676 38–41`).
-`characterAverageInvariants` says that the average of $\operatorname{tr}\rho'$ over $G$ is $\dim W^G$ ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L61-L64), `P.M41277 55–58`).
+[`characterAverageInvariants`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L61-L64) says that the average of $\operatorname{tr}\rho'$ over $G$ is $\dim W^G$ ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L61-L64), `P.M41277 55–58`).
 With the character clause and the dimension clause this becomes ([`hm`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L48-L51), `P.M20676 42–45`)
 
 $$
@@ -465,10 +465,10 @@ This equation is how the invariant dimension of the original $\rho$ becomes the 
 
 **The series is unchanged.**
 For $\Re s>1$ the Euler product of $\rho$ has the value $\exp\mathcal L(\chi_\rho,s)$, computed in $L/K$ ([`hasProd_inv_euler_factors_eq_exp`](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L47-L52), `P.M81545 41–46`).
-`logL_inflation_compat` (`w669657`) states that the series of $\chi$, computed in $M/\mathbb Q$, has the same value ([statement](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L28-L32), `P.M05175 23–27`).
+[`logL_inflation_compat`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L28-L38) (`w669657`) states that the series of $\chi$, computed in $M/\mathbb Q$, has the same value ([statement](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L28-L32), `P.M05175 23–27`).
 Its proof is two rewrites.
 
-The first is `series_induction_eq` ([statement](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L87-L89), `P.M62316 82–84`).
+The first is [`series_induction_eq`](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L87-L180) ([statement](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L87-L89), `P.M62316 82–84`).
 For a function $\varphi$ on $\operatorname{Gal}(M/K)$ and $\Re s>1$, it equates the series of $\operatorname{Ind}_H^G\varphi$ over the primes of $\mathbb Q$ with the series of $\varphi$ over the primes of $K$.
 The [Dedekind guide](DedekindConjecture.md#line-anchored-passage-translation-the-regrouping-of-the-local-series) translates its proof.
 Applied to $\varphi=\chi_\rho\circ\operatorname{res}$, it turns the right side into a series for $M/K$ ([the first rewrite](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L33-L34), `P.M05175 28–29`).
@@ -489,7 +489,7 @@ The quotient is unchanged because $c\ne0$ ([the final computation](../Edition/P/
 This guide does not trace the proof of the uniform count in `P.M10758`.
 
 **Dimension one.**
-`induced_char_eq_of_finrank_one` (`w962532`) is a shortcut for $\dim V=1$ ([statement and proof](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L72-L80), `P.M53769 67–75`).
+[`induced_char_eq_of_finrank_one`](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L72-L80) (`w962532`) is a shortcut for $\dim V=1$ ([statement and proof](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L72-L80), `P.M53769 67–75`).
 On a one-dimensional space the trace of an endomorphism equals its determinant ([`trace_eq_det_of_finrank_one`](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L40-L45), `P.M53769 35–40`).
 So $\psi=\det\circ\rho\circ r$ is a homomorphism $H\to\mathbb C^\times$ with $\chi=\operatorname{Ind}_H^G\psi$.
 This shortcut enters the [factored statement](../Edition/P/Zeta/A/ArtinRiemannHypothesisStatements.lean#L24-L34)
@@ -506,7 +506,7 @@ uses signed Brauer coefficients and retains the denominator $g$.
 **The last step for the entire numerator.**
 [`artinRH_of_inputs`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L32-L58)
 (`P.M20676 26–52`) uses Brauer induction and positivity in every dimension.
-`exists_entire_factor_zeros_on_half_line` (`w991658`) concludes $\exp\mathcal L(\chi,s)=f(s)/(s-1)^m$ for $\Re s>1$ with $f$ entire ([statement](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L99-L107), `P.M29129 87–95`).
+[`exists_entire_factor_zeros_on_half_line`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L99-L207) (`w991658`) concludes $\exp\mathcal L(\chi,s)=f(s)/(s-1)^m$ for $\Re s>1$ with $f$ entire ([statement](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L99-L107), `P.M29129 87–95`).
 The assembly passes `hχ`, `hpos` and `hm` to it ([the call](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L55), `P.M20676 49`).
 It then starts from the Euler product value $\exp\mathcal L(\chi_\rho,s)$, rewrites it by `logL_inflation_compat`, and rewrites the result by this formula ([the last two lines](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L57-L58), `P.M20676 51–52`).
 
@@ -635,7 +635,7 @@ $0\le\Re((\chi(1)+\chi(\tau))/2-|G|^{-1}\sum_g\chi(g))$; that lemma is proved in
 ([`w961033`](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L86), `P.M14354 78–80`). No eigenspace is constructed in
 `P.M29129`; the $\pm1$-eigenspace reading is the representation-theoretic gloss of these two half-trace quantities.
 
-The proof of `positivity_half_trace_bounds` (`w961033`) is short and uses only positivity. A class function
+The proof of [`positivity_half_trace_bounds`](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L103) (`w961033`) is short and uses only positivity. A class function
 is positivity-compatible when it pairs with every positive-type test
 function to a complex number with nonnegative real part. The lemma feeds
 it two test functions. The first is $\delta_1-\delta_\tau$. It is of
@@ -786,8 +786,8 @@ bound](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L35-L40), `P.M
 $C_0$ and the correlation estimate with leading term $-\kappa_0R^2+C_0(R+1)$. The second is
 [`exists_target_spectral_bounds`](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L60-L68) (`w983485.w199773`, `P.M36439 52–60`).
 It gives a single constant $C_1\ge0$. For each $1\le u_0\le T$ there is a threshold $\delta_0>0$ such that, for $0<\delta\le\delta_0$,
-the pairing `explicitFormulaPairing` (`w874905`) is at most $\pi$ times the correlation sum plus $C_1(R+1)$.
-For the same $T,u_0$, the energy `weightedL2Energy` (`w172219`) is at most $\mathrm{ofReal}(C_1R^2)$ for every $0<\delta\le1$.
+the pairing [`explicitFormulaPairing`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L52-L53) (`w874905`) is at most $\pi$ times the correlation sum plus $C_1(R+1)$.
+For the same $T,u_0$, the energy [`weightedL2Energy`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L55-L56) (`w172219`) is at most $\mathrm{ofReal}(C_1R^2)$ for every $0<\delta\le1$.
 
 What `P.M90937` itself proves is the repackaging. It sets $\kappa=\pi\kappa_0>0$, $C=|\pi C_0|+C_1$, and the explicit
 threshold $T_1=1$ (same link, lines 27–28); it obtains $R\ge0$ at the given scales from a called logarithm estimate
@@ -806,7 +806,7 @@ integrability, and the final displayed inequalities are proved in `P.M90937` lin
 **The negative quadratic bound (`P.M70045`).** The first called lemma is [`exists_target_negative_quadratic_bound`](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L35-L40) (`w983485.w393973`, `P.M70045 30–35`).
 Write $Q_\theta(\varphi)=\sum_\sigma\theta(\sigma)\sum_\tau\varphi(\sigma\tau)\overline{\varphi(\tau)}$ for the form in the positivity condition.
 The reading edition calls it [`correlationForm`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L20-L21) (`w365541`, `P.M63710 14–15`).
-Write $F_\tau(u)=u_0(1+\Re(\psi(\tau)e^{i\gamma u}))/(u_0+u)$ for the target on $[0,T]$ and $\widehat F_\tau(t)=\int_0^TF_\tau(u)e^{itu}\,du$ for its truncated transform `truncFourier` (`w857576`, [`P.M04716 16–17`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L22-L23)).
+Write $F_\tau(u)=u_0(1+\Re(\psi(\tau)e^{i\gamma u}))/(u_0+u)$ for the target on $[0,T]$ and $\widehat F_\tau(t)=\int_0^TF_\tau(u)e^{itu}\,du$ for its truncated transform [`truncFourier`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L22-L23) (`w857576`, [`P.M04716 16–17`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L22-L23)).
 Here $R=u_0\log(1+T/u_0)$ and $\theta_t(\sigma)$ is the weighted zero multiplicity at frequency $t$. The lemma assumes $\sum_\sigma\theta_0(\sigma)=0$ and that $\theta_\gamma$ fails the positivity condition.
 It produces $\psi$ with $\|\psi(\tau)\|\le1$ for all $\tau$, a constant $\kappa_0>0$ and a constant $C_0$ such that, for all $u_0>0$ and $T\ge0$,
 
@@ -925,7 +925,7 @@ Its proof ([lines 69–328](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.
 The choices come first ([lines 69–119](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L69-L119)).
 For each record index $k$ and center $c\in\{0,\gamma,-\gamma\}$, a called lemma (`spectral_weight_sub_order_kernel_bdd`, traced below) gives a radius and a bound $M_f(k,c)$ on the absolute difference between the shifted spectral weight and the local Poisson kernel multiplied by the order at $c$.
 The working radius $r$ is at most $1$, at most $|\gamma|/3$ when $\gamma\ne0$, and small enough to sit below every chosen radius.
-Distinct centers are then more than $2r$ apart (`target_centers_separated`).
+Distinct centers are then more than $2r$ apart ([`target_centers_separated`](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L27-L46)).
 A second called lemma (`exists_uniform_shifted_weight_bound`, traced below) gives one bound on the integral of the absolute weight against the sum of the three Cauchy kernels for all $k$ and all shifts $0<\delta\le1$.
 The constant is $C=A(72nM+24n\,\mathrm{kernelBound}/r^2)+1+K(60n\,\mathrm{kernelBound})$, where $A$ is the coefficient norm sum, $n=|G|$, $K$ is the number of record indices, and $M$ is the sum of $|M_f(k,c)|$ over all indices and distinct centers.
 
@@ -1091,13 +1091,13 @@ The call that proves the holomorphy statement passes this theorem as `hG` ([`art
 
 The eight components and their theorems, in order:
 
-1. **`monomialDecomposition`:** every character is an integer combination of characters induced from one-dimensional characters of subgroups ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L35-L39), `P.M41277 29–33`; [`character_eq_int_sum_induced`](../Edition/P/Zeta/C/CharacterInducedLinearDecomposition.lean#L22), `P.M76918 16`).
+1. **[`monomialDecomposition`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L35-L39):** every character is an integer combination of characters induced from one-dimensional characters of subgroups ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L35-L39), `P.M41277 29–33`; [`character_eq_int_sum_induced`](../Edition/P/Zeta/C/CharacterInducedLinearDecomposition.lean#L22), `P.M76918 16`).
 2. **`characterPositivity`:** a function of positive type pairs with every character to a number with nonnegative real part ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L41-L44), `P.M41277 35–38`; [`positiveType_character_pairing_nonneg`](../Edition/P/Zeta/C/CharacterPairingPositivity.lean#L46), `P.M33210 40`).
-3. **`cyclicInducedOrthogonality`:** summed over the characters $\psi$ of the cyclic subgroup generated by $\sigma$, $\overline{\psi(\sigma)}\operatorname{Ind}\psi(g)$ gives the order of the centralizer of $\sigma$ if $g$ is conjugate to $\sigma$, and $0$ otherwise ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L46-L50), `P.M41277 40–44`; [`cyclic_orthogonality_holds`](../Edition/P/Zeta/F/FiniteAbelianCharacterOrthogonality.lean#L105), `P.M16789 99`).
-4. **`inducedPowerSum`:** the characters induced from the powers $\psi^j$, for $j$ below the order of $\psi$, add up to the character induced from the trivial character of $\ker\psi$ ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L52-L55), `P.M41277 46–49`; [`sum_induced_powers_eq_induced_ker`](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L20), `P.M65693 15`).
-5. **`inducedCharacterAverage`:** the average of $\operatorname{Ind}\psi$ over the group is $1$ if $\psi$ is trivial and $0$ otherwise ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L57-L59), `P.M41277 51–53`; [`averageInducedCharacter_eq_ite`](../Edition/P/Zeta/A/AverageInducedLinearCharacter.lean#L19), `P.M05021 14`).
+3. **[`cyclicInducedOrthogonality`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L46-L50):** summed over the characters $\psi$ of the cyclic subgroup generated by $\sigma$, $\overline{\psi(\sigma)}\operatorname{Ind}\psi(g)$ gives the order of the centralizer of $\sigma$ if $g$ is conjugate to $\sigma$, and $0$ otherwise ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L46-L50), `P.M41277 40–44`; [`cyclic_orthogonality_holds`](../Edition/P/Zeta/F/FiniteAbelianCharacterOrthogonality.lean#L105), `P.M16789 99`).
+4. **[`inducedPowerSum`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L52-L55):** the characters induced from the powers $\psi^j$, for $j$ below the order of $\psi$, add up to the character induced from the trivial character of $\ker\psi$ ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L52-L55), `P.M41277 46–49`; [`sum_induced_powers_eq_induced_ker`](../Edition/P/Zeta/I/InducedPowerSumKernel.lean#L20), `P.M65693 15`).
+5. **[`inducedCharacterAverage`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L57-L59):** the average of $\operatorname{Ind}\psi$ over the group is $1$ if $\psi$ is trivial and $0$ otherwise ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L57-L59), `P.M41277 51–53`; [`averageInducedCharacter_eq_ite`](../Edition/P/Zeta/A/AverageInducedLinearCharacter.lean#L19), `P.M05021 14`).
 6. **`characterAverageInvariants`:** the average of a character is the dimension of the invariant subspace ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L61-L64), `P.M41277 55–58`; [`averageCharacter_eq_invariantsDim`](../Edition/P/Zeta/A/AverageCharacterInvariants.lean#L19), `P.M03761 14`).
-7. **`involutionCharacterSplit`:** for $c$ with $c^2=1$ there are natural numbers $a,b$ with $\chi(1)=a+b$, $\chi(c)=a-b$ and $a$ at least the invariant dimension ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L66-L69), `P.M41277 60–63`; [`involution_character_decomp`](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L21), `P.M75350 16`).
+7. **[`involutionCharacterSplit`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L66-L69):** for $c$ with $c^2=1$ there are natural numbers $a,b$ with $\chi(1)=a+b$, $\chi(c)=a-b$ and $a$ at least the invariant dimension ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L66-L69), `P.M41277 60–63`; [`involution_character_decomp`](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L21), `P.M75350 16`).
 8. **`inducedRepresentationExists`:** a representation of a subgroup has an induced representation with the induced character and the same invariant dimension ([definition](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L71-L77), `P.M41277 65–71`; [`inducedRepresentationExists_holds`](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L184-L188), `P.M30687 178–182`).
 
 ### Proof trace: the monomial decomposition (`P.M76918`)
@@ -1152,9 +1152,9 @@ The step `key` applies the equality test with $s=\sigma$ to each conjugate $x^{-
 
 The assembly unfolds the [induction formula](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L30) (`P.M41277 20–24`), moves the factor $|H|^{-1}$ in front of each term, and exchanges the sum over characters with the sum over $x\in G$. By `key`, the inner sum is $|H|$ for each $x$ with $x^{-1}gx=\sigma$ and $0$ for every other $x$. The $|H|$ cancels the normalization, leaving the number of such $x$ ([the assembly](../Edition/P/Zeta/F/FiniteAbelianCharacterOrthogonality.lean#L129-L135), `P.M16789 123–129`).
 
-`card_conjugators_eq` (`w625770`) counts them. If $g=c\sigma c^{-1}$, the map $x\mapsto c^{-1}x$ sends them bijectively to the centralizer of $\sigma$, with inverse $y\mapsto cy$. If $g$ is not conjugate to $\sigma$, no $x$ qualifies ([counting conjugators](../Edition/P/Zeta/F/FiniteAbelianCharacterOrthogonality.lean#L79-L103), `P.M16789 73–97`). The [note on this theorem](../Notes/CyclicCharacterOrthogonality/README.md) gives the same argument with its replay table.
+[`card_conjugators_eq`](../Edition/P/Zeta/F/FiniteAbelianCharacterOrthogonality.lean#L79-L103) (`w625770`) counts them. If $g=c\sigma c^{-1}$, the map $x\mapsto c^{-1}x$ sends them bijectively to the centralizer of $\sigma$, with inverse $y\mapsto cy$. If $g$ is not conjugate to $\sigma$, no $x$ qualifies ([counting conjugators](../Edition/P/Zeta/F/FiniteAbelianCharacterOrthogonality.lean#L79-L103), `P.M16789 73–97`). The [note on this theorem](../Notes/CyclicCharacterOrthogonality/README.md) gives the same argument with its replay table.
 
-The log-derivative construction uses the identity in `character_inversion_class_function` (`w283381`) to recover $D(\sigma)$ for a function $D$ that is constant on the conjugacy class of $\sigma$. For each $g$, the weighted sum is zero unless $g$ is conjugate to $\sigma$, and then $D(g)=D(\sigma)$ ([the support step](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L106-L117), `P.M78042 100–111`). The [note on that recovery](../Notes/CyclicClassFunctionInversion/README.md) explains the rest of its proof.
+The log-derivative construction uses the identity in [`character_inversion_class_function`](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L101-L143) (`w283381`) to recover $D(\sigma)$ for a function $D$ that is constant on the conjugacy class of $\sigma$. For each $g$, the weighted sum is zero unless $g$ is conjugate to $\sigma$, and then $D(g)=D(\sigma)$ ([the support step](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L106-L117), `P.M78042 100–111`). The [note on that recovery](../Notes/CyclicClassFunctionInversion/README.md) explains the rest of its proof.
 
 ### Proof trace: a character average counts invariants (`P.M03761`)
 
@@ -1212,7 +1212,7 @@ $$
 The value $(P(e_xw))(xg)$ is the average of $\tau(h^{-1})$ applied to $(e_xw)(hxg)$, and $(e_xw)(hxg)$ is $w$ when $hxg=x$ and $0$ otherwise.
 
 **The character.**
-`inducedRep_character` (`w309825`) states that, when $W$ is finite-dimensional, the character of the induced representation is the induced function of $\operatorname{tr}\tau$ ([statement](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L148-L149), `P.M30687 142–143`).
+[`inducedRep_character`](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L148-L161) (`w309825`) states that, when $W$ is finite-dimensional, the character of the induced representation is the induced function of $\operatorname{tr}\tau$ ([statement](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L148-L149), `P.M30687 142–143`).
 The first lemma, with the projection $P$, turns the trace on $E$ into $\operatorname{tr}(R_g\circ P)$, and the second lemma turns that into a sum of blocks ([the two rewrites](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L150-L152), `P.M30687 144–146`).
 The block formula turns each block trace into a sum over $H$ ([the simplification](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L153-L154), `P.M30687 147–148`).
 With the constant taken outside, the whole sum is
@@ -1337,10 +1337,10 @@ structure v478720 (sh : G → ℕ → ℝ) where
 
 The last field is the prime-power identity: for $\Re s>1$ the weighted prime-power series `w150584` (`P.M98670:16–20`) sums to the pole term $1/(|G|(s-1))$ minus the coefficient-weighted logarithmic derivatives. The coefficients are conjugate-symmetric under inversion (`w611589`, `P.M98670:32`), the functions are entire, nonzero on $\Re s>1/2$, of polynomial growth on $\Re s\ge0$, and bounded below on $\Re s=2$. The order pairing is `v384309` (`P.M98670:38–39`).
 
-The series is `frobeniusPowerTerm` in the reading edition ([definition](../Edition/P/Zeta/F/FrobeniusLogDerivativeData.lean#L22-L25)).
+The series is [`frobeniusPowerTerm`](../Edition/P/Zeta/F/FrobeniusLogDerivativeData.lean#L22-L25) in the reading edition ([definition](../Edition/P/Zeta/F/FrobeniusLogDerivativeData.lean#L22-L25)).
 A term is zero unless $p$ is prime and $j\ge1$.
 Otherwise it is $\log p$ times the sum of the shares $sh\ c\ p$ over $c^j=\sigma$, times $p^{-js}$.
-Summability for $\Re s>1$ is `summable_frobeniusPowerTerm` ([proof](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L75-L115), `P.M90468:69–109`).
+Summability for $\Re s>1$ is [`summable_frobeniusPowerTerm`](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L75-L115) ([proof](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L75-L115), `P.M90468:69–109`).
 Each term has norm at most $2N(\log p)p^{-\Re s}2^{-j}$, where $N$ is the order of the Galois group.
 The shares lie in $[0,1]$ ([share bounds](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L20-L39), `P.M90468:14–33`), so the share sum over $c^j=\sigma$ is at most $N$.
 The power bound $p^{-j\Re s}\le2p^{-\Re s}2^{-j}$ is [the geometric estimate](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L58-L71) (`P.M90468:52–65`).
@@ -1350,9 +1350,9 @@ In the construction, the field is filled at `P.M78042:287–327` ([field proof](
 `convert` with the `HasSum` form of `summable_frobeniusPowerTerm` reduces the field to identifying the sum value (`P.M78042:290–291`).
 For each character of the cyclic subgroup generated by $\sigma$, the logarithmic derivative is the trivial character indicator divided by $s-1$ minus a sum of Frobenius log series weighted by the induced character (`P.M78042:298–306`).
 Character inversion over that subgroup then collects the pole term and the coefficient-weighted logarithmic derivatives, and `field_simp` with `ring` closes the identity (`P.M78042:307–327`).
-The inversion needs the function it recovers to be constant on the conjugacy class of $\sigma$. For the Frobenius log series this is `frobeniusLogSeries_conj_invariant` (`w889552`), proved term by term ([the series transport](../Edition/P/Zeta/R/RamifiedCorrectionForFrobeniusSeries.lean#L147-L168), `P.M55677:141–162`).
+The inversion needs the function it recovers to be constant on the conjugacy class of $\sigma$. For the Frobenius log series this is [`frobeniusLogSeries_conj_invariant`](../Edition/P/Zeta/R/RamifiedCorrectionForFrobeniusSeries.lean#L147-L168) (`w889552`), proved term by term ([the series transport](../Edition/P/Zeta/R/RamifiedCorrectionForFrobeniusSeries.lean#L147-L168), `P.M55677:141–162`).
 In the $(p,j)$ term for $\tau\sigma\tau^{-1}$, it reindexes the $c$ with $c^j=\tau\sigma\tau^{-1}$ by $c\mapsto\tau^{-1}c\tau$. This lands on the $c$ with $c^j=\sigma$, because conjugation commutes with powers.
-Each share is unchanged by `frobeniusShare_conj` (`w139192`): $\tau^{-1}$ permutes the primes above $p$ and sends a prime where $\tau c\tau^{-1}$ is an arithmetic Frobenius to one where $c$ is. The denominator of the share does not depend on the element ([the share transport](../Edition/P/Zeta/F/FrobeniusShareConjugationInvariance.lean#L20-L38), `P.M88876:14–32`).
+Each share is unchanged by [`frobeniusShare_conj`](../Edition/P/Zeta/F/FrobeniusShareConjugationInvariance.lean#L20-L38) (`w139192`): $\tau^{-1}$ permutes the primes above $p$ and sends a prime where $\tau c\tau^{-1}$ is an arithmetic Frobenius to one where $c$ is. The denominator of the share does not depend on the element ([the share transport](../Edition/P/Zeta/F/FrobeniusShareConjugationInvariance.lean#L20-L38), `P.M88876:14–32`).
 The field proof passes this invariance to `character_inversion_class_function` as its hypothesis on $D$ ([the inversion call](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L328-L329), `P.M78042:322–323`). The [note on this invariance](../Notes/FrobeniusSeriesConjugation/README.md) replays both transports.
 
 The target predicate and the character lemma (`P.M41277:26–27`, `P.M41277:35–38`):
@@ -1610,7 +1610,7 @@ It is built as one plus a finite sum of the products of the absolute growth cons
 The exponent $B$ is the sum of the absolute values of the individual growth exponents ([the uniform exponent](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L250-L252), `P.M78042:244–246`).
 Nonvanishing for $\Re s>1/2$ comes from the completed factor $\Xi_k$, which has no zero off the critical line under the stated hypotheses, together with nonvanishing of $E_k$ ([the nonvanishing field](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L264-L270), `P.M78042:258–264`).
 Growth and the lower bound are then read off from $C$ and $B$ ([the bound fields](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L271-L291), `P.M78042:265–285`).
-The conjugate symmetry of the coefficients is the separate lemma `conjCharCoeff_inv` ([the symmetry](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L60-L73), `P.M78042:54–67`).
+The conjugate symmetry of the coefficients is the separate lemma [`conjCharCoeff_inv`](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L60-L73) ([the symmetry](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L60-L73), `P.M78042:54–67`).
 The remaining field is the prime-power identity, traced with the series above.
 
 The last assembly input is `w254530`, the positivity hypothesis `hpos` in the statement of `w991658` (`P.M29129:93`, [statement](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L99-L107)). Its reading name is [`isPositivityCompatible`](../Edition/P/Zeta/T/TrivialCharacterPositivity.lean#L27-L28) (`P.M51632 22–23`). For every positive-type $\theta$, the required inequality is $0\le\Re\sum_g\theta(g)\chi(g)$.
