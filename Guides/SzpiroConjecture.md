@@ -75,13 +75,29 @@ The scaling restriction enters as a hypothesis. If $4t\le a_v$ and $6t\le b_v$ f
 
 The conductor exponent is then split into its three cases. Either $m_v=0$ and $f_v=0$, or $f_v=1$ and $a_v=0$, or $f_v=2$ ([lines 186–197](../Edition/P/Consequences/M/MinimalModelLocalOrderReduction.lean#L186-L197)). The middle case reads $a_v=0$ off a minimizing model whose $c_4$ is a unit.
 
-Last, the orders of $x$ and $x-1$ are written out. They are $3\operatorname{ord}_v c_4-\operatorname{ord}_v\Delta-\operatorname{ord}_v1728$ and $2\operatorname{ord}_v c_6-\operatorname{ord}_v\Delta-\operatorname{ord}_v1728$ ([lines 212–222](../Edition/P/Consequences/M/MinimalModelLocalOrderReduction.lean#L212-L222)).
+Put $e=\operatorname{ord}_v6$ and $u=m_v+\operatorname{ord}_v1728$. In the [orders of $x$ and $x-1$](../Edition/P/Consequences/M/MinimalModelLocalOrderReduction.lean#L212-L222), the same $12s_v$ cancels from numerator and denominator, leaving
 
-With those identities, each case of the conductor split closes by integer arithmetic. The indicator $r_v$ is handled by splitting on whether $x$ or $x-1$ is a nonunit.
+$$
+\operatorname{ord}_v x=3a_v-u,\qquad \operatorname{ord}_v(x-1)=2b_v-u.
+$$
 
-**The invariant height comparisons.** [`invariant_bounds_of_normalized_j`](../Edition/P/Consequences/N/NormalizedJHeightBounds.lean#L274-L357) (`P.M28203 269–352`) proves $D\le H$, $3A\le H$ and $2B\le H+\log2$ when both invariants are nonzero. Here $H=h(x)+G$ already includes the normalized common order. Each bound comes from summing a local inequality. At each place, $m_v$ is at most the pole order of $x$ plus $g_v$.
+To unpack the [final calls to `omega`](../Edition/P/Consequences/M/MinimalModelLocalOrderReduction.lean#L223-L234), observe that $a_v\ge g_v/3$ and $b_v\ge g_v/2$. Thus $g_v-a_v-b_v\le g_v/6$. How much room is left for $r_v$?
 
-Also $3a_v$ is at most the zero order of $x$ plus $g_v$, and $2b_v$ is at most the zero order of $x-1$ plus $g_v$ ([lines 168–173](../Edition/P/Consequences/N/NormalizedJHeightBounds.lean#L168-L173)).
+* If $f_v=2$, then $t\le e$ forces $a_v<4(e+1)$ or $b_v<6(e+1)$. Hence $g_v<12(e+1)$. The integer $g_v-a_v-b_v$ is at most $2e+1$, so adding $r_v$ gives at most $2e+2\le4e+f_v$.
+* If $f_v=1$, then $a_v=0$ forces $g_v=0$ and $f_v$ covers $r_v$.
+* If $f_v=0$, then $m_v=0$ gives $g_v\le u=\operatorname{ord}_v1728\le6e$ by [$1728\cdot27=6^6$](../Edition/P/Consequences/M/MinimalModelLocalOrderReduction.lean#L73-L81). For $e\ge1$ we have $g_v-a_v-b_v+r_v\le e+1\le4e$. For $e=0$ we have $u=g_v=0$. If $a_v+b_v>0$, it covers $r_v$. Otherwise both displayed orders vanish and $r_v=0$.
+
+**The invariant height comparisons.** [`invariant_bounds_of_normalized_j`](../Edition/P/Consequences/N/NormalizedJHeightBounds.lean#L274-L357) (`P.M28203 269–352`) proves $D\le H$, $3A\le H$ and $2B\le H+\log2$ when both invariants are nonzero. Here $H=h(x)+G$ already includes the normalized common order. Each bound comes from summing a local inequality.
+
+Why does the same $g_v$ work in all three bounds? [The local proof](../Edition/P/Consequences/N/NormalizedJHeightBounds.lean#L168-L191) rewrites $c_4^3-c_6^2=1728\Delta$ to isolate each term in turn. Its order is at least the smaller of the other two orders. Subtracting $12s_v$ from all three shows that none of $3a_v,2b_v,u$ can be the unique minimum. Thus every pair has minimum $g_v$. Using the two order identities above gives
+
+$$
+\begin{aligned}
+m_v\le u &= g_v+\max(0,-\operatorname{ord}_v x),\\
+3a_v &= g_v+\max(0,\operatorname{ord}_v x),\\
+2b_v &= g_v+\max(0,\operatorname{ord}_v(x-1)).
+\end{aligned}
+$$
 
 The sums are finite. Outside the places where a coefficient is nonintegral, or where $\Delta$, $c_4$, $c_6$ or $1728$ is a nonunit, every local term vanishes ([lines 290–322](../Edition/P/Consequences/N/NormalizedJHeightBounds.lean#L290-L322)). At such a place the given model is already minimizing, so $m_v=0$ and the adjusted orders vanish.
 
