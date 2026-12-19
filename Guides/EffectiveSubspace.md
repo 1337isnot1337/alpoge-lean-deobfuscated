@@ -37,7 +37,7 @@ $$
 
 The witness may depend on $x$. The height bound for $y$ involves only $r$ and $h_L$. The degree, discriminant, exceptional places and approximation exponent affect how large $x$ must be.
 
-[`P.M50883 16–35`](../Edition/P/ExplicitBounds/E/ExplicitSubspaceHeightConclusion.lean#L21-L41) rewrites the exponential in the published hypothesis as the power above and the logarithm of a product of norms as a finite sum. [`P.M55144 5–8`](../Edition/P/Roth/E/ExplicitSplitSubspaceConstant.lean#L11-L14) and [`P.M21481 84–86`](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L92-L96) give the comparison of the internal bound with $A$. In the internal argument, $n$ often denotes dimension and $t$ indexes the exponent. We retain the public notation here.
+[`P.M50883 16–35`](../Edition/P/ExplicitBounds/E/ExplicitSubspaceHeightConclusion.lean#L21-L41) rewrites the exponential in the published hypothesis as the power above and the logarithm of a product of norms as a finite sum. [`P.M55144 5–8`](../Edition/P/Roth/E/ExplicitSplitSubspaceConstant.lean#L12-L15) and [`P.M21481 84–86`](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L92-L96) give the comparison of the internal bound with $A$. In the internal argument, $n$ often denotes dimension and $t$ indexes the exponent. We retain the public notation here.
 
 ## Why a gap has to occur
 
@@ -82,7 +82,7 @@ Thus the equations from the list that vanish on $\omega$ determine its line. To 
 Two lemmas now remove the remaining dependence on $x$.
 
 * `w070808` ([`P.M25325 224–246`](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L229-L251) and [`P.M25325 355–377`](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L360-L382)) bounds the height of the Plücker line by $4^r r(h_L+r)$. The coordinate count $\binom rk\le2^r$ enters near the start.
-* `w919296` ([`P.M63654 186–212`](../Edition/P/ExplicitBounds/S/SmallHeightSubspaceAnnihilator.lean#L191-L217)) obtains a nonzero normal vector $y$ to $U$. Each entry is zero or a signed minor. The resulting local suprema give $h(y)\le h(\omega)$.
+* `w919296` ([`P.M63654 186–212`](../Edition/P/ExplicitBounds/S/SmallHeightSubspaceAnnihilator.lean#L194-L220)) obtains a nonzero normal vector $y$ to $U$. Each entry is zero or a signed minor. The resulting local suprema give $h(y)\le h(\omega)$.
 
 [`P.M16428 43–60`](../Edition/P/ExplicitBounds/S/SubspaceTheoremFinalAssembly.lean#L49-L66) finishes with $r(h_L+r)\le(r+1)^2(1+h_L)$.
 
@@ -94,7 +94,7 @@ $$
 R^r h(\omega)\le\frac{h(x)}{2r^2(n+1)}=\frac\delta2 .
 $$
 
-The scaled forms are $L'_j=m_jL_j$ with positive integers $m_j$. Their coefficient bound is $h_1=C_s(1+h_L)$ (lines 39–46). Lines 269–276 show that $C_7$ times the field error term at $h_1$ is below $\delta/2$. The sum is therefore below the gap, which is the hypothesis of [`P.M30141 102–112`](../Edition/P/ExplicitBounds/S/SubspaceTheoremReductionStatements.lean#L108-L118). Lines 277–278 obtain the line condition for $L'$ at $\omega$. Since $L'_J=\bigl(\prod_a m_{J(a)}\bigr)L_J$ with a nonzero factor, `w879615` ([`P.M17469 34–43`](../Edition/P/ExplicitBounds/W/WedgeRigidityAndInitialSpans.lean#L39-L48)) shows that the relation space is the same for $L$ and $L'$. `w907734` ([`P.M17469 120–132`](../Edition/P/ExplicitBounds/W/WedgeRigidityAndInitialSpans.lean#L125-L137)) passes from the minima to the basis of $U$ chosen in Lean. A change of basis $P$ multiplies the minor vector by $\det P\ne0$ (lines 53–76), and $1\le k<r$ makes $U$ nonzero and proper. Finally $x'$ lies in the span of the first $k_0\le k$ vectors and $x=\mu^{-1}x'$ (lines 284–287).
+The scaled forms are $L'_j=m_jL_j$ with positive integers $m_j$. Their coefficient bound is $h_1=C_s(1+h_L)$ (lines 39–46). Lines 269–276 show that $C_7$ times the field error term at $h_1$ is below $\delta/2$. The sum is therefore below the gap, which is the hypothesis of [`P.M30141 102–112`](../Edition/P/ExplicitBounds/S/SubspaceTheoremReductionStatements.lean#L108-L118). Lines 277–278 obtain the line condition for $L'$ at $\omega$. Since $L'_J=\bigl(\prod_a m_{J(a)}\bigr)L_J$ with a nonzero factor, `w879615` ([`P.M17469 34–43`](../Edition/P/ExplicitBounds/W/WedgeRigidityAndInitialSpans.lean#L40-L49)) shows that the relation space is the same for $L$ and $L'$. `w907734` ([`P.M17469 120–132`](../Edition/P/ExplicitBounds/W/WedgeRigidityAndInitialSpans.lean#L126-L138)) passes from the minima to the basis of $U$ chosen in Lean. A change of basis $P$ multiplies the minor vector by $\det P\ne0$ (lines 53–76), and $1\le k<r$ makes $U$ nonzero and proper. Finally $x'$ lies in the span of the first $k_0\le k$ vectors and $x=\mu^{-1}x'$ (lines 284–287).
 
 **Eliminating $x$.** From here on `w070808` ([`P.M25325 224–377`](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L229-L382)) uses only the line condition. Put $k=\dim U$ and $N=\binom rk$. Line 234 records $N\le2^r$. Since the basis is independent, at least one minor is nonzero, so $\omega\ne0$. By rank–nullity, the rows $L_J$ with $L_J\cdot\omega=0$ span a space of dimension $N-1$ (`w895140`, lines 92–191). Choose $N-1$ independent rows of this kind and a unit vector $e_{j_0}$ outside their span. The resulting matrix $A$ is invertible, with row $i_0$ equal to $e_{j_0}$. Its Cramer vector $v$ satisfies $Av=\det(A)\,e_{i_0}$. Therefore $v$ is orthogonal to every relation row, and the line condition gives $v=c\,\omega$ with $c\ne0$. The coordinate $v_j$ is the determinant of $A$ with column $j$ replaced by $e_{i_0}$. In row $i\ne i_0$ the replacement entry is zero. Each remaining entry is a $k\times k$ minor, and `w069745` (lines 194–211) bounds it by
 
@@ -155,7 +155,7 @@ The nonarchimedean product only decreases, using finite support of the suprema a
 
 Helpers below these three bounds, such as finite support of nonarchimedean suprema and the height splitting formulas, stay cited by statement.
 
-**A normal vector from signed minors.** Let $u_1,\dots,u_k$ be the chosen basis of $U$, with $k<r$. `w054260` ([`P.M63654 96–184`](../Edition/P/ExplicitBounds/S/SmallHeightSubspaceAnnihilator.lean#L101-L189)) finds a $k$-set $I$ of coordinates with nonzero minor (lines 57–94) and picks $j\notin I$. Order $I\cup\{j\}$ as $e_0<\dots<e_k$ and set
+**A normal vector from signed minors.** Let $u_1,\dots,u_k$ be the chosen basis of $U$, with $k<r$. `w054260` ([`P.M63654 96–184`](../Edition/P/ExplicitBounds/S/SmallHeightSubspaceAnnihilator.lean#L104-L192)) finds a $k$-set $I$ of coordinates with nonzero minor (lines 57–94) and picks $j\notin I$. Order $I\cup\{j\}$ as $e_0<\dots<e_k$ and set
 
 $$
 y_{e_i}=(-1)^i\det\bigl(u_b(e_{i'})\bigr)_{i'\ne i,\ 1\le b\le k},\qquad y_m=0\ \ (m\notin I\cup\{j\}).
@@ -169,7 +169,7 @@ $$
 
 **Closing the arithmetic.** If the first branch supplies a nonzero form $L_j$ vanishing at $x$, lines 44–48 of `P.M16428` take $y=L_j$. Otherwise lines 49–60 chain the two lemmas and use $r(h_L+r)\le(r+1)^2(1+h_L)$ for $h_L\ge0$ (lines 53–54). The result is the constant $4^r(r+1)^2$ defined on line 30.
 
-See the reading [gap step](../Edition/P/ExplicitBounds/S/ScaledFormSubspaceBoundAssembly.lean#L269-L310), [Cramer matrix](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L97-L196) and [height bound](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L229-L382), [factorial estimate](../Edition/P/ExplicitBounds/R/RigidSubspaceHeightBound.lean#L113-L154), [signed-minor normal](../Edition/P/ExplicitBounds/S/SmallHeightSubspaceAnnihilator.lean#L101-L217) and [final assembly](../Edition/P/ExplicitBounds/S/SubspaceTheoremFinalAssembly.lean#L49-L66).
+See the reading [gap step](../Edition/P/ExplicitBounds/S/ScaledFormSubspaceBoundAssembly.lean#L269-L310), [Cramer matrix](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L97-L196) and [height bound](../Edition/P/ExplicitBounds/S/SubspaceHeightFromCramerMinors.lean#L229-L382), [factorial estimate](../Edition/P/ExplicitBounds/R/RigidSubspaceHeightBound.lean#L113-L154), [signed-minor normal](../Edition/P/ExplicitBounds/S/SmallHeightSubspaceAnnihilator.lean#L104-L220) and [final assembly](../Edition/P/ExplicitBounds/S/SubspaceTheoremFinalAssembly.lean#L49-L66).
 
 ## Where the Witt polynomials enter
 
@@ -177,10 +177,10 @@ The step bounding $h(\omega)$ **relative to the gap** uses substantial arithmeti
 
 See the line-anchored passage translation at the end of this guide for the entry-point statement read hypothesis by hypothesis.
 
-1. **Produce a nonzero polynomial by counting.** For an exponent block $\alpha$, put $w(\alpha)=\sum_{j=0}^m p^j\alpha_j$. [`P.M17711 44–77`](../Edition/P/ExplicitBounds/W/WittWeightExponentialSumComparison.lean#L49-L82) factors the sum of $\exp(-cw(\alpha)/(\theta p^m))$ into geometric series. [`P.M56745 334–464`](../Edition/P/ExplicitBounds/W/WeightedTupleCountingByExponentialTails.lean#L339-L469) uses the estimate to find a total weight $S$ for which the number of arrays of weight $S$ exceeds $q$ times the sum of the counts with an undersized block ([`P.M42929 10–36`](../Edition/P/ExplicitBounds/W/WittWeightCountingAndFactorization.lean#L15-L41)). Each of $q$ substitutions imposes linear conditions killing those unwanted coefficients. The strict count gives a nonzero kernel vector in [`P.M44981 143–166`](../Edition/P/ExplicitBounds/H/HomogeneousWittActionAndTupleCounting.lean#L149-L172). Its polynomial is nonzero and satisfies the weight restrictions ([`P.M44981 177–204`](../Edition/P/ExplicitBounds/H/HomogeneousWittActionAndTupleCounting.lean#L183-L210)).
+1. **Produce a nonzero polynomial by counting.** For an exponent block $\alpha$, put $w(\alpha)=\sum_{j=0}^m p^j\alpha_j$. [`P.M17711 44–77`](../Edition/P/ExplicitBounds/W/WittWeightExponentialSumComparison.lean#L49-L82) factors the sum of $\exp(-cw(\alpha)/(\theta p^m))$ into geometric series. [`P.M56745 334–464`](../Edition/P/ExplicitBounds/W/WeightedTupleCountingByExponentialTails.lean#L339-L469) uses the estimate to find a total weight $S$ for which the number of arrays of weight $S$ exceeds $q$ times the sum of the counts with an undersized block ([`P.M42929 10–36`](../Edition/P/ExplicitBounds/W/WittWeightCountingAndFactorization.lean#L20-L46)). Each of $q$ substitutions imposes linear conditions killing those unwanted coefficients. The strict count gives a nonzero kernel vector in [`P.M44981 143–166`](../Edition/P/ExplicitBounds/H/HomogeneousWittActionAndTupleCounting.lean#L149-L172). Its polynomial is nonzero and satisfies the weight restrictions ([`P.M44981 177–204`](../Edition/P/ExplicitBounds/H/HomogeneousWittActionAndTupleCounting.lean#L183-L210)).
 2. **Extract a common factor.** For a Witt vector $u$, write $a=[u_0]$ for its Teichmüller representative. The difference $u-a$ has zeroth coordinate zero, so $(u-a)^{m+1}$ vanishes after truncation to length $m+1$. In the binomial expansion of $u^s$, $s\ge m$, each surviving term has a factor $a^{s-m}$ ([`P.M23324 30–48`](../Edition/P/ExplicitBounds/N/NilpotentBinomialWittPowerExpansion.lean#L35-L53)). [`P.M51462 224–282`](../Edition/P/ExplicitBounds/W/WittPowerFactorExtractionAndWeights.lean#L230-L288) uses this in a polynomial substitution. The conclusion in `P.M42929 38–49` extracts a common product of powers while keeping the remaining polynomial's weight at most $(s+1)\gamma$.
 
-There is a concrete overlap with [Effective Roth](EffectiveRoth.md). [`P.M21481 56–62`](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L64-L70) and [`P.M00090 101–107`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L110-L116) invoke the same uniform prime-selection theorem from `P.M51623 32–33`. The [uniform selection translation](../Integration/UniformSelection.lean#L44-L51) displays the two inputs. The two applications use different index sets and lead to different height inequalities.
+There is a concrete overlap with [Effective Roth](EffectiveRoth.md). [`P.M21481 56–62`](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L64-L70) and [`P.M00090 101–107`](../Edition/P/ExplicitBounds/E/ExplicitRationalApproximationBounds.lean#L113-L119) invoke the same uniform prime-selection theorem from `P.M51623 32–33`. The [uniform selection translation](../Integration/UniformSelection.lean#L44-L51) displays the two inputs. The two applications use different index sets and lead to different height inequalities.
 
 ## Unpacking the elimination and Witt-witness assembly behind $w155753$
 
@@ -212,7 +212,7 @@ The rest of this section traces the shared counting, extraction, elimination and
 
 ### The counting polynomial: $w340040\to w849243\to w722405$
 
-All of the counting statements are defined in one place, [P.M42929 10–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M42929.lean#L10-L59), reading [WittWeightCountingAndFactorization](../Edition/P/ExplicitBounds/W/WittWeightCountingAndFactorization.lean#L15-L64).
+All of the counting statements are defined in one place, [P.M42929 10–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M42929.lean#L10-L59), reading [WittWeightCountingAndFactorization](../Edition/P/ExplicitBounds/W/WittWeightCountingAndFactorization.lean#L20-L69).
 For an exponent block $\alpha:\mathrm{Fin}(m+1)\to\mathbb N$ the weight is
 
 $$w355209\ p\ \alpha=\sum_{j=0}^{m}p^{j}\alpha_j,\qquad w424600\ p\ m\ \theta\ c=\sum_{\alpha}\exp\!\Bigl(-\frac{c\,w355209\,p\,\alpha}{\theta p^{m}}\Bigr)\quad\text{in }\mathbb R_{\ge0}\cup\{\infty\}.$$
@@ -570,11 +570,11 @@ then proves the published statement. Here are the other inputs to follow.
   `P.M50883:12–14`. Already traced in the guide above.
 - The house of an entry. For $a$ in a number field, `house a` is the largest
   modulus $|\sigma(a)|$ over the complex embeddings $\sigma$. The matrix size
-  [`matrixFamilyHouse`](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L16-L17)
+  [`matrixFamilyHouse`](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L15-L16)
   takes the supremum of the houses of all entries of all matrices in the
   family, then takes the maximum with $1$. The floor at $1$ keeps its
   logarithm nonnegative when the budget
-  [`matrixLogBound`](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L22-L23)
+  [`matrixLogBound`](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L21-L22)
   adds that logarithm.
 - The norm product over a finite set of places. The quantity `w285502 T`,
   reading name
@@ -596,5 +596,5 @@ then proves the published statement. Here are the other inputs to follow.
   ([`formHeight2`](../Edition/P/Roth/S/SubspaceTheoremEffectiveStatements.lean#L26)).
   In the orthogonal vector statement this height of the annihilating vector
   is the quantity bounded by $J/(u+1)$
-  ([line 40](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L40)).
+  ([line 39](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L39)).
 <!-- passage-translation:end -->

@@ -359,9 +359,9 @@ Suppose not. The relevant box component is `SpecialisationVanishingBound`: for a
 tuple (all coordinates of algebraic size $s$ over it), if $\rho$ is bounded by $s$ and nonzero at $w$, there is a nonzero
 $H$ bounded by $G(s)$ such that at every specialization $w'$ still killing
 $\rho$, $H$ kills $w'\circ T$
-([EffectiveAlgebraicSizePredicates:80-84](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L80-L84)). It is
+([EffectiveAlgebraicSizePredicates:83-87](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L83-L87)). It is
 the ninth component of `BoxEstimates`, reached in the code by the long `.2.…2.1` projection
-([EffectiveAlgebraicSizePredicates:105-108](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L105-L108)).
+([EffectiveAlgebraicSizePredicates:108-111](../Edition/P/Vojta/E/EffectiveAlgebraicSizePredicates.lean#L108-L111)).
 Apply it to $w=X.x$, $T=X.T$, $h=\rho$, with coordinate size from `X.Size2 s`, boundedness enlarged $g\le s$, and
 $\rho(X.x)\ne0$ the supposition. At $w'=y$ specialization and $\rho(y)=0$ give $H(y\circ X.T)=0$; enlarging $H$ from
 $G(s)$ to $G^{[9]}s$ produces exactly an exceptional relation for $y_T$, contradicting genericity. Hence no such

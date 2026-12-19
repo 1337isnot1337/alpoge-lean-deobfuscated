@@ -42,9 +42,9 @@ A strict sign comparison against the dominant sum could never hold on these odd 
 Two different arguments make these quantifiers compatible.
 
 1. [`P.M35734 96–141`](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L102-L147) substitutes $Lm+r$ into the root expansion and groups equal $L$th powers. Each resulting degree plus one is bounded by the sum of root multiplicities in that group.
-   `P.M35734 142–199` gives a representation closed under complex conjugation, where the ratio of two distinct bases is never a root of unity. See [`P.M16422 13–17`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L19-L23) for the full type.
-2. [`P.M97048 10–13`](../Edition/P/Roth/E/ExponentialSumCoefficientUniqueness.lean#L15-L18) supplies linear independence in the form of `P.M16422 9–11`. If an exponential polynomial with distinct nonzero bases vanishes at every nonnegative integer, every coefficient polynomial vanishes.
-   [`P.M15990 49–74`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L54-L79) subtracts two representations over the union of their bases, assigning a zero coefficient to any absent base. A nonzero coefficient in one form must occur identically in the other.
+   `P.M35734 142–199` gives a representation closed under complex conjugation, where the ratio of two distinct bases is never a root of unity. See [`P.M16422 13–17`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L21-L25) for the full type.
+2. [`P.M97048 10–13`](../Edition/P/Roth/E/ExponentialSumCoefficientUniqueness.lean#L16-L19) supplies linear independence in the form of `P.M16422 9–11`. If an exponential polynomial with distinct nonzero bases vanishes at every nonnegative integer, every coefficient polynomial vanishes.
+   [`P.M15990 49–74`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L56-L81) subtracts two representations over the union of their bases, assigning a zero coefficient to any absent base. A nonzero coefficient in one form must occur identically in the other.
    `P.M15990 76–93` transfers the count, non-torsion and conjugation properties to the given form.
 
 Thus the proof may switch to a representation with controlled arithmetic data without changing the dominant part.
@@ -56,7 +56,7 @@ This subsection follows that proof.
 Labels such as L23–L24 link to lines of the reading-edition file `ClassFormDecompositionProof.lean`.
 The matching lines of `P.M35734` are six lower.
 
-The statement is [`ClassFormDecompositionExists`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L19-L23).
+The statement is [`ClassFormDecompositionExists`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L21-L25).
 For bounded recurrence data of order $k$ and a residue $r$, there are $s$, bases $\beta_1,\dots,\beta_s$ and polynomials $Q_1,\dots,Q_s$ that make a class form for $u_{Lm+r}$, and three more properties hold.
 Throughout this proof $\deg$ denotes Lean’s `Polynomial.natDegree`, so $\deg 0=0$. The count satisfies $\sum_i(\deg Q_i+1)\le k$.
 No ratio $\beta_i/\beta_j$ with $i\ne j$ is a root of unity.
@@ -91,7 +91,7 @@ The proof gets $R_{\pi(i)}=\overline{R_i}$ from uniqueness instead.
 Each $u_m$ is an integer, so conjugating its expansion and reindexing by $\pi$ gives a second expansion with the same bases, $u_m=\sum_i\overline{R_{\pi(i)}}(m)\,\gamma_i^m$ ([L49–L56](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L49-L56)).
 The differences $R_i-\overline{R_{\pi(i)}}$ therefore define an exponential polynomial that vanishes at every $m$ ([L68–L73](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L68-L73)).
 Each difference has degree below $\mu_i$, because $\mu_{\pi(i)}=\mu_i$, so the degrees plus one sum to at most $k$ ([L58–L67](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L58-L67)).
-The input [`exp_poly_initial_vanishing`](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L170-L172) ([statement](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L34-L37)) says that an exponential polynomial with distinct nonzero bases and count at most $k$ that vanishes for all $m<k$ has only zero coefficient polynomials.
+The input [`exp_poly_initial_vanishing`](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L172-L174) ([statement](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L35-L38)) says that an exponential polynomial with distinct nonzero bases and count at most $k$ that vanishes for all $m<k$ has only zero coefficient polynomials.
 So $R_i=\overline{R_{\pi(i)}}$ for all $i$, and the same identity at $\pi(i)$ is $R_{\pi(i)}=\overline{R_i}$ ([L75–L77](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L75-L77)).
 
 *Torsion.* Suppose $(\gamma_i/\gamma_j)^M=1$ with $M>0$.
@@ -139,7 +139,7 @@ The permutation $\pi$ maps the group of $b$ onto the group of $\overline b$ and 
 Hence $\overline b\in B$ whenever $b\in B$, and the index of $\overline b$ is the $j$ that the statement asks for ([L192–L200](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L192-L200)).
 
 **Assembly.** [L204–L205](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L204-L205) pass the output of the first half to the second, with $L$ equal to `skolemResiduePeriod k`.
-This $L$ is positive because it is a factorial ([definition](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L31)).
+This $L$ is positive because it is a factorial ([definition](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L32)).
 
 The three inputs used as statements above have the following proofs.
 
@@ -164,49 +164,49 @@ If $r=|z|>H+1$, the triangle inequality gives $r^k\le H\sum_{i<k}r^i$ ([L16-L33]
 Multiplying by $r-1>0$ and summing the geometric series gives $(r-1)r^k\le H(r^k-1)\le Hr^k$, contradicting $r-1>H$ and $r^k>0$ ([L34-L40](../Edition/P/Roth/R/RecurrenceRootIntegralityBound.lean#L34-L40)).
 So the house is at most $H+1$, the bound needed for the bases in interpolation.
 
-*The interpolation result.* [`interpolation_bound_of_uniqueness`](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L70-L131) uses the initial vanishing result proved below. For distinct nonzero bases, vanishing at the first $k$ values forces every coefficient polynomial satisfying the degree bounds to be zero.
-Index the unknown coefficients by pairs $(i,j)$ with $j<\mu_i$, so there are $k=\sum_i\mu_i$ of them ([L73-L75](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L73-L75)).
+*The interpolation result.* [`interpolation_bound_of_uniqueness`](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L71-L132) uses the initial vanishing result proved below. For distinct nonzero bases, vanishing at the first $k$ values forces every coefficient polynomial satisfying the degree bounds to be zero.
+Index the unknown coefficients by pairs $(i,j)$ with $j<\mu_i$, so there are $k=\sum_i\mu_i$ of them ([L74-L76](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L74-L76)).
 The matrix $V$ has entry $\ell^j\alpha_i^\ell$ in row $\ell<k$ and column $(i,j)$.
-A coefficient vector $v$ gives polynomials $P_i=\sum_j v_{(i,j)}X^j$ of degree below $\mu_i$ ([L76-L78](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L76-L78)).
-Then $Vv$ lists the values $\sum_iP_i(\ell)\alpha_i^\ell$ for $\ell<k$ ([L79-L89](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L79-L89)).
-The matrix is invertible, because a vector in its kernel gives an exponential polynomial vanishing at the first $k$ values, and the uniqueness input makes every $P_i$ zero ([L44-L68](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L44-L68), [L90-L97](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L90-L97)).
-Set $D=\det V$ and take $v$ from Cramer's rule applied to the values $u_0,\dots,u_{k-1}$, so the resulting $P_i$ match $Du_\ell$ for $\ell<k$ ([L118](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L118), [L128-L131](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L128-L131)).
-Each entry of $V$ is an algebraic integer with house at most $k^k(M+1)^k$, using the house bound $M+1$ on the roots, and so is each $u_\ell$ ([L98-L114](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L98-L114)).
-A determinant of a $k\times k$ matrix with such entries is an algebraic integer with house at most $k!$ times the $k$-th power of that bound ([L35-L42](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L35-L42)).
-That bounds $D$, and through the Cramer determinants every coefficient of every $P_i$ ([L115-L127](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L115-L127)).
+A coefficient vector $v$ gives polynomials $P_i=\sum_j v_{(i,j)}X^j$ of degree below $\mu_i$ ([L77-L79](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L77-L79)).
+Then $Vv$ lists the values $\sum_iP_i(\ell)\alpha_i^\ell$ for $\ell<k$ ([L80-L90](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L80-L90)).
+The matrix is invertible, because a vector in its kernel gives an exponential polynomial vanishing at the first $k$ values, and the uniqueness input makes every $P_i$ zero ([L45-L69](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L45-L69), [L91-L98](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L91-L98)).
+Set $D=\det V$ and take $v$ from Cramer's rule applied to the values $u_0,\dots,u_{k-1}$, so the resulting $P_i$ match $Du_\ell$ for $\ell<k$ ([L119](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L119), [L129-L132](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L129-L132)).
+Each entry of $V$ is an algebraic integer with house at most $k^k(M+1)^k$, using the house bound $M+1$ on the roots, and so is each $u_\ell$ ([L99-L115](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L99-L115)).
+A determinant of a $k\times k$ matrix with such entries is an algebraic integer with house at most $k!$ times the $k$-th power of that bound ([L36-L43](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L36-L43)).
+That bounds $D$, and through the Cramer determinants every coefficient of every $P_i$ ([L116-L128](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L116-L128)).
 
-*Initial vanishing.* [`exp_poly_initial_vanishing`](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L170-L172) is proved by induction on the count bound $N$ ([L100-L109](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L100-L109)).
+*Initial vanishing.* [`exp_poly_initial_vanishing`](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L172-L174) is proved by induction on the count bound $N$ ([L102-L111](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L102-L111)).
 The step uses a weighted difference.
-For a chosen base $a$, each polynomial $P_i$ is replaced by $\alpha_i P_i(X+1)-aP_i(X)$ ([L16-L17](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L16-L17)).
-The new exponential polynomial at $m$ is the old one at $m+1$ minus $a$ times the old one at $m$ ([L19-L28](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L19-L28)).
+For a chosen base $a$, each polynomial $P_i$ is replaced by $\alpha_i P_i(X+1)-aP_i(X)$ ([L18-L19](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L18-L19)).
+The new exponential polynomial at $m$ is the old one at $m+1$ minus $a$ times the old one at $m$ ([L21-L30](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L21-L30)).
 So vanishing below $N+1$ gives vanishing of the new sum below $N$.
-No degree rises under this replacement ([L30-L35](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L30-L35)).
+No degree rises under this replacement ([L32-L37](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L32-L37)).
 For a base different from $a$, the leading coefficient is multiplied by the nonzero difference of the bases.
-So a zero replacement forces the original polynomial to be zero ([L44-L52](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L44-L52)).
-For the base $a$ itself, a constant polynomial is killed, and a polynomial of positive degree drops in degree, because shifting by one preserves the leading coefficient ([L54-L81](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L54-L81)).
-If the last polynomial is constant, induction kills every other polynomial, and the value at $m=0$ then kills the constant ([L124-L149](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L124-L149)).
+So a zero replacement forces the original polynomial to be zero ([L46-L54](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L46-L54)).
+For the base $a$ itself, a constant polynomial is killed, and a polynomial of positive degree drops in degree, because shifting by one preserves the leading coefficient ([L56-L83](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L56-L83)).
+If the last polynomial is constant, induction kills every other polynomial, and the value at $m=0$ then kills the constant ([L126-L151](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L126-L151)).
 If its degree is positive, the total count drops below $N+1$, so induction kills its replacement.
 That makes the polynomial unchanged by shifting by one.
-A polynomial in characteristic zero with that property is constant, which contradicts the positive degree ([L150-L168](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L150-L168)).
+A polynomial in characteristic zero with that property is constant, which contradicts the positive degree ([L152-L170](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L152-L170)).
 
 *From the first $k$ values to the whole sequence.* The interpolation gives agreement only on the first $k$ values. To extend it, the expansion first shows that both sides satisfy the original recurrence in the reversed convention. For $D u_m$, it casts the recurrence to $K$ and distributes $D$ over the sum ([L145-L150](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L145-L150)).
 For the exponential polynomial, it expands each $P_s(m)\alpha_s^m$ into a linear combination of $m^j\alpha_s^m$ with $j<\mu_s$. Since $\mu_s$ is the root multiplicity, $(X-\alpha_s)^{\mu_s}$ divides the characteristic polynomial over $K$ ([L151-L169](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L151-L169)).
 
-[`polyExpSeq_satisfies_recurrence`](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L75-L81) (`w580530`, `P.M08907 69–75`) uses the shift $Tf(m)=f(m+1)$ ([L19-L28](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L19-L28)).
-Applied to $m^j\alpha_s^m$, the operator $T-\alpha_s$ gives $\alpha_s^{m+1}((m+1)^j-m^j)$. The top power of $m$ cancels, leaving only terms with smaller powers ([L30-L50](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L30-L50)).
-So $(T-\alpha_s)^{\mu_s}$ sends every term with $j<\mu_s$ to zero. The characteristic polynomial evaluated at $T$ does too, since it contains this factor. Evaluating that zero sequence at each index gives exactly the recurrence ([L52-L81](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L52-L81)).
+[`polyExpSeq_satisfies_recurrence`](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L76-L82) (`w580530`, `P.M08907 69–75`) uses the shift $Tf(m)=f(m+1)$ ([L20-L29](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L20-L29)).
+Applied to $m^j\alpha_s^m$, the operator $T-\alpha_s$ gives $\alpha_s^{m+1}((m+1)^j-m^j)$. The top power of $m$ cancels, leaving only terms with smaller powers ([L31-L51](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L31-L51)).
+So $(T-\alpha_s)^{\mu_s}$ sends every term with $j<\mu_s$ to zero. The characteristic polynomial evaluated at $T$ does too, since it contains this factor. Evaluating that zero sequence at each index gives exactly the recurrence ([L53-L82](../Edition/P/Roth/S/ShiftOperatorRecurrenceSolutions.lean#L53-L82)).
 
-Finally, [`rec_seq_initial_recurrence_unique`](../Edition/P/Roth/R/RecurrenceSequenceIterationFacts.lean#L33-L34) (`w778628`, `P.M13538 27–49`) uses strong induction on the index. Below $k$ it uses the initial agreement. At $m+k$, both recurrences express the next value using only indices below $m+k$, where the sequences already agree ([L46-L55](../Edition/P/Roth/R/RecurrenceSequenceIterationFacts.lean#L46-L55)).
+Finally, [`rec_seq_initial_recurrence_unique`](../Edition/P/Roth/R/RecurrenceSequenceIterationFacts.lean#L34-L35) (`w778628`, `P.M13538 27–49`) uses strong induction on the index. Below $k$ it uses the initial agreement. At $m+k$, both recurrences express the next value using only indices below $m+k$, where the sequences already agree ([L47-L56](../Edition/P/Roth/R/RecurrenceSequenceIterationFacts.lean#L47-L56)).
 The expansion applies this uniqueness result with the agreement supplied by interpolation ([L170-L171](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L170-L171)).
 
 *The torsion period.* [`root_of_unity_pow_skolemPeriod`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L56-L61) takes a bounded exponent for all roots of unity in $K$ from a cited result.
 That exponent is bounded by a quantity that grows with the degree of $K$ ([L48-L54](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L48-L54)).
 The degree is at most $k!$, so the exponent divides the factorial of the torsion bound evaluated at $k!$.
-That factorial is the period $L$ ([definition](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L31)).
+That factorial is the period $L$ ([definition](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L32)).
 Raising a root of unity first to the bounded exponent and then to the remaining factor gives $\zeta^L=1$ ([L59-L61](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L59-L61)).
-The bounded exponent is the order $w$ of the torsion subgroup of the units of $\mathcal O_K$ ([`exists_bounded_torsion_exponent`](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L68-L73), `P.M67970 62–67`).
-A root of unity of order $w$ lies in $K$ and its cyclotomic polynomial is irreducible over $\mathbb Q$, so $\varphi(w)\le[K:\mathbb Q]$ ([L50-L59](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L50-L59)).
-Comparing each prime power in $w$ with $\varphi(w)$ then gives $w\le(2d)^{d+1}$ for $d=[K:\mathbb Q]$ ([L17-L48](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L17-L48)), and every root of unity in $K$ has order dividing $w$ ([L61-L66](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L61-L66)).
+The bounded exponent is the order $w$ of the torsion subgroup of the units of $\mathcal O_K$ ([`exists_bounded_torsion_exponent`](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L70-L75), `P.M67970 62–67`).
+A root of unity of order $w$ lies in $K$ and its cyclotomic polynomial is irreducible over $\mathbb Q$, so $\varphi(w)\le[K:\mathbb Q]$ ([L52-L61](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L52-L61)).
+Comparing each prime power in $w$ with $\varphi(w)$ then gives $w\le(2d)^{d+1}$ for $d=[K:\mathbb Q]$ ([L19-L50](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L19-L50)), and every root of unity in $K$ has order dividing $w$ ([L63-L68](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L63-L68)).
 The [Skolem problem guide](SkolemProblem.md#why-does-the-period-contain-a-second-factorial) spells out the prime power comparison.
 
 ## The sign estimate
@@ -229,10 +229,10 @@ The threshold is on the class index $m$. Both factors must be nonzero and have t
 
 The source proves this by comparison of two sums.
 
-1. [`P.M59894 279–280`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L285-L286) supplies the representation in [`P.M16422 19–29`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L25-L35). It uses a number field of degree at most $k!$, an embedding $\sigma$, a lift of complex conjugation and a common nonzero denominator $\Delta$. Bounds on the algebraic integers are computable in $k,H$.
+1. [`P.M59894 279–280`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L285-L286) supplies the representation in [`P.M16422 19–29`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L27-L37). It uses a number field of degree at most $k!$, an embedding $\sigma$, a lift of complex conjugation and a common nonzero denominator $\Delta$. Bounds on the algebraic integers are computable in $k,H$.
 2. [`P.M05302 14–35`](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L20-L41) transfers the form and bounds its number of terms and degrees. [`P.M05302 51–67`](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L57-L73) splits the numerator into dominant terms $T$ and remaining terms $T'$.
 3. The difficult inequality is $\lVert T'\rVert<\lVert T\rVert$ ([`P.M05402 87–99`](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L93-L105)). The upper estimate for $T'$ uses the gap in moduli. With $B$ the arithmetic bound, $X=(k+1)(B+1)(m+1)^k$ and a positive $G$ depending on $k,B$, it gives $kX\exp(-m/G)\rho^m$ as an upper bound ([`P.M05402 106–171`](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L112-L177)).
-   Multiple dominant terms can cancel. `P.M05402 198–231` uses the lower estimate for exponential sums at an infinite place from [`P.M44426 102–112`](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L108-L119). A single dominant term is handled separately in `P.M05402 258–280`.
+   Multiple dominant terms can cancel. `P.M05402 198–231` uses the lower estimate for exponential sums at an infinite place from [`P.M44426 102–112`](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L106-L117). A single dominant term is handled separately in `P.M05402 258–280`.
 4. Conjugation makes $T/\sigma(\Delta)$ real. The absolute value of the real part of the scaled remainder is strictly smaller than that of the scaled dominant term. `P.M05302 75–116` now proves the product inequality and supplies a computable cutoff.
 
 ### Why the smaller terms cannot change the sign
@@ -247,7 +247,7 @@ the smaller terms $T'$, but several terms in $T$ might cancel.
 
 The statement takes two estimates as inputs (`hA` and `hC`) and a map
 $\tau:K\to K$ lifting complex conjugation under $\sigma$. It assumes
-$n\le k$, $[K:\mathbb Q]\le k!$, [nondegenerate bases](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L95-L96)
+$n\le k$, $[K:\mathbb Q]\le k!$, [nondegenerate bases](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L93-L94)
 and nonzero polynomials $P_i$ of degree at most $k$. In particular, each
 $\alpha_i$ is nonzero and no positive power of a ratio of distinct indices
 is one. The bases and coefficients are algebraic integers of house at most
@@ -303,17 +303,17 @@ splits according to the number of indices in $I$.
 The cutoff $m\ge4GM+1$ gives $M\le(m-1)/(4G)<\exp((m-1)/(4G))$, where the strict inequality follows from $1+y\le e^y$. Multiplying the two estimates gives the strict bound by $\exp(m/(2G))$ ([L70-L82](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L70-L82)).
 For $kX^{k!+1}$ the proof takes $K_0=k$, $c=((k+1)(B+1))^{k!+1}$ and $E=k(k!+1)$. The term $4G\,\mathrm{gapCombinationFactor}(k,B)$ in the combined cutoff is $4GM$ for these choices; the extra $B+4$ supplies the needed $+1$ ([L22-L28](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L22-L28), [L180-L192](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L180-L192)).
 
-*Working in the field generated by the sum.* For the dominant sum with $n\ge2$ terms, [`expSum_lower_bound_of_term`](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L16-L27) (`w773307`, `P.M74016 10–158`) adjoins to $\mathbb Q$ the $n$ bases and the $n(k+1)$ coefficients through degree $k$. Higher coefficients vanish, so the resulting subfield $F\subseteq K$ contains all the data ([L35-L59](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L35-L59)).
-Rebuild each polynomial over $F$ from those coefficients. Its image is the original polynomial, so evaluation at $m$ maps to the original value and a chosen nonzero value stays nonzero over $F$. A root-of-unity relation between two bases over $F$ would also hold over $K$, so nondegeneracy is preserved. The inclusion gives $[F:\mathbb Q]\le[K:\mathbb Q]\le k!$ ([L60-L80](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L60-L80)).
-The generators generate $F$ itself, as can be checked by mapping their span as a field back into $K$. Restricting $\sigma$ to $F$ gives the infinite place used in the assumed sum bound; its value on an element of $F$ is the modulus of the image under $\sigma$ ([L110-L126](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L110-L126), [L150-L159](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L150-L159)).
+*Working in the field generated by the sum.* For the dominant sum with $n\ge2$ terms, [`expSum_lower_bound_of_term`](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L19-L30) (`w773307`, `P.M74016 10–158`) adjoins to $\mathbb Q$ the $n$ bases and the $n(k+1)$ coefficients through degree $k$. Higher coefficients vanish, so the resulting subfield $F\subseteq K$ contains all the data ([L38-L62](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L38-L62)).
+Rebuild each polynomial over $F$ from those coefficients. Its image is the original polynomial, so evaluation at $m$ maps to the original value and a chosen nonzero value stays nonzero over $F$. A root-of-unity relation between two bases over $F$ would also hold over $K$, so nondegeneracy is preserved. The inclusion gives $[F:\mathbb Q]\le[K:\mathbb Q]\le k!$ ([L63-L83](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L63-L83)).
+The generators generate $F$ itself, as can be checked by mapping their span as a field back into $K$. Restricting $\sigma$ to $F$ gives the infinite place used in the assumed sum bound; its value on an element of $F$ is the modulus of the image under $\sigma$ ([L113-L129](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L113-L129), [L153-L162](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L153-L162)).
 
-*Paying for height and discriminant in the cutoff.* Form height is unchanged by the inclusion $F\hookrightarrow K$. The house bound gives at most $\log(B+1)$ for the vector of bases and for each polynomial's vector of coefficients. The exponential-polynomial height adds these $n+1$ bounds, so it is at most $(k+1)(B+1)$ ([L81-L109](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L81-L109)).
-The assumption [`GeneratorDiscriminantBounds`](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L146-L151) uses the form height of the entire generator list, also at most $\log(B+1)$. For $N=n(k+2)\le k(k+2)$ and $d=[F:\mathbb Q]\le k!$, it bounds $\log|\operatorname{disc} F|$ by $C(N,d)(B+2)$ ([L126-L138](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L126-L138)).
+*Paying for height and discriminant in the cutoff.* Form height is unchanged by the inclusion $F\hookrightarrow K$. The house bound gives at most $\log(B+1)$ for the vector of bases and for each polynomial's vector of coefficients. The exponential-polynomial height adds these $n+1$ bounds, so it is at most $(k+1)(B+1)$ ([L84-L112](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L84-L112)).
+The assumption [`GeneratorDiscriminantBounds`](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L144-L149) uses the form height of the entire generator list, also at most $\log(B+1)$. For $N=n(k+2)\le k(k+2)$ and $d=[F:\mathbb Q]\le k!$, it bounds $\log|\operatorname{disc} F|$ by $C(N,d)(B+2)$ ([L129-L141](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L129-L141)).
 The actual $n,N,d$ are not needed to compute the cutoff. With $t=2G(B+1)$ fixed, the two finite suprema $a_*=\mathrm{supAuxGapBound}(A,k,B)$ and $c_*=\mathrm{supCoeffBound}(C,k)$ bound $A(n,k,d,t)$ and $C(N,d)$ on the stated ranges ([L15-L20](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L15-L20), [L213-L223](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L213-L223)).
-The term $a_*(1+(k+1)(B+1)+c_*(B+2))$ of the combined cutoff therefore pays for the index hypothesis of the assumed infinite-place bound ([L26-L28](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L26-L28), [L139-L151](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L139-L151)).
+The term $a_*(1+(k+1)(B+1)+c_*(B+2))$ of the combined cutoff therefore pays for the index hypothesis of the assumed infinite-place bound ([L26-L28](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L26-L28), [L142-L154](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L142-L154)).
 
 *Matching the two decay rates.* In the branch with $|I|\ge2$, reindex the dominant terms by $\mathrm{Fin}(|I|)$. The maximum-modulus witness $i_0$ remains in the list, with $|\sigma(\alpha_{i_0})|=R$ and $P_{i_0}(m)\ne0$, so the exponential-sum bound applies to that term ([L200-L213](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L200-L213), [L224-L237](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L224-L237)).
-The assumed bound uses the affine height of the bases in its exponential loss. This height is at most their form height, hence at most $\log(B+1)$, giving $\lVert T\rVert\ge R^m e^{-mq}$ with $q=\log(B+1)/(t+1)$ ([L108-L117](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L108-L117), [L150-L164](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L150-L164)).
+The assumed bound uses the affine height of the bases in its exponential loss. This height is at most their form height, hence at most $\log(B+1)$, giving $\lVert T\rVert\ge R^m e^{-mq}$ with $q=\log(B+1)/(t+1)$ ([L106-L115](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L106-L115), [L153-L167](../Edition/P/Roth/S/SubspaceDominantLowerBound.lean#L153-L167)).
 With $t=2G(B+1)$, the inequality $\log(B+1)\le B$ gives $q\le 1/(2G)$. Thus $e^{-m/(2G)}\le e^{-mq}$. On the remainder side, $X\ge1$ and the growth bound give $kX\le kX^{k!+1}<e^{m/(2G)}$, so multiplying by $e^{-m/G}R^m$ puts $\lVert T'\rVert$ strictly below $e^{-m/(2G)}R^m$ ([L238-L263](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L238-L263)).
 
 #### Why the polynomial values stay controlled
@@ -322,14 +322,14 @@ With $t=2G(B+1)$, the inequality $\log(B+1)\le B$ gives $q\le 1/(2G)$. Thus $e^{
 Every complex embedding fixes $m$. For $j\le k$, first replace $m$ by $m+1$, then raise the exponent to $k$, using $m+1\ge1$. This bounds every summand by $(B+1)(m+1)^k$ in modulus ([L25-L35](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L25-L35)).
 The triangle inequality over $k+1$ summands gives the house bound $X=(k+1)(B+1)(m+1)^k$ ([L36-L39](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L36-L39)). The proof uses this same $X$ for every $P_i(m)$ ([L115-L121](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L115-L121)).
 
-*Why the evaluations are nonzero.* [`integer_root_abs_le_of_coeff_bound`](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L28-L55) (`w708533`, `P.M97121 22–49`) chooses an embedding where the nonzero integral leading coefficient has modulus at least $1$. Such an embedding exists because a nonzero algebraic integer cannot have modulus below $1$ at every infinite place ([L16-L32](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L16-L32)).
-The embedding need not be the one used to measure the bases: any rational integer root is unchanged by it. In this embedding the coefficient house bound $B+1$ bounds each smaller-degree coefficient, while the leading coefficient has modulus at least $1$. The Cauchy root bound is $1$ plus the maximum of the smaller-degree coefficient moduli divided by the leading coefficient modulus, hence at most $B+2$ ([L33-L55](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L33-L55)).
+*Why the evaluations are nonzero.* [`integer_root_abs_le_of_coeff_bound`](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L29-L56) (`w708533`, `P.M97121 22–49`) chooses an embedding where the nonzero integral leading coefficient has modulus at least $1$. Such an embedding exists because a nonzero algebraic integer cannot have modulus below $1$ at every infinite place ([L17-L33](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L17-L33)).
+The embedding need not be the one used to measure the bases: any rational integer root is unchanged by it. In this embedding the coefficient house bound $B+1$ bounds each smaller-degree coefficient, while the leading coefficient has modulus at least $1$. The Cauchy root bound is $1$ plus the maximum of the smaller-degree coefficient moduli divided by the leading coefficient modulus, hence at most $B+2$ ([L34-L56](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L34-L56)).
 The comparison theorem assumes each $P_i$ is nonzero and has $m\ge B+4$ from the cutoff. If $P_i(m)=0$, the integer-root bound would give $m\le B+2$ ([L122-L129](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L122-L129)).
 
 *A lower bound for the single dominant coefficient.* [`norm_lower_of_houseBound`](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L41-L50) (`w479892`, `P.M05402 35–44`) applies to $x=P_a(m)$, now known to be nonzero and integral with house at most $X$.
 The underlying norm estimate forms the relative multiplicative height $H_{\mathrm{rel}}$ of $(1,x)$: its factor at a place is the maximum of $1$ and the local modulus of $x$, with the infinite-place weights ([L44-L54](../Edition/P/Roth/E/EmbeddingNormHeightLowerBound.lean#L44-L54)).
 In the product formula for $x$, bound each local factor by its height factor. At the place of $\sigma$, retain an extra factor $|\sigma(x)|$: with local modulus $u$ and weight $e\ge1$, one has $u^e\le\max(1,u)^e u$. This gives $1\le H_{\mathrm{rel}}|\sigma(x)|$ ([L55-L90](../Edition/P/Roth/E/EmbeddingNormHeightLowerBound.lean#L55-L90)).
-For $d=[K:\mathbb Q]$, the logarithmic height of $(1,x)$ is $d^{-1}\log H_{\mathrm{rel}}$ ([L95-L101](../Edition/P/Roth/E/EmbeddingNormHeightLowerBound.lean#L95-L101)) and is at most $\log X$ by [`form_height_le_log_of_house_bound`](../Edition/P/Roth/F/FormHeightOfBoundedAlgebraicIntegers.lean#L68-L73). Hence $|\sigma(x)|\ge X^{-d}\ge X^{-k!}$, since $X\ge1$ and $d\le k!$ ([L270-L273](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L270-L273)).
+For $d=[K:\mathbb Q]$, the logarithmic height of $(1,x)$ is $d^{-1}\log H_{\mathrm{rel}}$ ([L95-L101](../Edition/P/Roth/E/EmbeddingNormHeightLowerBound.lean#L95-L101)) and is at most $\log X$ by [`form_height_le_log_of_house_bound`](../Edition/P/Roth/F/FormHeightOfBoundedAlgebraicIntegers.lean#L71-L76). Hence $|\sigma(x)|\ge X^{-d}\ge X^{-k!}$, since $X\ge1$ and $d\le k!$ ([L270-L273](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L270-L273)).
 With just one dominant term there is no sum to cancel: multiplying by $R^m$ gives the lower bound used in the final comparison ([L284-L287](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L284-L287)).
 
 #### Where the gap in moduli comes from
@@ -358,7 +358,7 @@ The class predicates in **P** 96–109 use the following tests.
 * **Tame** means stable, oscillating, $c\le5$, $c=7$, or $c=6$ with the critical form below excluded.
 
 Suppose a nonempty class is neither stable nor oscillating.
-Two results in [`P.M16422 40–51`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L46-L57), supplied at [`P.M12567 256–260`](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L261-L265) and [`P.M96673 150–153`](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L155-L158), give a dominant base $+\rho$ of degree $d$, a different dominant base of the same degree, and $d\ge1$.
+Two results in [`P.M16422 40–51`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L48-L59), supplied at [`P.M12567 256–260`](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L263-L267) and [`P.M96673 150–153`](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L157-L160), give a dominant base $+\rho$ of degree $d$, a different dominant base of the same degree, and $d\ge1$.
 The base $-\rho$ is impossible because its ratio to $+\rho$ is torsion. Every other dominant base therefore belongs to a nonreal conjugate pair of equal degrees.
 
 [`P.M56468 17–43`](../Edition/P/Roth/D/DominantCountParity.lean#L22-L48) and [`P.M56468 45–97`](../Edition/P/Roth/D/DominantCountParity.lean#L50-L102) count the contribution of $+\rho$ and at least one conjugate pair.
@@ -383,7 +383,7 @@ As before, $\deg$ denotes `Polynomial.natDegree`.
 
 The theorem assumes the following ([L41–L46](../Edition/P/Roth/D/DominantCountParity.lean#L41-L46)).
 The bases are distinct.
-They satisfy [`hasNondegenerateBases`](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L95-L96): every $\beta_i$ is nonzero, and no ratio $\beta_i/\beta_j$ with $i\ne j$ is a root of unity.
+They satisfy [`hasNondegenerateBases`](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L93-L94): every $\beta_i$ is nonzero, and no ratio $\beta_i/\beta_j$ with $i\ne j$ is a root of unity.
 For every $i$ there is an index $i'$ with $\beta_{i'}=\overline{\beta_i}$ and $Q_{i'}=\overline{Q_i}$, where the bar on a polynomial conjugates its coefficients.
 There is an index $i_0$ with $\beta_{i_0}=\rho$ and $\deg Q_{i_0}=d$.
 There is an index $j\in I$ with $\beta_j\ne\rho$ and $\deg Q_j=d$.
@@ -421,58 +421,58 @@ The proof reduces it modulo $2$ and applies Mathlib's `Finset.sum_involution` to
 The terms at $i$ and $g(i)$ are equal, so they cancel in $\mathbb Z/2$, and $g$ is an involution of $T$ with no fixed point.
 With $\deg Q_{i_0}=d$ the split gives $c\ge(d+1)+2(d+1)=3d+3$, and $c-(d+1)$ is the sum over $T$, which is even ([L91–L93](../Edition/P/Roth/D/DominantCountParity.lean#L91-L93)).
 
-**From the two relations to the two clauses.** [`critical_count_from_canonical`](../Edition/P/Roth/D/DominantCountParity.lean#L95-L102) (`w374012`, `P.M56468 90–97`) proves [`CriticalCountFromCanonical`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L59-L60) (`P.M16422 53–54`).
+**From the two relations to the two clauses.** [`critical_count_from_canonical`](../Edition/P/Roth/D/DominantCountParity.lean#L95-L102) (`w374012`, `P.M56468 90–97`) proves [`CriticalCountFromCanonical`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L61-L62) (`P.M16422 53–54`).
 It takes three statements as hypotheses and proves [`LowMultiplicityDichotomy`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L93-L97) (`P.M75304 87–91`): for a nonempty class form that is neither stable nor oscillating, $6\le c$ and $c\ne7$.
-[`ClassFormCanonical`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L37-L41) supplies the hypothesis on ratios and the conjugate indices for every class form, and its count bound is not used ([L97](../Edition/P/Roth/D/DominantCountParity.lean#L97)).
-[`RealDominantRootExists`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L46-L50) supplies $i_0$ ([L98](../Edition/P/Roth/D/DominantCountParity.lean#L98)).
+[`ClassFormCanonical`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L39-L43) supplies the hypothesis on ratios and the conjugate indices for every class form, and its count bound is not used ([L97](../Edition/P/Roth/D/DominantCountParity.lean#L97)).
+[`RealDominantRootExists`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L48-L52) supplies $i_0$ ([L98](../Edition/P/Roth/D/DominantCountParity.lean#L98)).
 Its statement needs only that the class is not oscillating, not that it fails to be stable.
-[`ComplexDominantRootExists`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L52-L57) supplies $d\ge1$ and $j$ ([L99](../Edition/P/Roth/D/DominantCountParity.lean#L99)).
+[`ComplexDominantRootExists`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L54-L59) supplies $d\ge1$ and $j$ ([L99](../Edition/P/Roth/D/DominantCountParity.lean#L99)).
 The bases are distinct because that is part of a class form ([L100–L101](../Edition/P/Roth/D/DominantCountParity.lean#L100-L101)).
 The last line is `omega` ([L102](../Edition/P/Roth/D/DominantCountParity.lean#L102)).
 From $d\ge1$ and $c\ge3d+3$ it gets $c\ge6$.
 If $c=7$, then $3d+3\le7$ forces $d=1$, and $c-(d+1)=5$ is not even.
 
 The three hypotheses are proved in other modules, and their proofs are traced below.
-`ClassFormCanonical` follows from [`transfer_class_form_bounds`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L81), applied to the uniqueness statement and to the existence theorem [traced above](#how-the-existence-proof-builds-a-class-form).
-The two results on dominant bases are [`real_dominant_root_exists_holds`](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L261-L265) and [`complex_dominant_root_exists_holds`](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L155-L158), and the second assumes `ClassFormCanonical` itself.
-[`classification_of_effective_inputs`](../Edition/P/Roth/M/MainClassificationFromInputs.lean#L16-L23) passes these theorems and `critical_count_from_canonical` to [`main_classification_assembly`](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L40-L47), which applies the count theorem at [L49](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L49) of `PositivityClassificationAssembly.lean`.
+`ClassFormCanonical` follows from [`transfer_class_form_bounds`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L83), applied to the uniqueness statement and to the existence theorem [traced above](#how-the-existence-proof-builds-a-class-form).
+The two results on dominant bases are [`real_dominant_root_exists_holds`](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L263-L267) and [`complex_dominant_root_exists_holds`](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L157-L160), and the second assumes `ClassFormCanonical` itself.
+[`classification_of_effective_inputs`](../Edition/P/Roth/M/MainClassificationFromInputs.lean#L19-L26) passes these theorems and `critical_count_from_canonical` to [`main_classification_assembly`](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L40-L47), which applies the count theorem at [L49](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L49) of `PositivityClassificationAssembly.lean`.
 
-*The canonical form.* [`transfer_class_form_bounds`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L81-L98) compares any class form $(\beta,Q)$ with the one from the existence theorem, $(\beta',Q')$, which has count at most $k$, nondegenerate bases and conjugate indices ([L82–L83](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L82-L83)).
+*The canonical form.* [`transfer_class_form_bounds`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L83-L100) compares any class form $(\beta,Q)$ with the one from the existence theorem, $(\beta',Q')$, which has count at most $k$, nondegenerate bases and conjugate indices ([L84–L85](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L84-L85)).
 For a complex number $b$ let $Q_b$ be the sum of the polynomials whose base is $b$.
-Distinct bases give $Q_{\beta_j}=Q_j$, and a base that does not occur gives $0$ ([L14–L26](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L14-L26)).
-Over a finite set $S$ containing all bases, $\sum_{b\in S}Q_b(m)b^m$ is the value at $m$ ([L28–L37](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L28-L37)).
+Distinct bases give $Q_{\beta_j}=Q_j$, and a base that does not occur gives $0$ ([L16–L28](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L16-L28)).
+Over a finite set $S$ containing all bases, $\sum_{b\in S}Q_b(m)b^m$ is the value at $m$ ([L30–L39](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L30-L39)).
 Both forms have the values $u_{Lm+r}$, so the differences $Q_b-Q'_b$ over the union of the two base sets give an exponential polynomial that vanishes at every $m$.
-The uniqueness statement makes each difference zero ([L39–L52](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L39-L52), [L59–L72](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L59-L72)).
-So every term of one form occurs in the other with the same base and the same polynomial ([L73–L79](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L73-L79)).
-This gives an injection $f$ from the terms of $(\beta,Q)$ into those of $(\beta',Q')$ ([L84–L86](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L84-L86)).
-The count of $(\beta,Q)$ is at most that of $(\beta',Q')$, hence at most $k$ ([L88–L93](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L88-L93)), and nondegeneracy carries over through $f$ ([L94–L95](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L94-L95)).
-For conjugates, the conjugate term of $f(i)$ in the second form matches back to a term of the first ([L96–L98](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L96-L98)).
+The uniqueness statement makes each difference zero ([L41–L54](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L41-L54), [L61–L74](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L61-L74)).
+So every term of one form occurs in the other with the same base and the same polynomial ([L75–L81](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L75-L81)).
+This gives an injection $f$ from the terms of $(\beta,Q)$ into those of $(\beta',Q')$ ([L86–L88](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L86-L88)).
+The count of $(\beta,Q)$ is at most that of $(\beta',Q')$, hence at most $k$ ([L90–L95](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L90-L95)), and nondegeneracy carries over through $f$ ([L96–L97](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L96-L97)).
+For conjugates, the conjugate term of $f(i)$ in the second form matches back to a term of the first ([L98–L100](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L98-L100)).
 
-*The real dominant base.* [`real_dominant_root_of_real_sum`](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L98-L259) needs only that the values $\sum_iQ_i(m)\beta_i^m$ are real, which holds because they are the integers $u_{Lm+r}$ ([L261–L265](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L261-L265)).
-Let $\rho$ be the largest modulus of a base, $e$ the largest degree among the terms of modulus $\rho$, and $\omega_i=\beta_i/\rho$ ([L102–L142](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L102-L142)).
+*The real dominant base.* [`real_dominant_root_of_real_sum`](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L100-L261) needs only that the values $\sum_iQ_i(m)\beta_i^m$ are real, which holds because they are the integers $u_{Lm+r}$ ([L263–L267](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L263-L267)).
+Let $\rho$ be the largest modulus of a base, $e$ the largest degree among the terms of modulus $\rho$, and $\omega_i=\beta_i/\rho$ ([L104–L144](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L104-L144)).
 Let $c_i$ be the coefficient of $X^e$ in $Q_i$ and $S_m=\sum_{|\omega_i|=1}c_i\omega_i^m$.
-The dominant lead at $m$ is $\rho^m\operatorname{Re}S_m$, so not oscillating gives $\operatorname{Re}S_m\ge0$ ([L143–L156](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L143-L156)).
+The dominant lead at $m$ is $\rho^m\operatorname{Re}S_m$, so not oscillating gives $\operatorname{Re}S_m\ge0$ ([L145–L158](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L145-L158)).
 Dividing the value at $m$ by $m^e\rho^m$ gives a real number.
-It differs from $S_m$ by terms tending to zero, because terms of lower degree lose a power of $m$ and terms of smaller modulus decay geometrically ([L52–L96](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L52-L96), [L157–L180](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L157-L180)).
-So $\operatorname{Im}S_m\to0$ ([L181–L186](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L181-L186)).
+It differs from $S_m$ by terms tending to zero, because terms of lower degree lose a power of $m$ and terms of smaller modulus decay geometrically ([L54–L98](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L54-L98), [L159–L182](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L159-L182)).
+So $\operatorname{Im}S_m\to0$ ([L183–L188](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L183-L188)).
 Now suppose no term with base exactly $\rho$ has $c_i\ne0$.
-The averages of $\omega^0,\dots,\omega^{M-1}$ tend to $1$ for $\omega=1$ and to $0$ for every other $\omega$ of modulus $1$ ([L14–L50](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L14-L50)), so the averages of $S_m$ tend to zero ([L187–L199](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L187-L199)).
-With $\operatorname{Re}S_m\ge0$ and $\operatorname{Im}S_m\to0$, the averages of $|S_m|$ tend to zero as well ([L200–L216](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L200-L216)).
+The averages of $\omega^0,\dots,\omega^{M-1}$ tend to $1$ for $\omega=1$ and to $0$ for every other $\omega$ of modulus $1$ ([L16–L52](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L16-L52)), so the averages of $S_m$ tend to zero ([L189–L201](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L189-L201)).
+With $\operatorname{Re}S_m\ge0$ and $\operatorname{Im}S_m\to0$, the averages of $|S_m|$ tend to zero as well ([L202–L218](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L202-L218)).
 Fix a dominant index $j$ and multiply by $\omega_j^{-m}$, which has modulus one.
-The averages of $\sum_ic_i(\omega_i/\omega_j)^m$ then tend to zero, but by the first limit they tend to $c_j$, so every $c_j$ is zero ([L217–L251](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L217-L251)).
-That contradicts the nonzero leading coefficient of a dominant term of degree $e$ ([L252–L254](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L252-L254)).
-So some term has base $\rho$ and a nonzero coefficient of $X^e$, and its degree is exactly $e$ ([L255–L259](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L255-L259)).
+The averages of $\sum_ic_i(\omega_i/\omega_j)^m$ then tend to zero, but by the first limit they tend to $c_j$, so every $c_j$ is zero ([L219–L253](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L219-L253)).
+That contradicts the nonzero leading coefficient of a dominant term of degree $e$ ([L254–L256](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L254-L256)).
+So some term has base $\rho$ and a nonzero coefficient of $X^e$, and its degree is exactly $e$ ([L257–L261](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L257-L261)).
 
-*The complex dominant base.* [`complex_dominant_root_of_unstable`](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L23-L153) also uses the conjugate indices from `ClassFormCanonical` ([L155–L158](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L155-L158)).
-Not oscillating means the dominant lead is nonnegative for every $m$ ([L29](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L29)).
-If every term of maximal modulus had degree zero, the dominant part would equal the dominant lead, and the class would be stable. So $e\ge1$ ([L47–L61](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L47-L61)).
+*The complex dominant base.* [`complex_dominant_root_of_unstable`](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L25-L155) also uses the conjugate indices from `ClassFormCanonical` ([L157–L160](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L157-L160)).
+Not oscillating means the dominant lead is nonnegative for every $m$ ([L31](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L31)).
+If every term of maximal modulus had degree zero, the dominant part would equal the dominant lead, and the class would be stable. So $e\ge1$ ([L49–L63](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L49-L63)).
 Now suppose every term of maximal modulus and degree $e$ had base $\rho$.
-Injectivity leaves one such term, with base $\rho$, and every other term of maximal modulus has degree below $e$ ([L63–L73](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L63-L73)).
-That term is its own conjugate, so its leading coefficient $c$ is real, the dominant lead is $c\rho^m$, and $c>0$ ([L74–L97](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L74-L97)).
+Injectivity leaves one such term, with base $\rho$, and every other term of maximal modulus has degree below $e$ ([L65–L75](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L65-L75)).
+That term is its own conjugate, so its leading coefficient $c$ is real, the dominant lead is $c\rho^m$, and $c>0$ ([L76–L99](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L76-L99)).
 Write its polynomial as $R+cX^e$ with $\deg R<e$.
-For $x\ge1$ the other terms have absolute value at most $Mx^{e-1}\rho^m$, where $M$ adds up the absolute values of their coefficients below degree $e$ ([L14–L21](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L14-L21), [L99–L142](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L99-L142)).
+For $x\ge1$ the other terms have absolute value at most $Mx^{e-1}\rho^m$, where $M$ adds up the absolute values of their coefficients below degree $e$ ([L16–L23](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L16-L23), [L101–L144](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L101-L144)).
 For $x\ge\max(1,M/c)$ the real dominant part is then at least $x^{e-1}\rho^m(xc-M)\ge0$.
-So the class would be stable, a contradiction ([L111–L113](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L111-L113), [L143–L153](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L143-L153)).
+So the class would be stable, a contradiction ([L113–L115](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L113-L115), [L145–L155](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L145-L155)).
 
 ### The count-six exception
 
@@ -483,25 +483,25 @@ $$
 D(x,m)=\rho^m\left((Ax+C)(1-\Re(\ell^m/z))+B\Im(\ell^m/z)\right).
 $$
 
-The count-six case outside this critical form is treated in [`P.M38139 10–24`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L16-L30) and [`P.M51448 308–334`](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L313-L339).
+The count-six case outside this critical form is treated in [`P.M38139 10–24`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L17-L31) and [`P.M51448 308–334`](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L319-L345).
 When neither of the first two tests holds, the source gives a related expression with an extra constant $g_0$ inside the parentheses.
 Either $g_0$ is bounded away from zero on the negative side, or $g_0=0$ and $7A\le |B|$.
 Bounds on how closely powers of $\ell$ approach $1$ and $z$ enter here too.
-[`P.M43685 177–198`](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L183-L204) gives a bounded search for a negative value starting beyond any prescribed $M$, using the phase $2\pi(m\xi-t-\eta)$.
-[`P.M38139 80–102`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L86-L108) takes the start beyond the sign threshold and transfers negativity to the recurrence.
+[`P.M43685 177–198`](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L185-L206) gives a bounded search for a negative value starting beyond any prescribed $M$, using the phase $2\pi(m\xi-t-\eta)$.
+[`P.M38139 80–102`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L87-L109) takes the start beyond the sign threshold and transfers negativity to the recurrence.
 
 ### How the count-six search bound is assembled
 
-The last step above is the theorem [`mult_six_negative_witness_computable`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L65-L108) (`w791893`, `P.M38139 59–102`).
+The last step above is the theorem [`mult_six_negative_witness_computable`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L66-L109) (`w791893`, `P.M38139 59–102`).
 This subsection follows the module `P.M38139` from its two definitions to that theorem.
 Labels such as L91–L93 link to lines of the reading-edition file `MultiplicitySixEffectiveNegativity.lean`.
 The matching lines of `P.M38139` are six lower.
 
-**What is proved.** The conclusion is [`CriticalNegativeEffective`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L73-L74): there is a computable $N'(N,k,H)$ for which [`CriticalNegativeWithin`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L67-L71) holds.
+**What is proved.** The conclusion is [`CriticalNegativeEffective`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L75-L76): there is a computable $N'(N,k,H)$ for which [`CriticalNegativeWithin`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L69-L73) holds.
 That is, for every start $N$ and every class form with count six that is neither stable nor of the critical form, some $m$ with $N\le m\le N'(N,k,H)$ has $u_{Lm+r}<0$.
 The statement does not assume that the class is not oscillating, so the proof treats both cases.
 
-**The normal form with bounds.** [`MultSixNormalFormBounds`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L16-L26) (`w560042`, `P.M38139 10–20`) takes five functions $a,b,c,g,\kappa$ of $(k,H)$.
+**The normal form with bounds.** [`MultSixNormalFormBounds`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L17-L27) (`w560042`, `P.M38139 10–20`) takes five functions $a,b,c,g,\kappa$ of $(k,H)$.
 In this subsection $c$ is one of these functions, and the dominant count is written out as count six.
 The definition speaks about a class form with count six that is not of the critical form, not stable and not oscillating.
 For such a form it asks for unit complex numbers $\ell,z$ and real numbers $A,B,C,g_0$ such that for all $x,m$,
@@ -517,9 +517,9 @@ It also asks for the following bounds, in which $a,b,c,g,\kappa$ are evaluated a
 * $|\ell^m-z|\ge(\kappa+1)^{-(m+1)}$ for every $m$ with $\ell^m\ne z$.
 * Either $-g_0\ge1/(g+1)$, or $g_0=0$ and $7A\le|B|$.
 
-[`HasComputableMultSixBounds`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L28-L30) (`w546337`, `P.M38139 22–24`) says that computable $a,b,c,g,\kappa$ with this property exist.
+[`HasComputableMultSixBounds`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L29-L31) (`w546337`, `P.M38139 22–24`) says that computable $a,b,c,g,\kappa$ with this property exist.
 
-**The parameters are computable.** To prove `HasComputableMultSixBounds`, [`critical_class_parameters_computable`](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L313-L339) (`w634150`, `P.M51448 308–334`) takes the five functions that [`critical_class_parameter_bounds`](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L126-L131) (`w967092`, `P.M51448 121–126`) already shows satisfy `MultSixNormalFormBounds` and proves that each of them is computable.
+**The parameters are computable.** To prove `HasComputableMultSixBounds`, [`critical_class_parameters_computable`](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L319-L345) (`w634150`, `P.M51448 308–334`) takes the five functions that [`critical_class_parameter_bounds`](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L132-L137) (`w967092`, `P.M51448 121–126`) already shows satisfy `MultSixNormalFormBounds` and proves that each of them is computable.
 
 Write $M(k,H)$ for [`algebraicDataBound`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L205-L206) (`w064057`). The five functions are
 
@@ -529,42 +529,42 @@ $$
 
 with $M$ evaluated at $(k,H)$. Each is built from $M$, the factorial, constants, sums, products and powers.
 
-- Three closure facts come first ([lines 314–319](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L314-L319)). If $f$ and $g$ are computable, so are $f+g$, $f\cdot g$ and $f^g$, because `Primrec.nat_add`, `Primrec.nat_mul` and `primrec_nat_pow4` (`w252459`) are primitive recursive, and a primitive recursive function is computable.
-- $M+1$ is computable ([lines 320–321](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L320-L321)): [`algebraicDataBound_computable`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L263) (`w397850`) gives $M$, and adding the constant $1$ keeps computability.
-- $k!+1$ is computable ([lines 322–323](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L322-L323)): the factorial is primitive recursive (`primrec_factorial`, `w440541`), so is computable, and it is composed with the first projection to read $k$ from the pair $(k,H)$.
-- $a$ is a power of these two, so it is computable, and $b=c=2a$ is a constant times $a$ ([lines 324–327](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L324-L327)).
-- $g$ raises $5(M+1)$ to the power $2(k!+1)$, and $\kappa$ raises $3(M+1)$ to the power $k!+1$ ([lines 328–333](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L328-L333)).
+- Three closure facts come first ([lines 320–325](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L320-L325)). If $f$ and $g$ are computable, so are $f+g$, $f\cdot g$ and $f^g$, because `Primrec.nat_add`, `Primrec.nat_mul` and `primrec_nat_pow4` (`w252459`) are primitive recursive, and a primitive recursive function is computable.
+- $M+1$ is computable ([lines 326–327](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L326-L327)): [`algebraicDataBound_computable`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L263) (`w397850`) gives $M$, and adding the constant $1$ keeps computability.
+- $k!+1$ is computable ([lines 328–329](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L328-L329)): the factorial is primitive recursive (`primrec_factorial`, `w440541`), so is computable, and it is composed with the first projection to read $k$ from the pair $(k,H)$.
+- $a$ is a power of these two, so it is computable, and $b=c=2a$ is a constant times $a$ ([lines 330–333](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L330-L333)).
+- $g$ raises $5(M+1)$ to the power $2(k!+1)$, and $\kappa$ raises $3(M+1)$ to the power $k!+1$ ([lines 334–339](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L334-L339)).
 
-The last step ([lines 334–339](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L334-L339)) lists the five functions, the computability proofs `ha`, `hb`, `hb`, `hg` and `hκ`, and `critical_class_parameter_bounds`. The proof uses `hb` twice because $b=c$. The next step uses these functions to compute the search bound $N'(N,k,H)$.
+The last step ([lines 340–345](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L340-L345)) lists the five functions, the computability proofs `ha`, `hb`, `hb`, `hg` and `hκ`, and `critical_class_parameter_bounds`. The proof uses `hb` twice because $b=c$. The next step uses these functions to compute the search bound $N'(N,k,H)$.
 
-**The search bound is computable.** The search theorem [`exists_negative_critical_index`](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L183-L190) (stated at `P.M43685 177–184`) finds its index below [`criticalSearchBound`](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L16-L17), which is
+**The search bound is computable.** The search theorem [`exists_negative_critical_index`](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L185-L192) (stated at `P.M43685 177–184`) finds its index below [`criticalSearchBound`](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L18-L19), which is
 
 $$
 S(M,a,b,c,g,\kappa)=16\,\kappa^{\,M+g(72b+32c)+16\kappa^M+18ac+24}.
 $$
 
-[`primrec_nat_pow`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L32-L37) (`w043436`, `P.M38139 26–31`) shows that the power of natural numbers is primitive recursive, by recursion on the exponent.
-[`computable_mult_six_neg_bound`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L39-L52) (`w223924`, `P.M38139 33–46`) then shows that $S$ is computable when its six arguments are computable functions, because it is built from constants, sums, products and powers.
+[`primrec_nat_pow`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L33-L38) (`w043436`, `P.M38139 26–31`) shows that the power of natural numbers is primitive recursive, by recursion on the exponent.
+[`computable_mult_six_neg_bound`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L40-L53) (`w223924`, `P.M38139 33–46`) then shows that $S$ is computable when its six arguments are computable functions, because it is built from constants, sums, products and powers.
 
-**A class with count six is nonempty.** [`pos_card_and_radius_of_mult_six`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L54-L63) (`w143782`, `P.M38139 48–57`) says that count six gives $s>0$ and $\rho>0$.
-If $I$ were empty, the count would be $0$ ([L56–L59](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L56-L59)).
-So $I$ has an index $i$, and $\rho=|\beta_i|>0$ because the bases of a class form are nonzero ([L60–L63](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L60-L63)).
+**A class with count six is nonempty.** [`pos_card_and_radius_of_mult_six`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L55-L64) (`w143782`, `P.M38139 48–57`) says that count six gives $s>0$ and $\rho>0$.
+If $I$ were empty, the count would be $0$ ([L57–L60](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L57-L60)).
+So $I$ has an index $i$, and $\rho=|\beta_i|>0$ because the bases of a class form are nonzero ([L61–L64](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L61-L64)).
 
-**The bound.** The theorem takes a computable sign threshold $N_0$ with [`StrictDominantSignAgreement`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L74-L78), computable $N_1,W$ with [`NegativeLeadingWindow`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L87-L91), and computable $a,b,c,g,\kappa$ as above ([L67–L69](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L67-L69)).
-With all of them evaluated at $(k,H)$, it sets ([L70–L72](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L70-L72))
+**The bound.** The theorem takes a computable sign threshold $N_0$ with [`StrictDominantSignAgreement`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L74-L78), computable $N_1,W$ with [`NegativeLeadingWindow`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L87-L91), and computable $a,b,c,g,\kappa$ as above ([L68–L70](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L68-L70)).
+With all of them evaluated at $(k,H)$, it sets ([L71–L73](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L71-L73))
 
 $$
 N'(N,k,H)=\max\bigl(\max(N,N_1)+W,\ S(\max(N,N_0),\,a+1,\,b,\,c,\,g+1,\,\kappa+1)\bigr).
 $$
 
-This function is computable by the previous step, and because maxima and sums of computable functions are computable ([L73–L85](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L73-L85)).
+This function is computable by the previous step, and because maxima and sums of computable functions are computable ([L74–L86](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L74-L86)).
 
-**The oscillating case.** If the class is oscillating, the window hypothesis is applied with the start $M=\max(N,N_1)$ ([L87–L90](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L87-L90)).
+**The oscillating case.** If the class is oscillating, the window hypothesis is applied with the start $M=\max(N,N_1)$ ([L88–L91](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L88-L91)).
 It gives $m$ with $M\le m<M+W$ and $u_{Lm+r}<0$.
 Then $N\le m$, and $m\le M+W\le N'(N,k,H)$.
 
-**The other case.** If the class is not oscillating, the lemma gives $s>0$ and $\rho>0$, and the normal form applies ([L91–L93](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L91-L93)).
-The search theorem is used with $a+1,b,c,g+1,\kappa+1$ and the start $M=\max(N,N_0)$ ([L94–L98](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L94-L98)).
+**The other case.** If the class is not oscillating, the lemma gives $s>0$ and $\rho>0$, and the normal form applies ([L92–L94](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L92-L94)).
+The search theorem is used with $a+1,b,c,g+1,\kappa+1$ and the start $M=\max(N,N_0)$ ([L95–L99](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L95-L99)).
 Its hypotheses are written with $1/a$, $1/g$ and powers of $\kappa$, and they ask for $a>0$, $g>0$ in the first alternative, and $\kappa\ge1$.
 The shift by one in the normal form supplies these.
 The search returns $m$ with $M\le m\le S$ and
@@ -573,12 +573,12 @@ $$
 (Am+C)(1-\Re(\ell^m/z))+B\,\Im(\ell^m/z)+g_0<0.
 $$
 
-So $N\le m\le N'(N,k,H)$ ([L99](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L99)).
-By the identity at $x=m$, and because $\rho^m>0$, this gives $D(m,m)<0$ ([L100–L102](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L100-L102)).
-Since $m\ge N_0$ and $s>0$, the sign threshold gives $u_{Lm+r}\,D(m,m)>0$ ([L103](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L103)).
-A nonnegative $u_{Lm+r}$ would make that product at most $0$, so $u_{Lm+r}<0$ ([L104–L108](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L104-L108)).
+So $N\le m\le N'(N,k,H)$ ([L100](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L100)).
+By the identity at $x=m$, and because $\rho^m>0$, this gives $D(m,m)<0$ ([L101–L103](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L101-L103)).
+Since $m\ge N_0$ and $s>0$, the sign threshold gives $u_{Lm+r}\,D(m,m)>0$ ([L104](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L104)).
+A nonnegative $u_{Lm+r}$ would make that product at most $0$, so $u_{Lm+r}<0$ ([L105–L109](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L105-L109)).
 
-[`class_forms_and_positivity`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L17-L23) applies the theorem to the sign threshold, the oscillating window and `critical_class_parameters_computable` at [L23](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L23) of `RecurrencePositivityResults.lean`.
+[`class_forms_and_positivity`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L19-L25) applies the theorem to the sign threshold, the oscillating window and `critical_class_parameters_computable` at [L25](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L25) of `RecurrencePositivityResults.lean`.
 
 ### A count-six example where the two indices matter
 
@@ -623,7 +623,7 @@ $$
 The distinction is that the actual term is $u_{Lm}=D(m,m)$. For a
 negative term the angle must now satisfy $\cot(\theta/2)>Lm$ at the
 very index that produces it. Density alone gives no such rate.
-In the source, [`tame_dichotomy_assembly_holds`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L33-L46)
+In the source, [`tame_dichotomy_assembly_holds`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L34-L47)
 uses the exclusion of the critical form. The proof passes `hD.2` to both
 searches for a negative term (`P.M48845 27–40`).
 
@@ -634,11 +634,11 @@ For a qualifying nonempty class, **P** 133–143 gives computable $K=K(k,H)$ and
 * Every class term from $K$ onward is nonnegative.
 * There is a negative class term with $K\le m\le K'$, and there are negative class terms arbitrarily far out.
 
-[`P.M75304 76–85`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L82-L91) specifies a cutoff for stable classes and a stronger bounded waiting time for oscillating classes, supplied in [`P.M74638 115–134`](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L120-L139) and [`P.M53760 290–306`](../Edition/P/Roth/O/OscillatingNegativityWindows.lean#L296-L312).
-[`P.M48845 8–40`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L14-L46) combines these with the count-six argument. [`P.M48845 42–60`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L48-L66) handles the empty form directly.
+[`P.M75304 76–85`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L82-L91) specifies a cutoff for stable classes and a stronger bounded waiting time for oscillating classes, supplied in [`P.M74638 115–134`](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L121-L140) and [`P.M53760 290–306`](../Edition/P/Roth/O/OscillatingNegativityWindows.lean#L298-L314).
+[`P.M48845 8–40`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L15-L47) combines these with the count-six argument. [`P.M48845 42–60`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L49-L67) handles the empty form directly.
 The negative witness in the bounded interval makes a finite decision possible. The arbitrarily late witnesses justify rejecting ultimate positivity.
 
-Set $H$ to the maximum absolute value in both input lists, defaulting to zero ([`P.M43655 14`](../Edition/P/Roth/I/IntegerRecurrencePositivityDecision.lean#L20)).
+Set $H$ to the maximum absolute value in both input lists, defaulting to zero ([`P.M43655 14`](../Edition/P/Roth/I/IntegerRecurrencePositivityDecision.lean#L26)).
 The code checks nonnegativity on these **inclusive intervals of original indices**.
 
 | Question | First index | Last index |
@@ -647,51 +647,51 @@ The code checks nonnegativity on these **inclusive intervals of original indices
 | Ultimate positivity | $LK$ | $L(K'+1)$ |
 
 [`P.M34347 138–156`](../Edition/P/Roth/P/PrimitiveRecursiveListRecurrences.lean#L143-L161) formalizes the inclusive test and its computability.
-[`P.M48845 62–114`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L68-L120) uses division with remainder for the global test.
+[`P.M48845 62–114`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L69-L121) uses division with remainder for the global test.
 Every class witness in $[K,K']$ lands between $LK$ and $L(K'+1)-1$.
 The ultimate test covers these witnesses, and the global test also includes the whole prefix before $LK$.
 `P.M48845 115–147` proves that passing the ultimate test gives nonnegativity from $LK$ and that any eventual lower bound rules out the arbitrarily late negative witnesses.
 
 ### How the cutoff for stable classes is proved
 
-The cutoff for stable classes is supplied by [`stable_threshold_effective`](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L134-L139) (`w117112`, `P.M74638 129–134`).
-Its work is done by [`stable_threshold_with_bounds`](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L21-L132) (`w450960`, `P.M74638 16–127`), which this subsection follows.
+The cutoff for stable classes is supplied by [`stable_threshold_effective`](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L135-L140) (`w117112`, `P.M74638 129–134`).
+Its work is done by [`stable_threshold_with_bounds`](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L22-L133) (`w450960`, `P.M74638 16–127`), which this subsection follows.
 Labels such as L94–L96 link to lines of the reading-edition file `EffectiveStableThreshold.lean`.
 The matching lines of `P.M74638` are five lower.
 
 **What is proved.** [`NonnegCaseThreshold`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L82-L85) for a function $N_{\mathrm{st}}(k,H)$ says that every stable class form has $u_{Lm+r}\ge0$ for all $m\ge N_{\mathrm{st}}(k,H)$.
-The theorem takes a bound $B$ with [`AlgebraicDataBoundWith`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L25-L33) and a sign threshold $N$ with [`StrictDominantSignAgreement`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L74-L78).
-It also takes the two statements [`ExpPolyVanishingUnique`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L15-L17) and [`ClassFormCanonical`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L37-L41).
-It proves the property for [`effectiveCutoffBound`](../Edition/P/Roth/E/EffectiveCutoffComputability.lean#L21-L22), which is
+The theorem takes a bound $B$ with [`AlgebraicDataBoundWith`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L27-L35) and a sign threshold $N$ with [`StrictDominantSignAgreement`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L74-L78).
+It also takes the two statements [`ExpPolyVanishingUnique`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L17-L19) and [`ClassFormCanonical`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L39-L43).
+It proves the property for [`effectiveCutoffBound`](../Edition/P/Roth/E/EffectiveCutoffComputability.lean#L26-L27), which is
 
 $$
 N_{\mathrm{st}}(k,H)=\max\bigl(N(k,H),\ U(k,B(k,H))+1\bigr).
 $$
 
-Here $U(k,b)$ is [`uniformCutoffBound`](../Edition/P/Roth/E/EffectiveCutoffComputability.lean#L15-L19), a maximum of elimination bounds that is described below.
+Here $U(k,b)$ is [`uniformCutoffBound`](../Edition/P/Roth/E/EffectiveCutoffComputability.lean#L20-L24), a maximum of elimination bounds that is described below.
 In the rest of this subsection $B$ stands for the value $B(k,H)$.
 
-**The empty form.** If $s=0$, the class form is an empty sum, so $u_{Lm+r}=0$ ([L26–L31](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L26-L31)).
+**The empty form.** If $s=0$, the class form is an empty sum, so $u_{Lm+r}=0$ ([L27–L32](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L27-L32)).
 From here on $s>0$.
 
-**An algebraic form with the same terms.** The bound gives a number field $K$ of degree at most $k!$, an embedding $\sigma:K\to\mathbb C$ and a ring map $\tau:K\to K$ with $\sigma(\tau(x))=\overline{\sigma(x)}$ ([L32](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L32)).
-For the class $r$ it gives bases $\alpha'_j\in K$, polynomials $P'_j\in K[X]$ and a nonzero $\Delta\in K$ such that the bases $\sigma(\alpha'_j)$ and the polynomials $\sigma(\Delta)^{-1}\sigma(P'_j)$ are a class form of the same class ([L33](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L33)).
+**An algebraic form with the same terms.** The bound gives a number field $K$ of degree at most $k!$, an embedding $\sigma:K\to\mathbb C$ and a ring map $\tau:K\to K$ with $\sigma(\tau(x))=\overline{\sigma(x)}$ ([L33](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L33)).
+For the class $r$ it gives bases $\alpha'_j\in K$, polynomials $P'_j\in K[X]$ and a nonzero $\Delta\in K$ such that the bases $\sigma(\alpha'_j)$ and the polynomials $\sigma(\Delta)^{-1}\sigma(P'_j)$ are a class form of the same class ([L34](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L34)).
 Each of $\Delta$, the $\alpha'_j$ and the coefficients of the $P'_j$ is an algebraic integer whose image under every embedding of $K$ has absolute value at most $B$.
-Both forms represent $u_{Lm+r}$, so by [`expPoly_terms_match_of_eq`](../Edition/P/Roth/O/OscillatingNegativityWindows.lean#L22-L26) every term of the given form is a term of the algebraic one ([L35–L37](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L35-L37)).
-This gives a map $f$ with $\sigma(\alpha'_{f(i)})=\beta_i$ and $\sigma(\Delta)^{-1}\sigma(P'_{f(i)})=Q_i$ ([L38](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L38)).
+Both forms represent $u_{Lm+r}$, so by [`expPoly_terms_match_of_eq`](../Edition/P/Roth/O/OscillatingNegativityWindows.lean#L24-L28) every term of the given form is a term of the algebraic one ([L36–L38](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L36-L38)).
+This gives a map $f$ with $\sigma(\alpha'_{f(i)})=\beta_i$ and $\sigma(\Delta)^{-1}\sigma(P'_{f(i)})=Q_i$ ([L39](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L39)).
 Set $\alpha_i=\alpha'_{f(i)}$ and $P_i=\Delta^{-1}P'_{f(i)}$.
-Then $\sigma(\alpha_i)=\beta_i$ and $\sigma(P_i)=Q_i$ ([L55–L62](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L55-L62)), and $\alpha_i\ne0$ because $\beta_i\ne0$ ([L63–L65](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L63-L65)).
+Then $\sigma(\alpha_i)=\beta_i$ and $\sigma(P_i)=Q_i$ ([L56–L63](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L56-L63)), and $\alpha_i\ne0$ because $\beta_i\ne0$ ([L64–L66](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L64-L66)).
 
-**Heights.** An algebraic integer of $K$ whose image under every embedding has absolute value at most $B$ has height at most $\log(B+1)\le B$ ([L39–L49](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L39-L49)).
-The height of a product is at most the sum of the two heights, and an inverse has the same height ([L50–L53](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L50-L53)).
-So each $\alpha_i$ has height at most $B\le2B$ ([L66–L68](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L66-L68)).
-Each coefficient of $P_i$ has height at most $2B$, one $B$ for $\Delta^{-1}$ and one for the coefficient of $P'_{f(i)}$ ([L69–L78](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L69-L78)).
+**Heights.** An algebraic integer of $K$ whose image under every embedding has absolute value at most $B$ has height at most $\log(B+1)\le B$ ([L40–L50](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L40-L50)).
+The height of a product is at most the sum of the two heights, and an inverse has the same height ([L51–L54](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L51-L54)).
+So each $\alpha_i$ has height at most $B\le2B$ ([L67–L69](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L67-L69)).
+Each coefficient of $P_i$ has height at most $2B$, one $B$ for $\Delta^{-1}$ and one for the coefficient of $P'_{f(i)}$ ([L70–L79](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L70-L79)).
 
-**Counts and degrees.** The canonical statement gives $\sum_i(\deg Q_i+1)\le k$ ([L34](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L34)).
-So $s\le k$ ([L79–L83](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L79-L83)) and $\deg Q_i\le k$ for each $i$ ([L84–L88](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L84-L88)).
-Because $\sigma$ is injective, $\deg P_i=\deg Q_i$, so every $\deg P_i$ is at most $k$ ([L89–L93](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L89-L93)).
+**Counts and degrees.** The canonical statement gives $\sum_i(\deg Q_i+1)\le k$ ([L35](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L35)).
+So $s\le k$ ([L80–L84](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L80-L84)) and $\deg Q_i\le k$ for each $i$ ([L85–L89](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L85-L89)).
+Because $\sigma$ is injective, $\deg P_i=\deg Q_i$, so every $\deg P_i$ is at most $k$ ([L90–L94](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L90-L94)).
 
-**The torus form.** [`exists_torus_form_of_expPoly`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L304-L325) (stated at `P.M34456 298–319`) is applied to $K,\sigma,\tau$, the bases $\alpha_i$, the polynomials $P_i$ and the height bound $2B$ ([L94–L96](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L94-L96)).
+**The torus form.** [`exists_torus_form_of_expPoly`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L302-L323) (stated at `P.M34456 298–319`) is applied to $K,\sigma,\tau$, the bases $\alpha_i$, the polynomials $P_i$ and the height bound $2B$ ([L95–L97](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L95-L97)).
 It gives a period $p>0$ and exponent vectors $e_1,\dots,e_{2s}\in\mathbb Z^s$.
 For each $r'$ and each $\varepsilon$ it gives polynomials $c_1,\dots,c_{2s}\in K[X]$, which depend on $(r',\varepsilon)$.
 The unit torus is the set of $z\in\mathbb C^s$ with $|z_j|=1$ for every $j$.
@@ -701,7 +701,7 @@ $$
 \Lambda_{r',\varepsilon}(x,z)=\sum_{i=1}^{2s}\sigma(c_i)(x)\prod_{j=1}^{s}z_j^{e_{ij}}.
 $$
 
-Let $d=[K:\mathbb Q]$ and $t_d=\mathrm{torsionBound2}(d)$, and set ([L97–L99](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L97-L99))
+Let $d=[K:\mathbb Q]$ and $t_d=\mathrm{torsionBound2}(d)$, and set ([L98–L100](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L98-L100))
 
 $$
 D_0=\mathrm{factorialPowBound}\bigl(s,\ \mathrm{boxSizeBound}(s,d,4B\,t_d)\bigr),\qquad h_c=4B+4B\,t_d+2.
@@ -716,53 +716,53 @@ Besides $p>0$, the proof uses six of the properties that the theorem lists.
 * If $\Re\Lambda_{r',\varepsilon}(x,z)\ge0$ for every $z$ on the unit torus, then $D(x,2(pq+r')+\varepsilon)\ge0$ for every $q$.
 * If the class is stable, then for all large real $x$, $\Re\Lambda_{r',\varepsilon}(x,z)\ge0$ for every $z$ on the unit torus.
 
-**No sign change beyond the elimination bound.** Set $X_0=\mathrm{eliminationRootBound}(d,s,2s,D_0,k,h_c)$, with [`eliminationRootBound`](../Edition/P/Roth/T/TorusEliminationNonvanishing.lean#L24-L25) ([L100](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L100)).
-[`torusElimination_eval_ne_zero`](../Edition/P/Roth/T/TorusEliminationNonvanishing.lean#L27-L32) (stated at `P.M42140 21–26`) is about [`torusEliminationPolynomial`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L170-L172), a polynomial in one variable over $K$ built from $D_0$, the $c_i$ and the $e_i$.
+**No sign change beyond the elimination bound.** Set $X_0=\mathrm{eliminationRootBound}(d,s,2s,D_0,k,h_c)$, with [`eliminationRootBound`](../Edition/P/Roth/T/TorusEliminationNonvanishing.lean#L24-L25) ([L101](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L101)).
+[`torusElimination_eval_ne_zero`](../Edition/P/Roth/T/TorusEliminationNonvanishing.lean#L27-L32) (stated at `P.M42140 21–26`) is about [`torusEliminationPolynomial`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L174-L176), a polynomial in one variable over $K$ built from $D_0$, the $c_i$ and the $e_i$.
 From the first three properties it gives that the image of this polynomial under $\sigma$ is nonzero at every real $x>X_0$.
-[`torus_nonneg_of_eliminant_ne_zero`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L198-L207) (stated at `P.M15772 193–202`) takes the first and fourth properties, that fact and the conclusion of the sixth.
-It gives $\Re\Lambda_{r',\varepsilon}(x,z)\ge0$ for every $r'<p$, every $\varepsilon<2$, every real $x>X_0$ and every $z$ on the unit torus ([L101–L106](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L101-L106)).
-The assumption that the class is stable is used only here, to get the conclusion of the sixth property ([L106](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L106)).
+[`torus_nonneg_of_eliminant_ne_zero`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L202-L211) (stated at `P.M15772 193–202`) takes the first and fourth properties, that fact and the conclusion of the sixth.
+It gives $\Re\Lambda_{r',\varepsilon}(x,z)\ge0$ for every $r'<p$, every $\varepsilon<2$, every real $x>X_0$ and every $z$ on the unit torus ([L102–L107](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L102-L107)).
+The assumption that the class is stable is used only here, to get the conclusion of the sixth property ([L107](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L107)).
 
 **The cutoff exceeds the elimination bound.** $U(k,b)$ is the maximum over $n\le k$ and $d'\le k!$ of the same expression as $X_0$, with $n$ in place of $s$, $d'$ in place of $d$ and $b$ in place of $B$.
-Since $s\le k$ and $d\le k!$, this gives $X_0\le U(k,B)$ ([L108–L117](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L108-L117)).
-So $m\ge U(k,B)+1$ gives $X_0<m$ ([L118–L119](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L118-L119)).
+Since $s\le k$ and $d\le k!$, this gives $X_0\le U(k,B)$ ([L109–L118](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L109-L118)).
+So $m\ge U(k,B)+1$ gives $X_0<m$ ([L119–L120](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L119-L120)).
 
-**From the torus to the sequence.** Write $m=2(pq+r')+\varepsilon$ with $\varepsilon=m\bmod2$, $r'=\lfloor m/2\rfloor\bmod p$ and $q=\lfloor\lfloor m/2\rfloor/p\rfloor$ ([L121–L122](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L121-L122)).
-Then $r'<p$ and $\varepsilon<2$, so the previous two steps and the fifth property with $x=m$ give $D(m,m)\ge0$ ([L123–L125](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L123-L125)).
-Since $m\ge N(k,H)$ and $s>0$, the sign threshold gives $u_{Lm+r}\,D(m,m)>0$ ([L126–L127](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L126-L127)).
-A negative $u_{Lm+r}$ would make this product at most $0$, so $u_{Lm+r}\ge0$ ([L128–L132](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L128-L132)).
+**From the torus to the sequence.** Write $m=2(pq+r')+\varepsilon$ with $\varepsilon=m\bmod2$, $r'=\lfloor m/2\rfloor\bmod p$ and $q=\lfloor\lfloor m/2\rfloor/p\rfloor$ ([L122–L123](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L122-L123)).
+Then $r'<p$ and $\varepsilon<2$, so the previous two steps and the fifth property with $x=m$ give $D(m,m)\ge0$ ([L124–L126](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L124-L126)).
+Since $m\ge N(k,H)$ and $s>0$, the sign threshold gives $u_{Lm+r}\,D(m,m)>0$ ([L127–L128](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L127-L128)).
+A negative $u_{Lm+r}$ would make this product at most $0$, so $u_{Lm+r}\ge0$ ([L129–L133](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L129-L133)).
 
-**The final theorem.** `stable_threshold_effective` proves [`StableThresholdEffective`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L62), which says that a computable function with this property exists.
-It gets `ClassFormCanonical` from [`transfer_class_form_bounds`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L81), a computable $B$ from [`algebraic_data_bound_effective`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L285-L286) and a computable $N$ from [`sign_threshold_effective`](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L115-L116) ([L135–L137](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L135-L137)).
-The cutoff is then computable by [`computable_effective_cutoff_bound`](../Edition/P/Roth/E/EffectiveCutoffComputability.lean#L205-L208) ([L138–L139](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L138-L139)).
+**The final theorem.** `stable_threshold_effective` proves [`StableThresholdEffective`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L64), which says that a computable function with this property exists.
+It gets `ClassFormCanonical` from [`transfer_class_form_bounds`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L83), a computable $B$ from [`algebraic_data_bound_effective`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L285-L286) and a computable $N$ from [`sign_threshold_effective`](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L115-L116) ([L136–L138](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L136-L138)).
+The cutoff is then computable by [`computable_effective_cutoff_bound`](../Edition/P/Roth/E/EffectiveCutoffComputability.lean#L210-L213) ([L139–L140](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L139-L140)).
 
 ### Why the torus form controls a stable class
 
-**The period removes torsion from the phases.** In [`exists_torus_param_conj_ratios`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L168-L177) (`w934369`, `P.M34456 162–290`), write $h=2B$ for the input height bound and $p$ for Lean's period `L`. The [`exists_bounded_torsion_exponent`](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L68-L73) theorem supplies $0<p\le t_d$ such that $\zeta^p=1$ for every root of unity $\zeta$ in $K$ ([L178-L187](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L178-L187)).
-Set $\mu_i=\alpha_i/\tau(\alpha_i)$ and $\nu_i=\mu_i^p$. At the chosen embedding $\sigma$, $\mu_i$ is the ratio of a nonzero number to its conjugate, so $|\sigma(\mu_i)|=|\sigma(\nu_i)|=1$. The product and inverse height inequalities and invariance under $\tau$ give $\mathrm{scalarHeight}(\mu_i)\le2h$, hence $\mathrm{scalarHeight}(\nu_i)\le H_0:=2h\,t_d$ ([L188-L217](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L188-L217)).
+**The period removes torsion from the phases.** In [`exists_torus_param_conj_ratios`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L166-L175) (`w934369`, `P.M34456 162–290`), write $h=2B$ for the input height bound and $p$ for Lean's period `L`. The [`exists_bounded_torsion_exponent`](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L70-L75) theorem supplies $0<p\le t_d$ such that $\zeta^p=1$ for every root of unity $\zeta$ in $K$ ([L176-L185](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L176-L185)).
+Set $\mu_i=\alpha_i/\tau(\alpha_i)$ and $\nu_i=\mu_i^p$. At the chosen embedding $\sigma$, $\mu_i$ is the ratio of a nonzero number to its conjugate, so $|\sigma(\mu_i)|=|\sigma(\nu_i)|=1$. The product and inverse height inequalities and invariance under $\tau$ give $\mathrm{scalarHeight}(\mu_i)\le2h$, hence $\mathrm{scalarHeight}(\nu_i)\le H_0:=2h\,t_d$ ([L186-L215](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L186-L215)).
 
-**Which integer exponents give a relation?** Apply the [`MultiplicativeRelationBasisSpec`](../Edition/P/Roth/S/SimpleRecurrencePositivitySpecs.lean#L66-L73) to $\nu$ at height $H_0$. It supplies rows $b_i$ with entries bounded by $\mathrm{boxSizeBound}(n,d,H_0)$, each giving a root of unity. If a monomial in $\sigma(\nu)$ is $1$, injectivity of $\sigma$ shows the product in $K$ is $1$, so the basis property puts a nonzero integer multiple of its exponent vector in the integer span of the rows ([L214-L229](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L214-L229)).
-Conversely, [`torsion_of_mem_span_torsion`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L133-L154) (`w344617`, `P.M34456 127–148`) uses that products and integer powers of roots of unity are roots of unity. If a nonzero multiple of an exponent vector lies in the span, the original product is also torsion: if $(u^a)^m=1$ with $a\ne0$, then $u^{|a|m}=1$ ([L156-L165](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L156-L165)).
-But a product of powers of $\nu_i$ is the $p$th power of the same product of powers of $\mu_i$. If that $p$th power is torsion, so is the original product, which is therefore killed by $p$. This identifies the exact relations with the saturation of the row span ([L230-L235](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L230-L235)).
+**Which integer exponents give a relation?** Apply the [`MultiplicativeRelationBasisSpec`](../Edition/P/Roth/S/SimpleRecurrencePositivitySpecs.lean#L71-L78) to $\nu$ at height $H_0$. It supplies rows $b_i$ with entries bounded by $\mathrm{boxSizeBound}(n,d,H_0)$, each giving a root of unity. If a monomial in $\sigma(\nu)$ is $1$, injectivity of $\sigma$ shows the product in $K$ is $1$, so the basis property puts a nonzero integer multiple of its exponent vector in the integer span of the rows ([L212-L227](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L212-L227)).
+Conversely, [`torsion_of_mem_span_torsion`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L131-L152) (`w344617`, `P.M34456 127–148`) uses that products and integer powers of roots of unity are roots of unity. If a nonzero multiple of an exponent vector lies in the span, the original product is also torsion: if $(u^a)^m=1$ with $a\ne0$, then $u^{|a|m}=1$ ([L154-L163](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L154-L163)).
+But a product of powers of $\nu_i$ is the $p$th power of the same product of powers of $\mu_i$. If that $p$th power is torsion, so is the original product, which is therefore killed by $p$. This identifies the exact relations with the saturation of the row span ([L228-L233](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L228-L233)).
 
 **Parametrizing the relations by monomials.** [`exists_torus_multiplicative_param`](../Edition/P/Roth/T/TorusMultiplicativeParametrization.lean#L266-L351) (`w636651`, `P.M00965 260–345`) writes $\sigma(\nu)$ in real phase coordinates modulo integers. Pairing the phases with any relation gives an integer, and saturation lets one shift the phases by an integer vector so that they are orthogonal to every relation ([L269-L303](../Edition/P/Roth/T/TorusMultiplicativeParametrization.lean#L269-L303)).
 The shifted phase vector is a real combination of bounded integer kernel vectors for the rows $b_i$. Exponentiating the combination writes each $\sigma(\nu_i)$ as a monomial of a unit-torus point. The same kernel vectors give a monomial map that satisfies every original relation at every torus point: they pair to zero with the span, and hence with its saturation ([L304-L351](../Edition/P/Roth/T/TorusMultiplicativeParametrization.lean#L304-L351)).
-The phase construction uses this result in its stated form, which allows up to $n$ coordinates. It extends the exponent rows $E_i$ by zeros and the unit-torus point $y$ by ones to length $n$ if necessary. Thus $\sigma(\nu_i)=y^{E_i}$, where $z^{E_i}=\prod_j z_j^{E_{ij}}$, and the entry bound is $\mathrm{factorialPowBound}(n,\mathrm{boxSizeBound}(n,d,H_0))$ ([L236-L260](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L236-L260)).
+The phase construction uses this result in its stated form, which allows up to $n$ coordinates. It extends the exponent rows $E_i$ by zeros and the unit-torus point $y$ by ones to length $n$ if necessary. Thus $\sigma(\nu_i)=y^{E_i}$, where $z^{E_i}=\prod_j z_j^{E_{ij}}$, and the entry bound is $\mathrm{factorialPowBound}(n,\mathrm{boxSizeBound}(n,d,H_0))$ ([L234-L258](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L234-L258)).
 
-**Approximating any monomial target by a single power.** Given a torus point $z$, every exact relation among $\sigma(\nu_i)$ holds for the target $(z^{E_i})_i$. For precision $1/a$ with $a>0$ an integer, put $g=\mathrm{gridScale2}(n,a)=16(n+1)^2a^4$. If $|v_i|\le g$ for an integer exponent vector $v$, then $w=\prod_i\nu_i^{v_i}$ has height at most $ngH_0$, by summing the bounds $|v_i|H_0$ ([L50-L52](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L50-L52), [L261-L287](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L261-L287)).
-For $w\ne1$, [`liouville_norm_sub_one_lower`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L101-L122) (`w245047`, `P.M34456 95–116`) bounds the height of $w-1$ by $ngH_0+\log 2$ and uses the embedding-norm lower bound. Since $\log 2<1$ and $e<3$, this gives $|\sigma(w)-1|\ge 1/\kappa$ with $\kappa=3^{d(ngH_0+1)}$.
-The exact relations and this separation bound are the two inputs to [`QuantitativeTorusApproximation`](../Edition/P/Roth/T/TorusApproximationAndHeightConditions.lean#L60-L67). Taking its starting index to be $0$ gives one $q$ with $|\sigma(\nu_i)^q-z^{E_i}|<1/a$ for all $i$ at once ([L288-L296](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L288-L296)).
+**Approximating any monomial target by a single power.** Given a torus point $z$, every exact relation among $\sigma(\nu_i)$ holds for the target $(z^{E_i})_i$. For precision $1/a$ with $a>0$ an integer, put $g=\mathrm{gridScale2}(n,a)=16(n+1)^2a^4$. If $|v_i|\le g$ for an integer exponent vector $v$, then $w=\prod_i\nu_i^{v_i}$ has height at most $ngH_0$, by summing the bounds $|v_i|H_0$ ([L50-L52](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L50-L52), [L259-L285](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L259-L285)).
+For $w\ne1$, [`liouville_norm_sub_one_lower`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L99-L120) (`w245047`, `P.M34456 95–116`) bounds the height of $w-1$ by $ngH_0+\log 2$ and uses the embedding-norm lower bound. Since $\log 2<1$ and $e<3$, this gives $|\sigma(w)-1|\ge 1/\kappa$ with $\kappa=3^{d(ngH_0+1)}$.
+The exact relations and this separation bound are the two inputs to [`QuantitativeTorusApproximation`](../Edition/P/Roth/T/TorusApproximationAndHeightConditions.lean#L60-L67). Taking its starting index to be $0$ gives one $q$ with $|\sigma(\nu_i)^q-z^{E_i}|<1/a$ for all $i$ at once ([L286-L294](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L286-L294)).
 
-**Recovering the dominant part on the phase orbit.** [`exists_torus_form_of_expPoly`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L304-L325) (`w379103`, `P.M34456 298–489`) now uses these $n$ phases, one for each matched base. For a base of maximal modulus $R$, $\sigma(\alpha_i)^2=R^2\sigma(\mu_i)$. In the power of index $2(pq+r')+\varepsilon$, this splits off $(R^2)^{pq+r'}$, leaves the orbit factor $\sigma(\nu_i)^q$, and absorbs the remaining factor into the polynomial over $K$. The first $n$ polynomials are therefore $C_i=P_i\alpha_i^\varepsilon\mu_i^{r'}$ at maximal modulus and zero otherwise ([L330-L353](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L330-L353), [L373-L396](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L373-L396)).
-The other $n$ terms use $C_i$ with coefficients mapped by $\tau$ and exponent row $-E_i$. For real $x$, mapping the coefficients conjugates the evaluation under $\sigma$; on the torus, negating the exponents conjugates the monomial. The resulting Laurent sum is twice the real part of the first $n$ terms and has zero imaginary part ([L26-L33](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L26-L33), [L354-L372](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L354-L372)).
-At $z=(y_j^q)_j$ the monomials are $\sigma(\nu_i)^q$. This gives $D(x,2(pq+r')+\varepsilon)=(R^2)^{pq+r'}\Re\Lambda_{r',\varepsilon}(x,z)/2$. The scaling factor is nonnegative, so a nonnegative Laurent form on the entire torus gives a nonnegative dominant part at every such index ([L397-L405](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L397-L405), [L450-L455](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L450-L455)).
+**Recovering the dominant part on the phase orbit.** [`exists_torus_form_of_expPoly`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L302-L323) (`w379103`, `P.M34456 298–489`) now uses these $n$ phases, one for each matched base. For a base of maximal modulus $R$, $\sigma(\alpha_i)^2=R^2\sigma(\mu_i)$. In the power of index $2(pq+r')+\varepsilon$, this splits off $(R^2)^{pq+r'}$, leaves the orbit factor $\sigma(\nu_i)^q$, and absorbs the remaining factor into the polynomial over $K$. The first $n$ polynomials are therefore $C_i=P_i\alpha_i^\varepsilon\mu_i^{r'}$ at maximal modulus and zero otherwise ([L328-L351](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L328-L351), [L371-L394](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L371-L394)).
+The other $n$ terms use $C_i$ with coefficients mapped by $\tau$ and exponent row $-E_i$. For real $x$, mapping the coefficients conjugates the evaluation under $\sigma$; on the torus, negating the exponents conjugates the monomial. The resulting Laurent sum is twice the real part of the first $n$ terms and has zero imaginary part ([L24-L31](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L24-L31), [L352-L370](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L352-L370)).
+At $z=(y_j^q)_j$ the monomials are $\sigma(\nu_i)^q$. This gives $D(x,2(pq+r')+\varepsilon)=(R^2)^{pq+r'}\Re\Lambda_{r',\varepsilon}(x,z)/2$. The scaling factor is nonnegative, so a nonnegative Laurent form on the entire torus gives a nonnegative dominant part at every such index ([L395-L403](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L395-L403), [L448-L453](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L448-L453)).
 
-**Bounding the new coefficients and degrees.** A nonzero branch of $C_i$ multiplies each coefficient of $P_i$ by $\alpha_i^\varepsilon\mu_i^{r'}$. The height of the product is at most $h+\varepsilon h+2hr'\le2h+2h\,t_d$, since $\varepsilon<2$ and $r'<p\le t_d$. This fits the stated bound $2h+2h\,t_d+2=h_c$ for $h=2B$; the zero polynomial has coefficients of height zero ([L406-L426](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L406-L426)).
-Multiplication by a constant does not increase degree. The second half of the list has the same height bound because $\tau$ preserves scalar height, and mapping coefficients cannot increase degree. The negative exponent rows have the same absolute entry bounds as the originals, so $D_0$ serves for all $2n$ terms ([L427-L449](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L427-L449), [L97-L105](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L97-L105)).
+**Bounding the new coefficients and degrees.** A nonzero branch of $C_i$ multiplies each coefficient of $P_i$ by $\alpha_i^\varepsilon\mu_i^{r'}$. The height of the product is at most $h+\varepsilon h+2hr'\le2h+2h\,t_d$, since $\varepsilon<2$ and $r'<p\le t_d$. This fits the stated bound $2h+2h\,t_d+2=h_c$ for $h=2B$; the zero polynomial has coefficients of height zero ([L404-L424](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L404-L424)).
+Multiplication by a constant does not increase degree. The second half of the list has the same height bound because $\tau$ preserves scalar height, and mapping coefficients cannot increase degree. The negative exponent rows have the same absolute entry bounds as the originals, so $D_0$ serves for all $2n$ terms ([L425-L447](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L425-L447), [L98-L106](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L98-L106)).
 
-**Stability rules out a negative point off the orbit.** By [`IsStableClass2`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L45-L46), for every sufficiently large real $x$ the dominant part at $x$ is nonnegative at every natural index. Fix such an $x$, a residue and parity, and a torus point $z$. If the Laurent value is negative, let $G<0$ be the real part of the first half of the sum (half the Laurent value) and let $M=\sum_i|\sigma(C_i)(x)|$. Choose a positive integer $a>M/(-G)$ ([L456-L467](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L456-L467)).
-The simultaneous approximation gives an orbit power with each monomial within $1/a$ of its value at $z$. The norm of the difference between the two first-half sums is at most $M/a$ by the triangle inequality. Hence the first-half sum on the orbit has real part at most $G+M/a<0$ ([L468-L482](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L468-L482)).
-If $R>0$, the positive scaling factor now gives a negative dominant part at $2(pq+r')+\varepsilon$, contradicting stability at this $x$. If $R=0$, no nonzero embedded base can have modulus $R$, so all $C_i$ are zero and $G<0$ is impossible. Thus the Laurent form is nonnegative at every torus point for the same range of large real $x$ ([L483-L495](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L483-L495)).
+**Stability rules out a negative point off the orbit.** By [`IsStableClass2`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L45-L46), for every sufficiently large real $x$ the dominant part at $x$ is nonnegative at every natural index. Fix such an $x$, a residue and parity, and a torus point $z$. If the Laurent value is negative, let $G<0$ be the real part of the first half of the sum (half the Laurent value) and let $M=\sum_i|\sigma(C_i)(x)|$. Choose a positive integer $a>M/(-G)$ ([L454-L465](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L454-L465)).
+The simultaneous approximation gives an orbit power with each monomial within $1/a$ of its value at $z$. The norm of the difference between the two first-half sums is at most $M/a$ by the triangle inequality. Hence the first-half sum on the orbit has real part at most $G+M/a<0$ ([L466-L480](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L466-L480)).
+If $R>0$, the positive scaling factor now gives a negative dominant part at $2(pq+r')+\varepsilon$, contradicting stability at this $x$. If $R=0$, no nonzero embedded base can have modulus $R$, so all $C_i$ are zero and $G<0$ is impossible. Thus the Laurent form is nonnegative at every torus point for the same range of large real $x$ ([L481-L493](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L481-L493)).
 
 ### Why the torus eliminant prevents a sign change
 
@@ -779,24 +779,24 @@ The rotation and differentiation are at [L121-L151](../Edition/P/Roth/T/TorusMin
 The reduction measure weights the total excess $\sum_j\max(0,2|v_j|-D)$ by $s+1$, then adds the number of coordinates outside the box. The $\pm 2D$ shifts decrease this measure, and in a mixed shift the selected coordinate gains more than the other coordinates can lose because $D>2sD_0$. For a box exponent plus $e_i$, the initial measure is below $\mathrm{monomialCountBound}(s,D_0)=(s(D+2D_0)+1)(s+1)$, so that much recursion suffices ([L27-L35](../Edition/P/Roth/L/LaurentMonomialReductionMatrix.lean#L27-L35), [L112-L222](../Edition/P/Roth/L/LaurentMonomialReductionMatrix.lean#L112-L222), [L54-L58](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L54-L58)).
 Each row of the resulting matrix reduces $F(z)z^v$ for one box exponent $v$. In [`reduction_matrix_eval_mul_monomials`](../Edition/P/Roth/L/LaurentMonomialReductionMatrix.lean#L387-L408) (`w256283`, `P.M42016 382–403`), evaluating the matrix at $u$ and multiplying by the vector of box monomial values yields that vector multiplied by $F(z)$ ([L375-L379](../Edition/P/Roth/L/LaurentMonomialReductionMatrix.lean#L375-L379)).
 
-**A perturbed minimum gives a determinant root.** For fixed $x$, denote the specialized reduction matrix by $A_x(U)$ and put $P_x(U,Y)=\det(YI-A_x(U))$, using [`polyCharPoly`](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L63-L66). The proof first commutes the evaluations in $Y$ and $U$ with the determinant ([L37-L50](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L37-L50)).
-In [`eval_poly_char_poly_eq_zero_of_eigenvector`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L83-L96) (`w465940`, `P.M15772 78–91`), the box monomial vector cannot vanish: the index with every coordinate equal to $D$ decodes to the zero exponent vector and has monomial value $1$. At the perturbed minimizer $z_t$ the matrix equation puts that vector in the kernel of $F(z_t)I-A_x(1/(tD))$. Hence $P_x(1/(tD),F(z_t))=0$ ([L127-L133](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L127-L133)).
+**A perturbed minimum gives a determinant root.** For fixed $x$, denote the specialized reduction matrix by $A_x(U)$ and put $P_x(U,Y)=\det(YI-A_x(U))$, using [`polyCharPoly`](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L63-L66). The proof first commutes the evaluations in $Y$ and $U$ with the determinant ([L41-L54](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L41-L54)).
+In [`eval_poly_char_poly_eq_zero_of_eigenvector`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L87-L100) (`w465940`, `P.M15772 78–91`), the box monomial vector cannot vanish: the index with every coordinate equal to $D$ decodes to the zero exponent vector and has monomial value $1$. At the perturbed minimizer $z_t$ the matrix equation puts that vector in the kernel of $F(z_t)I-A_x(1/(tD))$. Hence $P_x(1/(tD),F(z_t))=0$ ([L131-L137](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L131-L137)).
 
-**Pass to the unperturbed minimum.** Write $\mu(x)=\min_z F(z)$. The cosine sum lies between $-2s$ and $2s$, so comparing the perturbed minimizer $z_t$ to an unperturbed one gives $0\le F(z_t)-\mu(x)\le 4st$ ([L109-L126](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L109-L126)). Thus the determinant roots above come with arbitrarily large $U=1/(tD)$ and $Y$ arbitrarily close to $\mu(x)$ ([`leading_coeff_vanishes_at_torus_min`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L99-L168), `w555994`, `P.M15772 94–163`).
+**Pass to the unperturbed minimum.** Write $\mu(x)=\min_z F(z)$. The cosine sum lies between $-2s$ and $2s$, so comparing the perturbed minimizer $z_t$ to an unperturbed one gives $0\le F(z_t)-\mu(x)\le 4st$ ([L113-L130](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L113-L130)). Thus the determinant roots above come with arbitrarily large $U=1/(tD)$ and $Y$ arbitrarily close to $\mu(x)$ ([`leading_coeff_vanishes_at_torus_min`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L103-L172), `w555994`, `P.M15772 94–163`).
 [`leading_coeff_vanishes_of_unbounded_roots`](../Edition/P/Roth/L/LeadingCoeffOfUnboundedRoots.lean#L51-L80) (`w115397`, `P.M50046 45–74`) reverses the polynomial in $U$: if $P_x(U,Y)=\sum_{j=0}^q p_j(Y)U^j$, divide by $U^q$ and use the polynomial $\sum_j p_j(Y)V^{q-j}$ at $V=1/U$. This vanishes at the same roots with $U\ne0$, and continuity at $(Y,V)=(\mu(x),0)$ gives $p_q(\mu(x))=0$.
 
-**Bound the roots of the eliminant.** Before specializing $x$, write $P(U,Y)=\det(YI-A(U))$ over $K[x]$, and let $p(Y)$ be its leading coefficient in $U$. The determinant is monic in $Y$, so $P$ and $p$ are nonzero. The eliminant $q(x)$ is the lowest nonzero coefficient of $p$ in $Y$ and hence is itself a nonzero polynomial ([`torus_elimination_polynomial_ne_zero`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L170-L176), `w247049`, `w801525`, `P.M15772 165–171`).
-If the $c_i$ have degree at most $E$, each step of reduction adds at most $E$ to the degree in $x$, and forming a row adds at most one more $E$. With $T=\mathrm{monomialCountBound}(s,D_0)$ and $N=(2D)^s$ rows, products of $N$ entries in the determinant give the degree bound $n=N(T+1)E$ ([L118-L143](../Edition/P/Roth/T/TorusEliminantDegreeBound.lean#L118-L143)).
-To bound the coefficient heights of $q$, first evaluate at the integers $0,\ldots,n$. At each point the proof bounds the heights of the $c_i$ values, then of the reduction matrix coefficients and the determinant coefficients. It uses the same $U$ and $Y$ coefficient indices at every point, even when specialization makes them zero ([L282-L291](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L282-L291), [L55-L66](../Edition/P/Roth/N/NumberFieldRootAndEliminantBounds.lean#L55-L66)). Interpolating these $n+1$ values bounds all coefficients by $H=\mathrm{eliminationHeight}(s,m,D_0,E,h)$, where $h$ bounds the coefficient heights of the $c_i$ ([L17-L25](../Edition/P/Roth/T/TorusEliminationNonvanishing.lean#L17-L25)).
+**Bound the roots of the eliminant.** Before specializing $x$, write $P(U,Y)=\det(YI-A(U))$ over $K[x]$, and let $p(Y)$ be its leading coefficient in $U$. The determinant is monic in $Y$, so $P$ and $p$ are nonzero. The eliminant $q(x)$ is the lowest nonzero coefficient of $p$ in $Y$ and hence is itself a nonzero polynomial ([`torus_elimination_polynomial_ne_zero`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L174-L180), `w247049`, `w801525`, `P.M15772 165–171`).
+If the $c_i$ have degree at most $E$, each step of reduction adds at most $E$ to the degree in $x$, and forming a row adds at most one more $E$. With $T=\mathrm{monomialCountBound}(s,D_0)$ and $N=(2D)^s$ rows, products of $N$ entries in the determinant give the degree bound $n=N(T+1)E$ ([L120-L145](../Edition/P/Roth/T/TorusEliminantDegreeBound.lean#L120-L145)).
+To bound the coefficient heights of $q$, first evaluate at the integers $0,\ldots,n$. At each point the proof bounds the heights of the $c_i$ values, then of the reduction matrix coefficients and the determinant coefficients. It uses the same $U$ and $Y$ coefficient indices at every point, even when specialization makes them zero ([L286-L295](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L286-L295), [L55-L66](../Edition/P/Roth/N/NumberFieldRootAndEliminantBounds.lean#L55-L66)). Interpolating these $n+1$ values bounds all coefficients by $H=\mathrm{eliminationHeight}(s,m,D_0,E,h)$, where $h$ bounds the coefficient heights of the $c_i$ ([L17-L25](../Edition/P/Roth/T/TorusEliminationNonvanishing.lean#L17-L25)).
 The number-field root estimate ([L17-L53](../Edition/P/Roth/N/NumberFieldRootAndEliminantBounds.lean#L17-L53)) now bounds the modulus of every root of the embedded $q$ by $(n+1)3^{2dH}$, where $d=[K:\mathbb Q]$. In particular [`torusElimination_eval_ne_zero`](../Edition/P/Roth/T/TorusEliminationNonvanishing.lean#L27-L45) (`w636754`, `P.M42140 21–39`) excludes roots for real $x>X_0=(n+1)3^{2dH}$.
 
-**Specialize without losing the leading relation.** The Laurent form is jointly continuous in $x$ and the torus point: the coefficient polynomials are continuous and negative powers are continuous because no torus coordinate vanishes. Compactness gives both continuity of $\mu(x)$ and attainment of the minimum at every $x$ ([L178-L196](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L178-L196), [L209-L223](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L209-L223)).
-Write $p(Y)=Y^a p_1(Y)$ with $a$ the least exponent in $p$. Then $p_1(0)=q(x)$ as a polynomial in $x$. Denote the specialization of $p_1$ at $x$ under the embedding by $P_1(x,Y)$; it is jointly continuous, and $P_1(x,0)\ne0$ when $x>X_0$ ([L224-L248](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L224-L248)).
-On that ray the specialization of $p$ cannot be the zero polynomial: its coefficient at $Y^a$ is the nonzero specialized eliminant. Thus specialization preserves the leading coefficient in $U$. The relation from the true minimum becomes $\mu(x)^a P_1(x,\mu(x))=0$: either $\mu(x)=0$ or $P_1(x,\mu(x))=0$ ([L249-L271](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L249-L271)).
+**Specialize without losing the leading relation.** The Laurent form is jointly continuous in $x$ and the torus point: the coefficient polynomials are continuous and negative powers are continuous because no torus coordinate vanishes. Compactness gives both continuity of $\mu(x)$ and attainment of the minimum at every $x$ ([L182-L200](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L182-L200), [L213-L227](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L213-L227)).
+Write $p(Y)=Y^a p_1(Y)$ with $a$ the least exponent in $p$. Then $p_1(0)=q(x)$ as a polynomial in $x$. Denote the specialization of $p_1$ at $x$ under the embedding by $P_1(x,Y)$; it is jointly continuous, and $P_1(x,0)\ne0$ when $x>X_0$ ([L228-L252](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L228-L252)).
+On that ray the specialization of $p$ cannot be the zero polynomial: its coefficient at $Y^a$ is the nonzero specialized eliminant. Thus specialization preserves the leading coefficient in $U$. The relation from the true minimum becomes $\mu(x)^a P_1(x,\mu(x))=0$: either $\mu(x)=0$ or $P_1(x,\mu(x))=0$ ([L253-L275](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L253-L275)).
 
-**Rule out a negative minimum on the ray.** If $\mu(x_*)=0$ at some $x_*>X_0$, then $P_1(x_*,0)\ne0$ and continuity imply that $P_1(x,\mu(x))$ stays nonzero near $x_*$. The root-or-zero alternative therefore forces $\mu=0$ throughout a neighborhood of $x_*$ ([`eventually_zero_of_root_or_zero`](../Edition/P/Roth/C/ContinuousRootNonnegativityPropagation.lean#L12-L21), `w916878`, `P.M82547 7–16`).
-In [`nonneg_of_eventually_nonneg_root`](../Edition/P/Roth/C/ContinuousRootNonnegativityPropagation.lean#L23-L76) (`w673473`, `P.M82547 18–71`), a negative value would be followed by a first nonnegative point: take the minimum of the closed set of nonnegative points between the negative value and a point in the eventual nonnegative range. If the first nonnegative value were positive, continuity would make nearby values positive; if it is zero, the neighborhood argument makes them zero. Both contradict the negative values immediately to its left.
-[`torus_nonneg_of_eliminant_ne_zero`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L198-L280) (`w285871`, `P.M15772 193–275`) applies the propagation to $\mu$: eventual nonnegativity of the whole torus gives eventual nonnegativity of its minimum, and once $\mu(x)\ge0$, every torus value is nonnegative. The stable threshold proof applies this separately to each residue and parity form, then evaluates the appropriate one at the phase point for $m$ above the uniform cutoff ([L94-L125](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L94-L125)).
+**Rule out a negative minimum on the ray.** If $\mu(x_*)=0$ at some $x_*>X_0$, then $P_1(x_*,0)\ne0$ and continuity imply that $P_1(x,\mu(x))$ stays nonzero near $x_*$. The root-or-zero alternative therefore forces $\mu=0$ throughout a neighborhood of $x_*$ ([`eventually_zero_of_root_or_zero`](../Edition/P/Roth/C/ContinuousRootNonnegativityPropagation.lean#L17-L26), `w916878`, `P.M82547 7–16`).
+In [`nonneg_of_eventually_nonneg_root`](../Edition/P/Roth/C/ContinuousRootNonnegativityPropagation.lean#L28-L81) (`w673473`, `P.M82547 18–71`), a negative value would be followed by a first nonnegative point: take the minimum of the closed set of nonnegative points between the negative value and a point in the eventual nonnegative range. If the first nonnegative value were positive, continuity would make nearby values positive; if it is zero, the neighborhood argument makes them zero. Both contradict the negative values immediately to its left.
+[`torus_nonneg_of_eliminant_ne_zero`](../Edition/P/Roth/T/TorusMinimumEliminationPolynomial.lean#L202-L284) (`w285871`, `P.M15772 193–275`) applies the propagation to $\mu$: eventual nonnegativity of the whole torus gives eventual nonnegativity of its minimum, and once $\mu(x)\ge0$, every torus value is nonnegative. The stable threshold proof applies this separately to each residue and parity form, then evaluates the appropriate one at the phase point for $m$ above the uniform cutoff ([L95-L126](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L95-L126)).
 
 ## Removing the class promise
 
@@ -808,7 +808,7 @@ For simple lists the root expansion has constant coefficients. After taking $L$t
 `P.M30657 66–92` applies both dominant-degree-zero decision procedures.
 `Statements.SkolemPositivityProved 55–76` also identifies the simple global result with the proposition used in the companion Skolem theorem. This identification concerns the correctness specification, without asserting that the Boolean functions coincide.
 
-To trace the assembly start at [`P.M40932 11–31`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L17-L37) and [`P.M19548 11–18`](../Edition/P/Roth/M/MainClassificationFromInputs.lean#L16-L23).
+To trace the assembly start at [`P.M40932 11–31`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L19-L39) and [`P.M19548 11–18`](../Edition/P/Roth/M/MainClassificationFromInputs.lean#L19-L26).
 To inspect the finite tests, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 
 ## Three proof chains in detail
@@ -831,13 +831,13 @@ where $C$ denotes `auxBound3`. It uses four imported inputs.
   exponential-sum and discriminant estimates, used only through the comparison $\lVert T'\rVert<\lVert
   T\rVert$ unpacked above;
 * `hLift66 : AlgebraicDataBoundWith B`, which says
-  ([definition](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L25-L33)) that every bounded
+  ([definition](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L27-L35)) that every bounded
   recurrence has a number field $K$ of degree $\le k!$, an embedding $\sigma:K\to\mathbb C$, a conjugation
   lift $\tau$ with $\sigma(\tau x)=\overline{\sigma x}$, and, in every residue class, data $\alpha_i,P_i,D$
   with $D\ne0$ representing $u_{Lm+r}$ after applying $\sigma$ and scaling by $(\sigma D)^{-1}$, all
   integral of house at most $B(k,H)$;
 * `hIndepAux11 : ClassFormCanonical`, which says
-  ([definition](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L37-L41)) that **every** class
+  ([definition](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L39-L43)) that **every** class
   form has $\sum_i(\deg Q_i+1)\le k$, nondegenerate bases, and conjugation symmetry.
 
 Fix $k,H,a,u$ bounded data, a residue $r<L$, a nonempty form $\beta,Q$ and $m\ge N(k,H)$. The proof at
@@ -909,7 +909,7 @@ lemma](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L56-L61)) via an imp
 (L205–L206, L223–L234), summarised as
 [`algebraic_data_bound_effective`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L285-L286). The full
 wiring — canonical bounds, then the sign threshold — is
-[`class_forms_and_positivity`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L17-L23).
+[`class_forms_and_positivity`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L19-L25).
 
 ### 2. A class dichotomy becomes two finite interval tests (`P.M48845`, `P.M34347`)
 
@@ -923,7 +923,7 @@ of $P$ enters; the searches for stable, oscillating and critical witnesses are e
 dichotomy's proof.
 
 First, the dichotomy is restated for list recurrences
-([`list_recurrence_sign_dichotomy`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L48-L66)). Given a
+([`list_recurrence_sign_dichotomy`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L49-L67)). Given a
 valid list input and residue $r$, height bounds make it a `BoundedRecurrenceData` (L57, imported), and the
 decomposition theorem ([traced above](#how-the-existence-proof-builds-a-class-form)) supplies one class form
 $\beta,Q$ for this residue (L58). If $s=0$ the form
@@ -940,16 +940,16 @@ recurrence step is primitive recursive
 induction on the folded list: the `and`/`or` fold is true iff every listed index $\ge lo$ passes
 ([`check_nonnegative_interval_iff`](../Edition/P/Roth/P/PrimitiveRecursiveListRecurrences.lean#L160-L182)).
 
-Third, computability plumbing ([L68–L91](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L68-L91))
+Third, computability plumbing ([L69–L92](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L69-L92))
 expresses $k=\mathtt{length}$, $H$, $L$, $K=N\,k\,H$, $K'+1$, $LK$, $L(K'+1)$ and $L\max(K,K'+1)$ as
 computable compositions (`Primrec` multiplication/maximum and length/height lemmas). The $+1$ in $K'+1$ is
 built in here (L79–L80) so that the inclusive upper endpoint below covers the class witness at index $K'$.
 
 **Global test.** The Boolean function checks $[0,\,L\max(K,K'+1)]$
-([L92–L99](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L92-L99)). Correctness rewrites the goal by
+([L93–L100](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L93-L100)). Correctness rewrites the goal by
 the interval iff and proves the contrapositive form (L96–L97): if the check passes but some $u_m<0$ (L108),
 write $m=Lq+r$ with $q=m/L$, $r=m\%L<L$ (L104–L105) and apply the list dichotomy at $r$ (L98–L99). Three
-cases ([L109–L120](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L109-L120)):
+cases ([L110–L121](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L110-L121)):
 
 * left outcome and $q\ge K$: the class term $u_m$ is nonnegative — contradiction (L110–L113);
 * left outcome and $q<K$: then $q+1\le K$, so $m<L(q+1)\le LK\le hi$, and the passing check already gives
@@ -961,7 +961,7 @@ cases ([L109–L120](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L109-L1
 The converse is trivial: global nonnegativity restricts to the interval (L97).
 
 **Ultimate test.** The Boolean function checks $[LK,\,L(K'+1)]$
-([L121–L130](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L121-L130)). Forward: a passing check
+([L122–L131](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L122-L131)). Forward: a passing check
 yields eventual nonnegativity with the explicit bound $LK$ (L132–L133). For $m\ge LK$ write again $m=Lq+r$;
 then $q\ge K$ by division monotonicity (L134–L136). The left outcome gives $u_m\ge0$ (L137–L139). In the
 right outcome the witness index $Lq_0+r$ lies in the checked interval: $LK\le Lq_0$ by monotonicity (L141)
@@ -1008,14 +1008,14 @@ its correctness hypothesis is discharged by counting.
 
 **Simple lists: every class polynomial is constant.** For a simple list the imported input is a root
 expansion in a splitting field: $u_m=\sum_j\gamma_j z_j^{\,m}$ with distinct nonzero roots $z_j$
-([specification](../Edition/P/Roth/S/SimpleRecurrencePositivitySpecs.lean#L21-L27), whose proof begins by
+([specification](../Edition/P/Roth/S/SimpleRecurrencePositivitySpecs.lean#L26-L32), whose proof begins by
 adjoining the separable characteristic polynomial's root set
-([L150–L162](../Edition/P/Roth/R/RecurrenceRootAndDeterminantHeights.lean#L150-L162))). Two proved steps
+([L152–L164](../Edition/P/Roth/R/RecurrenceRootAndDeterminantHeights.lean#L152-L164))). Two proved steps
 convert this into "every $Q_i$ has degree zero"
 ([`simple_class_term_nat_degree_zero`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L52-L70)):
 
 1. *Grouped constants stay constant.* For `polynomialAtBase` — the sum of $Q_j$ over indices with
-   $\beta_j=b$ ([definition](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L14-L16)) — if
+   $\beta_j=b$ ([definition](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L16-L18)) — if
    every $Q_j=C(c_j)$ is constant, the grouped polynomial is the single constant $C(\sum_{\beta_j=b}c_j)$,
    with `natDegree` zero even when the sum vanishes
    ([`nat_degree_grouped_constants`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L19-L27)).
@@ -1025,9 +1025,9 @@ convert this into "every $Q_i$ has degree zero"
    ([`polynomial_at_base_eq_class_term`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L29-L50)):
    over the union $S$ of both base sets (L34–L38), with $0\notin S$ (L39–L42), the grouped difference sums
    to zero at every $m$ because both grouped sums reconstruct the same subsequence value ([grouped-sum
-   lemma](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L28-L37)); coefficient uniqueness
+   lemma](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L30-L39)); coefficient uniqueness
    for vanishing exponential sums
-   ([statement](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L39-L52)) then forces the
+   ([statement](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L41-L54)) then forces the
    difference to vanish at $\beta_i$ (L43–L48), and injectivity of $\beta$ identifies the grouped value with
    $Q_i$ (L49–L50).
 
@@ -1036,7 +1036,7 @@ $\sigma(z_j)^L$ with constant coefficients $C(\sigma\gamma_j\cdot\sigma(z_j)^r)$
 `map_sum`/`map_pow` then `ring`). The powered bases are nonzero (L68),
 even if some coefficients vanish. By step 2, $Q_i$ equals the grouped constant
 at $\beta_i$, hence has `natDegree` zero by step 1 (L69–L70). A simple list input
-([definition](../Edition/P/Roth/I/IntegerRecurrencePositivityDecision.lean#L22-L24)) drops separability to
+([definition](../Edition/P/Roth/I/IntegerRecurrencePositivityDecision.lean#L28-L30)) drops separability to
 become a valid input (L76), gains linearity and height bounds from the list lemma (L77), and assembles
 `IsSimpleRecurrence2` (L78–L79; cf.
 [definition](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L23-L25)); then
@@ -1045,7 +1045,7 @@ become a valid input (L76), gains linearity and height bounds from the list lemm
 degree is zero (L80–L84). Finally the degree-zero deciders — whose specifications are
 `DominantDegreeZeroDecisions`
 ([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L133-L135)), supplied by
-[`dominantDegreeZeroNonnegativityDeciders`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L33-L33) — are
+[`dominantDegreeZeroNonnegativityDeciders`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L35-L35) — are
 instantiated with this discharged promise for both the global
 ([L86–L91](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L86-L91)) and ultimate
 ([L93–L98](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L93-L98)) tests. No new search or

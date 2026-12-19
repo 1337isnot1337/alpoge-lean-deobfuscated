@@ -217,7 +217,7 @@ $|\{a:Bq(a)\le1\}|\le B$, the parallelogram law, and torsion invariance of $q$
 theorem](../Edition/P/Heights/C/CountingSubgroupPointsModN.lean#L68-L69)). It derives
 $1\le B^{3}q(a)$ for non-torsion $a$. For $t\in\mathbb N$, it counts at most $B(\lfloor\sqrt{4B^{3}t}\rfloor+1)^{r}$
 points with $q(a)\le t$ in a subgroup of rank at most $r$. Together these form the packaged
-[SmallPointGapAndCounting](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L147-L149).
+[SmallPointGapAndCounting](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L153-L155).
 This file does not prove the five inputs.
 
 *Colouring modulo $N$.* For a finitely generated $\mathbb Z$-module $M$ of rank $\le r$,
@@ -271,16 +271,16 @@ generation of $\Gamma$ is needed: finite $s$ generates a finitely generated subg
 Two proved layers. The lattice layer
 ([LatticeMinimaAndDeterminantBounds](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L1-L3))
 proves successive minima for
-[IndependentLatticeVectorBound](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L150-L152).
+[IndependentLatticeVectorBound](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L156-L158).
 The quadratic layer
 ([QuadraticPolarizationAndSmallGenerators](../Edition/P/Heights/Q/QuadraticPolarizationAndSmallGenerators.lean#L84-L97))
 derives
-[GramDeterminantAndGenerationBounds](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L153-L155)
+[GramDeterminantAndGenerationBounds](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L159-L161)
 from it; the determinant is
-[heightPairingDet](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L94-L94).
+[heightPairingDet](../Edition/P/Heights/C/CanonicalHeightModelsAndEffectiveBounds.lean#L100-L100).
 
 *Determinant versus a lower bound.*
-[first](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L15-L36): if $A$
+[first](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L25-L46): if $A$
 is invertible and $0<\varepsilon\le\|An\|^{2}$ for all nonzero $n\in\mathbb Z^{r}$, then
 $\varepsilon^{r}\le r^{r}\det(A)^{2}$. For $r=0$ this is immediate. For $r>0$, write $\varepsilon=rt^{2}$ with
 $t=\sqrt{\varepsilon/r}$, this is $t^{r}\le|\det A|$. If false, the volume computation
@@ -290,30 +290,30 @@ integer vector with $|(An)_i|<t$ for all $i$ — quadratic value $<rt^{2}=\varep
 contradiction.
 
 *Successive minima.* Sublevel sets $\{n:\|An\|^{2}\le c\}$ are finite
-([finite_int_vectors_of_mulVec_norm_sq_le](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L38-L44)):
+([finite_int_vectors_of_mulVec_norm_sq_le](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L48-L54)):
 $n_i=\sum_j(A^{-1})_{ij}(An)_j$ and $|(An)_j|\le1+c$ since a square is at most the sum
 of squares. Hence a matrix $n$ with $\det n\ne0$ minimizing $\sum_jq(n_j)$,
 $q(m)=\|Am\|^{2}$, exists; sorting rows preserves this (`Tuple.sort`, `det_permute`),
 and each $q(n_j)>0$ else a row gives $\det n=0$
-([minimizer](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L46-L55)).
+([minimizer](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L56-L65)).
 
 Gram–Schmidt on $An_j$ gives orthogonal $U$ ($U^{T}U=1$) with $(UAn_i)_j=0$ for $i<j$
-([Gram–Schmidt](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L56-L61)).
+([Gram–Schmidt](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L66-L71)).
 Key replacement: if $(UAm)_j\ne0$ then $q(n_j)\le q(m)$ — write $m$ in the row basis, a
 nonzero term has index $i\ge j$ by triangularity, replacing row $i$ by $m$ keeps
 determinant nonzero (`det_updateRow_sum`), minimality gives $q(n_i)\le q(m)$, sortedness
 $q(n_j)\le q(n_i)$ ([key
-step](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L62-L74)). Rescaling
+step](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L72-L84)). Rescaling
 by $\mathrm{diag}(q(n_j)^{-1/2})UA$ and applying `first` at $\varepsilon=1$ (a nonzero
 coordinate forces $q(n_j)\le q(m)$; $U$ preserves norms) gives $\prod_jq(n_j)\le
 r^{r}\det(A)^{2}$ since $\det U^{2}=1$
-([rescaling](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L75-L89)).
+([rescaling](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L85-L99)).
 
 *From $A$ to a symmetric form.* Positive semidefinite $M$ factors as $M=A^{T}A$, $\det
 M=(\det A)^{2}$, $x^{T}Mx=\|Ax\|^{2}$ ([gram
-factor](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L92-L95), Mathlib
+factor](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L102-L105), Mathlib
 `CStarAlgebra.nonneg_iff_eq_star_mul_self`). For `min`
-([min](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L97-L119)): extend
+([min](../Edition/P/Heights/L/LatticeMinimaAndDeterminantBounds.lean#L107-L129)): extend
 $0\le n^{T}Mn$ from $\mathbb Z^{r}$ (via $\mathbb Q^{r}$) to $\mathbb R^{r}$ by density of $\mathbb Q^{r}$
 and clearing denominators, so $M$ is positive semidefinite; apply `first` to a
 Gram factor of $M+\delta I$ ($\delta>0$) and let $\delta\to0^{+}$, giving
@@ -353,59 +353,59 @@ Bq(\sum_in_iP_i)$, from gap plus non-torsion. Assembly closes it: `P.min` is
 `LatticeMinima.min`
 ([LieSubspaceMinimumAndIntersection](../Edition/P/AdditionalResults/L/LieSubspaceMinimumAndIntersection.lean#L10-L10))
 and `reg2` of it is the Gram bound
-([GroundRelationConditionAssembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L228-L229)).
+([GroundRelationConditionAssembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L230-L231)).
 
 ### 3. Over the ground field: inertia, discriminant, and $\log n$
 
 `rel`
-([PeriodCoordinateHeightsAndRelations](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L54-L56))
+([PeriodCoordinateHeightsAndRelations](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L59-L61))
 assembles `Over` from many inputs listed there (inertia control, discriminant
 bound, integral charts, theta/bad-locus/regular-form bounds, canonical-height agreement,
 §2 regulator bound, generation transfer, growth bounds, height laws, period points).
 The supply chains for inertia control, the discriminant bound, and integral charts
 are traced next. The rest stay imported at this site. `rel` itself proves the
 assembly and cost absorption. Its output
-[BoundedSeminormKernelGenerators](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L41-L41)
+[BoundedSeminormKernelGenerators](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L43-L43)
 takes the transfer bound and the gap-and-count theorem as inputs. Only the gap is used. For $g>0$ it gives `Poly.ImportedOverGround` at the public constant.
 
 *Where the inertia field comes from.*
-[torsion_field_descent_of_inputs](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L101-L140)
+[torsion_field_descent_of_inputs](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L103-L142)
 supplies the period setup from tower growth bounds, a coordinate rank embedding, an
 arithmetic period model, and a dual torsion uniformization level
-([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L143-L143)).
+([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L145-L145)).
 It lifts the algebraic closure into $\mathbb C$, takes a rational exponential and the
 period and coordinate data, then the model with those periods and the level structure
-from the dual input ([lines 103–108](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L103-L108)). Write $v=\texttt{levelBound2}(8g)$ ([lines 110–113](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L110-L113)). The construction of $k$ adjoins a $(16v^2)$-th root of unity
+from the dual input ([lines 105–110](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L105-L110)). Write $v=\texttt{levelBound2}(8g)$ ([lines 112–115](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L112-L115)). The construction of $k$ adjoins a $(16v^2)$-th root of unity
 and $8$-torsion, with factorial degree bound
-([exists_bounded_degree_torsion_field](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L24-L48), applied at [line 115](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L115)).
-A second enlargement $k'$ records the level structure ([lines 116–119](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L116-L119)). Its degree is bounded through the slot degree ([line 109](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L109) and [lines 133–134](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L133-L134)), and the law field of the result reuses the level structure at $32N$ ([lines 135–137](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L135-L137)). For a prime $p\nmid 32v^2$, an automorphism fixing $k$ and all
+([exists_bounded_degree_torsion_field](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L26-L50), applied at [line 117](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L117)).
+A second enlargement $k'$ records the level structure ([lines 118–121](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L118-L121)). Its degree is bounded through the slot degree ([line 111](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L111) and [lines 135–136](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L135-L136)), and the law field of the result reuses the level structure at $32N$ ([lines 137–139](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L137-L139)). For a prime $p\nmid 32v^2$, an automorphism fixing $k$ and all
 prime-to-$p$ torsion fixes $k'$ pointwise, by the Witt addition pullback
-([level2](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L50-L76)).
-Theta values at level-$v$ characteristics lie in $k'$ ([lines 120–127](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L120-L127); the theta field of the result matches them with $\kappa$ times their images at [lines 138–140](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L138-L140)) because every automorphism
+([level2](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L52-L78)).
+Theta values at level-$v$ characteristics lie in $k'$ ([lines 122–129](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L122-L129); the theta field of the result matches them with $\kappa$ times their images at [lines 140–142](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L140-L142)) because every automorphism
 fixing $k'$ fixes them, by theta shift invariance
-([bound_of_combined_polynomial_families](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L78-L99)).
+([bound_of_combined_polynomial_families](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L80-L101)).
 Tower growth absorbs the degree of $k'$ into the slot degree. The four inputs above
 stay cited by statement.
 
 *Where the discriminant bound comes from.*
 [normalized_log_discr_diff_bound](../Edition/P/AdditionalResults/R/RelativeLogDiscriminantBound.lean#L12-L22)
 supplies it with no imported input
-([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L144-L144)).
+([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L146-L146)).
 Inertia fixing $L$ away from $N$ gives ramification index one at those primes
 ([lines 15–22](../Edition/P/AdditionalResults/R/RelativeLogDiscriminantBound.lean#L15-L22)). The
 relative bound
-([reduction_main](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L14-L51))
+([reduction_main](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L15-L52))
 then applies. Its proof writes the discriminant of $L$ through the norm $n$ of the
-different ideal ([line 18](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L18), named $n$ at [line 28](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L28)). A prime dividing $n$ lies below a prime
-dividing the different, which ramifies, so it divides $N$ ([lines 21–27](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L21-L27)). Each prime
+different ideal ([line 19](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L19), named $n$ at [line 29](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L29)). A prime dividing $n$ lies below a prime
+dividing the different, which ramifies, so it divides $N$ ([lines 22–28](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L22-L28)). Each prime
 exponent in the discriminant is at most $[L:\mathbb Q]^2$, as traced next
-(the hypothesis at [line 15](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L15)), so
-$n$ divides $N^{[L:\mathbb Q]^2}$ prime by prime ([lines 30–35](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L30-L35)) and
-$\log n\le[L:\mathbb Q]^2\log N$ ([lines 36–39](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L36-L39)). The tower
-formula for discriminants gives $\log|d_L|=\log n+[L:K]\log|d_K|$ ([lines 40–41](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L40-L41)), and with
-$[L:\mathbb Q]=[K:\mathbb Q][L:K]$ ([line 42](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L42)) it identifies $[L:\mathbb Q]$ times the
-normalized difference with $\log n$ ([lines 45–48](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L45-L48)). Since $\log N\ge0$, the factor $2$ in the
-stated bound is room to spare ([lines 49–51](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L49-L51)).
+(the hypothesis at [line 16](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L16)), so
+$n$ divides $N^{[L:\mathbb Q]^2}$ prime by prime ([lines 31–36](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L31-L36)) and
+$\log n\le[L:\mathbb Q]^2\log N$ ([lines 37–40](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L37-L40)). The tower
+formula for discriminants gives $\log|d_L|=\log n+[L:K]\log|d_K|$ ([lines 41–42](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L41-L42)), and with
+$[L:\mathbb Q]=[K:\mathbb Q][L:K]$ ([line 43](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L43)) it identifies $[L:\mathbb Q]$ times the
+normalized difference with $\log n$ ([lines 46–49](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L46-L49)). Since $\log N\ge0$, the factor $2$ in the
+stated bound is room to spare ([lines 50–52](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L50-L52)).
 
 *Why each prime exponent is at most the degree squared.*
 [discr_factorization_le_degree_sq](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L225-L246)
@@ -456,7 +456,7 @@ prime ([line 240](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBoun
 supplies them from tower growth bounds and five period lattice inputs: a torsion
 value height bound, an addition certificate, denominator clearing, separable
 relations, and integral specialization
-([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L145-L145)).
+([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L147-L147)).
 The torsion value bound at $0$ bounds the theta coordinates. Denominator clearing
 scales them to algebraic integers by $d$. It then supplies an integer $m$ for the bound on the nonzero scaled coordinates. The addition certificate
 gives the addition law data. Separable relations are chosen at each index and scaled
@@ -526,53 +526,53 @@ Reindexing the coordinates of $y$ cannot raise the height
 ([lines 63–66](../Edition/P/Periods/T/ThetaHeightAtDivisionPoints.lean#L63-L66)).
 
 *Transfer bound.*
-[HeightTransferViaPeriodRepresentation](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L17-L20):
+[HeightTransferViaPeriodRepresentation](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L19-L22):
 given theta cover data over $L\supseteq K$, $g>0$ and a regular top form, a form-ideal height bound $H$ gives `HeightBelow2` over $K$ at
 $H+g[\mathrm{discTerm}+\kappa\log n]$, $\kappa=\mathrm{card}\,\iota\cdot\delta+6$,
 $\mathrm{discTerm}=[L:\mathbb Q](\log|\mathrm{disc}\,L|/[L:\mathbb Q]-\log|\mathrm{disc}\,K|/[K:\mathbb Q])$,
 $n$ the integral-chart denominator.
 Monotonicity is
-[mono](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L47-L49). So
+[mono](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L52-L54). So
 bound $\mathrm{discTerm},\log n$ by multiples of $t$ and absorb them plus
 $\mathrm{ack}(31,g)$ into $Bt$, $B=(2d)^{\mathrm{ack}(32,g)}$.
 
 *Roots of unity.* Inertia control needs: for prime $p\nmid\mathrm{levelBound2}(8g)$, fixing prime-to-$p$ torsion and prime-to-$p$
 roots of unity fixes $s.k$ pointwise
-([PeriodSetupWithInertiaControl](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L21-L23)).
+([PeriodSetupWithInertiaControl](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L23-L25)).
 The roots half is proved
-([roots_eq_of_dist_lt_one](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L16-L51)):
+([roots_eq_of_dist_lt_one](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L20-L55)):
 for nonarchimedean $v$ with $v(n)=1$ and $\eta^n=\zeta^n=1$, every $n$-th root of unity
-has $v=1$ ([lines 21–22](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L21-L22)), so $v(\zeta)=1$ gives $v(\eta-\zeta)<1$ from the conditional hypothesis
-([line 28](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L28)). Write
-$\eta=u\zeta$ ([lines 23–27](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L23-L27)); then $v(u)=1$ and $v(u-1)<1$ ([line 29](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L29)). Ultrametric induction gives $v(u^k-1)<1$
-([lines 30–38](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L30-L38)) and
-$v(1+\cdots+u^{k-1}-k)<1$ ([lines 39–46](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L39-L46)). At $k=n$, $(u-1)(1+\cdots+u^{n-1})=u^n-1=0$
-([line 47](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L47)). If $u-1=0$ then $\eta=\zeta$ ([line 48](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L48)). The sum cannot
-vanish, since then $v(-n)=1<1$ ([lines 49–51](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L49-L51)), so $u=1$.
+has $v=1$ ([lines 25–26](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L25-L26)), so $v(\zeta)=1$ gives $v(\eta-\zeta)<1$ from the conditional hypothesis
+([line 32](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L32)). Write
+$\eta=u\zeta$ ([lines 27–31](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L27-L31)); then $v(u)=1$ and $v(u-1)<1$ ([line 33](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L33)). Ultrametric induction gives $v(u^k-1)<1$
+([lines 34–42](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L34-L42)) and
+$v(1+\cdots+u^{k-1}-k)<1$ ([lines 43–50](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L43-L50)). At $k=n$, $(u-1)(1+\cdots+u^{n-1})=u^n-1=0$
+([line 51](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L51)). If $u-1=0$ then $\eta=\zeta$ ([line 52](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L52)). The sum cannot
+vanish, since then $v(-n)=1<1$ ([lines 53–55](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L53-L55)), so $u=1$.
 
 *Setup.* Inertia control gives $s,z$; independent characters give $f$ with no relation;
 integral charts give $n\ne0$, $\log n\le\mathrm{slotDegree}(1,8g)[s.k:\mathbb Q]^{12}(1+\log\mathrm{Height}\,z.y)$
 and an integral addition law
-([setup](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L57-L68),
-[BoundedIntegralThetaChartData](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L28-L30)).
+([setup](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L62-L73),
+[BoundedIntegralThetaChartData](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L30-L32)).
 Hence theta cover data and period points; Ackermann bounds give a large $Z$ dominating
 all small parameters
-([auxiliary](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L69-L71),
-[exists_aux_bound_of_ack_estimates](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L65-L71)).
+([auxiliary](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L74-L76),
+[exists_aux_bound_of_ack_estimates](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L69-L75)).
 
 *Sublemma `last`.* For generating $\{q\le t\}$,
-([last](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L72-L77)) takes
+([last](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L77-L82)) takes
 $1\le at$ and theta bound $J$ at $H=at$, $a=(2d)^{\mathrm{ack}(11,g)}$ (imported theta
 bound; hence $t\ge0$), then the bad set $S$: good reduction off $S$ and $\sum_{w\in
 S}\log\mathrm{absNorm}\,w\le\mathrm{hasCompactSupport2}(g,d,0)(at+t+1)$ (imported
 bad-reduction bound).
 
 Apply
-[DiscriminantBoundOfInertia](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L24-L27)
+[DiscriminantBoundOfInertia](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L26-L29)
 with $L=s.k$, $N_0=\mathrm{levelBound2}(8g)\prod_{w\in S}\mathrm{absNorm}\,w>0$
-([choice](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L78-L81)). Its
+([choice](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L83-L86)). Its
 hypothesis is that inertia fixes $L$ pointwise at each $w$ with $(N_0:\mathcal O_K)\notin w$. The proof
-([inertia](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L81-L95))
+([inertia](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L86-L100))
 shows $w\in S\Rightarrow(N_0:\mathcal O_K)\in w$ ($\mathrm{absNorm}\,w\in w$ by
 `Ideal.absNorm_mem`, and it divides $N_0$), so the hypothesis $(N_0:\mathcal O_K)\notin
 w$ forces $w\notin S$. The translations $(n:\mathcal O_K)\notin w\leftrightarrow\neg
@@ -583,11 +583,11 @@ $s.k$. Conclusion: $\mathrm{discTerm}\le2[L:\mathbb Q]^{2}\log N_0$.
 
 *Absorption.* Three bounds feed `fin`: $\log N_0\le\mathrm{levelBound2}(8g)+\sum_{w\in
 S}\log\mathrm{absNorm}\,w$
-([log_mul_prod_le_add_sum_log](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L53-L63),
-induction on $S$ with $\log x\le x$ in the base case at [line 59](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L59) and $\log$ of a product
-at [lines 61–63](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L61-L63)); $\mathrm{discTerm}\le2D^{2}\log N_0$ above; and
+([log_mul_prod_le_add_sum_log](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L57-L67),
+induction on $S$ with $\log x\le x$ in the base case at [line 63](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L63) and $\log$ of a product
+at [lines 65–67](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L65-L67)); $\mathrm{discTerm}\le2D^{2}\log N_0$ above; and
 $\log\mathrm{Height}\,z.y\le D(at)$ from
-[bound_of_combined_polynomial_families](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L18-L45),
+[bound_of_combined_polynomial_families](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L23-L50),
 $D=[s.k:\mathbb Q]$, with $\log n\le uD^{12}(1+\log\mathrm{Height}\,z.y)$. That
 conversion uses the imported projective laws ($\mathrm{ht}$ of theta coordinates $\le
 H$, each a root-of-unity multiple of a coordinate), the admissibility dichotomy for the
@@ -595,22 +595,22 @@ lift $j$ closing $\mathrm{ht}(j\circ y)\le H$ in both cases, and height normaliz
 $\mathrm{ht}(j\circ y)=\log\mathrm{Height}\,y/[L:\mathbb Q]$.
 
 Lemma `fin`
-([statement](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L105-L108),
-[proof](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L109-L153))
+([statement](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L109-L112),
+[proof](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L113-L157))
 is real arithmetic: $2\le Z$, parameters $\le$ stated powers of $Z$, $1\le at$,
 $\sigma\le c(at+t+1)$, the preceding bounds on $\log N_0$, $\mathrm{discTerm}$, the height and $\log n$, and $4Z^{33}+bZ\le B$ imply $at+b+g(\mathrm{discTerm}+\kappa\log
 n)\le Bt$. The proof rewrites $(4Z^{33}+bZ)t$ in terms of $h=Zt$
-([lines 119–125](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L119-L125)). The $\sigma$ and $\log N_0$ bounds give $\log N_0\le4Zh$ ([lines 128–131](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L128-L131)), so
-$\mathrm{discTerm}\le8Z^{5}h$ ([lines 132–134](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L132-L134)). The height bound gives $1+\mathrm{hy}\le2Z^2h$ and then
-$\kappa\log n\le2Z^{29}h$ ([lines 135–143](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L135-L143)). Multiplying by $g\le Z$ gives
-$g\cdot\mathrm{discTerm}\le8Z^{6}h$ and $g\cdot\kappa\log n\le2Z^{30}h$ ([lines 144–147](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L144-L147)), and
-$Z^6h\le Z^{30}h$, $4\le Z^2$ and $b\le bh$ close the inequality ([lines 148–153](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L148-L153)).
+([lines 123–129](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L123-L129)). The $\sigma$ and $\log N_0$ bounds give $\log N_0\le4Zh$ ([lines 132–135](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L132-L135)), so
+$\mathrm{discTerm}\le8Z^{5}h$ ([lines 136–138](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L136-L138)). The height bound gives $1+\mathrm{hy}\le2Z^2h$ and then
+$\kappa\log n\le2Z^{29}h$ ([lines 139–147](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L139-L147)). Multiplying by $g\le Z$ gives
+$g\cdot\mathrm{discTerm}\le8Z^{6}h$ and $g\cdot\kappa\log n\le2Z^{30}h$ ([lines 148–151](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L148-L151)), and
+$Z^6h\le Z^{30}h$, $4\le Z^2$ and $b\le bh$ close the inequality ([lines 152–157](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L152-L157)).
 Applied in `rel` with $b=\mathrm{ack}(31,g)$ and the auxiliary $Z$-bounds
-([assembly](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L96-L100)),
+([assembly](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L101-L105)),
 then $1\le at\le Bt$ gives the numerical clause while `mono` enlarges the bound on every regular form. Together these give `Poly.Over A (Bt)`.
 
 *Closing tuple.* [End of
-`rel`](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L101-L108):
+`rel`](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L106-L113):
 singleton via `last` with multiplier $1$; threshold is `last`; regulator via §2
 ($NP_i\in\langle S_t\rangle$, generation transfer, `last` at $t$, `mono` to
 $(Br)^{r}\mathrm{reg}(P)$). New costs over `Below`: inertia at $w\notin S$ and `fin`.

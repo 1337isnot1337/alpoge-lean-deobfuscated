@@ -54,7 +54,7 @@ $$
 h\le \sum_{i<r}h_k(a_i)+r.
 $$
 
-The proof builds polynomial equations through $a$, allowing $s$ of its coordinates to be free. In [`P.M25510 13–27`](../Edition/P/Vojta/R/RationalTangentSystemsAndScaledEmbeddings.lean#L18-L32) the map `𝓛.e` selects the free indices. A tuple $c$ supplies parameters for the equations, with cost $H(c)=1+\sum_i h_k(c_i)$ ([`P.M04379 34`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L40)). The condition `w960950` at [`P.M04379 315–320`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L321-L326) specializes the equations using $c$. Read its underlying test in [`P.M83604 33–37`](../Edition/P/Vojta/E/EffectivePolynomialSizePredicates.lean#L38-L42). Every equation indexed outside the free set vanishes, and a tangent vector satisfying the linearized equations and zero on the free coordinates must be zero.
+The proof builds polynomial equations through $a$, allowing $s$ of its coordinates to be free. In [`P.M25510 13–27`](../Edition/P/Vojta/R/RationalTangentSystemsAndScaledEmbeddings.lean#L18-L32) the map `𝓛.e` selects the free indices. A tuple $c$ supplies parameters for the equations, with cost $H(c)=1+\sum_i h_k(c_i)$ ([`P.M04379 34`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L40)). The condition `w960950` at [`P.M04379 315–320`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L321-L326) specializes the equations using $c$. Read its underlying test in [`P.M83604 33–37`](../Edition/P/Vojta/E/EffectivePolynomialSizePredicates.lean#L41-L45). Every equation indexed outside the free set vanishes, and a tangent vector satisfying the linearized equations and zero on the free coordinates must be zero.
 
 ### How a large height removes one free coordinate
 
