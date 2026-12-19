@@ -1343,8 +1343,8 @@ Otherwise it is $\log p$ times the sum of the shares $sh\ c\ p$ over $c^j=\sigma
 Summability for $\Re s>1$ is `summable_frobeniusPowerTerm` ([proof](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L75-L115), `P.M90468:69–109`).
 Each term has norm at most $2N(\log p)p^{-\Re s}2^{-j}$, where $N$ is the order of the Galois group.
 The shares lie in $[0,1]$ ([share bounds](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L20-L39), `P.M90468:14–33`), so the share sum over $c^j=\sigma$ is at most $N$.
-The power bound $p^{-j\Re s}\le2p^{-\Re s}2^{-j}$ is [the geometric estimate](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L58-L71) (`P.M90468:52–65`).
-The majorant is summable as a product: $\sum_n(\log n)n^{-\Re s}$ converges ([logarithmic factor](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L41-L56), `P.M90468:35–50`) and the factor in $j$ is geometric.
+The power bound $p^{-j\Re s}\le2p^{-\Re s}2^{-j}$ is [the geometric estimate](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L58-L71) (`P.M90468:53–66`).
+The majorant is summable as a product: $\sum_n(\log n)n^{-\Re s}$ converges ([logarithmic factor](../Edition/P/Zeta/F/FrobeniusShareSeriesBounds.lean#L41-L56), `P.M90468:36–51`) and the factor in $j$ is geometric.
 `Summable.of_norm_bounded` then gives summability of the prime-power terms.
 In the construction, the field is filled at `P.M78042:287–327` ([field proof](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L293-L333)).
 `convert` with the `HasSum` form of `summable_frobeniusPowerTerm` reduces the field to identifying the sum value (`P.M78042:290–291`).
