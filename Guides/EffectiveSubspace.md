@@ -418,11 +418,35 @@ First, $w805172$ at [P.M12257 70–73](https://github.com/Deicyde/alpoge-dec14/b
 Second, $w537819$ at [P.M12257 91–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M12257.lean#L91-L92) is $w950044$ (`FinalNullMembership`), obtained from $w805172$ by the assembly $w088079$ (`assemble_final_null_membership`): it feeds in $w805172$, the closure $w451207$, the budget proof $w811882$ (`recursive_parameter_half_kappa22_bounds`, of type $w516225$) and the lifted-relations proof $w040499$ again, which is precisely the input list of $w779443$.
 Third, $w660335$ at [P.M12257 94–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M12257.lean#L94-L99) is $w065262\,w401943$ (`IntegralNormalHeightBound orthogonalHeightConstant`), proved by $w642624$ (`holds_productBound_of_vanishing`) from $w769608$ (`height_relation_bound`, the integral solution at $w854341$), from $w537819$ (`witt_relation_assembly` in reading names), and from the presentation, transfer, block-size prime-selection (`w530777`), five-times-square, discriminant, and subspace-height-step (`w284263`, `NormalHeightFromBoundedWeights`) inputs listed in the displayed application at [ComputableSubspaceConstantsAssembly](../Edition/P/ExplicitBounds/C/ComputableSubspaceConstantsAssembly.lean#L106-L111).
 Finally $w353223$ at line 101 is $w155753\,w772914$, from $w660335$ by the single transfer $w210885$ (`finite_place_bound_of_initial_bound`), reading [transferred_height_bound](../Edition/P/ExplicitBounds/C/ComputableSubspaceConstantsAssembly.lean#L113-L114).
-So the `P.M12257` instance is unconditional — its $w401943$ already contains the selection bound composed with the transfer bound — but the null-membership hypothesis has been internalized at the cost of the extra transfer wrapper $w298913$.
+
+### Why both routes replace $t$ by $2t+1$
+
+The [null-membership proof](../Edition/P/ExplicitBounds/C/ComputableSubspaceConstantsAssembly.lean#L102-L111) is already an input to the integral height bound in `P.M12257`.
+The [finite-place transfer](../Edition/P/ExplicitBounds/C/ComputableSubspaceConstantsAssembly.lean#L113-L114) addresses a different issue, common to both routes.
+
+Let $J$ be the height parameter. Put $A_v=\sum_i a_{v,i}$ and $L_T=\sum_{v\in T}\log N_v$.
+The [saving hypothesis in the target statement](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L35-L38) subtracts $\sum_{v\in T} A_v\log N_v$ from the weighted infinite-place sum.
+The [integral bound](../Edition/P/Roth/N/NormalHeightAndExponentRescalingPart2.lean#L38-L41) only subtracts the [excess above one](../Edition/P/Roth/N/NormalHeightAndExponentRescalingPart2.lean#L21-L22).
+Lean subtracts in $\mathbb N$, so a place with $A_v=0$ costs nothing.
+The [loss in the saving](../Edition/P/ExplicitBounds/F/FinitePlaceLogNormEstimates.lean#L30-L43) is therefore
+
+$$
+\sum_{v\in T}\bigl(A_v-\max(0,A_v-1)\bigr)\log N_v
+=\sum_{v\in T,\ A_v>0}\log N_v\le L_T.
+$$
+
+The [term $2(t+1)$ in the threshold](../Edition/P/Roth/N/NormalHeightAndExponentRescalingPart2.lean#L81-L85) ensures $2(t+1)L_T\le J$, since the [combined logarithmic bound](../Edition/P/Roth/O/OrthogonalVectorHeightSpecifications.lean#L21-L22) dominates $L_T$.
+Thus at most half of the original saving $dJ/(t+1)$ is lost, as $d\ge1$.
+The [remaining saving](../Edition/P/ExplicitBounds/F/FinitePlaceLogNormEstimates.lean#L62-L78) is at least $dJ/(2t+2)$, exactly what the integral bound needs at $2t+1$.
+
+The [second route](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L45-L51) makes the same adjustment to the saving.
+Its intermediate bound [additionally requires](../Edition/P/ExplicitBounds/O/OrthogonalVectorHeightReductions.lean#L26-L31)
+$\mathrm{substitutionScale}(N,q,2t+1)\,L_T\le J$ at the shifted parameter.
+This accounts for the [extra summand](../Edition/P/ExplicitBounds/O/OrthogonalVectorHeightReductions.lean#L58-L62) in `adjustedHeightThreshold`, [used when applying the bound](../Edition/P/ExplicitBounds/F/FinitePlaceLogNormReduction.lean#L64-L81).
 
 ### The `P.M21481` route: prime selection in the hole of $w083402$
 
-The `P.M21481` route makes the opposite trade: the Witt input is an explicit hypothesis. Its null-membership constructor is $w835963$ at [P.M21481 30–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L30-L35), reading [null_membership_of_aux_and_witt_split](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L36-L43).
+In `P.M21481` the height reduction takes null membership as an explicit hypothesis. Its null-membership constructor is $w835963$ at [P.M21481 30–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L30-L35), reading [null_membership_of_aux_and_witt_split](../Edition/P/ExplicitBounds/S/SubspaceTheoremExplicitBoundAssembly.lean#L36-L43).
 From $aux:w722405$ (`ExactWeightPolynomialExistence`, the counting output) and $hWitt:w185718$ (`WittSubstitutionFactorization`, the extraction output) it forms $w722422$ (`binary_form_reduction_assembly`) applied to $aux$, $hWitt$, $w891132$, $w116947$, $w855810$, $w948666$ and $w971573$, and then closes it with $w705753$ (`auxiliary_null_membership_of_bounds`) applied to $w451207$, $w811882$ and $w855810$ again.
 This is the parallel framework, not the `P.M92893` one: in reading names its assembly implication is `ExactWeightPolynomialExistence → WittSubstitutionFactorization → DerivativePreservesLowerWeight → SignedMinorReductionStatement → LiftedRelationMembership → WeightedEvaluationReduction2 → EvaluationDivisibilityReduction → BinaryFormProductReduction`, and its closure assembly is `BinaryFormProductReduction → ProductNullSpaceClosure → HalfWeightBudgetBounds → LiftedRelationMembership → AuxiliaryNullMembership` ([WittAuxiliaryReductionStatements](../Edition/P/ExplicitBounds/W/WittAuxiliaryReductionStatements.lean#L132-L144)).
 The parallel statements use presentation variables and equations and the complexity bound $w040448$ in place of multi-index variables and $w898457$.
