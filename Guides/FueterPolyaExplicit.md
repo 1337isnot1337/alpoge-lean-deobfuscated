@@ -492,19 +492,62 @@ The wedge assembly is [`wedge_height_bound_assembly2`](../Edition/P/Roth/W/Wedge
 Its hypotheses are the annihilator height bound, successive minima product bound, triangular basis bound, compound matrix identities, determinant minimum product bound, ultrametric determinant bound, and complementary wedge normality.
 The proof first bounds the prefactors, including $n!$, $C_3$, $c_{\mathrm{exp}}$ and $c_{\mathrm{ind}}$, by the wedge height constant ([lines 58–119](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L58-L119)). The determinant bound and monotonicity give positivity and a logarithmic lower bound on the minima. The product bound controls the sum of their logarithms from above. A separate gap estimate gives the remaining inequality ([lines 124–158](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L124-L158)).
 The triangular basis input gives vectors $g_j$, each equal to $x_j$ plus a combination of earlier $x_i$, with a matrix norm bound at every place ([lines 159–163](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L159-L163)). So the change from $x$ to $g$ is unitriangular, and the wedge input applied to $g$ gives a nonzero $\xi$ and vectors $y_c$ whose coordinates are $(n-k)$-minors of the $g_j$ ([lines 164–166](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L164-L166)). Those minors are algebraic integers, and the selected forms have nonzero determinants at every chosen place ([lines 167–179](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L167-L179)).
-Index the minima from $0$. At an infinite place $w$ and an index $I$, the proof bounds the $I$-th coordinate of the compound matrix applied to $y_c$ by $(n-k)!\,e^{(n-k)c_{\mathrm{exp}}\Delta}\prod_j e^{b_{w,j}}\prod_j\lambda_j\cdot F_{w,I}$, where $\Delta$ is the discriminant height and the products run over the rows that $I$ picks out ([lines 180–189](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L180-L189), [lines 205–244](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L205-L244)). Here $F_{w,I}=\lambda_{k-1}/\lambda_k$ when $I$ picks out, after the permutation at $w$, exactly the last $n-k$ indices, and $F_{w,I}=1$ otherwise. The determinant bound gives the first factors, and the product bound for minima before the tail gives $F_{w,I}$ ([lines 209–237](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L209-L237)).
-Each $\log F_{w,I}$ is at most $0$, and their sum over $I$ is at most $-\log(\lambda_k/\lambda_{k-1})$, because exactly one index picks out the tail ([lines 245–295](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L245-L295)). The logarithms of the minima over a chosen set sum to at most the full sum minus $k\log\lambda_0$, and each $b_{w,j}$ is at most $h+S_0$ ([lines 296–318](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L296-L318)). With the constant estimates, every logarithm of the bound is at most $J=(n+R+1)h$, so the exponents $c_{w,I}$ it defines are at most $1$ ([lines 351–365](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L351-L365)).
-Summing over $I$ counts each row $\binom{n-1}{n-k-1}$ times, and summing over infinite places with multiplicities gives a factor $d$ ([lines 366–418](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L366-L418)). The finite exponents add up the same way ([lines 387–397](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L387-L397)). The constant terms are at most $dh/(2(s+1))$, and the gap hypothesis gives $dh/(s+1)+\log\prod_{v\in T}Nv\le d\log(\lambda_k/\lambda_{k-1})$. So the weighted total is at most $-dJ/(2(n+R+1)(s+1))$ ([lines 477–509](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L477-L509)). At each finite place in $T$ the same coordinate is at most $Nv^{-a'_{v,I}}$, by the ultrametric determinant bound ([lines 510–529](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L510-L529)). The house of the compound family is at most $(n-k)!\,e^{(n-k)h_1}$, which keeps the auxiliary constant times its discriminant height below $J$ ([lines 530–566](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L530-L566)).
+
+**Where the gap between successive minima enters.** Index the positive minima from $0$ and put $m=n-k$.
+At an infinite place $w$, the [triangular basis bound](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L50-L62)
+pairs row $r$ with minimum $\lambda_{\pi_w^{-1}(r)}$. For a set $I$ of $m$ rows write
+$L_w(I)=\prod_{r\in I}\lambda_{\pi_w^{-1}(r)}$.
+The [complementary wedge](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L80-L87)
+$y_c$ uses a set $U=\{u_0<\dots<u_{m-1}\}$ of $m$ vector indices with $u_0<k$.
+The [determinant estimate](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L69-L73)
+therefore bounds the absolute value of coordinate $I$ of the transformed wedge by
+
+$$
+m!\,e^{m c_{\mathrm{exp}}\Delta}
+\left(\prod_{r\in I} e^{b_{w,r}}\right)
+\min\left(L_w(I),\prod_{j\in U}\lambda_j\right),
+$$
+
+where $\Delta$ is the discriminant height ([application](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L205-L219)).
+Bounding the minimum by $L_w(I)$ works for every $I$. For $I_0=\pi_w(\{k,\ldots,n-1\})$ the other product gives a sharper bound.
+Since $u_a$ must leave room for $m-1-a$ larger indices, $u_a\le k+a$.
+At $a=0$ we have the stronger $u_0\le k-1$. Thus [monotonicity](../Edition/P/Roth/S/SubsetEnumerationAndProductEstimates.lean#L76-L120) gives
+
+$$
+\prod_{j\in U}\lambda_j\le\lambda_{k-1}\prod_{j=k+1}^{n-1}\lambda_j
+=\frac{\lambda_{k-1}}{\lambda_k}L_w(I_0).
+$$
+
+This explains the [factor $F_{w,I}$](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L180-L189)
+multiplying $L_w(I)$ in the [uniform bound for all $c$](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L220-L244).
+It is $\lambda_{k-1}/\lambda_k$ at $I_0$ and $1$ elsewhere. The proof [isolates this one term](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L269-L295)
+to get $\sum_I\log F_{w,I}\le-\log(\lambda_k/\lambda_{k-1})$.
+
+The logarithms of the minima over a chosen set sum to at most the full sum minus $k\log\lambda_0$, and each $b_{w,j}$ is at most $h+S_0$ ([lines 296–318](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L296-L318)). With the constant estimates, every logarithm of the bound is at most $J=(n+R+1)h$, so the exponents $c_{w,I}$ it defines are at most $1$ ([lines 351–365](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L351-L365)).
+Summing over $I$ counts each row $\binom{n-1}{n-k-1}$ times, and summing over infinite places with multiplicities gives a factor $d$ ([lines 366–418](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L366-L418)). The finite exponents add up the same way ([lines 387–397](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L387-L397)).
+
+**Why the gap must also cover the finite places.** Put $A_v=\sum_I a'_{v,I}$.
+The [annihilator bound](../Edition/P/Roth/N/NormalHeightAndExponentRescaling.lean#L28-L40)
+subtracts only the [excess](../Edition/P/Roth/N/NormalHeightAndExponentRescaling.lean#L22-L23)
+$\sum_{v\in T}\max(A_v-1,0)\log Nv$.
+Replacing the full finite sum by this excess costs [at most $\log\prod_{v\in T}Nv$](../Edition/P/Roth/W/WeightedLogSumPlacesBound.lean#L17-L41),
+since $A_v\le\max(A_v-1,0)+1$.
+The weighted gap $d\log(\lambda_k/\lambda_{k-1})$ covers this cost plus $dh/(s+1)$.
+The constant terms consume at most $dh/(2(s+1))$, leaving a
+[weighted total](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L477-L509)
+of at most $-dh/(2(s+1))=-dJ/(2(n+R+1)(s+1))$.
+
+At each finite place $v\in T$ the absolute value of coordinate $I$ is at most $Nv^{-a'_{v,I}}$, by the ultrametric determinant bound ([lines 510–529](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L510-L529)). The house of the compound family is at most $(n-k)!\,e^{(n-k)h_1}$, which keeps the auxiliary constant times its discriminant height below $J$ ([lines 530–566](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L530-L566)).
 Finally the annihilator bound is applied in dimension $\binom{n}{n-k}$ to a family of $R^n$ compound matrices at scale $J=(n+R+1)h$, and the unitriangular step rewrites the conclusion back to the original vectors ([lines 567–575](../Edition/P/Roth/W/WedgeHeightBoundAssemblyProof.lean#L567-L575)).
-Helpers below these three assemblies stay cited by statement.
-[`importedKappa39`](../Edition/P/Roth/S/SubspaceAndUnitEquationBoundAssembly.lean#L18-L19) (`w662709`, `P.M47743 9–10`) is `exceptionalSubspaceThreshold (wedgeHeightBoundConstant boundFun C₃ degreeBound9) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n+1) d t`, i.e. with $G=$ `wedgeHeightBoundConstant` and $C_S\equiv0$:
+
+[`importedKappa39`](../Edition/P/Roth/S/SubspaceAndUnitEquationBoundAssembly.lean#L18-L19) (`w662709`, `P.M47743 9–10`) is `exceptionalSubspaceThreshold (wedgeHeightBoundConstant boundFun C₃ degreeBound) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n+1) d t`, i.e. with $G=$ `wedgeHeightBoundConstant` and $C_S\equiv0$. The formula is
 
 $$
 8n^2(t+1)\cdot B\cdot(G(n,n{+}1,d,s,u)+1)+4^nn(2\cdot0+n+1),
 $$
 
 where $B=(C_3+C_7+\mathrm{exponentFn}(d)+1)(0+1)(n+R+1)(d+1)(R^n+1)$ at $R=n+1$, $s=n^2(t+1)-1$, $u=2R^nn^2(n+R+1)(t+1)-1$ ([lines 144–148](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L144-L148), `w414760`, `P.M85490 133–137`).
-The wedge constant itself is $(C_3+C_9+1)(n+R+2)^2(d+1)(n!+1)(s+1)(1+\sum_{k<n}\mathrm{boundFun}\binom nk(R^n)d(\cdots)u)$ ([lines 103–105](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L103-L105), `w235643`, `P.M85490 92–94`).
+Writing $C_{\mathrm{tri}}$ for `degreeBound` evaluated at $(n,R,d)$, the wedge constant itself is $(C_3+C_{\mathrm{tri}}+1)(n+R+2)^2(d+1)(n!+1)(s+1)(1+\sum_{k<n}\mathrm{boundFun}\binom nk(R^n)d(\cdots)u)$ ([lines 103–105](../Edition/P/Roth/S/SuccessiveMinimaAndSubspaceReductions.lean#L103-L105), `w235643`, `P.M85490 92–94`).
 `default_kappa39_below` bounds this expression by $2^{2^{T_4(y+380)}}=T_6(y+380)$. The proof uses only the formula for the constant.
 
 Upstream, `defaultKappa30` is bounded at height $4$, shift $340$.
