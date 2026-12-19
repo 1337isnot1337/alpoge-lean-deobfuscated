@@ -803,8 +803,9 @@ bound is [`P.M75049 89–92`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer
 
 **Conjugation averaging (`hA`, `P.M40476 38–74`).** The induced value sums over all conjugating elements
 $\tau\in\mathrm{Gal}(M/\mathbb Q)$ (the definition at [`P.M41277 20–21`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L27)). The key point is that $X$ is invariant under
-simultaneous conjugation $(Q,\sigma)\mapsto(Q^{\tau},\tau^{-1}\sigma\tau)$, by
-[`conj_mem2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L36-L49) (`P.M75049 30–43`), so the inner sum
+simultaneous conjugation $(Q,\sigma)\mapsto(\tau^{-1}(Q),\tau^{-1}\sigma\tau)$.
+The [forward map](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L49-L58) takes the comap of $Q$ along $\tau$, applying
+[`conj_mem2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L36-L49) (`P.M75049 30–43`) with $\tau^{-1}$. Thus the inner sum
 $\sum_{X}g(\tau^{-1}x_2\tau)$ is independent of $\tau$ (`key`, [`P.M40476 41–65`](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L46-L70), via `Finset.sum_nbij'` with the two
 conjugating maps inverse to each other). The calculation at `P.M40476 66–74` — definitional unfolding of the
 induction, then `Finset.sum_comm`, `key`, and `Finset.sum_const` — therefore extracts the factor
@@ -873,8 +874,17 @@ $f\mid n$ (`P.M24656 43–45`), and $j=n/f$ gives $(q^f)^{n/f}=q^n$ (`P.M24656 4
 183–190` since $\mathrm{absNorm}(p)^n\ge2$. For the preimage $((v,j),(Q,\mathrm{toRelativeGal}\,\sigma))$, Lean checks the norm equation,
 the $K$-congruence at $(v,j)$ and the identity `toRationalGal_toRelativeGal` ([`P.M40476 191–198`](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L196-L203)).
 The values agree by `dif_pos` and `toRelativeGal_toRationalGal` (`P.M40476
-199–202`). Again no unramified condition appears: any $Q$ over $p$, ramified or not, contracts to some $v$ and lands
-in exactly one fibre.
+199–202`).
+
+**Which pairs survive?** The [bijection](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L134-L147)
+places each pair $(Q,\sigma)\in X$ **with $\sigma\in H$** in exactly one fibre.
+Every $Q$ over $p$ contracts to a prime $v$, but the index $(v,j)$ requires
+$f j=n$, where $f=[k_v:k_p]$. If $f\nmid n$, no lift in $H$ can occur at $Q$,
+since it would [force the $n$th power of Frobenius to fix $k_v$](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L178-L187).
+For instance, if $f=2$, the fibre is absent at $n=1$ and occurs with $j=1$ at $n=2$.
+The [residue degree test](../Edition/P/Zeta/R/ResidueFieldPowerMatching.lean#L48-L52)
+also applies at ramified primes. When the fibre occurs, each $Q$ over $v$ contributes
+[exactly $e(Q/v)$ lifts](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L79-L86).
 
 **Finiteness of the pairs ([`P.M75049 13–18`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L19-L24)).** The pair set sits inside a product of two finite sets.
 The first factor is the set of primes of $\mathcal O_M$ lying over the given prime.

@@ -474,7 +474,9 @@ $0<\ell\le g$ and $[K:\mathbb Q]\le g$, as in the [torsion predicate](../Edition
 A point $e\in\mathbb Q^\sigma$ is [rigid](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L23-L25) for a family $\xi$ of integer polynomials, a constant $c$ and a modulus $M$ when $v=0$ is the only direction satisfying two conditions for every $i$:
 
 * $c\,|\partial_v\xi_i(e)|\le|\xi_i(e)|$;
-* the $p$-adic directional-derivative bound at modulus $M$.
+* for every prime $p$, the [local inequality](../Edition/P/Vojta/M/MinimalPolynomialCoefficientRigidity.lean#L16-L20)
+  $|\partial_v\xi_i(e)|_p\le\lambda_{p,i}|\xi_i(e)|_p$.
+  Here $\lambda_{p,i}=1$ if $p\mid M$ or $|\xi_i(e)|_p=1$, and $\lambda_{p,i}=p$ otherwise.
 
 Here $\partial_v$ is the first-order variation `segmentPoint e v`. The count [`rigid_point_count_reduction`](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L176-L266) uses $|\sigma|+|\Phi|\le a$, $c\le T_2(a)$, $0<M\le e^J$ and $J\ge T_4(10^7a^6)$.
 Each $\xi_i$ must satisfy `Bounded2` at $2^a$, so its total degree is at most $2^a$
@@ -504,6 +506,52 @@ $z_b=z^\ast_{\iota(b)}$. Different indices $b$ can give the same root. The proof
 
 Put $w=(B^2)!\,R(z)$. It is integral at the first coordinate and has zero fiber sums. Since $(B^2)!\,B^B<c$, it also satisfies [$\|w\|<\|z\|$](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L194-L202). The [`least` field](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L28-L29) of the minimal vector forces $(B^2)!\,R(z_0)=0$.
 Cancelling the nonzero factorial gives $R(z_0)=0$. Hence $P\mid R$, so $\beta=0$ and $v=0$ ([conclusion](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L203-L215)). The norm-reducing condition in `P.M50007` thus becomes rigidity of an integer point.
+
+#### Why the factorial clears the denominators
+
+Write $D=(B^2)!$ and $M=mD$. Work in the [number field splitting $P$](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L65-L69)
+with roots $x_b$ mapping to $z^\ast_b$. Put $u_b=R(x_b)$ and choose $a$ with $z^\ast_a=z_0$.
+The [proof of scaled integrality](../Edition/P/ExplicitBounds/C/CoordinateDifferenceLocalEstimates.lean#L63-L80)
+tests $D u_a$ at each finite place $w$ over a prime $p$.
+
+* **If $p\mid M$**, every local multiplier $\lambda_{p,i}$ is one. Apply the
+  [root derivative estimate](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L65-L69)
+  to the coordinate $X_a$ with $r=1$, $\Lambda=1$ and $\theta=w(B!)$.
+  Since $x_a$ is integral, this gives $w(B!)^B w(u_a)\le1$.
+  Now [$(B!)^B$ divides $D$](../Edition/P/ExplicitBounds/C/CoordinateDifferenceLocalEstimates.lean#L80-L104),
+  so $w(Du_a)\le1$.
+* **If $p\nmid M$**, put $\Lambda=w(p)^{-1}>1$. Here $\theta=1$ and the local
+  multipliers become at most $\Lambda$ after passing to $w$. Apply the estimate to
+  $X_b-X_c$ with $r=(x_b-x_c)^{-1}$ for distinct indices. This gives
+  [$w(u_b-u_c)\le\Lambda w(x_b-x_c)$](../Edition/P/ExplicitBounds/C/CoordinateDifferenceLocalEstimates.lean#L128-L162).
+  The [coefficient variations are integral at $w$](../Edition/P/ExplicitBounds/C/CoordinateDifferenceLocalEstimates.lean#L163-L185).
+  Indeed, $\xi$ includes each coordinate. A coefficient with $p$-adic norm one
+  has multiplier one, and a coefficient of smaller norm has norm at most $1/p$.
+
+Why does the second case give the **strict** bound $w(u_a)<\Lambda$?
+The proof of [`weight_lower_bound_holds`](../Edition/P/ExplicitBounds/N/NonarchimedeanInterpolationBounds.lean#L196-L219)
+groups the roots by residue. Let $N=\{b:w(x_b-x_a)<1\}$ and
+$Q(X)=\prod_{c\notin N}(X-x_c)$. The sum $\sum_b u_b Q(x_b)$ is integral at $w$.
+To see this, the coefficients of $L_u(X)=\sum_b u_b\prod_{j\ne b}(X-x_j)$
+are the [negatives of the coefficient variations](../Edition/P/ExplicitBounds/N/NonarchimedeanInterpolationBounds.lean#L124-L154).
+Replacing $u_b$ by $u_b(x_b-x_c)$ [preserves integrality](../Edition/P/ExplicitBounds/N/NonarchimedeanInterpolationBounds.lean#L157-L183)
+because the new polynomial is $(X-x_c)L_u-(\sum_b u_b)P$, with $\sum_b u_b$
+the coefficient of $X^{d-1}$ in $L_u$. Repeat for each $c\notin N$ and take that coefficient again.
+
+Only $b\in N$ contribute. If $w(u_a)\ge\Lambda$, each contributing term
+[differs from $u_aQ(x_a)$ by less than $w(u_a)$ in $w$-norm](../Edition/P/ExplicitBounds/N/NonarchimedeanInterpolationBounds.lean#L220-L247)
+by the difference estimate and $Q(x_b)\equiv Q(x_a)$ modulo the maximal ideal.
+Both $Q(x_a)$ and $\#N$ are units, the latter because $1\le\#N\le d\le B$ and $p\nmid D$.
+Thus [the sum has norm $w(u_a)>1$](../Edition/P/ExplicitBounds/N/NonarchimedeanInterpolationBounds.lean#L248-L259), a contradiction.
+
+This gives $w(pu_a)<1$ at **every** place above $p$. The
+[transfer argument](../Edition/P/ExplicitBounds/P/PlaceIntegralityTransfer.lean#L96-L128)
+clears the other denominators of $pu_a$ by an integer $h$ prime to $p$.
+Then $hpu_a$ belongs to the [radical of $(p)$](../Edition/P/ExplicitBounds/P/PlaceIntegralityTransfer.lean#L54-L81),
+so $(hpu_a)^{k+1}/p$ is integral for some $k$. As $p\nmid m$, radical integrality
+at $z_0$ applied to $hpR$ gives integrality of $hu_a$. Since $h$ is a unit above $p$,
+[$w(u_a)\le1$](../Edition/P/ExplicitBounds/C/CoordinateDifferenceLocalEstimates.lean#L186-L200).
+This completes the second case and proves integrality of $D u_a$.
 
 ### The one-coordinate count
 
