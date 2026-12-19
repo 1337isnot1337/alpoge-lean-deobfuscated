@@ -236,13 +236,13 @@ The growth vocabulary is three lines: $\mathrm{Good}\ G$ is monotone with $(b+2)
 
 | Predicate at $A_4$ | Provider term |
 | --- | --- |
-| `BoundedGenericLift A4 A5` | `bounded_generic_lift_reduction` at step $(4,5)$, `jump_iterate_property 4` |
+| `BoundedGenericLift A4 A5` | [`bounded_generic_lift_reduction`](../Edition/P/Consequences/G/GenericLiftsViaFormalPowerSeries.lean#L195-L252) at step $(4,5)$, `jump_iterate_property 4` |
 | `BoundedUniversalPoint A4` | `derive_generic_point_size_bound closed_subgroup_structure` at step $(1,4)$, generic lift at $(1,4)$ |
 | `BoundedDifferentialBasis A4` | `bounded_data_of_derivation_field (derivation_field_of_no_exact_forms …)` at $(1,4)$, property $1$ |
 | `BoundedSubgroupDecomposition A4` | `lift_growth_stabilizer_bound …` at $(2,4)$, property $2$, bounded specialisation at $(1,2)$ |
 | `BoundedIntegralApproximation A4` | `bounded_integral_approximation_of_jump_iterate 4 (by norm_num)` |
-| `ValuativeChartBound A4` | `valuative_chart_bound_holds` at $(1,4)$, property $1$ |
-| `SpecialisedCoordinateHeightBound A4` | `specialised_coordinate_height_bound_of_quantitative_inputs` at $(1,4)$, property $1$ |
+| `ValuativeChartBound A4` | [`valuative_chart_bound_holds`](../Edition/P/Consequences/V/ValuativeBoundsForProjectiveChartRatios.lean#L357-L446) at $(1,4)$, property $1$ |
+| `SpecialisedCoordinateHeightBound A4` | [`specialised_coordinate_height_bound_of_quantitative_inputs`](../Edition/P/Consequences/E/ExceptionalElementSizeTransfer.lean#L49-L180) at $(1,4)$, property $1$ |
 
 Two ingredients in that table are themselves one-liners worth unfolding. `jump_iterate_step_bounded i j (h : i < j)` is `jump_iterate_lift_of_lt h`, i.e. `IteratedLift 1 (jump^[i] V) (jump^[j] V)` for any strict $i<j$, with no further arithmetic ([`P.M77791 24–26`](../Edition/P/Arithmetic/J/JumpIterateStepBounds.lean#L30-L32)); and `jump_iterate_property i` $(0<i)$ is `jump_vojta_holdsAbove` applied to the pointwise inequality extracted from `(base_step_bounded i h).2 b` after rewriting `Function.iterate_one`, where `base_step_bounded` itself is the case $i=0$ of the previous line after `Function.iterate_zero_apply` ([`P.M77791 28–35`](../Edition/P/Arithmetic/J/JumpIterateStepBounds.lean#L34-L41)). The retraction row is the only one with a threshold hypothesis: it needs $3<j$, instantiated at $j=4$, and internally combines bounded specialisation at $(1,2)$, the generic-coordinate estimate at $(3,j)$, algebraic-root size at $(1,3)$, and the stabilizer, two-point and avoiding-translates lifts at $(2,3)$ ([`P.M77791 37–41`](../Edition/P/Arithmetic/J/JumpIterateStepBounds.lean#L43-L47)).
 

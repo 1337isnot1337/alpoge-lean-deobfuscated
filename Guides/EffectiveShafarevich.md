@@ -259,10 +259,10 @@ The proof of this existence theorem is a patching argument. It does not shrink $
 replaces it later.
 
 **The fixed basis.** Choose $x$ transcendental ([`P.M74425 59`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L65)). Since $\deg 4K=8g-8>2g-2$, Riemann–Roch gives $\dim_F V_4=7(g-1)$; the code obtains this by
-rewriting with `finrank_regularFunctions_eq`, the genus hypothesis, and `regularFunctions_finiteDimensional`
+rewriting with [`finrank_regularFunctions_eq`](../Edition/P/Arithmetic/P/PluricanonicalSectionsUnderAutomorphisms.lean#L111-L118), the genus hypothesis, and [`regularFunctions_finiteDimensional`](../Edition/P/Arithmetic/P/PluricanonicalSectionsUnderAutomorphisms.lean#L99-L109)
 ([`IntegralSpanningBasisExistence.lean:65–72`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L65-L72)). Let $b$ be a basis of $V_4$ and $b'$
 its image in $K$. Then $\mathrm{span}_F(b')=V_4$ (`span_range_basis_coe`, lines 32–37 of the same file), $b'$ is linearly independent (lines 73–75), and
-$\partial x/\partial x=1$ in $K$: injectivity of $K\to L$ reduces this to `differential_base_change`, `derivative_self`, and separatingness of a transcendental
+$\partial x/\partial x=1$ in $K$: injectivity of $K\to L$ reduces this to `differential_base_change`, [`derivative_self`](../Edition/P/AdditionalResults/N/NormalizedDerivationsAndSeparation.lean#L20-L25), and separatingness of a transcendental
 element (lines 76–78, `P.M74425 70–72`). The value $1$ looks trivial but is load-bearing below: it gives $b'_a/(dx/dx)^4=b'_a$.
 
 **Almost everywhere, $b'$ already works.** The input `exists_good_reduction_almost_all`
@@ -374,7 +374,7 @@ $0\le\{r_i\}<1$ (lines 69–75), and the triangle inequality at each infinite pl
 and 115–116). Finally $A\le e^{A+d+1}$ and $D^d\le D^{A+d+1}$, so $AD^d\le\exp((A+d+1)(1+\log D))$ (lines 113–121). Hence $C_0=A+d+1$ (line 97), and the
 constant of the lattice lemma is $C=C_0+2=d\,2^{(d+2)d}+d+3$.
 
-**The uncontrolled height.** Finally `exists_product_height_bound_of_finite` gives some $J$ with bounded product coordinates for the patched family: there are
+**The uncontrolled height.** Finally [`exists_product_height_bound_of_finite`](../Edition/P/Arithmetic/P/ProductCoordinateHeightBounds.lean#L27-L39) gives some $J$ with bounded product coordinates for the patched family: there are
 finitely many products of $8g-8$ members, each has a fixed expansion, and $J$ is a bound for the finitely many coefficient heights
 ([`IntegralSpanningBasisExistence.lean:121–123`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L121-L123)). No estimate on $J$ is claimed or
 needed. The output is assembled as span $=V_4$ (`he.trans hSpanBasis`), product bound `hJSpec`, and local equality by transitivity through $U$
@@ -490,7 +490,7 @@ collapses, using $E(u,v)=0$ and $s_0\ne0$, to $-s_2^{\,n}$ (lines 39–44). The 
 the $n$-th power costs $nG^{[i]}b\le G^{[i+4]}b$ and the sign is absorbed at $i+5$ (lines 49–55). `size_le_of_bounded_expansion` (imported from the homogeneous expansion file) converts this to a
 size bound for $E-Y^n$ at $G^{[i+25]}b$ (lines 56–58), and adding $Y^n$ back costs five more iterates (lines 59–64). At $i=5$ the scaled size of $E$ is at most
 $G^{[35]}b$. Extracting a coefficient in $Y$ and then in $X$ costs one iterate each
-([`SparsePolynomialSizeFunction.lean:251–260`](../Edition/P/Arithmetic/S/SparsePolynomialSizeFunction.lean#L251-L260)), and `scaled_height_size_le_iff` converts
+([`SparsePolynomialSizeFunction.lean:251–260`](../Edition/P/Arithmetic/S/SparsePolynomialSizeFunction.lean#L251-L260)), and [`scaled_height_size_le_iff`](../Edition/P/Arithmetic/S/ScaledHeightSizesAndPolynomialLifts.lean#L58) converts
 scaled size to absolute log height. The recorded conclusion is $\mathrm{ht}((E_j)_i)\le G^{[37]}b\cdot\max(1,J)$ for all $i,j$
 ([`PlaneModelFromHeightBoundedBasis.lean:34–36`](../Edition/P/Arithmetic/P/PlaneModelFromHeightBoundedBasis.lean#L34-L36)).
 
@@ -548,7 +548,7 @@ c!)D(S)\le((c!)+1)D(S)$, using $1+\log x\le x+1$ (`Real.log_le_self`, lines 50�
 $(\mathrm{jump2}^{[4]}G(g+d)\cdot G^{[30]}(g+d)\cdot(c!+1))\cdot D(S)$. The private arithmetic lemma `jump_mul_iterate_mul_factorial_succ_le`
 ([`SixJumpPlaneModelBound.lean:22–33`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L22-L33); orig. `P.M89177 17–28`) bounds the bracket by
 $\mathrm{jump2}^{[6]}G(g+d)$: with $H=\mathrm{jump2}^{[5]}G$, Goodness gives $\mathrm{jump2}^{[4]}\le H$ (one iterate, lines 25–27),
-$G^{[30]}\le\mathrm{jump2}\,G\le H$ because $30\le10^9$ (`le_jump_of_billion_iterates`, lines 28–31), and $c!+1\le H^{[7]}(g+d)$ via `eight_mul_degree_fourth_le_iterate`, `factorial_le_growth`, and `add_one_le_iterate_succ` at
+$G^{[30]}\le\mathrm{jump2}\,G\le H$ because $30\le10^9$ (`le_jump_of_billion_iterates`, lines 28–31), and $c!+1\le H^{[7]}(g+d)$ via [`eight_mul_degree_fourth_le_iterate`](../Edition/P/Arithmetic/W/WeightedBasisCombinatorialBounds.lean#L103-L107), `factorial_le_growth`, and [`add_one_le_iterate_succ`](../Edition/P/Arithmetic/G/GrowthIterateCardinalityBounds.lean#L33-L34) at
 the bound $8(8g-8)^4$ (lines 32–33); `Good` product arithmetic combines the three factors into $H^{[8]}(g+d)$, and `le_next_jump_of_billion_iterates`
 promotes $H$ to $\mathrm{jump2}^{[6]}G$ ([`ComputableGrowthJumps.lean:23–28`](../Edition/P/Vojta/C/ComputableGrowthJumps.lean#L23-L28)). `HasPlaneModel2.mono`
 then yields the stated bound with $A=\mathrm{jump2}^{[6]}G(g+d)$ (lines 46–62).

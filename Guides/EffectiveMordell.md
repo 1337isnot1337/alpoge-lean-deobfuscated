@@ -324,7 +324,7 @@ above the divisor threshold since $r > 0$; (3) the key equivalence
 $P.{\rm valuation}\,f \le \max(1, P.{\rm valuation}\,\varphi)^m$ as
 $P.1\,f \le \exp\big((mD)(P)\big)$. The exponent is $m\max(0,-\operatorname{ord}_P\varphi)$.
 At a regular place the bound is $\exp(0)=1$. At a pole it is $(P.1\,\varphi)^m$.
-The chart clause and `mem_riemann_roch_iff_valuation_le` therefore give
+The chart clause and [`mem_riemann_roch_iff_valuation_le`](../Edition/P/AdditionalResults/F/FunctionFieldPlacesAndResidues.lean#L20) therefore give
 $V_m=\mathcal L(mD)$ ([lines 40–48](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L40-L48)),
 the trivial valuation $W=\top$ being discharged separately; (4) both formulas have right side
 $mr+1$ at this divisor, so `omega` concludes ([lines 49–52](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L49-L52)).
@@ -503,7 +503,7 @@ product pairing (`embedding_product_nonvanishing_holds`), while `hpBound` — th
 vanishing — says the same product is zero: `exact hPairingNe (hpBound hEmbed hEmbedBound)`.
 [`growth_and_scale_bounds_of_index_bound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L70-L87)
 then converts index bounds into the exponent bounds above (with $X=15aNd\ge30d$,
-`ImportedBelow X 36 complexityBlockSize` from `block_size_and_card_bounds`); no further geometry enters.
+`ImportedBelow X 36 complexityBlockSize` from [`block_size_and_card_bounds`](../Edition/P/Arithmetic/I/InstanceSizePolynomialBound.lean#L58-L84)); no further geometry enters.
 
 ## The final exponent arithmetic, and the two cases
 

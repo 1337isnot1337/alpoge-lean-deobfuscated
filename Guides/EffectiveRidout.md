@@ -1045,7 +1045,7 @@ the coefficient and balance terms below.
 
 In the [value-height calculation](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L194-L230)
 (`P.M64804 189–225`), let $M=\log|m|$. The bound
-`abs_eval_homogeneous_le_norm_mul_pow` applied at $(x,y)$ with
+[`abs_eval_homogeneous_le_norm_mul_pow`](../Edition/P/Roth/F/FactorSystemPolynomialBounds.lean#L16-L33) applied at $(x,y)$ with
 $|x|,|y|\le(d+2)H$ gives
 $M\le\log L+d\log(d+2)+dT$. To get the coarse bound $M\le(d+1)T$,
 Lean uses $\log(d+2)\le d+1$, $d(d+1)\le k^2$ and
@@ -1132,7 +1132,7 @@ Write $z=\operatorname{factorSystemPoint}(r,F,x,y)$ and let
 $\operatorname{ht}$ denote `integerLogHeight`. The [quarter-height bounds](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L293-L311)
 (`P.M64804 288–306`) start with $x,y,m$: the balance estimates,
 $T\ge1$ and $M\le J/4$ give $\operatorname{ht}\le J/4$ on these
-three coordinates. `factorSystemPoint_height_le` extends the bound
+three coordinates. [`factorSystemPoint_height_le`](../Edition/P/Roth/F/FactorSystemPointProperties.lean#L99-L125) extends the bound
 to all of $z$. Every constraint evaluates to a coordinate of $z$
 or to $1$, so it also meets that bound.
 
@@ -1168,12 +1168,12 @@ $k\ge2$.
 
 In the [prime-selection call](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L372-L402)
 (`P.M64804 367–397`), Lean uses `polynomial_bound_factor_relations`
-with $Q\log L\le J$ and `eval_factor_relation_eq_zero` at $z$.
+with $Q\log L\le J$ and [`eval_factor_relation_eq_zero`](../Edition/P/Roth/F/FactorSystemPointProperties.lean#L69-L97) at $z$.
 For each of the two layers, the constraints are variables or $1$,
-so `polynomial_bound_factor_constraints` supplies their degree
+so [`polynomial_bound_factor_constraints`](../Edition/P/Roth/F/FactorSystemPolynomialBounds.lean#L107-L129) supplies their degree
 and coefficient bounds. The exponents are bounded by $k$; the
 evaluations are positive and pairwise coprime by
-`factor_constraint_eval_pos` and `factor_constraint_evals_coprime`.
+[`factor_constraint_eval_pos`](../Edition/P/Roth/F/FactorSystemPointProperties.lean#L127-L139) and [`factor_constraint_evals_coprime`](../Edition/P/Roth/F/FactorSystemPointProperties.lean#L141-L161).
 Together with the quarter-height and margin estimates, these
 are the hypotheses for `hC`. It returns a prime $p>k$ not dividing
 $xymD$, and `hpSpec` says that every member of the specified
