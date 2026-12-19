@@ -234,7 +234,7 @@ Note the direction and the quantifiers: $S$ is existential, the right side count
 The factor $q$ is the number of matrix substitutions that will later be imposed as linear conditions.
 
 The estimate $w340040$ is proved by $w518264$ in [P.M17711 44–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M17711.lean#L44-L101), reading [tuple_exp_sum_comparison](../Edition/P/ExplicitBounds/W/WittWeightExponentialSumComparison.lean#L49-L106).
-For $d>0$ and $y_j=p^{j}/(\theta p^{m})$ the exponential of a sum factors as a product over coordinates, the sum over $\alpha$ factors via `w560068` (`tsum_prod_eq_prod_tsum2`, lines 67–77) and evaluates by the geometric-series identity (`ENNReal.tsum_geometric`, line 75) into $\prod_j(1-e^{-dy_j})^{-1}$, and $\sum_j c\,y_j\le2c/\theta$ (lines 79–87, the geometric sum $\sum_{j\le m}p^{j}\le2p^{m}$) gives the factor $\exp(2c/\theta)$ after rescaling each factor by $e^{cy_j}/c$.
+For $d>0$ and $y_j=p^{j}/(\theta p^{m})$ the exponential of a sum factors as a product over coordinates, the sum over $\alpha$ factors via `w560068` (`tsum_prod_eq_prod_tsum`, lines 67–77) and evaluates by the geometric-series identity (`ENNReal.tsum_geometric`, line 75) into $\prod_j(1-e^{-dy_j})^{-1}$, and $\sum_j c\,y_j\le2c/\theta$ (lines 79–87, the geometric sum $\sum_{j\le m}p^{j}\le2p^{m}$) gives the factor $\exp(2c/\theta)$ after rescaling each factor by $e^{cy_j}/c$.
 At $d=1$ the product is positive, so its image under `ENNReal.ofReal` is
 nonzero. Finiteness follows from `ENNReal.ofReal_ne_top` (lines 78 and 88–90).
 
