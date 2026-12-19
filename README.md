@@ -1,8 +1,8 @@
 # Alpöge’s Lean proofs, deobfuscated
 
-**Work in progress.** We are making all 41 [Alpöge–Anonymous–Claude results](https://math.mit.edu/~drew/alpoge-anon-claude/) readable in Lean. The [proof library](Edition/) keeps the authors’ statements, hypotheses and proof steps. Each renamed file can be converted back to the published source, byte for byte.
+Lean 4.34.1 checked the renamed proofs of all 41 [Alpöge–Anonymous–Claude results](https://math.mit.edu/~drew/alpoge-anon-claude/). The [proof library](Edition/) keeps the authors’ statements, hypotheses and proof steps. Each renamed file can be converted back to the published source, byte for byte.
 
-The six-digit identifiers in proof bodies have been replaced across the library. The [rational abc audit](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321) covers the names and explanations in that proof’s 2,511 modules. The counts below include only checks that still match this revision.
+We replaced the six-digit identifiers in proof bodies with names. The [rational abc audit](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321) covers the names and explanations in that proof’s 2,511 modules. The counts below include only checks that still match this revision.
 
 [Open the theorem](Edition/Statements/AbcInequalityRationalsProved.lean#L21-L22) · [Follow the argument](RATIONAL_ABC.md) · [Browse all results](Edition/STATUS.md#proofs) · [Contribute](CONTRIBUTING.md)
 
@@ -20,6 +20,8 @@ Some statements have several parts. We count a statement only when **every part*
 
 These bars track the published proofs. A successful build checks that Lean accepts the renamed code. The entry check also compares the conclusion with the published statement and reports its axioms. A name can still be unclear or misleading even when both checks pass.
 
+The [87 teaching examples](EXAMPLES.md) show how individual steps work. Each has a [Lean replay record](data/example-checks.tsv). To try one, [run the logarithmic doubling estimate](EXAMPLES.md#try-one).
+
 <details>
 <summary>Source coverage and how the counts work</summary>
 
@@ -35,7 +37,7 @@ The 14 [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/in
 
 </details>
 
-## Rational abc progress
+## Reading the rational abc proof
 
 The original proof ends with these two lines in [project 11](https://math.mit.edu/~drew/alpoge-anon-claude/project-11/index.html#AbcInequalityRationalsProved).
 
@@ -69,7 +71,7 @@ The [selection lemma](Edition/P/PrimeSelection/P/PrimeSelectionAndExplicitAbcBou
 
 ## Contribute
 
-Pick a passage in the [proof library](Edition/STATUS.md#proofs). Improve an unclear identifier, explain a key step where the proof uses it, or compile an unchecked import tree. Keep the proof and all its assumptions intact. See the [contribution guide](CONTRIBUTING.md) and [open claims](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues).
+Pick a passage in the [proof library](Edition/STATUS.md#proofs). Improve an unclear identifier or explain a key step where the proof uses it. If you rename a declaration, [rebuild the modules that use it](Edition/README.md#lean-build-records). Keep the proof and all its assumptions intact. See the [contribution guide](CONTRIBUTING.md) and [open claims](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues).
 
 To find the line in the original release corresponding to a renamed theorem, run
 
