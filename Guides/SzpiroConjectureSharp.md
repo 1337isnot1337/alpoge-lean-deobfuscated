@@ -196,7 +196,7 @@ The conclusion is [`TamagawaDivisorBound`](../Edition/P/Consequences/T/TamagawaC
 
 In both cases $1\le i_p\le\max(1,v_p(\Delta))$. For example, $v_p(\Delta)=1$ allows only $\mathrm I_1$. Every component count is at least 1, so the second input excludes the additive symbols. The Tate form of $\mathrm I_n$ requires $p^n\mid\Delta$ and $p^{n+1}\nmid\Delta$, which forces $n=1$ and hence $i_p=1$. With $v_p(\Delta)=5$, type $\mathrm I_5$ gives $i_p\le5$. Another symbol needs $\operatorname{componentCount}(\kappa)\le4$, which leaves only II, III and IV with counts 1, 2 and 3, so $i_p\le3$. If $p\nmid\Delta$, then $\max(1,0)=1$ forces $i_p=1$.
 
-**The product.** The source defines the product as [`∏ᶠ` over all primes](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L38-L41) (`w283458`, `P.M47790 32–35`). In Lean `∏ᶠ` is 1 when infinitely many factors differ from 1. [`global_index_bounds`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L57-L82) (`w740392`, `P.M19923 52–77`) proves the reduction. The local bound is the first part of the conclusion. For the second part, [`localIndexAt` and `localIndexAt_prime`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L47-L55) (`w554729` and `w232135`, `P.M19923 42–50`) give a function on all natural numbers, with value $i_n$ at a prime $n$ and 1 otherwise. The product still ranges over primes, with each factor evaluated at the underlying natural number. A prime outside $\Delta$ has $i_p=1$, so every factor different from 1 comes from a prime dividing $|\Delta|$. Since $\Delta\ne0$, these primes form a finite set, and `∏ᶠ` becomes the ordinary product of `localIndexAt` over the prime factors of $|\Delta|$ as natural numbers. This is the form in which the divisor count is written. Finally $\tau(|\Delta|)=\prod_{p\mid\Delta}(v_p(\Delta)+1)$ and $\max(1,v_p(\Delta))\le v_p(\Delta)+1$, so the following comparison holds factor by factor.
+**The product.** The source defines the product as [`∏ᶠ` over all primes](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L38-L41) (`w283458`, `P.M47790 32–35`). In Lean `∏ᶠ` is 1 when infinitely many factors differ from 1. [`global_index_bounds`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L57-L82) (`w740392`, `P.M19923 52–77`) proves the reduction. The local bound is the first part of the conclusion. For the second part, [`localIndexAt` and `localIndexAt_prime`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L47-L55) (`w554729` and `w232135`, `P.M19923 42–50`) give a function on all natural numbers, with value $i_n$ at a prime $n$ and 1 otherwise. The product still ranges over primes, with each factor evaluated at the underlying natural number. A prime outside $\Delta$ has $i_p=1$, so every factor different from 1 comes from a prime dividing $|\Delta|$. Since $\Delta\ne0$, these primes form a finite set, and `∏ᶠ` becomes the ordinary product of [`localIndexAt`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L47-L51) over the prime factors of $|\Delta|$ as natural numbers. This is the form in which the divisor count is written. Finally $\tau(|\Delta|)=\prod_{p\mid\Delta}(v_p(\Delta)+1)$ and $\max(1,v_p(\Delta))\le v_p(\Delta)+1$, so the following comparison holds factor by factor.
 
 $$
 \prod_p i_p=\prod_{p\mid\Delta}i_p\le\prod_{p\mid\Delta}\max(1,v_p(\Delta))\le\prod_{p\mid\Delta}(v_p(\Delta)+1)=\tau(|\Delta|),
@@ -235,36 +235,36 @@ $$
 g_v=\min\bigl(3a_v,\;2b_v,\;m_v+\operatorname{ord}_v1728\bigr).
 $$
 
-These are `localScaleOrder`, `adjustedC4Order`, `adjustedC6Order`, `localCommonOrder` (`w914237`, `w033364`,
+These are [`localScaleOrder`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L178-L179), [`adjustedC4Order`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L181-L182), `adjustedC6Order`, `localCommonOrder` (`w914237`, `w033364`,
 `w932616`, `w291182`): [definitions](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L178-L188)
 (project-01 `P.M44073 172–182`).
 
 Assume $c_4c_6\ne0$ and choose an integral model $W'$ attaining $m_v$. Then
-$\operatorname{ord}_v\Delta(W')=m_v$ (upper bound: $W'$ is not `DivAt2` at $m_v+1$; lower bound: `Nat.sInf_le`
+$\operatorname{ord}_v\Delta(W')=m_v$ (upper bound: $W'$ is not [`DivAt2`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L60-L61) at $m_v+1$; lower bound: `Nat.sInf_le`
 applied to $W'$), so $a_v,b_v$ are the ordinary orders of $c_4(W'),c_6(W')$, hence $\ge0$:
 [model invariant orders nonnegative](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L121-L123)
 (`w173766`, project-01 `P.M14037 116–118`). Adding $m_v\ge0$ and $\operatorname{ord}_v1728\ge0$ gives $g_v\ge0$
 (`w754844`, `P.M14037 160–167`).
 
-The local input is the proposition `LocalRadicalOrderBound` (`w917284`, [`P.M44073 192–197`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L198-L203)):
+The local input is the proposition [`LocalRadicalOrderBound`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L198-L203) (`w917284`, [`P.M44073 192–197`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L198-L203)):
 [statement](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L198-L203). For $x=j/1728$ it says
 
 $$
 g_v+\mathbf 1_{v\in R(x)}\le a_v+b_v+f_v+4\operatorname{ord}_v6,
 $$
 
-where $R(x)$ is the set of finite places where $x$ or $x-1$ is a nonunit and $f_v$ is `condExp2` (`v405730`,
+where $R(x)$ is the set of finite places where $x$ or $x-1$ is a nonunit and $f_v$ is [`condExp2`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L75-L78) (`v405730`,
 [`P.M44073 69–72`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L75-L78)). In `P.M14037` this, the global comparisons `w309048` ([`P.M44073 201–210`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L207-L216)) and the exceptional
 bound `w716368` (`P.M44073 212–214`) are hypotheses; the summation below is proved from them.
 
 Let $S$ be the finite set of places where any of $a_1,a_2,a_3,a_4,a_6,c_4,c_6,\Delta,6$ has nonzero order.
-Outside $S$ all of $m_v,f_v,a_v,b_v,g_v$ vanish and $x,x-1$ are units (`local_data_of_unit_coefficients`), using
+Outside $S$ all of $m_v,f_v,a_v,b_v,g_v$ vanish and $x,x-1$ are units ([`local_data_of_unit_coefficients`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L209-L239)), using
 [normalized $j$ formulas](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L174-L191)
 (`w670500`, `w403573`, `P.M14037 169–186`): $x=c_4^3/(1728\Delta)$ and $x-1=c_6^2/(1728\Delta)$ from `W.c_relation`.
 [Finite support](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L393-L411) (`P.M14037 388–406`)
-rewrites each `∑ᶠ` as a sum over $S$ (`finsum_eq_sum_of_zero_outside`). Multiplying the local inequality by
+rewrites each `∑ᶠ` as a sum over $S$ ([`finsum_eq_sum_of_zero_outside`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L331-L336)). Multiplying the local inequality by
 $\log Nv\ge0$, summing, and using $\sum_v\operatorname{ord}_v6\log Nv=d\log6$ (the norm of $6$) gives
-`radical_add_common_order_le` (`w920922`, `P.M14037 377–385`):
+[`radical_add_common_order_le`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L382-L437) (`w920922`, `P.M14037 377–385`):
 [statement](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L382-L390) and
 [pointwise step](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L412-L437). With $G\ge0$
 (`w551391`, `P.M14037 434–439`) this is $R(x)+G\le A+B+T+4\log6$.
@@ -286,7 +286,7 @@ into $(1+\epsilon)(T+8+L)+C$; and $\max(D,h(j)-\log1728)\le H$ uses
 $h(j)-\log1728\le h(j/1728)$ from $h(j)\le h(j/1728)+h(1728)$ and $h(1728)\le\log1728$ (`w613216`, `w614190`,
 `P.M14037 447–464`):
 [height 1728](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L452-L469). This is the generic
-branch of `normalized_j_height_bound_of_aux` (`w075873`, `P.M14037 482–538`):
+branch of [`normalized_j_height_bound_of_aux`](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L487-L543) (`w075873`, `P.M14037 482–538`):
 [generic elimination](../Edition/P/Consequences/N/NormalizedJRadicalAndHeightEstimates.lean#L521-L543).
 
 The exceptional branch (`P.M14037 500–515`,
@@ -298,7 +298,7 @@ $0\le(1+\epsilon)(\log2+L)+C$, after which `nlinarith` closes. Both branches giv
 
 For $(D,h(j))$, put $x=m\ge0$ in the clearing lemma, so $\epsilon=1/(36m+41)\in(0,1/5)$
 ([auxiliary bounds](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L13-L18), `w961994`,
-`w887227`, `P.M20432 8–13`). The lemma `six_plus_epsilon_of_aux_inequality` (`w115744`, `P.M20432 15–35`)
+`w887227`, `P.M20432 8–13`). The lemma [`six_plus_epsilon_of_aux_inequality`](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L20-L40) (`w115744`, `P.M20432 15–35`)
 [multiplies by $36x+41$](../Edition/P/Consequences/E/ExplicitSixPlusEpsilonHeightEstimate.lean#L20-L40): the left
 factor becomes $(36x+41)(1-5\epsilon)/6=6x+6$, the right side becomes
 $(36x+42)(T+8+L)+(36x+41)c$ with $c=C(d,36m+40)\ge0$, and with
@@ -312,7 +312,7 @@ $\log1728$ fits inside the common allowance $7c+72$:
 `P.M20432 47–75`).
 
 The naive height is the same argument with $9$ for $8$, with the slack additive constant $72$ matching the common allowance $7C+72$. The lemma
-`naive_height_bound_of_sharp_abc` (`w292793`, [`P.M68303 26–40`](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L31-L45)):
+[`naive_height_bound_of_sharp_abc`](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L31-L45) (`w292793`, [`P.M68303 26–40`](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L31-L45)):
 [reading](../Edition/P/Consequences/S/SharpAbcToGeneralisedSzpiro.lean#L31-L45) feeds
 $-(1+\epsilon)\log2\le(1+\epsilon)L+K$ into the pointwise input `w103668` and, when $c_4 c_6\ne0$, applies abc to $x=j/1728$
 (nonzero, $\ne1$, by `w415391`, `P.M68303 16–24`). The clearing lemma `le_six_add_inv_mul_add_error`
@@ -382,7 +382,7 @@ $|x+b_2/12|<R$, $|f|\le4R^3+R^3/12+R^3/216\le5R^3$
 contributes $\pi R^2(5R^3)^{-1}=\pi/(5R)$; times the factor $2$ in $\mathcal A$ and $\pi>3$ this is
 $\ge R^{-1}=S^{-1/6}$:
 [disk integral](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L83-L101). This proves
-`ComplexLowerBoundOfIntegrability` (`w893970` = `ComplexPeriodIntegrability` (`w034334`) → `ComplexPeriodLowerBound` (`w001507`)):
+[`ComplexLowerBoundOfIntegrability`](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L101) (`w893970` = [`ComplexPeriodIntegrability`](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L95-L96) (`w034334`) → [`ComplexPeriodLowerBound`](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L98-L99) (`w001507`)):
 [statement](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L95-L101) (`P.M22568 89–95`).
 
 Over $\mathbb Z$, $S$ for the complex base change is $\max(|c_4|^3,(c_6)^2)$ (`Complex.norm_intCast`, `sq_abs`:
@@ -436,7 +436,7 @@ Assume $0<\epsilon<1/5$ and $K\ge1$. For $B_a=6(K(36a)^{1+\epsilon})^{1/(2(1-5\e
 $B_a^{12}=6^{12}(K(36a)^{1+\epsilon})^{6/(1-5\epsilon)}$ (`w466370`, 40–49) and
 $\log B_a=\log6+(\log K+(1+\epsilon)\log36a)/(2(1-5\epsilon))$ (`w467298`, 51–61):
 [helpers](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L26-L66). The assembly
-`conductor_bound_of_abc_and_divisibility` (`w689739`, `P.M75345 63–97`) rewrites the right side of the abc bound at $T_W$
+[`conductor_bound_of_abc_and_divisibility`](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L68-L102) (`w689739`, `P.M75345 63–97`) rewrites the right side of the abc bound at $T_W$
 (`w636706`, 16–19) as $B_{T_W}^{12}$ and uses $B_{T_W}^{12}\le B_N^{12}$. It rewrites the Faltings bound
 as $\log B_{T_W}$ and enlarges it to $\log B_N$ (`log_le_log`). For the Tamagawa product it uses
 $\prod_p i_p\le\tau(|\Delta|)$ (`w093067`:

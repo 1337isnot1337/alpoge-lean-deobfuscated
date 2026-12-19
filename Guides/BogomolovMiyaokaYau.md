@@ -239,22 +239,22 @@ output, not a convention.
 ### Reverse, part 1: the fibre test gives geometrically reduced fibres
 Assume properness, flatness and the fibre test, and fix an affine chart $a:\operatorname{Spec}B\to\mathcal X$ and a prime $\mathfrak q\subset \kappa\otimes_A B$ for an algebraically closed $\kappa$.
 
-- `exists_open_immersion_spec_base_change` (pulling the model back to $\kappa$ and
+- [`exists_open_immersion_spec_base_change`](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L22-L32) (pulling the model back to $\kappa$ and
   restricting to the chart) gives an open immersion
   $\operatorname{Spec}(\kappa\otimes_A B)\to$ pullback, along with compatibility over $\kappa$ and a point-lifting property
   ([lemma](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L22-L25));
   it gives no smoothness. (Smoothness of relative dimension one over the generic fibre
   belongs to `Good.chart2` below, lines 92–94.) The named lemma
-  `has_fibre_chart_of_smooth_or_node` then converts the fibre test at the point
+  [`has_fibre_chart_of_smooth_or_node`](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L89-L126) then converts the fibre test at the point
   $\mathfrak q$ into a `HasSmoothOrNodalFibreChart κ 𝔮`: an étale hypersurface chart
   over $\kappa$ at $\mathfrak q$, either smooth or $XY=0$ type
   ([chart definitions](../Edition/P/SurfaceInequalities/E/EtaleLocalNodeAndReducedness.lean#L78-L85),
   [chart at a prime](../Edition/P/SurfaceInequalities/G/GeometricFiberLocalModels.lean#L14-L21)).
-- `geometrically_reduced_of_smooth_or_nodal` does not use
+- [`geometrically_reduced_of_smooth_or_nodal`](../Edition/P/SurfaceInequalities/G/GeometricFiberLocalModels.lean#L23-L32) does not use
   `controlled_approx_of_same_point` here. (That lemma, needing `hW` and Noetherian /
   flat / finite-type hypotheses, is used only in `toImportedCharts` in part 2 below.)
   Instead `is_reduced_of_local_models (has_smooth_or_nodal_fibre_chart … (AlgebraicClosure K))` gives
-  $\bar K\otimes_A B$ reduced, since `has_smooth_or_nodal_fibre_chart` at the algebraically closed field
+  $\bar K\otimes_A B$ reduced, since [`has_smooth_or_nodal_fibre_chart`](../Edition/P/SurfaceInequalities/G/GeometricFiberLocalModels.lean#L14-L21) at the algebraically closed field
   $\bar K$ gives a smooth-or-nodal chart at every prime of $\bar K\otimes_A B$.
 - Reducedness then descends only to $K\otimes_A B$ — the conclusion needed by
   `geometrically_reduced_of_affine_cover`, not $B$ itself: `cancelBaseChange`
@@ -279,7 +279,7 @@ Fix $y\in\mathcal X$. The construction of the nodal chart at $y$ is the longest 
 1. **Affine neighbourhood.** Take an affine open $U\ni y$. Its coefficient ring $\Gamma(\mathcal X,U)$ is flat and of finite type over $A$: finite type from the chart lemmas, flatness by transporting
 `Flat f` along $U\hookrightarrow \mathcal X\overset f\to\operatorname{Spec}A$ through the `Spec` ring-hom property (lines 104–112 of the same file).
 2. **Closed point over $y$.** The prime ideal of
-$y$ in $\Gamma(\mathcal X,U)$ is killed by a map $\chi$ to an algebraically closed field (`exists_alg_closed_point_of_prime`: residue field, then algebraic closure; [lines
+$y$ in $\Gamma(\mathcal X,U)$ is killed by a map $\chi$ to an algebraically closed field ([`exists_alg_closed_point_of_prime`](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L74-L79): residue field, then algebraic closure; [lines
 74–78](../Edition/P/SurfaceInequalities/L/LocalModelsFromNullstellensatzWitnesses.lean#L74-L78)). Base-changing to that field and applying `has_fibre_chart_of_smooth_or_node` at
 $\ker(\kappa\otimes_A\Gamma\to\kappa)$ gives a smooth-or-nodal chart, and `controlled_approx_of_same_point` with input `k.nodeInput` produces a field $K$, a map $\rho:\Gamma(\mathcal X,U)\to K$, an
 element $g$ with $\rho(g)\ne0$, a localization $D$ at $g$, and a `Good` structure on $D$.
@@ -314,13 +314,13 @@ from `toImportedCharts`.
 Sections 2–5 above summarise *what* the section, degree, node and rank identities say. This section traces *how* the degree and rank statements are proved from one lattice, and where the section
 identities enter. The node projection is not retraced here; the transfer above treats it.
 
-Everything passes through one structure. `SchemeEstimates` extends the common input $k:\texttt{GaloisBasis}$ by twelve fields: height/matrix descent data (`baseData16`, `periodData`, `scaleData2`),
+Everything passes through one structure. [`SchemeEstimates`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L15-L27) extends the common input $k:\texttt{GaloisBasis}$ by twelve fields: height/matrix descent data (`baseData16`, `periodData`, `scaleData2`),
 the lattice package (`latticeData`, `lattice`, `index`, `wedge`), the gauge package (`gauge`, `pointData5`, `points`), the dimension formula (`sectionData2`), and the section identities themselves
 ([fields](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L15-L27)). The constructor `scheme_estimates_of_inputs k` builds it from named proof terms in $k$: integral normalization, chart
 differentials, atlas finiteness, log-derivative integrality, the local section lattice, scaled periods, lattice index, gauge from mass, the pluricanonical lattice, and finally
 `global_sections_input_proof` supplying `section_identities` ([construction](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L33-L45)). Those named terms are the black
 boxes of this chain; everything below is a proved reduction from the twelve fields. The four projections use one field and three proved lemmas. `section_identities` is a field,
-`edge_expansion_corollary` is `frame_degree_properties`, `degree_formula` is `FrameDegreeComparison`, and `section_rank_formula` is `frame_degree_base_change`
+[`edge_expansion_corollary`](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L49) is [`frame_degree_properties`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L212-L234), [`degree_formula`](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L51) is `FrameDegreeComparison`, and [`section_rank_formula`](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L53) is [`frame_degree_base_change`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L236-L246)
 ([projections](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L47-L53)).
 
 ### The lattice is the global sections, in coordinates
@@ -328,7 +328,7 @@ boxes of this chain; everything below is a proved reduction from the twelve fiel
 Fix a model over $\mathcal O_E$, $m>0$, a transcendental coordinate $t$, and the normalized derivation $d$ with $d(t)=1$ and $D_E(u)=d(u)\cdot D_E(t)$ supplied by
 `transcendental_pluriform_reduction_proof` (an input from $k$). Two fields do the section work:
 
-- `latticeData` (`SectionsEqLattice`) says the derivation has a chart cover, and
+- `latticeData` ([`SectionsEqLattice`](../Edition/P/SurfaceInequalities/D/DerivationChartsAndLatticeInputs.lean#L85-L87)) says the derivation has a chart cover, and
   $\varphi\bullet(D_E t)^{\otimes m}$ lies in the integral differential lattice iff
   $\varphi$ is an integral log-form — no lattice $M$ and no equivalence between regularity
   and membership in an $E$-span ([definition](../Edition/P/SurfaceInequalities/D/DerivationChartsAndLatticeInputs.lean#L85-L87));
@@ -355,7 +355,7 @@ Given a frame $\xi$ in global sections with coefficients $s_j$ at $t$, put $r_j=
   Its $\mathcal O_E$-span can be smaller than $M$.
 - The `index` field (lattice index ≠ 0 for a spanning independent family) and the `wedge` field (wedge index = lattice index) then give $\texttt{wedgeIndex2}(\mathcal
   O_E,\xi)=\texttt{index}\,M\,s\ne0$ and $\texttt{index}\,M\,s=\#\bigl(\texttt{GlobalSections}/\mathcal O_E\text{-span}(\xi)\bigr)$, the last equality by the in-module lemma
-  `index_eq_card_quotient_of_linear_equiv` (quotient along a linear equivalence, proved by `Submodule.Quotient.equiv`)
+  [`index_eq_card_quotient_of_linear_equiv`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L149-L158) (quotient along a linear equivalence, proved by `Submodule.Quotient.equiv`)
   ([`exists_derivation_lattice_of_frame`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L160-L184), [quotient
   lemma](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L149-L158)).
 
@@ -475,7 +475,7 @@ vanish, hence each $g_i=0$. Regularity at every valuation ring is the case split
 
 ### Each chart has a finite reduced nodal closure over $\mathcal O_{\mathbb Q}$
 
-The chart lemma is `nodal_closure_of_squarefree_discriminant` ([statement](../Edition/P/SurfaceInequalities/P/PolynomialAlgebraOverSimpleAdjoin.lean#L150-L156)): for a UFD $\mathcal O$ with fraction field $F\subseteq K$, given `[CharZero K]`, $\mathrm{Transcendental}\ F\ x$, $\mathrm{adjoin}\ F\ \{x,y\}=\top$, $y\notin F⟮x⟯$, $\mathrm{Prime}(2)$ in $\mathcal
+The chart lemma is [`nodal_closure_of_squarefree_discriminant`](../Edition/P/SurfaceInequalities/P/PolynomialAlgebraOverSimpleAdjoin.lean#L150-L217) ([statement](../Edition/P/SurfaceInequalities/P/PolynomialAlgebraOverSimpleAdjoin.lean#L150-L156)): for a UFD $\mathcal O$ with fraction field $F\subseteq K$, given `[CharZero K]`, $\mathrm{Transcendental}\ F\ x$, $\mathrm{adjoin}\ F\ \{x,y\}=\top$, $y\notin F⟮x⟯$, $\mathrm{Prime}(2)$ in $\mathcal
 O[X]$, $y^2=h(x)^2+4f(x)$ with $h^2+4f$ squarefree and monic and `HasNondegenerateNodes h f`, plus the packaged Jacobian input `hj`, the integral closure of $\mathcal O\{x\}$ in $K$ is finite, all its
 fibres $k\otimes_{\mathcal O}(\cdot)$ are reduced, and there is a dualising, nodal derivation $\delta$ with $\delta(x)=-y$. For the octic, $h=H$, $f=X^4$, $\mathrm{Prime}(2)$ in $\mathcal O_{\mathbb
 Q}[X]$ from $\mathrm{Prime}(2)$ in $\mathbb Z$, and the reciprocal chart after rewriting $(y/x^4)^2=a(x^{-1})$ in the same $h^2+4f$ form.
@@ -514,7 +514,7 @@ The reduced fibre input works with any algebra $B$ that has a bounded plane pres
 3. **Maps out of a presented algebra.** Reducing any polynomial in $V,X$ modulo the relation ([`reduce`](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L88-L108), `P.M26720 82–102`) and then applying uniqueness shows that the single relation generates all relations ([`ker_aeval_eq_span_rel`](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L110-L121), `P.M26720 104–115`). So $x\mapsto x'$, $v\mapsto v'$ defines an algebra map whenever $v'^2+h(x')v'=f(x')$ ([`lift`](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L130-L143), `P.M26720 124–137`).
 4. **The fibre embeds in the model.** Step 3 gives maps from $k\otimes B$ to the model and back, and their composite fixes $x$ and $v$. So it is the identity, and $k\otimes B$ embeds in the reduced model.
 
-The dualising derivation input is [`exists_dualising_nodal_derivation2`](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L200-L225) (`P.M26720 194–219`). The packaged Jacobian input `hj`, applied to the two-generator, one-relation presentation of $B$ ([`exists_decomp2`](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L123-L128)), supplies a dualising $\delta$ that acts as the Jacobian determinant against the relation. Expanding the $2\times2$ determinant gives $\delta(x)=-(2v+h(x))$ and $\delta(v)=h'(x)v-f'(x)$. Nodal means that $B$ modulo the ideal generated by the image of $\delta$ is formally unramified. In that quotient $2v+h(x)=0$ and $h'(x)v=f'(x)$. So `HasNondegenerateNodes` ([definition](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L166-L168), `P.M26720 160–162`) makes $h'^2-2(h''v-f'')$ a unit there, since otherwise it would vanish at some maximal ideal. Two linear combinations of the differentials of those two equations then kill $dx$ and $dv$, so all Kähler differentials vanish ([`hRootBound2`](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L170-L198), `P.M26720 164–192`).
+The dualising derivation input is [`exists_dualising_nodal_derivation2`](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L200-L225) (`P.M26720 194–219`). The packaged Jacobian input `hj`, applied to the two-generator, one-relation presentation of $B$ ([`exists_decomp2`](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L123-L128)), supplies a dualising $\delta$ that acts as the Jacobian determinant against the relation. Expanding the $2\times2$ determinant gives $\delta(x)=-(2v+h(x))$ and $\delta(v)=h'(x)v-f'(x)$. Nodal means that $B$ modulo the ideal generated by the image of $\delta$ is formally unramified. In that quotient $2v+h(x)=0$ and $h'(x)v=f'(x)$. So [`HasNondegenerateNodes`](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L166-L168) ([definition](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L166-L168), `P.M26720 160–162`) makes $h'^2-2(h''v-f'')$ a unit there, since otherwise it would vanish at some maximal ideal. Two linear combinations of the differentials of those two equations then kill $dx$ and $dv$, so all Kähler differentials vanish ([`hRootBound2`](../Edition/P/SurfaceInequalities/H/HyperellipticPlanePresentation.lean#L170-L198), `P.M26720 164–192`).
 
 So the closure package `HasFiniteReducedNodalClosure O x y` — finite, reduced fibres, $\delta$ with $\delta(x)=-y$ dualising and nodal — is *proved* here modulo `hj`; `hj` (`JacobianDerivationExists`)
 is one of the packaged inputs `Inputs.final_consequence` components feeding `importedGlobalModelProof`
@@ -532,7 +532,7 @@ forms $\theta,\theta'$ on the two charts from $\delta,\delta'$. On the overlap, 
 $\iota'(\delta'(x^{-1}))\iota(x)^4=\iota(\delta(x))$ (from $\delta'(x^{-1})x^4=\delta(x)$, i.e. $(-y/x^4)x^4=-y$). Applying $D$ to $\iota(x)\iota'(x^{-1})=1$ and using the defining relations of
 $\theta,\theta'$ gives $\theta'=-\iota(x)^2\theta$ ([overlap relation](../Edition/P/SurfaceInequalities/H/HyperellipticModelGluing.lean#L107-L137)). The `sections` input from $k$ then says $\iota(b)$
 is in every local ring on the first chart and $\iota'(b)$ on the second. Consequently, with $u=-\iota(x)^2$: a point lies in the first chart iff $u$ is in its local ring (the reverse uses that if a square
-lies in a valuation ring then so does its root in the fraction field, so the chart membership can be tested valuation-wise — `mem_opens_range_of_sq_mem_local_ring`), and in the second chart iff $u^{-1}$ is. The function
+lies in a valuation ring then so does its root in the fraction field, so the chart membership can be tested valuation-wise — [`mem_opens_range_of_sq_mem_local_ring`](../Edition/P/SurfaceInequalities/H/HyperellipticModelGluing.lean#L22-L53)), and in the second chart iff $u^{-1}$ is. The function
 $c$ equal to $1$ on the first chart and to $u$ off it is therefore a locally principal divisor: at a point of either chart its divisor is computed in that affine chart ring ([divisor and
 charts](../Edition/P/SurfaceInequalities/H/HyperellipticModelGluing.lean#L138-L181)). Each point then has a nodal chart: $c(y)\theta$ on whichever of the two charts contains $y$, using
 $\theta'=-\iota(x)^2\theta$ off the first chart. That gives `IsAdaptedModel` (pullback, proper, flat, geometrically reduced, charts), and the imported ampleness criterion

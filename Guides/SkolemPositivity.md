@@ -531,7 +531,7 @@ with $M$ evaluated at $(k,H)$. Each is built from $M$, the factorial, constants,
 
 - Three closure facts come first ([lines 320–325](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L320-L325)). If $f$ and $g$ are computable, so are $f+g$, $f\cdot g$ and $f^g$, because `Primrec.nat_add`, `Primrec.nat_mul` and `primrec_nat_pow4` (`w252459`) are primitive recursive, and a primitive recursive function is computable.
 - $M+1$ is computable ([lines 326–327](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L326-L327)): [`algebraicDataBound_computable`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L263) (`w397850`) gives $M$, and adding the constant $1$ keeps computability.
-- $k!+1$ is computable ([lines 328–329](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L328-L329)): the factorial is primitive recursive (`primrec_factorial`, `w440541`), so is computable, and it is composed with the first projection to read $k$ from the pair $(k,H)$.
+- $k!+1$ is computable ([lines 328–329](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L328-L329)): the factorial is primitive recursive ([`primrec_factorial`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L254-L261), `w440541`), so is computable, and it is composed with the first projection to read $k$ from the pair $(k,H)$.
 - $a$ is a power of these two, so it is computable, and $b=c=2a$ is a constant times $a$ ([lines 330–333](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L330-L333)).
 - $g$ raises $5(M+1)$ to the power $2(k!+1)$, and $\kappa$ raises $3(M+1)$ to the power $k!+1$ ([lines 334–339](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L334-L339)).
 
@@ -1014,7 +1014,7 @@ adjoining the separable characteristic polynomial's root set
 convert this into "every $Q_i$ has degree zero"
 ([`simple_class_term_nat_degree_zero`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L52-L70)):
 
-1. *Grouped constants stay constant.* For `polynomialAtBase` — the sum of $Q_j$ over indices with
+1. *Grouped constants stay constant.* For [`polynomialAtBase`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L17-L18) — the sum of $Q_j$ over indices with
    $\beta_j=b$ ([definition](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L16-L18)) — if
    every $Q_j=C(c_j)$ is constant, the grouped polynomial is the single constant $C(\sum_{\beta_j=b}c_j)$,
    with `natDegree` zero even when the sum vanishes
@@ -1038,12 +1038,12 @@ even if some coefficients vanish. By step 2, $Q_i$ equals the grouped constant
 at $\beta_i$, hence has `natDegree` zero by step 1 (L69–L70). A simple list input
 ([definition](../Edition/P/Roth/I/IntegerRecurrencePositivityDecision.lean#L28-L30)) drops separability to
 become a valid input (L76), gains linearity and height bounds from the list lemma (L77), and assembles
-`IsSimpleRecurrence2` (L78–L79; cf.
+[`IsSimpleRecurrence2`](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L23-L25) (L78–L79; cf.
 [definition](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L23-L25)); then
 `maximalDominantDegree`, a supremum over dominant indices
 ([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L36-L37)), is $\le0$ since every
 degree is zero (L80–L84). Finally the degree-zero deciders — whose specifications are
-`DominantDegreeZeroDecisions`
+[`DominantDegreeZeroDecisions`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L133-L135)
 ([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L133-L135)), supplied by
 [`dominantDegreeZeroNonnegativityDeciders`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L35-L35) — are
 instantiated with this discharged promise for both the global

@@ -418,11 +418,11 @@ $K$ and returns $\langle Z, a.\mathrm{differentiableOn}, b, \ldots\rangle$, the
 last component re-applying $c$ with its region hypothesis closed by `linarith`.
 The second field is the effective-Chebotarev conclusion applied to
 `frobenius_count_bound_of_stages H`. Then `both` ([`P.M06673 8`](../Edition/P/SpecialSubvarieties/C/CompatibleAnalyticInputAssembly.lean#L13))
-is `both_of_compatible` applied to [`chebotarev_analytic_inputs`](../Edition/P/AuxiliaryBounds/S/StageHypothesesFromFieldCriterion.lean#L15).
+is [`both_of_compatible`](../Edition/P/SpecialSubvarieties/C/CompatibleAnalyticInputAssembly.lean#L10-L12) applied to [`chebotarev_analytic_inputs`](../Edition/P/AuxiliaryBounds/S/StageHypothesesFromFieldCriterion.lean#L15).
 The resulting term takes **no arguments**. Each height theorem below uses
 this term directly.
 
-**The Frobenius count bound.** `frobenius_count_bound_of_stages`
+**The Frobenius count bound.** [`frobenius_count_bound_of_stages`](../Edition/P/SpecialSubvarieties/E/ExplicitFrobeniusCountFromStages.lean#L17-L21)
 ([`P.M90265 12–16`](../Edition/P/SpecialSubvarieties/E/ExplicitFrobeniusCountFromStages.lean#L17-L21))
 proves `chebotarevCountingBound 2` from the stage hypotheses $H$.
 For a Galois extension $L/K$ of number fields, a fixed $\sigma\in\operatorname{Gal}(L/K)$ and $x\ge2$, the [count](../Edition/P/Analytic/F/FrobeniusPrimeSetsAndHeckeGRH.lean#L17-L23) includes prime ideals of $K$ of norm at most $x$ with a prime above them in $L$ having trivial inertia and arithmetic Frobenius $\sigma$. If $\delta$ is the conjugacy-class density, the absolute difference between this count and $\delta\operatorname{Li}(x)$ is at most $2\delta\sqrt{x}(\log|\mathrm{disc}\,L|+[L:\mathbb Q]\log x)$
@@ -442,7 +442,7 @@ The product identity does two jobs. A zero of a nontrivial factor gives a zero o
 **The character-weighted sum has main term $t$.** Put $g=|G|$, $D=\log|d_L|$ and $n_L=[L:\mathbb Q]$. The character-weighted coefficient $C_\sigma(n)$ sums the realizing Hecke characters' twisted Mangoldt coefficients with weights $\overline{\psi(\sigma)}$ ([`P.M71685 23–24`](../Edition/P/Analytic/F/FrobeniusCharacterWeightedCounts.lean#L29-L30)). The weights have norm $1$, and the abelian coefficient comparison says the sum is real and nonnegative; these are the conditions for the [weighted partial-sum estimate](../Edition/P/SpecialSubvarieties/W/WeightedCoefficientPartialSumEstimate.lean#L56-L64) (`P.M20539 51–59`, archive `w977522`).
 
 Only the trivial character has $m_\psi\ne 0$ or a possibly nonzero $\log Q_\psi$. Its weight is $1$, so the weighted main-term multiplier and the unweighted sum of the $m_\psi$ are both $1$, while $\sum_\psi\log Q_\psi=D$. The number of characters equals $g$ because $G$ is finite abelian and $\mathbb C$ has enough roots of unity. The Gamma exponents therefore sum to $g[K:\mathbb Q]=n_L$ by the degree tower formula ([`P.M20001 28–57`](../Edition/P/SpecialSubvarieties/A/AbelianChebotarevThreeHalvesBound.lean#L34-L63)).
-Substitution gives $|\sum_{n\le\lfloor t\rfloor}\operatorname{Re} C_\sigma(n)-t|\le E(D,n_L,1,t)$ for $t\ge16$, with $E$ the explicit `primeCountingErrorTerm` ([`P.M20001 58–72`](../Edition/P/SpecialSubvarieties/A/AbelianChebotarevThreeHalvesBound.lean#L64-L78), [`P.M58424 21–23`](../Edition/P/SpecialSubvarieties/E/ExplicitPrimeCountingErrorFunctions.lean#L26-L28)).
+Substitution gives $|\sum_{n\le\lfloor t\rfloor}\operatorname{Re} C_\sigma(n)-t|\le E(D,n_L,1,t)$ for $t\ge16$, with $E$ the explicit [`primeCountingErrorTerm`](../Edition/P/SpecialSubvarieties/E/ExplicitPrimeCountingErrorFunctions.lean#L26-L28) ([`P.M20001 58–72`](../Edition/P/SpecialSubvarieties/A/AbelianChebotarevThreeHalvesBound.lean#L64-L78), [`P.M58424 21–23`](../Edition/P/SpecialSubvarieties/E/ExplicitPrimeCountingErrorFunctions.lean#L26-L28)).
 
 **The explicit formula for the smoothed sum.** For one completed factor $F$ with coefficients $c(n)$, write $S_c(y)=\sum_{n\le\lfloor y\rfloor}c(n)(y-n)$ and $K_y(s)$ for the Mellin transform of the trapezoid weight ([`P.M67446 13–23`](../Edition/P/SpecialSubvarieties/Z/ZeroSumsAndTrapezoidMellinWeight.lean#L19-L29)). In [`explicit_formula_weighted_sum`](../Edition/P/SpecialSubvarieties/T/TrapezoidExplicitFormula.lean#L23-L27) (`P.M50530 17–21`, archive `w785022`), Mellin inversion identifies $2\pi S_c(y)$ with the integral of the coefficient Dirichlet series times $K_y$ on the vertical line $\operatorname{Re}s=2$, parameterized by $s=2+it$ with measure $dt$ ([`P.M50530 51–61`](../Edition/P/SpecialSubvarieties/T/TrapezoidExplicitFormula.lean#L57-L67)).
 
@@ -561,7 +561,7 @@ Since $W\ge0$, the strict cutoff inequality gives $I-\mathcal E>0$ for $I=\opera
 **Where the zeros lie.** The field `dedekindZeros` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
-the type of one of the six fields of `ChebotarevAnalyticInputs`
+the type of one of the six fields of [`ChebotarevAnalyticInputs`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L86-L92)
 ([fields](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L86-L92)).
 For every number field $K$ it supplies $Z:\mathbb C\to\mathbb C$ with the following properties.
 
@@ -589,7 +589,7 @@ The same field is one of the five inputs to
 applies `chebotarev_inputs_of_dedekind_zero_free_region` to
 `ZeroEstimates.main_statement_proof`. The second term
 ([`P.M26845`](../Edition/P/AuxiliaryBounds/Q/QuantitativeFieldCriterionAssembly.lean#L26-L27))
-has type `dedekindZeroFreeRightOfHalf`
+has type [`dedekindZeroFreeRightOfHalf`](../Edition/P/ZeroEstimates/Z/ZeroFreeRegionsForDedekindZeta.lean#L21-L22)
 ([`P.M87040`](../Edition/P/ZeroEstimates/Z/ZeroFreeRegionsForDedekindZeta.lean#L21-L22)), which says that
 for every number field $K$, some continuation of $(s-1)\zeta_K(s)$ to
 $\operatorname{Re}s>1/2$ is nonzero there.
@@ -639,10 +639,10 @@ The two functions agree on the open set $\operatorname{Re}s>1$, which contains t
 The symmetry used to move a zero from $s$ to $1-s$ is the second clause of the chosen witness
 ([`completedZeta_one_sub`](../Edition/P/Analytic/H/HeckeMangoldtAndCompletedZeta.lean#L53-L54), `P.M58045 48–49`).
 
-The result then goes to `chebotarev_inputs_of_dedekind_erh`
+The result then goes to [`chebotarev_inputs_of_dedekind_erh`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromDedekindERH.lean#L15-L16)
 ([`P.M31378`](../Edition/P/SpecialSubvarieties/S/StageHypothesesFromDedekindERH.lean#L12-L16)),
 which derives the Dirichlet GRH field from `internalERH` and calls
-`chebotarev_inputs_of_dirichlet_grh_and_erh`
+[`chebotarev_inputs_of_dirichlet_grh_and_erh`](../Edition/P/SpecialSubvarieties/S/StageHypothesesAssembly.lean#L15-L16)
 ([`P.M97855`](../Edition/P/SpecialSubvarieties/S/StageHypothesesAssembly.lean#L15-L16)).
 That last step is a six-part tuple.
 It fills the six fields in order with the two derived inputs, then
@@ -731,7 +731,7 @@ applied to `both` (the fifth to `both.to_combined_input`, for the separate
 encoding conclusion, which is not one of the three heights conjuncts):
 
 1. `joint_input_consequence`: the internal three-conjunct pure existence
-   statement `existsModelWithBounds` (original [`P.M97678 28–30`](../Edition/P/SpecialPoints/T/ThetaModelWithCountingBounds.lean#L34-L37), traced in the
+   statement [`existsModelWithBounds`](../Edition/P/SpecialPoints/T/ThetaModelWithCountingBounds.lean#L34-L37) (original [`P.M97678 28–30`](../Edition/P/SpecialPoints/T/ThetaModelWithCountingBounds.lean#L34-L37), traced in the
    next section). This is an **intermediate** result: the public pure proof uses
    the next theorem, not this one, and [`P.M50948 6`](../Edition/P/SpecialSubvarieties/P/PureModelHeightAssembly.lean#L11) applies this theorem inside
    that next one.
@@ -848,7 +848,7 @@ has the same three pieces and the same product. Its weight parts come from
 ([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L18-L19)),
 which is the public `gradedPart`
 ([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L131-L132))
-with renamed helpers. Its condition on $J$ is `IsHodgeGenerator`
+with renamed helpers. Its condition on $J$ is [`IsHodgeGenerator`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L31-L37)
 ([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L31-L37)),
 which repeats the public `Pure` conditions clause by clause.
 
@@ -1022,7 +1022,7 @@ assembled with `Q.H.importedPureModelHeightsProof` ([`P.M09161 176–178`](../Ed
 that manufacture those inputs. The shared first step is a reduction choice that
 neither pure proof repeats.
 
-**Choosing $F$.** `exists_reduction_with_double_exp_bound`
+**Choosing $F$.** [`exists_reduction_with_double_exp_bound`](../Edition/P/SpecialSubvarieties/D/DoubleExponentialReductionChoice.lean#L12-L16)
 ([`P.M69385 6–10`](../Edition/P/SpecialSubvarieties/D/DoubleExponentialReductionChoice.lean#L12-L16))
 has the form: for any proposition $P$ and any $k$ producing $P$ from a growth
 function $F$ with `ReductionInputs F` and `BoundedFormProperty F` (reading name
@@ -1102,7 +1102,7 @@ is the body of `intersection_bounds_of_reduction`. Its four inputs are named by
 their types in [`P.M84930 42–43`](../Edition/P/SpecialPoints/P/ProjectiveModelReductionCriteria.lean#L47-L48):
 `principalModelReductionFromInputs` (a 12-antecedent arrow ending in
 `∀ F, ReductionInputs F → BoundedFormProperty F → boundedPrincipalModelReduction`),
-`separatingBasisConstruction`, `boundedFamilyEquationReplacement`, and
+[`separatingBasisConstruction`](../Edition/P/SpecialPoints/P/ProjectiveModelReductionCriteria.lean#L23-L26), `boundedFamilyEquationReplacement`, and
 `ThetaTorsionAndClosedSubgroupBounds`, which unfolds to
 `EquationHeightBound → boundedPrincipalModelReduction → OrderedLevels →
 ArithmeticIntersectionBounds`. The body applies that fourth input (`bounds_pull`)
@@ -1113,7 +1113,7 @@ bounded-family input, `basis_chart_inverse_conditions …`,
 `linear_theta_coordinate_comparison …`, `scaled_pair_bound_of_family_equation …`,
 `scaled_pair_bound_of_coordinate_change`, `bounded_projective_inverse_polynomials`,
 and `hControl5 …`, and only then $F,\mathrm{ok},\mathrm{al}$. Its conclusion type
-`boundedPrincipalModelReduction` is the strict statement: for a supplied model
+[`boundedPrincipalModelReduction`](../Edition/P/SpecialPoints/P/ProjectiveModelReductionCriteria.lean#L45-L46) is the strict statement: for a supplied model
 at size $s$ there is $R$ with $s\le R<\mathrm{ack}(20,s+9)$ — strict upper bound —
 carrying comparison data `ExplicitAbc` at level $M$, size $R$
 ([`P.M84930 40–41`](../Edition/P/SpecialPoints/P/ProjectiveModelReductionCriteria.lean#L45-L46)),
@@ -1134,7 +1134,7 @@ supplied-model transfer above uses twice.
 
 ## Mixed caller: discharging the seventeen inputs of the final assembly
 
-The mixed proof body traced above is `final_assembly6`/`w791585`
+The mixed proof body traced above is [`final_assembly6`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L153-L273)/`w791585`
 ([`P.M98842 147–149`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L153-L155)):
 eight plain inputs, then nine inputs parameterized by a growth function
 $F$ (with `MonotoneWithAckermannLowerBound F` and $F(R)\le\mathrm{ack}(23,R)$ whenever
@@ -1143,7 +1143,7 @@ section traces only where that caller in `P.M96381` gets each one; it does not
 repeat the $P.M98842$ argument.
 
 [`P.M96381 31`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L36-L36)
-reduces the theorem to `statement_of_height_inputs`: the analytic input $h$
+reduces the theorem to [`statement_of_height_inputs`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L25-L35): the analytic input $h$
 enters only through `core_implication_chain ⟨h⟩` (to choose $S,n$ by source
 elimination) and `three_step_bound_of_parameter_data ⟨h⟩ S n` (to build the
 core hypotheses $x$). Everything after that is $x$-dependent wiring.
@@ -1164,7 +1164,7 @@ the preparation is completely explicit:
 The packaging step is the six-deep `hAnalytic2` nesting
 `hAnalytic2 (up … 19 940) (hAnalytic2 (up … 19 940) … ) _ g le_rfl`, packaging
 the seven `up`-wrapped inputs in order: `projectiveNumerator x`,
-`six_level_three_step_bound`, `group_compatibility_of_lifts`,
+[`six_level_three_step_bound`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L20-L24), `group_compatibility_of_lifts`,
 `(frame_bounds_of_core_hypotheses x).2`, `hx`, `hAux`, `sz`. It destructures to a
 package $p$ plus six further components. The second of the seven (first named step theorem after `projectiveNumerator x`),
 `six_level_three_step_bound` ([`P.M96381 15–19`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L20-L24)),

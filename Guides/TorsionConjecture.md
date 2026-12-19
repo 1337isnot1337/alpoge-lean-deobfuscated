@@ -191,11 +191,11 @@ $$
 ### Where the inputs are supplied
 
 The [compatible residue families](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L21-L23)
-form the ring `ProfiniteIntegers` (`w603599`, `P.M74371 15–17`).
-`ProfiniteIntegerLaws` (`w023956`, [`P.M90018 13–15`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L19-L21))
+form the ring [`ProfiniteIntegers`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L21-L23) (`w603599`, `P.M74371 15–17`).
+[`ProfiniteIntegerLaws`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L19-L21) (`w023956`, [`P.M90018 13–15`](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L19-L21))
 lists five properties of this ring. In [`P.M29306 63`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L68),
 `stable_sublattice_realization` obtains the lattice presentation `w627975` by applying
-`P.shared_intermediate_of_base` (`P.w313001`) to `profinite_integer_laws`
+`P.shared_intermediate_of_base` (`P.w313001`) to [`profinite_integer_laws`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L63)
 (`w713147`, [`P.M29306 58`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L63)).
 
 The latter is proved by [`base_input_of_profinite_integers`](../Edition/P/AdditionalResults/P/ProfiniteIntegerDivisibilityAndUnits.lean#L113-L115)
@@ -320,8 +320,8 @@ For a number field $K$ with $[K:\mathbb Q]\le d$ and $\dim A,\dim B\le g$, the t
 bound `bound g d`, where `bound g d = (ack 6 (g+9) * d) ^ ack 6 (g+9)`
 ([public statement](../Edition/Statements/TorsionConjecture.lean#L43),
 [imported copy](../Edition/P/AdditionalResults/L/LatticeOrdersAndComplexStructures.lean#L15)):
-`KernelCardBounds`, `GaloisMapsLiftToHom`, `StableSubgroupProjector`,
-`GaloisSpansEndomorphisms`, `importedTorsionCM`, and `LadicPrimeBound`
+[`KernelCardBounds`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L48), [`GaloisMapsLiftToHom`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L50-L52), [`StableSubgroupProjector`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L54-L56),
+[`GaloisSpansEndomorphisms`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L58-L60), [`importedTorsionCM`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L62-L64), and [`LadicPrimeBound`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L66-L68)
 ([six conjuncts](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L79-L81)).
 The kernel conjunct works both over $K$ and after base change. In each case, if a morphism with finite
 geometric kernel exists, one exists with kernel cardinality at most the bound (see [line 48](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L48-L48));
@@ -386,7 +386,7 @@ pair, the lift, the projector, the spanning statement, `T`, and finally
 The record `o` itself is assembled by named one-line proofs
 (`torsion_count_reduction` from `P.torsion_count_reduction_of_cm_action`,
 `cmFieldPropertiesProof` from `P.cm_field_properties`,
-`fixed_torsion_bound` from
+[`fixed_torsion_bound`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L105) from
 `P.fixed_torsion_bound_of_cm_properties cmFieldPropertiesProof`, and
 finally `combined_hypotheses` and
 `twoVarietyResultProof := two_variety_result_of_hypotheses combined_hypotheses`)
@@ -461,7 +461,7 @@ $\rho_n(r(c\,s))p=\rho_n(r(s))p$
 This is the hypothesis of the matrix assertion, with the comap record
 $\Phi.L.\mathrm{comap2}\ r$.
 
-The factorial step is inside `torsion_count_reduction_of_cm_action`. It first
+The factorial step is inside [`torsion_count_reduction_of_cm_action`](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L71-L112). It first
 fixes $m=X!$ and obtains the common multiplier $N$ at level $m$ from the
 matrix assertion ([lines 74–75](../Edition/P/AdditionalResults/A/ArithmeticActionOnCMTorsion.lean#L74-L75)).
 It also proves a `key` lemma: every CM-fixed $P$ with $P^n=1$ is
@@ -519,8 +519,8 @@ the level identities and $X^n\le W_1(R,X)$ for $n\le R$. It also gives the key e
 ([lines 67–69](../Edition/P/AdditionalResults/P/PreliminaryMatrixHeightHypotheses.lean#L67-L69)):
 for every $g$ there is $R$ with `Sc (32(g+1)^2) R` and
 $W_{99}(R,d)\le\mathrm{bound}(g,d)$ for all $d>0$. The file proves all
-three components (`nested_bound_le_higher_level`, `level_bound_properties`,
-`exists_scale_le_bound`). The first two proofs and the weight bound behind the
+three components ([`nested_bound_le_higher_level`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L33-L56), [`level_bound_properties`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L58-L90),
+[`exists_scale_le_bound`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L125-L130)). The first two proofs and the weight bound behind the
 third are traced below. Three of the growth lemmas they use are traced after the weight bound.
 The three components are packaged into one result
 ([lines 134–136](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L134-L136));
@@ -609,7 +609,7 @@ Mathlib lemmas, not results of the edition: `ack_le_ack`, `ack_two`
 ($\mathrm{ack}\,3\,n=2^{n+3}-3$).
 
 The scale is $R=\mathrm{ack}\,5((\mathrm{ack}\,5(H+99))!+999)$ with
-$H=32(g+1)^2$, chosen in `scale_of_ack_factorial`
+$H=32(g+1)^2$, chosen in [`scale_of_ack_factorial`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L92-L104)
 ([lines 92–104](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L92-L104)).
 Its proof first shows `ScaleAtLeast65536 (ack 5 (H+99))` from the
 computed values $\mathrm{ack}\,4\,0=13$, $\mathrm{ack}\,4\,1=65533$ and

@@ -308,7 +308,7 @@ Both `Special` conclusions have the same skeleton. Given $M\le g$ and $y$ in a n
 case), resp. also boundary data `Data2 g B e ![]` and some $B_j(y)\ne0$ (logarithmic case), one must either bound
 $h_F(y)$ or produce a site of positive dimension, of size $G'(g)$, specializing to $y$, to which every
 size-$g$ relation at $y$ lifts back to the generic tuple, and which fails the relevant general-type condition:
-`ImportedGeneralCase` in the projective case, `HasVolumeControlledRatios` in the logarithmic case
+`ImportedGeneralCase` in the projective case, [`HasVolumeControlledRatios`](../Edition/P/Arithmetic/V/ValuationControlledHeightReductions.lean#L24-L26) in the logarithmic case
 ([ProjectiveHeightReductionCriteria:30-32](../Edition/P/Arithmetic/P/ProjectiveHeightReductionCriteria.lean#L30-L32),
 [ValuationControlledHeightReductions:42-46](../Edition/P/Arithmetic/V/ValuationControlledHeightReductions.lean#L42-L46)).
 These two conditions are intermediate tests. The first asks, for every positive-size basis of derivations, for functions with independent ratios in the
@@ -375,7 +375,7 @@ formal, and is bought precisely by genericity plus the vanishing bound.
 
 The target is a partial recursive function of $((N,w,G,H),d)$, returning $C$ with $h_F(y)\le C L_F$ on the cones,
 under irreducibility of $w$, its root $\theta$, scale closure of both cone lists, and hyperbolicity modulo the second
-cone. The search interface is `EffectiveHeightSearch`: a computable $c(s,d)$, a recursively enumerable predicate $P$,
+cone. The search interface is [`EffectiveHeightSearch`](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L29-L31): a computable $c(s,d)$, a recursively enumerable predicate $P$,
 soundness (a witness bounds every solution), and completeness (if every solution generates `ImportedGeneralCase`, a
 witness exists)
 ([ArithmeticSearchStatementInterfaces:29-31](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L29-L31)).
@@ -385,7 +385,7 @@ general-case inputs discussed at the end.
 **Charts are definable.** A chart point is $x$ with $w(x_0)=0$, all $G$-equations vanishing at
 $\operatorname{trunc}_N x$ (coordinates $x_0,\dots,x_N$, then $0$), some $H$-equation nonzero there, and $x_{b+1}=1$
 ([HyperbolicConeChartDefinability:16-22](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L16-L22)).
-`definable_cone_chart_rel` assembles this from the closures: the graph of truncation is definable by an `ite` on
+[`definable_cone_chart_rel`](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L24-L48) assembles this from the closures: the graph of truncation is definable by an `ite` on
 $i<N+1$, evaluation of the coded polynomials is definable, and the four clauses are $w$-equation, a universal over the
 list $G$, an existential over the list $H$, and the chart equation, conjoined
 ([HyperbolicConeChartDefinability:24-48](../Edition/P/Arithmetic/H/HyperbolicConeChartDefinability.lean#L24-L48)). The
@@ -436,32 +436,32 @@ rescaling invariance); finally $c(s_b,d)\le C$ from $Q$
 ([NormalizedHeightComparison:21-28](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L21-L28),
 [NormalizedHeightComparison:121-127](../Edition/P/Arithmetic/N/NormalizedHeightComparison.lean#L121-L127)).
 
-**Inputs at this layer.** The two general-case hypotheses are `GeneralCaseTransfer` (including isomorphism
-invariance) and `HyperbolicGeneralCase`. The latter requires hyperbolicity modulo $\Delta$, $y_b=1$, the cone clause above, and a homogeneous $h$
+**Inputs at this layer.** The two general-case hypotheses are [`GeneralCaseTransfer`](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L119-L121) (including isomorphism
+invariance) and [`HyperbolicGeneralCase`](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L123-L127). The latter requires hyperbolicity modulo $\Delta$, $y_b=1$, the cone clause above, and a homogeneous $h$
 vanishing on $\Delta$ but not at $y$ to the general case of $\operatorname{adjoin} k\,(\operatorname{range}y)$
 ([ArithmeticSearchStatementInterfaces:119-127](../Edition/P/Arithmetic/A/ArithmeticSearchStatementInterfaces.lean#L119-L127)).
 They, and `EffectiveHeightSearch` itself, are supplied by named assembly theorems —
-`basis_form_evaluation_consequence`, `general_case_transfer`, `combine_hyperbolic_left_conclusion` — and packed with
-the chart reduction into `importedHyperbolicAlgorithmTheorem`
+[`basis_form_evaluation_consequence`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L23-L24), [`general_case_transfer`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L26-L27), [`combine_hyperbolic_left_conclusion`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L29) — and packed with
+the chart reduction into [`importedHyperbolicAlgorithmTheorem`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L31-L32)
 ([BasisDataAndFormEvaluationAssembly:20-32](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L20-L32)).
 Each assembly is one line. The three passages below trace what each line feeds in.
 
 **The search input.** `basis_form_evaluation_consequence`
 ([BasisDataAndFormEvaluationAssembly:23-24](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L23-L24))
 applies `height_bound_of_ackermann_pair_bound` to five inputs. The first is the pair height bound.
-`extract_specialized_input` (lines 20-21 of the same module) takes one component of
+[`extract_specialized_input`](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L20-L21) (lines 20-21 of the same module) takes one component of
 `deriv_le_of_monomial_bound`, the computable height and count package, and repackages it as
 `PairHeightBound EffectiveHeights.weakAckermannJump` by simplifying the height disjunct. Monotonicity in the growth function then replaces the weak Ackermann
-jump by `ack 15 (g+5)`, using `height_constant_le_ack_fifteen`
+jump by `ack 15 (g+5)`, using [`height_constant_le_ack_fifteen`](../Edition/P/Arithmetic/C/ComputableArithmeticHeightEstimates.lean#L24-L36)
 ([ComputableArithmeticHeightEstimates:24-38](../Edition/P/Arithmetic/C/ComputableArithmeticHeightEstimates.lean#L24-L38)).
-The four remaining inputs start with `pair_log_form_criterion`. It turns local expansions in Jacobian determinants
+The four remaining inputs start with [`pair_log_form_criterion`](../Edition/P/Vojta/P/PairLogFormCriterionByUnitShifts.lean#L79-L92). It turns local expansions in Jacobian determinants
 into logarithmic ones by shifting regular coordinates to units with the same derivatives and factoring out the logarithmic Jacobian
 ([PairLogFormCriterionByUnitShifts:72-94](../Edition/P/Vojta/P/PairLogFormCriterionByUnitShifts.lean#L72-L94)).
-`rational_derivation_basis` supplies the dual basis of derivations from a transcendence basis
+[`rational_derivation_basis`](../Edition/P/Vojta/R/RationalDerivationsFromDifferentials.lean#L67-L70) supplies the dual basis of derivations from a transcendence basis
 ([RationalDerivationsFromDifferentials:67-70](../Edition/P/Vojta/R/RationalDerivationsFromDifferentials.lean#L67-L70)).
-`pluriform_evaluation_of_basis` constructs a linear equivalence to the field and supplies its injective linear map
+[`pluriform_evaluation_of_basis`](../Edition/P/Vojta/D/DerivationCoordinatesForPluriForms.lean#L157-L166) constructs a linear equivalence to the field and supplies its injective linear map
 ([DerivationCoordinatesForPluriForms:157-168](../Edition/P/Vojta/D/DerivationCoordinatesForPluriForms.lean#L157-L168)).
-`model_regular_forms` refines a model so a finite family of valuatively regular pluriforms is regular on every chart localization
+[`model_regular_forms`](../Edition/P/Vojta/V/ValuativePluriformsOnOneModel.lean#L191-L211) refines a model so a finite family of valuatively regular pluriforms is regular on every chart localization
 ([ValuativePluriformsOnOneModel:191-213](../Edition/P/Vojta/V/ValuativePluriformsOnOneModel.lean#L191-L213)).
 The assembly behind it, `height_bound_of_ackermann_pair_bound`
 ([UnconditionalClosureInstances:46-58](../Edition/P/Arithmetic/U/UnconditionalClosureInstances.lean#L46-L58)),
@@ -480,7 +480,7 @@ are used at their statements.
 
 **The transfer input.** `general_case_transfer`
 ([BasisDataAndFormEvaluationAssembly:26-27](../Edition/P/Arithmetic/B/BasisDataAndFormEvaluationAssembly.lean#L26-L27))
-applies `general_case_transfer_proof` to three inputs. `trdeg_over_rational` says a transcendence basis
+applies `general_case_transfer_proof` to three inputs. [`trdeg_over_rational`](../Edition/P/Vojta/T/TranscendenceDegreeOverRationals.lean#L13-L16) says a transcendence basis
 over a number field is one over $\mathbb Q$
 ([TranscendenceDegreeOverRationals:13-16](../Edition/P/Vojta/T/TranscendenceDegreeOverRationals.lean#L13-L16)).
 The derivation basis and pluriform evaluation are the same two inputs as above. Together they give both

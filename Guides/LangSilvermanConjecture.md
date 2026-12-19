@@ -578,7 +578,7 @@ shows $w\in S\Rightarrow(N_0:\mathcal O_K)\in w$ ($\mathrm{absNorm}\,w\in w$ by
 w$ forces $w\notin S$. The translations $(n:\mathcal O_K)\notin w\leftrightarrow\neg
 p\mid n$ come from the inertia datum at $w$ (one direction by `(h1).2` with `(v3).1`;
 the other by `(h1).1` with `v2` and `(v3).2`). Good reduction at $w$ fixes prime-to-$p$ torsion,
-`roots_eq_of_dist_lt_one` fixes prime-to-$p$ roots of unity, and $hRatioBound$ fixes
+[`roots_eq_of_dist_lt_one`](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L20-L55) fixes prime-to-$p$ roots of unity, and $hRatioBound$ fixes
 $s.k$. Conclusion: $\mathrm{discTerm}\le2[L:\mathbb Q]^{2}\log N_0$.
 
 *Absorption.* Three bounds feed `fin`: $\log N_0\le\mathrm{levelBound2}(8g)+\sum_{w\in

@@ -106,7 +106,7 @@ type](../Edition/P/ExplicitBounds/E/ExplicitTowerConstants.lean#L32-L36), `P.M81
 hypothesis bounds the degree by $n+1$ and each coefficient by $\exp((n+1)(L+1))$ when $\|z\|\le\exp L$, $L\ge0$
 ([coefficient bound](../Edition/P/Vojta/M/MinimalPolynomialCoefficientRigidity.lean#L31-L33), `P.M83433 25–27`). The
 linear-form hypothesis supplies, for $d\le g$, a family $\xi$ with $d+\mathrm{card}\,\Phi\le2^{(g+3)^4}$ satisfying
-`ControlsLinearForms` ([linear-form
+[`ControlsLinearForms`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L71-L73) ([linear-form
 control](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L80-L82), `P.M62208 70–72`). The rigidity
 hypothesis concludes rigidity of the coefficient vector under $n<B$, the strict inequality $(B^2)!\,B^B<c$, control of
 the linear forms, the constrained-vector hypothesis and $\deg\operatorname{minpoly}(z_0)=d$ ([minimal-polynomial
@@ -486,7 +486,7 @@ three steps.
 2. **Few values per coordinate.** Suppose that in one cell some coordinate $i$ takes more than $e^{J/(2a^2)}$ values. [`SmallRelationAvoidance`](../Edition/P/ExplicitBounds/P/ProjectiveFrameCountingReductions.lean#L91-L93) then selects a tuple of $40a^2$ of those values with no [small relation](../Edition/P/ExplicitBounds/P/ProjectiveFrameCountingReductions.lean#L23-L24). [`RigidClusterRelation`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L47-L54) says that a base point together with $40a^2$ rigid, relatively close points must have a small relation in coordinate $i$. The two statements contradict each other. This step is [`hcell`](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L208-L257).
 3. **Sum over cells.** One cell therefore holds at most $\lfloor e^{J/(2a^2)}\rfloor^{|\sigma|}$ points. [`pow_mul_le_exp_div`](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L132-L168) absorbs the cell count, giving $e^{J/a}$ in total ([final step](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L258-L266)).
 
-The projective input enters through the cluster relation. In [the assembly](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L170-L172), `hProjectiveInput2` passes through the frame reductions to `RelationOrControlledColorPair`. `ClusterRelationReduction` turns that dichotomy into `RigidClusterRelation`.
+The projective input enters through the cluster relation. In [the assembly](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L170-L172), `hProjectiveInput2` passes through the frame reductions to [`RelationOrControlledColorPair`](../Edition/P/ExplicitBounds/P/ProjectiveFrameCountingReductions.lean#L82-L89). [`ClusterRelationReduction`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L110-L111) turns that dichotomy into `RigidClusterRelation`.
 
 ### Why minimal-polynomial coefficients are rigid
 
