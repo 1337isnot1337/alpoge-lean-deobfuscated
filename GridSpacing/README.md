@@ -32,6 +32,6 @@ lake env lean -o .lake/build/lib/lean/GridSpacing/Bounds.olean GridSpacing/Bound
 lake env lean GridSpacing/Check.lean
 ```
 
-The proof imports only Mathlib. The checker imports the reading draft
+The proof imports only Mathlib. The checker imports the renamed module
 separately, compares the spacing definition and all six conclusions by
 definitional equality, and checks the axioms of the resulting theorem.

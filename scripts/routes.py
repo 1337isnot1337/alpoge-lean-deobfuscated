@@ -1,4 +1,4 @@
-"""Trace source imports, calculate draft coverage, and update the library's status."""
+"""Trace source imports, calculate source coverage, and update the library's status."""
 import argparse
 from collections import Counter, deque
 import csv
@@ -100,7 +100,11 @@ def status(library, graph, sizes, builds):
         f"| {p} | {represented[p]:,} | {projects[p]:,} | {represented[p] / projects[p]:.2%} |"
         for p in sorted(projects)
     ]
-    return f"""# Coverage by proof and project · WIP
+    built = len(library.by_name.keys() & builds.keys())
+    build_status = "Completed" if built == len(library.by_name) else "In progress"
+    return f"""# Coverage by proof and project
+
+**Library build** · {build_status} ({built:,} of {len(library.by_name):,} modules compiled)
 
 The library covers every import for **{complete} of {len(totals)} statements** and **{sum(done.values())} of {sum(totals.values())} entry points**.
 The [verification script](../scripts/edition.py) checks recovery of the original files. Lean checking and mathematical review remain separate.
@@ -112,7 +116,7 @@ Each row includes the wrapper and its entire import tree. **Paths covered** coun
 The [entry checks](../EntryPoints/README.md#checking-an-entry) compare conclusions with published statements separately.
 A statement split across several projects needs every part. Follow a statement link for the mathematical walkthrough.
 
-| Statement and part | Project | Paths covered | Lean builds | Library draft |
+| Statement and part | Project | Paths covered | Lean builds | Proof library |
 | --- | --- | ---: | ---: | --- |
 """ + "\n".join(paths) + f"""
 

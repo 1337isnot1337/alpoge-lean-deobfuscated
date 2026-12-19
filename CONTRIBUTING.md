@@ -27,13 +27,13 @@ grep '  Arithmetic_part10of14.tar.gz$' data/tarballs.sha256 | sha256sum -c -
 python3 scripts/inventory.py --read . project-11 P.M51623 | cat -n
 ```
 
-The second command checks the file against the [source inventory](data/source-files.tsv.gz) before printing it. It leaves the archive compressed. The same command works for any project and module in the inventory. The [progress table](PROGRESS.md) links each entry draft to the corresponding project, and each draft gives its original module name.
+The second command checks the file against the [source inventory](data/source-files.tsv.gz) before printing it. It leaves the archive compressed. The same command works for any project and module in the inventory. The [progress table](PROGRESS.md) links each proof entry to its project. Each entry gives its original module name.
 
 Cite the original project, module, line range and declaration in the PR. Include a link to the corresponding lines in the reading edition. If a published proof calls an earlier theorem, keep that call and follow its definition before describing it as an assumption.
 
-## Improve a proof library draft
+## Improve a proof library module
 
-Use `python3 scripts/edition.py --find project-11 P.M75145` to locate a [library draft](Edition/). To follow an exact archive citation, try [`python3 scripts/edition.py --line project-11 P.M51623 29`](Edition/README.md#follow-a-source-citation). When correcting the summary, keep the opening and closing comment markers. For a local rename, update its `original:reading` pair in the matching [index row](Edition/Index/) and all uses in that file. Make sure the old name has a single local meaning there. For a shared rename, update its [dictionary row](Edition/Names/) and all affected modules together.
+Use `python3 scripts/edition.py --find project-11 P.M75145` to locate a [library module](Edition/). To follow an exact archive citation, try [`python3 scripts/edition.py --line project-11 P.M51623 29`](Edition/README.md#follow-a-source-citation). When correcting the summary, keep the opening and closing comment markers. For a local rename, update its `original:reading` pair in the matching [index row](Edition/Index/) and all uses in that file. Make sure the old name has a single local meaning there. For a shared rename, update its [dictionary row](Edition/Names/) and all affected modules together.
 
 After adding a guide or a new library module, refresh the [per-proof table](Edition/STATUS.md) with `python3 scripts/routes.py --update`. Run `python3 scripts/edition.py --verify` to check that every original file can still be recovered.
 
@@ -49,7 +49,7 @@ Each row gives the reading file and line, the spelling, and its count on that li
 
 For example, `o097893` in project 11’s `P.M38138` counts coordinate indices whose slot lies in a given finite set. Other uses have different meanings. Record such replacements in the module’s `locals` column in the [index](Edition/Index/) and check each caller. The source digest still has to match after undoing the renames.
 
-Run `python3 scripts/inventory.py --name w719260`. Each [comparison](data/name-evidence.tsv) gives the original project, module, line and the location of the proposed reading. An `alias` comes from an explicit renaming. The labels `namespace`, `declaration` and `body` record comparisons with the corresponding parts of a reading draft. For a `block`, the line numbers locate the starts of matching declaration blocks in the proof library and the published definitions.
+Run `python3 scripts/inventory.py --name w719260`. Each [comparison](data/name-evidence.tsv) gives the original project, module, line and the location of the proposed reading. An `alias` comes from an explicit renaming. The labels `namespace`, `declaration` and `body` record comparisons with the corresponding parts of a renamed module. For a `block`, the line numbers locate the starts of matching declaration blocks in the proof library and the published definitions.
 
 For example, project 11 uses `w351061.w719260` for the tower function. P.M12451 line 31 also uses `w719260` as a local hypothesis about a bound. Check the full name and local context before reusing a reading.
 
