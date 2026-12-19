@@ -2,7 +2,7 @@
 
 Why can the same constant bound a discriminant **plus** an archimedean term? The number-field proof keeps track of the finite-place contribution of 1728. It cancels the cost of passing from $j/1728$ back to $j$ at infinity. Over $\mathbb Q$ the proof adds two other arguments, one integrating over a disk in the complex plane and one counting divisors of the discriminant.
 
-`Statements.SzpiroConjectureSharp 237–251` splits into two named parts. The original statement files in the two Alpöge–Anonymous–Claude projects are byte-identical.
+[`Statements.SzpiroConjectureSharp 237–251`](../Edition/Statements/SzpiroConjectureSharp.lean#L237-L251) splits into two named parts. The original statement files in the two Alpöge–Anonymous–Claude projects are byte-identical.
 
 | Project and reading edition | Public part | Original theorem |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ This is a source walkthrough with original line references. It records the defin
 
 Take a number field $F$ of degree $d$ and a Weierstrass equation with $\Delta\ne0$. Write $j=c_4^3/\Delta$, $h(x)=\operatorname{logHeight}_1(x)/d$ and $L=\log|\operatorname{disc}F|/d$. For a finite place $v$, minimize the discriminant order over models integral there, obtaining $m_v$. The tame exponent $f_v$ is 0 when $m_v=0$. Otherwise it is 1 if a minimizing model has unit $c_4$, and 2 if none does. Put $D=\sum_v m_v\log Nv/d$ and $T=\sum_v f_v\log Nv/d$, where $Nv$ is the absolute ideal norm.
 
-`Statements.SzpiroConjectureSharp 23, 47–73, 101–102, 112–128` bounds each of
+[`Statements.SzpiroConjectureSharp 23`](../Edition/Statements/SzpiroConjectureSharp.lean#L23), [`47–73`](../Edition/Statements/SzpiroConjectureSharp.lean#L47-L73), [`101–102`](../Edition/Statements/SzpiroConjectureSharp.lean#L101-L102), [`112–128`](../Edition/Statements/SzpiroConjectureSharp.lean#L112-L128) bounds each of
 
 $$
 D,\qquad h(j),\qquad
@@ -49,7 +49,7 @@ $6(1+\epsilon)/(1-5\epsilon)=6+1/(m+1)$. The $t+2$ inside $C_0$ gives $36m+42$. 
 
 ### The first two estimates
 
-[`P.M18111 54–61`](../Edition/P/Consequences/D/DirectCorollaryAssembly.lean#L59-L66) supplies two theorems whose types appear at `P.M22359 47–49, 55–58`. Both projections of `w664660` are used. Only the first projection of `w566074` is needed for $H_{\mathrm{naive}}$.
+[`P.M18111 54–61`](../Edition/P/Consequences/D/DirectCorollaryAssembly.lean#L59-L66) supplies two theorems whose types appear at [`P.M22359 47–49`](../Edition/P/Consequences/E/ExplicitAbcCorollaryDependencies.lean#L53-L55), [`55–58`](../Edition/P/Consequences/E/ExplicitAbcCorollaryDependencies.lean#L61-L64). Both projections of `w664660` are used. Only the first projection of `w566074` is needed for $H_{\mathrm{naive}}$.
 
 Suppose $c_4c_6\ne0$ and put $x=j/1728$, so $x-1=c_6^2/(1728\Delta)$. Let $a_v,b_v$ be the orders of $c_4,c_6$ adjusted to a minimal model. Define
 
@@ -138,20 +138,20 @@ If $c_4c_6=0$, `P.M09662 369–396` instead uses $D\le5T+12\log6$ and bounds eac
 
 ## Part Q in project-10
 
-For a globally minimal integral equation with $\Delta\ne0$, let $N$ be the product of prime powers using the infimum over Tate-form candidates $f+\operatorname{componentCount}(\kappa)=v_p(\Delta_U)+1$. See `Statements.SzpiroConjectureSharp 39–41, 136–201`. With $n\in\mathbb N$ put
+For a globally minimal integral equation with $\Delta\ne0$, let $N$ be the product of prime powers using the infimum over Tate-form candidates $f+\operatorname{componentCount}(\kappa)=v_p(\Delta_U)+1$. See [`Statements.SzpiroConjectureSharp 39–41`](../Edition/Statements/SzpiroConjectureSharp.lean#L39-L41), [`136–201`](../Edition/Statements/SzpiroConjectureSharp.lean#L136-L201). With $n\in\mathbb N$ put
 
 $$
 \epsilon=\frac1{n+6},\qquad K=\operatorname{tower}(3,12(n+5)+90),\qquad
 B=6\left(K(36N)^{1+\epsilon}\right)^{1/(2(1-5\epsilon))}.
 $$
 
-The tower iterates $u\mapsto2^u$ three times. `Statements.SzpiroConjectureSharp 211–212, 242–247` fixes $B$ and requires three conclusions. `P.M04824 9–10, 15–25` supplies integer abc at index $n+5$ and invokes the argument at [`P.M75345 63–97`](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L68-L102) via [`P.M56423 9–11`](../Edition/P/Consequences/C/CombinedAndSecondaryBoundAssembly.lean#L15-L17).
+The tower iterates $u\mapsto2^u$ three times. [`Statements.SzpiroConjectureSharp 211–212`](../Edition/Statements/SzpiroConjectureSharp.lean#L211-L212), [`242–247`](../Edition/Statements/SzpiroConjectureSharp.lean#L242-L247) fixes $B$ and requires three conclusions. [`P.M04824 9–10`](../Edition/P/Arithmetic/E/ExplicitWeierstrassConductorBounds.lean#L15-L16), [`15–25`](../Edition/P/Arithmetic/E/ExplicitWeierstrassConductorBounds.lean#L21-L31) supplies integer abc at index $n+5$ and invokes the argument at [`P.M75345 63–97`](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L68-L102) via [`P.M56423 9–11`](../Edition/P/Consequences/C/CombinedAndSecondaryBoundAssembly.lean#L15-L17).
 
 The first conclusion is $\max(|c_4|^3,c_6^2,1728|\Delta|)\le B^{12}$. The [companion guide](SzpiroConjecture.md) follows the extraction of $u^4,u^6$ from the invariants and the abc estimate for the resulting cube minus square. The intermediate conductor is $T_W=\prod_{p\mid\Delta}p^{1+\mathbf1_{p\mid c_4}}$. [`P.M93117 61–71`](../Edition/P/Consequences/C/ConductorAndWeightedRadicalComparison.lean#L66-L76) supplies $T_W\mid N$ with $N>0$, allowing monotonicity in the conductor.
 
 ### Why a disk gives the second conclusion
 
-`Statements.SzpiroConjectureSharp 89–95` defines
+[`Statements.SzpiroConjectureSharp 89–95`](../Edition/Statements/SzpiroConjectureSharp.lean#L89-L95) defines
 
 $$
 f(x)=4x^3+b_2x^2+2b_4x+b_6,\qquad
@@ -161,7 +161,7 @@ $$
 
 This is `faltingsHeightInt` on the given equation. [`P.M45237 96–116`](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L102-L122) uses three distinct roots. The integrable majorant has translated, truncated inverse distances near the roots and a tail $16(1+|x|)^{-3}$.
 
-Let $S=\max(|c_4|^3,c_6^2)>0$ and $R=S^{1/6}$. `P.M21472 10–48, 50–96` shifts the cubic to
+Let $S=\max(|c_4|^3,c_6^2)>0$ and $R=S^{1/6}$. [`P.M21472 10–48`](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L15-L53), [`50–96`](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L55-L101) shifts the cubic to
 
 $$
 f(u-b_2/12)=4u^3-(c_4/12)u-c_6/216.
@@ -177,7 +177,7 @@ $$
 
 ### Why a divisor count gives the third conclusion
 
-`Statements.SzpiroConjectureSharp 221–232` uses an explicit set of nonsingular points. An affine point is excluded when $|x|_p\le1$ and both indicated partial derivatives have norm less than one. Let $i_p$ be the index of the additive subgroup generated by the included points. `tamagawaProduct` is the product of these indices.
+[`Statements.SzpiroConjectureSharp 221–232`](../Edition/Statements/SzpiroConjectureSharp.lean#L221-L232) uses an explicit set of nonsingular points. An affine point is excluded when $|x|_p\le1$ and both indicated partial derivatives have norm less than one. Let $i_p$ be the index of the additive subgroup generated by the included points. `tamagawaProduct` is the product of these indices.
 
 The [reduction `tamagawaDivisorReduction`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L100-L102) (`w951654`, `P.M47790 94–96`) takes five inputs in this order. They are hypotheses of this step. In the last four, $p$ is a prime and $W$ an equation over $\mathbb Z_p$.
 
@@ -187,7 +187,7 @@ The [reduction `tamagawaDivisorReduction`](../Edition/P/Consequences/T/TamagawaC
 4. [`AdditiveTamagawaBound`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L88-L90) (`w910917`, `P.M47790 82–84`). Under the hypotheses of the second input, $1\le i_p\le\min(4,\operatorname{componentCount}(\kappa))$.
 5. [`MultiplicativeTamagawaBound`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L94-L96) (`w026289`, `P.M47790 88–90`). If $W$ is in the Tate form of $\mathrm I_n$, then $1\le i_p\le\max(n,1)$. Here $n=0$ is allowed. The input does not assume $\Delta\ne0$, but the Tate form of $\mathrm I_n$ includes $p^{n+1}\nmid\Delta$, which forces it.
 
-The conclusion is [`TamagawaDivisorBound`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L43-L47) (`w093067`, `P.M47790 37–41`). The source proves the five inputs as `w661081`, `w975168`, `w831795`, `w705368` and `w807861` (`P.M64755 56, 58–65, 79–81, 96–97, 105–106`) and [applies the reduction to them](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L114-L116) at `P.M64755 108–110` (`w174176`).
+The conclusion is [`TamagawaDivisorBound`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L43-L47) (`w093067`, `P.M47790 37–41`). The source proves the five inputs as `w661081`, `w975168`, `w831795`, `w705368` and `w807861` ([`P.M64755 56`](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L62), [`58–65`](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L64-L71), [`79–81`](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L85-L87), [`96–97`](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L102-L103), [`105–106`](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L111-L112)) and [applies the reduction to them](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L114-L116) at `P.M64755 108–110` (`w174176`).
 
 **The local bound.** [`local_index_bounds`](../Edition/P/Consequences/G/GlobalLocalIndexBounds.lean#L22-L45) (`w622346`, `P.M19923 17–40`) fixes an integral globally minimal $W$ with $\Delta\ne0$ and a prime $p$. Global minimality is used only to apply the first input, which gives $C$ with $u=1$ and $\kappa$. A change of variables multiplies the discriminant by $u^{-12}$, so $C\cdot W$ has the same discriminant $\Delta$ over $\mathbb Z_p$. By the third input it also has the same $i_p$. The proof then bounds $i_p$ for $C\cdot W$.
 
@@ -204,7 +204,7 @@ $$
 
 where $\tau$ counts positive divisors. Take the equation $[0,-1,1,-10,-20]$, with $\Delta=-11^5$. It is globally minimal in the sense of [`ImportedIsGloballyMinimal`](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L19-L21). Here is a direct check for this example. Write the scale of a rational change of variables as $u=a/b$ in lowest terms. The new discriminant is $-11^5 b^{12}/a^{12}$. Integrality forces $a^{12}\mid 11^5$, hence $|a|=1$, so its absolute value cannot decrease. Under the five inputs, the local bounds give $\prod_p i_p\le5$, while $\tau(11^5)=6$. The statement [`Conductor11Example`](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L104-L106) (`w546309`, `P.M47790 98–100`), a `def … : Prop`, says that the conductor is 11 and the product is 5. The source [proves it](../Edition/P/Consequences/D/DivisibilityAndJointCorollaries.lean#L118-L120) as `w054341` (`P.M64755 112–114`).
 
-For **every** integer $k\ge1$, `P.M47223 43–70, 72–104` estimates the divisor factor $e+1$ for $p^e$. If $p\ge2^k$, then $e+1\le2^e\le p^{e/k}$. For smaller primes it uses $2k\,p^{e/k}$. There are at most $2^k$ such primes.
+For **every** integer $k\ge1$, [`P.M47223 43–70`](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L49-L76), [`72–104`](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L78-L110) estimates the divisor factor $e+1$ for $p^e$. If $p\ge2^k$, then $e+1\le2^e\le p^{e/k}$. For smaller primes it uses $2k\,p^{e/k}$. There are at most $2^k$ such primes.
 
 Thus [`P.M75345 80–97`](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L85-L102) concludes
 
@@ -212,7 +212,7 @@ $$
 \prod_p i_p\le (2k)^{2^k}|\Delta|^{1/k}\le (2k)^{2^k}B^{12/k}.
 $$
 
-`Statements.SzpiroConjectureSharpProvedQ 20–39, 41–80, 82–92` checks the height and index definitions, matches the two sets of Tate witnesses constructor by constructor and transfers all of `w066376`. The ordinary rational wrapper keeps only its first projection.
+[`Statements.SzpiroConjectureSharpProvedQ 20–39`](../Edition/Statements/SzpiroConjectureSharpProvedQ.lean#L27-L46), [`41–80`](../Edition/Statements/SzpiroConjectureSharpProvedQ.lean#L48-L87), [`82–92`](../Edition/Statements/SzpiroConjectureSharpProvedQ.lean#L89-L99) checks the height and index definitions, matches the two sets of Tate witnesses constructor by constructor and transfers all of `w066376`. The ordinary rational wrapper keeps only its first projection.
 
 ## Tracing the three main chains in Lean
 

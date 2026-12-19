@@ -9,7 +9,7 @@ times. The first bound has exactly the freedom to handle this.
 
 Let $T_0(x)=x$ and $T_{j+1}(x)=2^{T_j(x)}$. Let $d,n$ be natural numbers,
 $F$ any number field with $[F:\mathbb Q]\le d$, and $\varepsilon=1/(n+1)$.
-See `Statements.ErdosSzemeredi 29–31` and `Statements.ErdosSzemeredi 43–54`.
+See [`Statements.ErdosSzemeredi 29–31`](../Edition/Statements/ErdosSzemeredi.lean#L29-L31) and [`Statements.ErdosSzemeredi 43–54`](../Edition/Statements/ErdosSzemeredi.lean#L43-L54).
 
 **Three sets.** Take nonempty finite $A,B,C\subset F$ with $0\notin A$
 and $0\notin C$. Zero is allowed in $B$. For any natural number $N$
@@ -35,13 +35,13 @@ $$
 $$
 
 Here the tower is a multiplicative constant. There is no size threshold.
-The tuple images in `Statements.ErdosSzemeredi 17–21` permit repetitions and
+The tuple images in [`Statements.ErdosSzemeredi 17–21`](../Edition/Statements/ErdosSzemeredi.lean#L17-L21) permit repetitions and
 count each output once. For $A=\{0,1,2\}$, $S_2=\{0,1,2,3,4\}$ and
 $P_2=\{0,1,2,4\}$. The value $4$ uses the same input twice in each operation.
 
 The [entry point](../EntryPoints/project-03/ErdosSzemeredi.lean#L43-L50)
-pairs two imported proofs. Compare `Statements.ErdosSzemeredi 60–61` with
-`Statements.ErdosSzemerediProved 4–21`. Both come from one theorem in
+pairs two imported proofs. Compare [`Statements.ErdosSzemeredi 60–61`](../Edition/Statements/ErdosSzemeredi.lean#L60-L61) with
+[`Statements.ErdosSzemerediProved 4–21`](../Edition/Statements/ErdosSzemerediProved.lean#L11-L28). Both come from one theorem in
 [`P.M05309 18–26`](../Edition/P/Consequences/E/ExplicitSumProductCorollaries.lean#L23-L35), assembled in [`P.M64160 99–119`](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L105-L125).
 
 ## From three sets to many terms

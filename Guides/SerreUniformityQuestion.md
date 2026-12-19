@@ -1,6 +1,6 @@
 # Serre uniformity in four projects
 
-The four copies of `Statements.SerreUniformityQuestion` are byte-identical. The conjunction at `Statements.SerreUniformityQuestion 105–109` is split across four projects. Each section below follows the original line numbers in the project in its heading. This is a walkthrough of the Alpöge–Anonymous–Claude source without a fresh Lean build or independent verification.
+The four copies of `Statements.SerreUniformityQuestion` are byte-identical. The conjunction at [`Statements.SerreUniformityQuestion 105–109`](../Edition/Statements/SerreUniformityQuestion.lean#L105-L109) is split across four projects. Each section below follows the original line numbers in the project in its heading. This is a walkthrough of the Alpöge–Anonymous–Claude source without a fresh Lean build or independent verification.
 
 Let $F$ be a number field of degree $d$, put $D=|\operatorname{disc}F|$, and write
 $$
@@ -20,7 +20,7 @@ For example, substituting $d=D=1$ into WC gives $2^{120}T(505008)$. WD obtains i
 
 ### What the image conditions say
 
-The public definitions at `Statements.SerreUniformityQuestion 19–35` use the points of the base change to $\overline F$. The non-CM test runs over **every** embedding into $\mathbb C$ and every period pair with invariants $g_2=c_4/12$, $g_3=c_6/216$ for the embedded curve. Any complex scalar preserving its period lattice must be an integer.
+The public definitions at [`Statements.SerreUniformityQuestion 19–35`](../Edition/Statements/SerreUniformityQuestion.lean#L19-L35) use the points of the base change to $\overline F$. The non-CM test runs over **every** embedding into $\mathbb C$ and every period pair with invariants $g_2=c_4/12$, $g_3=c_6/216$ for the embedded curve. Any complex scalar preserving its period lattice must be an integer.
 
 One chooses an injective additive map $e:\mathbb F_p^2\to W(\overline F)$ whose range contains all points killed by $p$. Its image is automatically killed by $p$. For every required matrix $g$ there must exist a Galois automorphism $\sigma$ with $\sigma(e(v))=e(gv)$ for **every** $v$. The automorphism may depend on $g$. The prime restriction $p\nmid D$ refers to the **field** discriminant. The curve condition is $\Delta(W)\ne0$, expressed by `W.IsElliptic` in WA and written out in the other three parts.
 
@@ -28,7 +28,7 @@ In the calculations below $h(x)=\operatorname{logHeight}_1(x)/d$, and $R_F(x)$ i
 
 ## WA · Project 06 · Why the degree appears to the fourth power
 
-`Statements.SerreUniformityQuestion 101–103` asks for the first of two implications in [`P.M68925 44–49`](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L50-L55). The proof first assumes the abc inequality at [`P.M68925 11–15`](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L17-L21). Dividing through by $d$ gives
+[`Statements.SerreUniformityQuestion 101–103`](../Edition/Statements/SerreUniformityQuestion.lean#L101-L103) asks for the first of two implications in [`P.M68925 44–49`](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L50-L55). The proof first assumes the abc inequality at [`P.M68925 11–15`](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L17-L21). Dividing through by $d$ gives
 
 $$
 h(x)\le\frac{12}{11}R_F(x)+A\left(\frac{\log D}{d}+(1+\log d)^E\right).
@@ -238,7 +238,7 @@ The degree condition at the new pair follows from the old one. A primitive isoge
 
 ## WB · Project 04 · Eliminating the field discriminant
 
-The single basis in `Statements.SerreUniformityQuestion 47–57` must realize each invertible $g$ satisfying $\det g=1$ **or** $p\nmid D$. This proof obtains a degree-only estimate in two stages.
+The single basis in [`Statements.SerreUniformityQuestion 47–57`](../Edition/Statements/SerreUniformityQuestion.lean#L47-L57) must realize each invertible $g$ satisfying $\det g=1$ **or** $p\nmid D$. This proof obtains a degree-only estimate in two stages.
 
 **Cyclic subgroups.** For a non-CM curve over a field of degree at most $m$, a point whose Galois conjugates are all integer multiples of it has additive order at most
 
@@ -271,7 +271,7 @@ h(j)+1\le3600(1+A(d)(1+\log D_K))\log p,
 \qquad p\le 10^{700}(d+h(j))^{120}.
 $$
 
-The proof combines these with the discriminant estimates to contradict the assumed prime size. [`P.M08271 16–19`](../Edition/P/Arithmetic/I/ImportedDegreeBoundTransfer.lean#L21-L24) and [`P.M71246 34–49`](../Edition/P/Arithmetic/S/SerreUniformityConstants.lean#L40-L55) assemble SL and the unramified upgrade. [`P.M20755 23–42`](../Edition/P/Arithmetic/S/StrongUniformityDegreeEstimates.lean#L28-L47) bounds $Q(d)+20$ by $T(2^{360d^2+13})$ and splits on $p\mid D$. Follow [`P.M83833 31–33`](../Edition/P/Arithmetic/U/UniformityFromHeightEstimates.lean#L37-L39) to `Statements.SerreUniformityQuestionProvedWB 8–13`.
+The proof combines these with the discriminant estimates to contradict the assumed prime size. [`P.M08271 16–19`](../Edition/P/Arithmetic/I/ImportedDegreeBoundTransfer.lean#L21-L24) and [`P.M71246 34–49`](../Edition/P/Arithmetic/S/SerreUniformityConstants.lean#L40-L55) assemble SL and the unramified upgrade. [`P.M20755 23–42`](../Edition/P/Arithmetic/S/StrongUniformityDegreeEstimates.lean#L28-L47) bounds $Q(d)+20$ by $T(2^{360d^2+13})$ and splits on $p\mid D$. Follow [`P.M83833 31–33`](../Edition/P/Arithmetic/U/UniformityFromHeightEstimates.lean#L37-L39) to [`Statements.SerreUniformityQuestionProvedWB 8–13`](../Edition/Statements/SerreUniformityQuestionProvedWB.lean#L15-L20).
 
 ### Tracing the WB contradiction, step by step
 
@@ -778,7 +778,7 @@ list satisfies $\operatorname{tr}(\operatorname{adj}(S_s(a))\psi)=0$
 
 ## WC · Project 08 · Keeping a logarithm of the discriminant
 
-The hypothesis $p\nmid D$ is explicit in `Statements.SerreUniformityQuestion 67–77`. Here the main estimate for failure of SL, when $p\ge T(160)$ and $720d<p$, is the alternative
+The hypothesis $p\nmid D$ is explicit in [`Statements.SerreUniformityQuestion 67–77`](../Edition/Statements/SerreUniformityQuestion.lean#L67-L77). Here the main estimate for failure of SL, when $p\ge T(160)$ and $720d<p$, is the alternative
 
 $$
 h(j)\le(\log p)^{21}
@@ -802,7 +802,7 @@ T(2170)+120d+1+
 c\big(2(d+100A L(D))\big)^{120}.
 $$
 
-See [`P.M22951 11`](../Edition/P/Consequences/E/ExceptionalPrimesAndSpecialJEstimates.lean#L17), [`P.M35681 15–28`](../Edition/P/Consequences/E/ExplicitFullGaloisImageCriteria.lean#L20-L33) and [`P.M90705 184–216`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L189-L221). Above that threshold SL suffices for GL when $p\nmid D$ ([`P.M90705 218–232`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L223-L237)). The numerical simplification at [`P.M66409 9–27`](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L15-L33) and [`P.M66409 36–58`](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L42-L64) bounds the threshold by $A^{256}L(D)^{120}$. The shift by eight comes from $T(u)^{256}=T(u+8)$. [`P.M78024 4`](../Edition/P/AdditionalResults/N/NumberFieldSerreUniformityResult.lean#L10) and `Statements.SerreUniformityQuestionProvedWC 8–13` pass this to the public result.
+See [`P.M22951 11`](../Edition/P/Consequences/E/ExceptionalPrimesAndSpecialJEstimates.lean#L17), [`P.M35681 15–28`](../Edition/P/Consequences/E/ExplicitFullGaloisImageCriteria.lean#L20-L33) and [`P.M90705 184–216`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L189-L221). Above that threshold SL suffices for GL when $p\nmid D$ ([`P.M90705 218–232`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L223-L237)). The numerical simplification at [`P.M66409 9–27`](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L15-L33) and [`P.M66409 36–58`](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L42-L64) bounds the threshold by $A^{256}L(D)^{120}$. The shift by eight comes from $T(u)^{256}=T(u+8)$. [`P.M78024 4`](../Edition/P/AdditionalResults/N/NumberFieldSerreUniformityResult.lean#L10) and [`Statements.SerreUniformityQuestionProvedWC 8–13`](../Edition/Statements/SerreUniformityQuestionProvedWC.lean#L15-L20) pass this to the public result.
 
 ### Tracing the WC threshold, step by step
 
@@ -985,7 +985,7 @@ $$
 
 The mechanism is a contradiction. Failure of SL forces a bound on $p^{1/4}$ in terms of $h(j)$ (`P.M01398 58–64`). The height estimate gives $h(j)+1\le100(1+c_0)\log p/(1-5\kappa/6)$ (`P.M94702 79–85`). `P.M15040 19–22` and `P.M15040 149–162` show these cannot both hold above the threshold.
 
-With $d=D=1$, $\kappa=7/6$, $c_0=T(150)$, the threshold is at most $T(150)^{1920}\le T(161)$ since $1920\le2^{11}$. Every prime is coprime to the discriminant of $\mathbb Q$, so the full-image implication applies ([`P.M35681 26–28`](../Edition/P/Consequences/E/ExplicitFullGaloisImageCriteria.lean#L31-L33) and [`P.M53374 92–120`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L97-L125)). The same internal result has a second conclusion comparing two curves. [`P.M10056 6–14`](../Edition/P/AdditionalResults/R/RationalUniformityExplicitThreshold.lean#L12-L20) takes the first for this question, and `Statements.SerreUniformityQuestionProvedWD 8–13` transports it to the stated bound.
+With $d=D=1$, $\kappa=7/6$, $c_0=T(150)$, the threshold is at most $T(150)^{1920}\le T(161)$ since $1920\le2^{11}$. Every prime is coprime to the discriminant of $\mathbb Q$, so the full-image implication applies ([`P.M35681 26–28`](../Edition/P/Consequences/E/ExplicitFullGaloisImageCriteria.lean#L31-L33) and [`P.M53374 92–120`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L97-L125)). The same internal result has a second conclusion comparing two curves. [`P.M10056 6–14`](../Edition/P/AdditionalResults/R/RationalUniformityExplicitThreshold.lean#L12-L20) takes the first for this question, and [`Statements.SerreUniformityQuestionProvedWD 8–13`](../Edition/Statements/SerreUniformityQuestionProvedWD.lean#L14-L19) transports it to the stated bound.
 
 ### Tracing the WD rational estimate, step by step
 

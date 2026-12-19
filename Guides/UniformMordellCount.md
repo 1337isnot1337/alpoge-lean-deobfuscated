@@ -101,7 +101,7 @@ In `P.M73923`, write $r$ for the complexity parameter (named `g` in the file) an
   c_6\,\frac{H_2}{k_2+1}\le\frac{u}{2(q+1)},\qquad
   c_6\,\frac{c_5 u}{r+1}\le\frac{u}{2(q+1)}.
   $$
-  Adding them, applying $\frac{1+H}{q+1}\le\frac{H}{q+1}+1$ (as $q\ge0$), and scaling $\eta$ and $c_6\le G'(n)$ (using $c_6,m\ge0$) gives the shared inequality (`P.M51829 304–308, 312–316`)
+  Adding them, applying $\frac{1+H}{q+1}\le\frac{H}{q+1}+1$ (as $q\ge0$), and scaling $\eta$ and $c_6\le G'(n)$ (using $c_6,m\ge0$) gives the shared inequality ([`P.M51829 304–308`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L309-L313), [`312–316`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L317-L321))
   $$
   c_6\Bigl(\eta+\frac{H_2}{k_2+1}\Bigr)\le\frac{H}{q+1}+1+G'(n)m.
   $$
@@ -225,7 +225,7 @@ controls both original coordinate heights. The argument then proceeds by contrad
 derivatives bound the height of the ratio itself (`ht_div_le_of_local_bounds`,
 `P.M50494 312–325`). This contradicts the height comparisons on good places.
 Here `Lift G G'` allows the output threshold $G'(g)(1+h_P+m)$ to absorb the
-constants built from $G$ (`P.M50494 162–166, 353–370`).
+constants built from $G$ ([`P.M50494 162–166`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L167-L171), [`353–370`](../Edition/P/Consequences/L/LargeHeightPointCountAssembly.lean#L358-L375)).
 
 **Small height.** The proof is `model_bounds_from_point_selection` in `P.M51829`, proving `SmallHeightPlaceAssembly` ([`SmallHeightPlaceAssembly`](../Edition/P/Consequences/C/CurvesProofDependencyStatements.lean#L64-L65) at `P.M09629 58–59`). Its supply chain, in the order used, is: `SizedBasisExistence` for a smooth basis model of degree $\le G(n)$ ([`SizedBasisExistence`](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L85-L88) at `P.M25834 76–79`); the shift-chain construction of good places of height $\le H_2=C_2(1+H)$; `AuxiliaryRatioHeightBounds` for ratio functions on independent copies, with an exceptional set of size $\le a_2$ ([`AuxiliaryRatioHeightBounds`](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L144-L164) at `P.M25834 131–149`); `PointSelectionWithErrorBound` to choose places for the given copies and a compatible specialization satisfying `Small2` with error $\eta$ ([`PointSelectionWithErrorBound`](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L129-L142) at `P.M25834 116–129`); and `BoundedModelFromRatios` to rebuild a model of degree $\le12g_K^3$ from the ratio bounds ([`BoundedModelFromRatios`](../Edition/P/Consequences/C/CurveModelHeightAndPointConditions.lean#L166-L177) at `P.M25834 151–162`). The detailed height bookkeeping — how the height-dependent parts of $c_6\eta$ and $c_6 H_2/(k_2+1)$ share the budget $(1+H)/(q+1)$ under `Lift G G'` — is the content of [Building the second model and companion place](#building-the-second-model-and-companion-place) above. For the grouping proof only two features of the conclusion matter: the new model has degree at most $12(\operatorname{genus}K_0)^3=12g^3=n$, so near-minimality of $P_E$ applies to it; and the companion place satisfies $s_0(O_1)\le G(n)h_{P_E}+E_1$ with the **same** $G(n)$ that defines the threshold $\Lambda_0$, which is what makes the quartering algebra in `height_add_sigma_explicit_bound` close.
 

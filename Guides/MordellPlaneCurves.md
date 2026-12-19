@@ -6,7 +6,7 @@ The [reading edition](../EntryPoints/project-11/MordellPlaneCurves.lean#L22-L35)
 
 ## What the statement assumes
 
-Let $K$ be a number field of degree $d$, choose an embedding into $k=\overline{\mathbb Q}$, and let $G\in K[X,Y]$ have total degree at most $\delta$. Write $h(z)=\mathrm{logHeight}_1(z)/d$ and suppose $h(G_m)\le\eta$ for every coefficient. For a solution $G(x,y)=0$ in $K$, `Statements.MordellPlaneCurves 57–68` gives, with $X_\ast=15\delta d$,
+Let $K$ be a number field of degree $d$, choose an embedding into $k=\overline{\mathbb Q}$, and let $G\in K[X,Y]$ have total degree at most $\delta$. Write $h(z)=\mathrm{logHeight}_1(z)/d$ and suppose $h(G_m)\le\eta$ for every coefficient. For a solution $G(x,y)=0$ in $K$, [`Statements.MordellPlaneCurves 57–68`](../Edition/Statements/MordellPlaneCurves.lean#L57-L68) gives, with $X_\ast=15\delta d$,
 
 $$
 \max(h(x),h(y))\le
@@ -14,7 +14,7 @@ X_\ast^{2\cdot10^9d}(1+\eta+\log|\operatorname{disc}K|)
 +X_\ast^{4\cdot10^{16}d}.
 $$
 
-The extra predicate `HasLargeHeight` is easy to misread. It contains **no numerical height inequality**. After mapping coefficients to $k$, it requires irreducibility and a field $\Omega=k(u,v)$ with $u$ transcendental, $G(u,v)=0$ and genus $g\ge2$ (`Statements.MordellPlaneCurves 45–47`). The pair $u,v$ lives in the function field, whereas $x,y$ are the coordinates of the point being bounded.
+The extra predicate `HasLargeHeight` is easy to misread. It contains **no numerical height inequality**. After mapping coefficients to $k$, it requires irreducibility and a field $\Omega=k(u,v)$ with $u$ transcendental, $G(u,v)=0$ and genus $g\ge2$ ([`Statements.MordellPlaneCurves 45–47`](../Edition/Statements/MordellPlaneCurves.lean#L45-L47)). The pair $u,v$ lives in the function field, whereas $x,y$ are the coordinates of the point being bounded.
 
 The genus convention is explicit. The places are surjective discrete valuations trivial on nonzero constants. For every divisor $D$ of sufficiently large degree, the dimension of the span of functions satisfying the valuation bounds is $\deg D+1-g$ (`Statements.MordellPlaneCurves 32–41`). In particular the argument uses the function-field genus. The statement makes no smoothness assumption on the displayed plane equation.
 

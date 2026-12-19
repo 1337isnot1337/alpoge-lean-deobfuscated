@@ -2,7 +2,7 @@
 
 The statement combines two different uses of “many points.” One conclusion rules out more than a specified number of rational points. The other says that **if** the number of points exceeds a threshold depending only on genus, then the function field has a model of bounded degree and coefficient height. The field degree enters these conclusions in different places.
 
-The Alpöge–Anonymous–Claude projects 03 and 08 contain byte-identical copies of `Statements.UniformMordellCountSharp`. The final lines `Statements.UniformMordellCountSharp 107–114` pair `Count` and `Model`. This guide traces the two proofs in their respective projects without a new Lean build or an independent check of the mathematical inputs.
+The Alpöge–Anonymous–Claude projects 03 and 08 contain byte-identical copies of `Statements.UniformMordellCountSharp`. The final lines [`Statements.UniformMordellCountSharp 107–114`](../Edition/Statements/UniformMordellCountSharp.lean#L107-L114) pair `Count` and `Model`. This guide traces the two proofs in their respective projects without a new Lean build or an independent check of the mathematical inputs.
 
 Let $F$ be a number field of degree $d$, let $L=\log|\operatorname{disc} F|$, and let $C/F$ be smooth, proper and geometrically integral of genus $g\ge2$. Points are sections over $F$. The genus is the dimension of the space of regular differentials (`Statements.UniformMordellCountSharp 55–70` and `Statements.UniformMordellCountSharp 82–91`). Write $A_m(b)$ for Lean's `ack m b`.
 
@@ -46,14 +46,14 @@ The final input is $b=g+d$. The index stays fixed at eleven for every genus and 
 
 ## Project 08 · Model
 
-The [model entry point](../EntryPoints/project-08/UniformMordellCountSharpM.lean#L73-L105) transfers a polynomial and two generators. The conclusion in `Statements.UniformMordellCountSharp 101–103`, with `strongBound` from `Statements.UniformMordellCountSharp 47`, is conditional on the **strict** inequality in the table. It asks for $P\in F[T][Y]$ and $t,y\in K=F(C)$ such that
+The [model entry point](../EntryPoints/project-08/UniformMordellCountSharpM.lean#L73-L105) transfers a polynomial and two generators. The conclusion in [`Statements.UniformMordellCountSharp 101–103`](../Edition/Statements/UniformMordellCountSharp.lean#L101-L103), with `strongBound` from [`Statements.UniformMordellCountSharp 47`](../Edition/Statements/UniformMordellCountSharp.lean#L47), is conditional on the **strict** inequality in the table. It asks for $P\in F[T][Y]$ and $t,y\in K=F(C)$ such that
 
 $$
 t\text{ is transcendental over }F,\quad F(t,y)=K,\quad
 P(t,y)=0,\quad 0<\deg_Y P=[K:F(t)].
 $$
 
-The degree condition bounds $\deg_Y P$ and every $\deg_T P_i$ for $P=\sum P_i(T)Y^i$. It allows a monomial with total degree larger than the bound on a single variable. Write $h(z)=\mathrm{logHeight}_1(z)/d$. The height $h_P$ is the sum over scalar coefficients of $\mathrm{logHeight}_1(c)/d$ (`Statements.UniformMordellCountSharp 15` and `Statements.UniformMordellCountSharp 28–39`). This describes a function-field model. Smoothness is assumed for $C$ and is not a required property of this plane equation.
+The degree condition bounds $\deg_Y P$ and every $\deg_T P_i$ for $P=\sum P_i(T)Y^i$. It allows a monomial with total degree larger than the bound on a single variable. Write $h(z)=\mathrm{logHeight}_1(z)/d$. The height $h_P$ is the sum over scalar coefficients of $\mathrm{logHeight}_1(c)/d$ ([`Statements.UniformMordellCountSharp 15`](../Edition/Statements/UniformMordellCountSharp.lean#L15) and [`Statements.UniformMordellCountSharp 28–39`](../Edition/Statements/UniformMordellCountSharp.lean#L28-L39)). This describes a function-field model. Smoothness is assumed for $C$ and is not a required property of this plane equation.
 
 The transfer in [`P.M25770 9`](../Edition/P/Curves/I/ImportedPointAndModelBounds.lean#L32) uses [`P.M46015 21–24`](../Edition/P/Curves/C/CurveBoundsViaFunctionFields.lean#L45-L48). To find the actual height estimate, follow [`P.M33361 35–41`](../Edition/P/Arithmetic/E/ExplicitUniformCurveAndPointBounds.lean#L74-L80) to the first implication in [`P.M78596 30–31`](../Edition/P/Consequences/U/UniformCurvePointCountSpecifications.lean#L37-L39). That implication uses `w831048` at `P.M84528 189–191`. Its proof in `P.M69241` explains why the threshold need not depend on the field degree.
 

@@ -6,7 +6,7 @@ The [entry point](../EntryPoints/project-01/TorsionConjecture.lean#L67-L85) is i
 
 ## Which points are counted?
 
-Let $\Omega=\overline{\mathbb Q}$. The source takes $K$ to be a number field inside $\Omega$, and $A/K$ a group object over $\operatorname{Spec}K$ whose structure map is proper and geometrically integral. Its dimension $a$ is read from the topological Krull dimension (`Statements.TorsionConjecture 13–19` and `Statements.TorsionConjecture 27–31`).
+Let $\Omega=\overline{\mathbb Q}$. The source takes $K$ to be a number field inside $\Omega$, and $A/K$ a group object over $\operatorname{Spec}K$ whose structure map is proper and geometrically integral. Its dimension $a$ is read from the topological Krull dimension ([`Statements.TorsionConjecture 13–19`](../Edition/Statements/TorsionConjecture.lean#L13-L19) and [`Statements.TorsionConjecture 27–31`](../Edition/Statements/TorsionConjecture.lean#L27-L31)).
 
 Choose **upper bounds** $a\le g$ and $[K:\mathbb Q]\le d$. Set
 
@@ -14,7 +14,7 @@ $$
 C_g=\operatorname{ack}(6,g+9),\qquad B(g,d)=(C_g d)^{C_g}.
 $$
 
-For fixed $g$ this is polynomial in $d$. The exponent and the factor in the base are the same integer (`Statements.TorsionConjecture 43`). For $d=0$ the field-degree hypothesis is impossible. The public statement imposes no positivity hypothesis on $a$.
+For fixed $g$ this is polynomial in $d$. The exponent and the factor in the base are the same integer ([`Statements.TorsionConjecture 43`](../Edition/Statements/TorsionConjecture.lean#L43)). For $d=0$ the field-degree hypothesis is impossible. The public statement imposes no positivity hypothesis on $a$.
 
 Define a set of algebraic numbers
 $$
@@ -29,7 +29,7 @@ $$
 \# A(K)_{\rm tors}\le B(g,d).
 $$
 
-The source uses `Set.encard`, so a finite upper bound includes finiteness. These are cardinality bounds on the whole sets, uniform in the variety. The predicate `IsCM` in this statement applies to an algebraic **number**. There is no complex multiplication hypothesis on $A$ (`Statements.TorsionConjecture 59–72` and `Statements.TorsionConjecture 81–86`).
+The source uses `Set.encard`, so a finite upper bound includes finiteness. These are cardinality bounds on the whole sets, uniform in the variety. The predicate `IsCM` in this statement applies to an algebraic **number**. There is no complex multiplication hypothesis on $A$ ([`Statements.TorsionConjecture 59–72`](../Edition/Statements/TorsionConjecture.lean#L59-L72) and [`Statements.TorsionConjecture 81–86`](../Edition/Statements/TorsionConjecture.lean#L81-L86)).
 
 The separate `CMFieldProperties` conjunct supplies three kinds of witnesses (`Statements.TorsionConjecture 74–75` and [`P.M49195 7–26`](../Edition/P/AdditionalResults/T/TorsionCMFieldProperties.lean#L12-L31)).
 
@@ -323,7 +323,7 @@ $$
 
 In `v844889`, $e$ is the fixed embedding, `Φ.L` and `Φ'.L` are the records of the two varieties ([`P.M97374 32–33`](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L38-L39)), and `v949032 e r` is $e(r(s)x)=s(e(x))$ ([`P.M97374 41`](../Edition/P/AdditionalResults/T/TorsionParametrizationReductions.lean#L47)). The name `w870640` is the type of the field $k$, opened at [`P.M74371 11`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L17). The condition `w524132 R` is the first clause of `Sc` ([`P.M74371 101`](../Edition/P/AdditionalResults/P/ProfiniteGaloisRepresentationData.lean#L107)). Neither is unfolded here.
 
-This is a source review only. No Lean build is claimed. The statements traced directly in the source are `v233583` ([`P.M98369 31–65`](../Edition/P/AdditionalResults/R/RestrictionAndCompositionOfIntegralMaps.lean#L36-L70)), the conjunct `tor` of `w505831` ([`P.M35410 98–123`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L103-L128)), the identity `w323364` ([`P.M35410 53–55`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L58-L60)), the exponent count in `v537254` ([`P.M35410 71–73`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L76-L78)), the degree count in `v844889` (`P.M84879 51–53, 59–61`) and the assembly (`P.M29306 58, 63–64, 67` and [`P.M29306 109–112`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L114-L117)). The cited inputs include `res`, `w455305` and `w831843` ([`P.M84879 54–58`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L59-L63)), and the statements behind `w627975` ([`P.M10388 129`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L134)), `w907607`, `w181703`, `w663842` and the fields `w362200`, `w641078`, `w125672`, `w314679`, `w496204`, `w783170` and `w672774` of `w772755`. Their own proofs were not traced for this section, apart from the construction of $\rho_1$ and $L_1$ in [`P.M10388 74–116`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L79-L121) and the five clauses of `w023956` traced above.
+This is a source review only. No Lean build is claimed. The statements traced directly in the source are `v233583` ([`P.M98369 31–65`](../Edition/P/AdditionalResults/R/RestrictionAndCompositionOfIntegralMaps.lean#L36-L70)), the conjunct `tor` of `w505831` ([`P.M35410 98–123`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L103-L128)), the identity `w323364` ([`P.M35410 53–55`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L58-L60)), the exponent count in `v537254` ([`P.M35410 71–73`](../Edition/P/AdditionalResults/U/UniformRepresentationBoundsAssembly.lean#L76-L78)), the degree count in `v844889` ([`P.M84879 51–53`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L56-L58), [`59–61`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L64-L66)) and the assembly ([`P.M29306 58`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L63), [`63–64`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L68-L69), [`67`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L72) and [`P.M29306 109–112`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L114-L117)). The cited inputs include `res`, `w455305` and `w831843` ([`P.M84879 54–58`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L59-L63)), and the statements behind `w627975` ([`P.M10388 129`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L134)), `w907607`, `w181703`, `w663842` and the fields `w362200`, `w641078`, `w125672`, `w314679`, `w496204`, `w783170` and `w672774` of `w772755`. Their own proofs were not traced for this section, apart from the construction of $\rho_1$ and $L_1$ in [`P.M10388 74–116`](../Edition/P/AdditionalResults/S/StableSubgroupLatticeFactorization.lean#L79-L121) and the five clauses of `w023956` traced above.
 
 ## Why the factorial disappears
 
@@ -340,7 +340,7 @@ $$
 
 For the final inequality take $h=32(g+1)^2$ and $R=\operatorname{ack}(5,(\operatorname{ack}(5,h+99))!+999)$. The source bounds $E(99,R)$ by $C_g$ and $d+2$ by $C_gd$ for $d>0$ ([`P.M63965 87–102`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L92-L107) and [`P.M63965 109–125`](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L114-L130)).
 
-Finally [`P.M84879 111–130`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L116-L135) applies the matrix argument inside a stronger two-variety theorem. The public proof takes the second variety equal to the first and projects the fifth of six conjuncts ([`P.M21270 73–78`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L79-L84), [`P.M29306 99–116`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L104-L121) and `Statements.TorsionConjectureProved 32–45`). The separate assertion about CM numbers is paired with that projection.
+Finally [`P.M84879 111–130`](../Edition/P/AdditionalResults/A/AbelianVarietyConclusionHypotheses.lean#L116-L135) applies the matrix argument inside a stronger two-variety theorem. The public proof takes the second variety equal to the first and projects the fifth of six conjuncts ([`P.M21270 73–78`](../Edition/P/AdditionalResults/A/AbelianVarietyUniformBoundStatements.lean#L79-L84), [`P.M29306 99–116`](../Edition/P/AdditionalResults/A/AbelianVarietyBoundAssembly.lean#L104-L121) and [`Statements.TorsionConjectureProved 32–45`](../Edition/Statements/TorsionConjectureProved.lean#L39-L52)). The separate assertion about CM numbers is paired with that projection.
 
 ## Pinpointed assemblies: specialization, CM-fixed counting, and the Ackermann scale
 
