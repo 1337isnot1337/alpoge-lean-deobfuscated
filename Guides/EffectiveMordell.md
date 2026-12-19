@@ -480,27 +480,68 @@ bounds $h(t)$ at a point $(s,t)$ on `WeightedCurveData a N G α β λ` by
 $A\big(1 + \Sigma_G + h(\alpha) + h(\beta) + \Sigma_\lambda + \log|{\rm disc}\,F|\big) + B$,
 where the $\Sigma$'s are the coefficient-height sums
 ([`NumberFieldCurveHeightStatements`](../Edition/P/Arithmetic/N/NumberFieldCurveHeightStatements.lean#L51-L53)).
-The proved linear-in-$d$ version is
-[`WeightedHeightLinearDegreeExponents`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L14-L15),
-$A=(15aNd)^{16\cdot10^7 d}$, $B=(15aNd)^{31\cdot10^{14} d}$ — not the $10^{13}d^3$/$10^{38}d^3$
-statement in `ExplicitCurveHeightBound` ([lines 19–20](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L19-L20)) — proved by
-[`weighted_parameter_height_bound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L89-L111).
+The exponents $10^{13}d^3$ and $10^{38}d^3$ occur in
+[`ExplicitCurveHeightBound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatements.lean#L19-L20).
+Here [`weighted_parameter_height_bound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L89-L111)
+proves [`WeightedHeightLinearDegreeExponents`](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart3.lean#L14-L15)
+with $A=(15aNd)^{16\cdot10^7 d}$ and $B=(15aNd)^{31\cdot10^{14} d}$.
 
-The proof assumes $h(t)$ exceeds the threshold and derives a contradiction from prime
-selection. The auxiliary construction yields integer data $z,M$ ($M\ne0$, $J_0\le J$,
-$h(M)\le kJ$); [`NumberFieldPrimeSelectionBound`](../Edition/P/Arithmetic/E/ExposureRuleSystemsAndValuations.lean#L136-L151)
-returns a prime $p\nmid M$, $k<p$, $d$ Witt embeddings $\sigma_i$ with product the norm, and
-vanishing of every null-space polynomial at the Witt point of $z$. The call to `explicit_coordinate_vanishing` uses
+Suppose $h(t)$ exceeds the threshold in
+[`base_supplement_of_selection`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L44-L68).
+The [auxiliary construction](../Edition/P/Arithmetic/P/PlaneCurveHeightBoundPipeline.lean#L99-L113)
+gives five algebraic integers $z\in\mathcal O_F^5$ and a nonzero rational integer $M$
+with $J_0\le J$ and $h(M)\le kJ$.
+[`NumberFieldPrimeSelectionBound`](../Edition/P/Arithmetic/E/ExposureRuleSystemsAndValuations.lean#L136-L151)
+returns a prime $p>k$ with $p\nmid M$ and $d$ Witt maps $\sigma_i$ whose product
+on each algebraic integer is its norm. Every polynomial in the first stage of
+`null` vanishes at the point with coordinates $\sigma_i(z_\ell)$.
+The call to `explicit_coordinate_vanishing` uses
 variables `ExtendedIndex2 (Fin 5 × Fin d) Unit 1` (cardinality $5d+5$), relations
 `RelationIndex (Fin 2 × Fin d) Unit 1` ($2d+2$), distinguished
 coordinate `Unit`. The proof of [`prime_selection_bound_holds`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L22-L42)
 passes first to `Fin 5 × Fin d` and `Fin 2 × Fin d`, then to `Fin 5` and `Fin 2`
 by `number_field_vanishing_reduction`. The growth and selection indices and
 the complexity block size determine $J_0$ and $Q$.
-In [`base_supplement_of_selection`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L44-L68)
-the local witnesses at the $\sigma_i$ are turned by `single_witt_witness` into a nonvanishing
-product pairing (`embedding_product_nonvanishing_holds`), while `hpBound` — the prime-selection
-vanishing — says the same product is zero: `exact hPairingNe (hpBound hEmbed hEmbedBound)`.
+
+### Why the product belongs to the first stage
+
+For each $i$, [`single_witt_witness`](../Edition/P/Arithmetic/M/MainBoundAssemblyFromLiftBound.lean#L27)
+supplies a polynomial $P_i$ with nonzero value at $\sigma_i(z)$.
+[`embedAtIndex`](../Edition/P/Arithmetic/E/EmbeddingProductNonvanishing.lean#L16-L19)
+renames its variables by $\ell\mapsto(\ell,i)$. Write $P$ for the product
+of the renamed polynomials. The [definition of `null`](../Edition/P/Arithmetic/E/ExposureRuleSystemsAndValuations.lean#L109-L116)
+starts at zero, so at stage one $P$ must meet two weight bounds and a condition
+involving the relations.
+
+Write $D$ for `degreeBound17 a N` and $C$ for `hCompat8 a N`.
+The [definitions](../Edition/P/Arithmetic/W/WittLiftAuxiliaryStatements.lean#L36-L40)
+give $D+1\le C$ and $k=2(d+1)C$.
+Each [local witness](../Edition/P/Arithmetic/W/WittLiftAuxiliaryStatements.lean#L61-L69)
+has weight at most $C$ for the constant weight function $1$ and at most $D$
+for `wt a`. [Adding weights](../Edition/P/Arithmetic/E/EmbeddingProductNonvanishing.lean#L235-L255)
+gives bounds $dC\le k$ and $dD\tau$ for the product, where $\tau$ is the
+nonnegative scale multiplying `wt a` in the second test.
+
+Let $U_i$ be the Frobenius substitution for coordinate $(0,i)$.
+The [stage-one generator](../Edition/P/Arithmetic/W/WittLiftAuxiliaryStatements.lean#L70-L75)
+is $(\prod_i U_i)^{D+1}$. We must express $P$ in terms of this generator and
+the relations, with multipliers of weight at most $k$ for the constant weight $1$.
+[After renaming](../Edition/P/Arithmetic/E/EmbeddingProductNonvanishing.lean#L209-L231),
+each factor is a multiple of $U_i^{D+1}$ plus a sum of multiples of elements
+of the common relation space, with multipliers of weight at most $C$.
+The [product induction](../Edition/P/Arithmetic/E/EmbeddingProductNonvanishing.lean#L78-L109)
+keeps these two parts separate. The first gives a multiple of
+$(\prod_i U_i)^{D+1}$ with multiplier weight at most $dC$. In the second,
+group terms by the first factor contributing a relation. Its multiplier has
+weight at most $C$. Each preceding power with its multiplier has weight at
+most $(D+1)+C\le 2C$, and each remaining whole factor has weight at most $C$.
+Thus the relation multipliers have weight at most $2dC\le k$.
+
+This proves membership. Finally [`embedding_product_nonvanishing_holds`](../Edition/P/Arithmetic/E/EmbeddingProductNonvanishing.lean#L235-L284)
+evaluates the product.
+Its value is $\prod_i P_i(\sigma_i(z))\ne0$, contradicting the vanishing
+assertion `hpBound` for this same polynomial.
+
 [`growth_and_scale_bounds_of_index_bound`](../Edition/P/Arithmetic/E/ExplicitCurveHeightProofsPart2.lean#L70-L87)
 then converts index bounds into the exponent bounds above (with $X=15aNd\ge30d$,
 `ImportedBelow X 36 complexityBlockSize` from `block_size_and_card_bounds`); no further geometry enters.
