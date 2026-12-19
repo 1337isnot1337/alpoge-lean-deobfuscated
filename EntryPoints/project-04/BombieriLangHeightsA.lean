@@ -43,9 +43,10 @@ open ArithmeticCore.Brody2 renaming
   IsForm2 → importedBrodyIsForm,
   cone2 → importedBrodyCone,
   boundary2 → importedBrodyBoundary
-open ArithmeticCore.ProjectiveHeights2 (importedProjectiveLevelWith importedProjectiveLevelBound)
+open ArithmeticCore.ProjectiveHeights2 (importedProjectiveLevelWith)
 open ArithmeticCore.ProjectiveHeights2 renaming
   zerosAt2 → importedProjectiveZerosAt,
+  recursive_step_holds → importedProjectiveLevelBound,
   projectiveGeneralWith → importedProjectiveGeneralWith,
   projectiveSpecialWith → importedProjectiveSpecialWith,
   projectiveHyperbolicWith → importedProjectiveHyperbolicWith,
