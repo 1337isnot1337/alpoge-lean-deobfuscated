@@ -4,7 +4,7 @@ The conclusion is a height inequality on a **curve with a distinguished point an
 
 The [entry point](../EntryPoints/project-02/SharpMordellConjecture.lean#L81-L98) assembles eight groups of results, listed in `Statements.SharpMordellConjecture 748–783`. This guide traces those groups in project 02 of the Alpöge–Anonymous–Claude source, without a fresh Lean build or independent verification.
 
-The public statement puts its Laurent series and height definitions in `Arithmetic.MilnorWood`. The proof uses `ArithmeticCore.MilnorWood2` for the same objects. For instance, [`IsMarkedDisc`](../Edition/Statements/SharpMordellConjecture.lean#L144-L147) tests the bound at every marking `χ i` with `i : Fin n`. [The bridge identifies this predicate](../Edition/Statements/SharpMordellConjectureDefinitions.lean#L59) with `IsMarkedDisc2`. When `n = 0`, the last condition has no instances.
+The public statement puts its Laurent series and height definitions in `Arithmetic.MilnorWood`. The proof uses `ArithmeticCore.MilnorWood2` for the same objects. For instance, [`IsMarkedDisc`](../Edition/Statements/SharpMordellConjecture.lean#L144-L147) tests the bound at every marking `χ i` with `i : Fin n`. [The bridge identifies this predicate](../Edition/Statements/SharpMordellConjectureDefinitions.lean#L59) with [`IsMarkedDisc2`](../Edition/P/GeometricBounds/P/PointedReductionHeightStatements.lean#L18-L21). When `n = 0`, the last condition has no instances.
 
 ## Keep the two marking conventions separate
 

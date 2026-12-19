@@ -200,11 +200,11 @@ The second instance is in [P.M21481 37–38](https://github.com/Deicyde/alpoge-d
 
 $$w679185=w604560\Bigl(w761581\ \lambda N\,q\,d\,t\,u,\;\bigl(2^{w701091\,N q d t u}+1\bigr)\bigl(w854341\,N q d t u+1\bigr)\Bigr).$$
 
-Here $w604560$ is `adjustedHeightThreshold`. It applies the same
+Here $w604560$ is [`adjustedHeightThreshold`](../Edition/P/ExplicitBounds/O/OrthogonalVectorHeightReductions.lean#L58-L59). It applies the same
 `normalHeightTransferConstant` as the first route and adds
 `substitutionScale N q (2 * t + 1)` (`P.M65151:51–52`). The shared transfer
 evaluates its input at $2t+1$ and adds $2(t+1)$ (`P.M50334:73–74`).
-The two instances therefore differ in the inner function fed to $w761581$ (`importedKappa30`): a product bound built from the selection bound and the integral transfer bound in `P.M12257`, against the explicit product $(2^{w701091}+1)(w854341+1)$ in `P.M21481`.
+The two instances therefore differ in the inner function fed to $w761581$ ([`importedKappa30`](../Edition/P/Roth/N/NormalHeightAndExponentRescalingPart2.lean#L63-L64)): a product bound built from the selection bound and the integral transfer bound in `P.M12257`, against the explicit product $(2^{w701091}+1)(w854341+1)$ in `P.M21481`.
 Neither assembly proves the other's instance.
 `P.M12257` proves $w155753\,w772914$ outright at [P.M12257 101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M12257.lean#L101).
 `P.M21481` proves $w155753\,w679185$ conditionally on an auxiliary null-membership hypothesis at [P.M21481 40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L40), and then discharges that hypothesis from the counting and factorization inputs.
@@ -309,7 +309,7 @@ Elimination replaces it by a nonzero homogeneous polynomial in two variables —
 The module [P.M71628 10–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M71628.lean#L10-L23) contains exactly this repackaging, reading [certificateDegreeBound and bounded_binary_minor_certificate](../Edition/P/ExplicitBounds/B/BinaryCertificatesFromWittMinors.lean#L15-L29).
 
 The first theorem $w858573$ (`certificateDegreeBound`, of type
-`FrobeniusHomogeneousInDerivIdeal`) is proved by applying the general binary elimination $w788935$ (`binary_witt_homogeneous_elimination`) at depth $m+1$, and transporting the prime bound along the identity, proved at lines 12–14,
+[`FrobeniusHomogeneousInDerivIdeal`](../Edition/P/ExplicitBounds/W/WittPolynomialAuxiliaryFiltrationLemmas.lean#L122-L126)) is proved by applying the general binary elimination $w788935$ (`binary_witt_homogeneous_elimination`) at depth $m+1$, and transporting the prime bound along the identity, proved at lines 12–14,
 
 $$w909624\,(2(m+1-1))\,N=(N+2m+4)^{4m+2}$$
 
@@ -380,7 +380,7 @@ d\,(w391680+w457337)+4\bigl(w494067\,(d{+}1)+w970884\,(d{+}1)+w457337+2\bigr)\le
 $$
 
 at lines 130–134; and $w779443$ (`FinalNullMembershipAssembly`) is $w036075\to w294331\to w516225\to w917626\to w950044$ at line 136.
-Here $w950044$ (`FinalNullMembership`) is the level-$(d+1)$ conclusion: there are exponents $ex_i$ with the lifted product $X(\mathrm{energy})^{\kappa_{12}}X(g)^{\kappa_{16}}X(\mathrm{fifthSingleton})^{ex}$ in the specialized null space at level $d+1$, for the same prime and weight hypotheses.
+Here $w950044$ ([`FinalNullMembership`](../Edition/P/ExplicitBounds/A/ArithmeticRelationAndNullSpaceData.lean#L42-L58)) is the level-$(d+1)$ conclusion: there are exponents $ex_i$ with the lifted product $X(\mathrm{energy})^{\kappa_{12}}X(g)^{\kappa_{16}}X(\mathrm{fifthSingleton})^{ex}$ in the specialized null space at level $d+1$, for the same prime and weight hypotheses.
 So the framework contributes no existence proof of its own: it isolates the exact list of seven inputs, the exact budget, and the exact closure statement that the two assemblies must supply.
 
 ### The iterated closure: `P.M88377`
@@ -427,7 +427,7 @@ From $aux:w722405$ (`ExactWeightPolynomialExistence`, the counting output) and $
 This is the parallel framework, not the `P.M92893` one: in reading names its assembly implication is `ExactWeightPolynomialExistence → WittSubstitutionFactorization → DerivativePreservesLowerWeight → SignedMinorReductionStatement → LiftedRelationMembership → WeightedEvaluationReduction2 → EvaluationDivisibilityReduction → BinaryFormProductReduction`, and its closure assembly is `BinaryFormProductReduction → ProductNullSpaceClosure → HalfWeightBudgetBounds → LiftedRelationMembership → AuxiliaryNullMembership` ([WittAuxiliaryReductionStatements](../Edition/P/ExplicitBounds/W/WittAuxiliaryReductionStatements.lean#L132-L144)).
 The parallel statements use presentation variables and equations and the complexity bound $w040448$ in place of multi-index variables and $w898457$.
 The shared inputs are nevertheless the same objects in the relevant positions: $w891132$ (derivative lower weight), $w116947$ (the `P.M71628` certificate) and $w451207$ (the `P.M88377` closure), plus the lifted-relations proof $w855810$ used twice, once in each assembly.
-The output type is $w095365$ (`AuxiliaryNullMembership`): for $N\ge2$, $d\ge1$, each prime above the complexity bound, and ring maps $\sigma$ with nonzero determinant constant terms, weights $c$ and $h'$ in the same ranges as before, and integers $M,M_0$ prime to $p$ with $j_1\ne j_2$ and $shiftCoeff2\le d$, there exist exponents $e_i$ such that the Frobenius lift of the product
+The output type is $w095365$ ([`AuxiliaryNullMembership`](../Edition/P/ExplicitBounds/A/AuxiliaryRelationsAndNullConditions.lean#L38-L52)): for $N\ge2$, $d\ge1$, each prime above the complexity bound, and ring maps $\sigma$ with nonzero determinant constant terms, weights $c$ and $h'$ in the same ranges as before, and integers $M,M_0$ prime to $p$ with $j_1\ne j_2$ and $shiftCoeff2\le d$, there exist exponents $e_i$ such that the Frobenius lift of the product
 of energy, $g$ and `fifthSingleton` factors, with `fifthSingleton` exponents
 $e_i$, lies in the level-$(d+1)$ auxiliary null space.
 
@@ -453,7 +453,7 @@ Two theorems in `P.M21481` do this.
 The first, $w586875$ at [P.M21481 67–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L67-L82), bounds $w679185\,N q d t u$ in the tower notation $w098372\,0\,y\,14$ under $1\le N$, $20\le y$ and $w701091\,N q d\,(2t+1)\,u\le2^{y}$.
 The shift comes from `normalHeightTransferConstant`. Both `small_logSizeBound`
 ($w003917$) and the product estimates $w104703$ use $2t+1$. In the notation
-of `TowerBelow` (`P.M26213:27`), $w098372\,0\,y\,c\,a$ means $a\le 2^{2^{y+c}}$.
+of [`TowerBelow`](../Edition/P/ExplicitBounds/T/TowerArithmeticBounds.lean#L33) (`P.M26213:27`), $w098372\,0\,y\,c\,a$ means $a\le 2^{2^{y+c}}$.
 The second, $w069831$ at [P.M21481 84–151](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L84-L151), assumes $2\le n$ and concludes the assembled threshold at parameters $(n,R,d,t)$ is at most $w311950\,n R d t$.
 In the following calculation $\ell(x)=\lfloor\log_2 x\rfloor$.
 With $W=(d+1)^{7}(t+1)^{6}(\ell((d+1)(t+1))+1)^{7}$ and $G=(16(n+R+1))^{3n+38}W$ and $y=109+(\ell(G)+1)$ (lines 87–90), it applies $w586875$ at $N=\binom nk$ for $k<n$, at $t'=2(n+R+1)(n^{2}(t+1)-1+1)-1$ and at $u$ bounded by $2R^{n}n^{2}(n+R+1)(t+1)$, using $1\le\binom nk\le2^{n}$ and the two cancellations $n^{2}(t+1)-1+1=n^{2}(t+1)$ and $1\le2(n+R+1)(n^{2}(t+1))$ (lines 99–102 and 106–110), and sums over $k$ by `Finset.sum_le_card_nsmul` (lines 112–115).

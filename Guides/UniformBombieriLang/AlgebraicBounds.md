@@ -34,7 +34,7 @@ univariate evaluation at $a$ (`w954094`).
 
 Consequently [P.M09050 14–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L14-L18)
 gives the following characterization of the source's predicate
-`w536022` (reading `IsExceptionalNumber`):
+`w536022` (reading [`IsExceptionalNumber`](../../Edition/P/AdditionalResults/A/AlgebraicSizeAndValuationModels.lean#L21)):
 
 ```math
 a\in S_g\quad\Longleftrightarrow\quad

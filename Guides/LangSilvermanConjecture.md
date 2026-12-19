@@ -527,7 +527,7 @@ Reindexing the coordinates of $y$ cannot raise the height
 
 *Transfer bound.*
 [HeightTransferViaPeriodRepresentation](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L19-L22):
-given theta cover data over $L\supseteq K$, $g>0$ and a regular top form, a form-ideal height bound $H$ gives `HeightBelow2` over $K$ at
+given theta cover data over $L\supseteq K$, $g>0$ and a regular top form, a form-ideal height bound $H$ gives [`HeightBelow2`](../Edition/P/AbelianHeights/A/AbelianHeightBoundStatements.lean#L15-L17) over $K$ at
 $H+g[\mathrm{discTerm}+\kappa\log n]$, $\kappa=\mathrm{card}\,\iota\cdot\delta+6$,
 $\mathrm{discTerm}=[L:\mathbb Q](\log|\mathrm{disc}\,L|/[L:\mathbb Q]-\log|\mathrm{disc}\,K|/[K:\mathbb Q])$,
 $n$ the integral-chart denominator.

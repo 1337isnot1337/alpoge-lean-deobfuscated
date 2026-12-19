@@ -584,7 +584,7 @@ second tower inequality
 
 ### 3. The slow step: helpers, induction, and deleting zero
 
-**Set-algebra helpers.** Writing $S_j,P_j$ for `sums2`/`productSet`:
+**Set-algebra helpers.** Writing $S_j,P_j$ for [`sums2`](../Edition/P/Consequences/N/NumberFieldSumProductStatements.lean#L21-L22)/[`productSet`](../Edition/P/Consequences/N/NumberFieldSumProductStatements.lean#L24-L25):
 $A\subseteq S_1,P_1$ via the constant tuple, and
 $A+S_j\subseteq S_{j+1}$, $AP_k\subseteq P_{k+1}$ by prepending with
 `Fin.cons` (entries checked by `Fin.cases`: head from $A$, tail from
@@ -655,7 +655,7 @@ the $2^h$ cancels, and $M^{-h}\le1$ is dropped by `div_le_self`
 ([large case](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L185-L209)).
 Multiplying through by $2^hM^h=(2M)^h$ gives
 $a^{h-\varepsilon}\le(2M)^h\max(|S_h|,|P_h|)$ — the stated
-`ManyFoldWith2` constant $(2N_0(d,n'))^h$
+[`ManyFoldWith2`](../Edition/P/Consequences/E/ExplicitSumProductStatements.lean#L22-L24) constant $(2N_0(d,n'))^h$
 ([rearrangement](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L210-L214)).
 This is `SumProductTelescoping`: many-term growth *from* any three-set
 bound, the $h^4$ coming from squaring $n'+1=h^2(n+1)$ (§2).

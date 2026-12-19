@@ -98,13 +98,13 @@ Source: [P.M94764 13–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f
 
 Work first over a commutative ring $A$. The index types $I,\Lambda,\rho,\nu$ are finite; the source assumes decidable equality on $I,\Lambda,\rho$. Let $B:\rho\to\nu\to A$ be a matrix of row functions. For $J:\rho\to\nu$, let $D_B(J)$ be the determinant of the square matrix with entries $B(x,J(y))$. This is the original `m768693`.
 
-For $J:\Lambda\times\rho\to\nu$, `w681149` (`blockDetProduct`) takes the product of these minors, one for each block:
+For $J:\Lambda\times\rho\to\nu$, `w681149` ([`blockDetProduct`](../../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L21)) takes the product of these minors, one for each block:
 
 $$
 W_B(J)=\prod_{l\in\Lambda}D_B(J(l,-)).
 $$
 
-For a family of permutations $\pi_l$ of $\rho$, `v458770` (`blockSign`) is the product of their integer signs. The map $\pi$ on the product index type fixes the block and permutes the within-block index. The coefficient function $a$ is antisymmetrized by `v365672` (`blockAntisymmetrize`):
+For a family of permutations $\pi_l$ of $\rho$, `v458770` ([`blockSign`](../../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L22)) is the product of their integer signs. The map $\pi$ on the product index type fixes the block and permutes the within-block index. The coefficient function $a$ is antisymmetrized by `v365672` ([`blockAntisymmetrize`](../../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L23)):
 
 $$
 (\mathcal A a)(J)=\sum_{\pi:\Lambda\to\operatorname{Perm}(\rho)}\left(\prod_l\operatorname{sgn}(\pi_l)\right)a(J\circ\pi).
@@ -112,9 +112,9 @@ $$
 
 The original definition uses integer scalar multiplication; `w760443` rewrites it as multiplication by the integer sign cast to $A$. No division by the number of permutations occurs. In particular this operation is not defined here as an averaging projection.
 
-`v504839` (`prodEval`) is the coefficient function $J\mapsto\prod_i f(i,J(i))$ on a general finite index type $I$. For a function $u$ on one-block samples, `ad u J₀ i j` replaces the $i$-th sample of $J_0$ by $j$ before evaluating $u$. Write this updated value as $C_u(i,j)$.
+`v504839` ([`prodEval`](../../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L24)) is the coefficient function $J\mapsto\prod_i f(i,J(i))$ on a general finite index type $I$. For a function $u$ on one-block samples, `ad u J₀ i j` replaces the $i$-th sample of $J_0$ by $j$ before evaluating $u$. Write this updated value as $C_u(i,j)$.
 
-The two polynomial defects are `rel` and `w638117` (`relRight`):
+The two polynomial defects are `rel` and `w638117` ([`relRight`](../../Edition/P/AdditionalResults/A/AntisymmetrizedDeterminantProducts.lean#L28)):
 
 $$
 \mathcal R(u,s;J_0,J)=s(J)\prod_{l,x}u(J_0)-s(J_0\circ\operatorname{snd})W_{C_u}(J),
@@ -472,7 +472,7 @@ Original [P.M74454 69–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2
 
 To apply the additive-map lemma, take an integral $a$ with $q_W(a)=0$ and suppose $q_{W'}(\alpha(a))\ne0$. The nonzero residue forces $\alpha(a)\ne0$ and $\alpha(a)^{-1}\in W'$. As $\alpha$ maps inverses to inverses and the comap equality reflects membership, $a\ne0$ and $a^{-1}\in W$. The converse unit criterion `v791575` contradicts $q_W(a)=0$.
 
-The resulting additive map $\beta$ on residue fields sends one to one, by taking the representative one. For residues $x,y$, choose integral representatives $a,b$; reduce their product and use the compatibility equality at $a,b,ab$ to prove multiplicativity. This packages $\beta$ as a ring homomorphism. The compatibility equality on the entire field follows by cases: for integral inputs it is the additive-map identity; for nonintegral inputs both reductions vanish by the comap equality. The conclusion is the record `w139207` (`CompatibleReduction`) with the comap equality and the reduction identity.
+The resulting additive map $\beta$ on residue fields sends one to one, by taking the representative one. For residues $x,y$, choose integral representatives $a,b$; reduce their product and use the compatibility equality at $a,b,ab$ to prove multiplicativity. This packages $\beta$ as a ring homomorphism. The compatibility equality on the entire field follows by cases: for integral inputs it is the additive-map identity; for nonintegral inputs both reductions vanish by the comap equality. The conclusion is the record `w139207` ([`CompatibleReduction`](../../Edition/P/AdditionalResults/D/DerivationFramesAndCartierReduction.lean#L94)) with the comap equality and the reduction identity.
 
 Original [P.M74454 84–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M74454.lean#L84-L99); reading [90–105](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/5857e9196bca7b8b7668559ab10cebe06ed54999/Edition/P/AdditionalResults/R/ResidueReductionMapProperties.lean#L90-L105).
 
@@ -703,9 +703,9 @@ The hypothesis `w759576` of the later primitive-element construction is proved i
 
 Source: [P.M50659 13–77](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50659.lean#L13-L77); reading edition: [GoodReductionOfPolarizedSystems 19–83](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L19-L83).
 
-The definition `v372819` (`ForAlmostAllResiduePrimes`) packages a precise form of uniformity. For a property $q$ of valuation subrings of $Q$, it means that there is a positive integer $m$ such that for every prime $p\nmid m$ and every valuation subring $V\subset Q$ with $v_V(p)<1$, the property $q(V)$ holds. The integer may depend on the property. The valuation subring is quantified after the excluded primes have been fixed. This is not just an eventual statement about one chosen sequence of valuations.
+The definition `v372819` ([`ForAlmostAllResiduePrimes`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L19-L20)) packages a precise form of uniformity. For a property $q$ of valuation subrings of $Q$, it means that there is a positive integer $m$ such that for every prime $p\nmid m$ and every valuation subring $V\subset Q$ with $v_V(p)<1$, the property $q(V)$ holds. The integer may depend on the property. The valuation subring is quantified after the excluded primes have been fixed. This is not just an eventual statement about one chosen sequence of valuations.
 
-The predicate `w600930` (`HasIntegralCoeffs4`) says that every coefficient of a multivariate polynomial belongs to $V$. There is no restriction to monic polynomials in this predicate.
+The predicate `w600930` ([`HasIntegralCoeffs4`](../../Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L21)) says that every coefficient of a multivariate polynomial belongs to $V$. There is no restriction to monic polynomials in this predicate.
 
 In `w656615` (`prime_dvd_of_valuation_lt_one`), suppose $p$ is prime, $v_V(p)<1$, and $p\nmid n$. Primality implies that $p,n$ are coprime. The integer Bézout identity with the two coefficients `Nat.gcdA` and `Nat.gcdB` yields integers $a,b$ with $pa+nb=1$. Every integer lies in a valuation subring, hence $v_V(a),v_V(b),v_V(n)\le1$. If $v_V(n)\ne1$, it must be strictly less than one. In that case
 
@@ -729,7 +729,7 @@ To prove `v372819.w554971` for a polynomial $P$, choose an integrality denominat
 
 Source: [P.M50659 125–158](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50659.lean#L125-L158), [674–709](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50659.lean#L674-L709), [804–818](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50659.lean#L804-L818); reading edition: [131–164](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L131-L164), [680–715](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L680-L715), [810–824](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/c681d157777f477f0334bd431a1999e0b39ea1c4/Edition/P/AdditionalResults/G/GoodReductionOfPolarizedSystems.lean#L810-L824).
 
-Write $\rho_V$ for the total scalar reduction `w657514` (`residueOf`), defined by the residue homomorphism on integral elements and zero otherwise. The polynomial reduction `w296764` (`reducePoly`) is the finite sum of monomials with reduced coefficients, indexed by the support of the original polynomial. The lemma `w382379`, and later `w673769` (`reduce_coeff_formula`), extract the coefficient at an arbitrary exponent $\mu$. If $\mu$ is in the support, the coefficient sum has a single contributing monomial, namely the one at $\mu$. If $\mu$ is not in the support, both the original coefficient and its reduction are zero. Thus the coefficient formula holds at all exponents:
+Write $\rho_V$ for the total scalar reduction `w657514` ([`residueOf`](../../Edition/P/AdditionalResults/G/GoodReductionResidueOrbits.lean#L20-L21)), defined by the residue homomorphism on integral elements and zero otherwise. The polynomial reduction `w296764` ([`reducePoly`](../../Edition/P/AdditionalResults/G/GoodReductionResidueOrbits.lean#L23-L24)) is the finite sum of monomials with reduced coefficients, indexed by the support of the original polynomial. The lemma `w382379`, and later `w673769` (`reduce_coeff_formula`), extract the coefficient at an arbitrary exponent $\mu$. If $\mu$ is in the support, the coefficient sum has a single contributing monomial, namely the one at $\mu$. If $\mu$ is not in the support, both the original coefficient and its reduction are zero. Thus the coefficient formula holds at all exponents:
 
 $$
 \operatorname{coeff}_\mu(\operatorname{reducePoly}_V(P))=\rho_V(\operatorname{coeff}_\mu P).
@@ -867,7 +867,7 @@ $$
 
 This is the multiplicative valuation inequality after multiplying by the inverse of the positive value of $\bar c'$. Here $O\cap k$ is the comap along the algebra map.
 
-The condition `v692636` (`CoefficientDominated`) on a finite family $m_j\in K$ is the following bound for every tuple of polynomials $s_j$ and every coefficient index:
+The condition `v692636` ([`CoefficientDominated`](../../Edition/P/AdditionalResults/G/GoodReductionValuationRings.lean#L47-L48)) on a finite family $m_j\in K$ is the following bound for every tuple of polynomials $s_j$ and every coefficient index:
 
 $$
 v_O(\overline{(s_i)_\beta})\le v_O\left(\sum_j e_z(s_j)m_j\right).
