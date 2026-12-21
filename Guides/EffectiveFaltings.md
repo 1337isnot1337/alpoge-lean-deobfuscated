@@ -543,9 +543,9 @@ This theorem only concatenates it: choose the law family for every pair $(b,b')$
 
 Completeness takes $b$ and $b'$ to be charts representing the two points, which exist by the point hypotheses, and reads the nonzero output entry from that pair's family ([lines 119–128](../Edition/P/Consequences/C/ChartwiseSubtractionLaw.lean#L119-L128)).
 
-The chart record axioms, the point equivalence, the derivative lemmas and the infinitesimal difference coefficients are used at their statements.
+The chart record axioms, the point equivalence and the derivative lemmas are used at their statements.
 Homogenization is traced in [the section on equations and laws](#how-a-closed-set-acquires-equations-and-laws-without-bounds).
-Chart coordinate uniqueness, additivity at the identity and identity chart subtraction are traced next.
+Chart coordinate uniqueness, additivity at the identity, identity chart subtraction and the infinitesimal difference coefficients are traced next.
 
 *Chart coordinates.* [`chart_coords_unique`](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L42-L45) says a point has at most one coordinate vector on each chart.
 If $P$ has coordinates $x$ and $y$ on the chart $j$, the record's compatibility axiom gives $x=x_j\cdot y$, and its point axiom gives $x_j=1$.
@@ -571,6 +571,19 @@ If $P$ and $Q$ have coordinates $e+\varepsilon m$ and $e+\varepsilon m'$ on $o$,
 The map $\varepsilon\mapsto-\varepsilon$ sends $Q$ to a point $N$ with coordinates $e-\varepsilon m'$ ([lines 100–105](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L100-L105), [lines 112–113](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L112-L113)).
 Additivity gives $Q+N$ the constant coordinates $e$, so $Q+N=0$ by comparing with the zero point ([lines 114–115](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L114-L115)).
 So $N=-Q$, and additivity for $P$ and $N$ gives the claim ([lines 116–118](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L116-L118)).
+
+*Infinitesimal difference coefficients.* [`exists_polynomial_infinitesimal_difference`](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L106-L183) builds the coefficients for one chart $b$.
+A point over $R[\varepsilon]$ with coordinates $x+\varepsilon y$ on $b$, minus the point with coordinates $x$, has coordinates $e_a+\varepsilon\sum_lc_{al}(x)y_l$ on $o$.
+The proof treats one universal point and then specializes it.
+
+1. Let $A$ be the polynomial ring modulo $X_b-1$ and the model equations, and let $u_l$ be the image of $X_l$. Then $u$ solves the chart equations, so the record gives a point $P_0$ over $A$ with coordinates $u$ on $b$ ([lines 113–133](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L113-L133)).
+2. Over the square-zero extension $A\oplus\Omega_{A/k}$ by Kähler differentials, let $Z$ be the image of $P_0$ under $t\mapsto t+dt$ minus its image under the inclusion ([line 134](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L134), [`universalDifferentialHom`](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L27-L33)).
+3. Dropping the differential part sends $Z$ to $0$. That kernel is nilpotent, so $Z$ has coordinates $z$ on $o$, and uniqueness makes the constant part of $z_a$ equal to $e_a$ ([lines 135–141](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L135-L141)).
+4. The differentials $du_l$ span $\Omega_{A/k}$ over $A$, because $u$ generates $A$ and $d$ obeys the Leibniz rule ([`mem_span_differentials_of_generators`](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L85-L100)). So the differential part of $z_a$ is $\sum_lc'_{al}\,du_l$, and lifting each $c'_{al}$ to a polynomial gives $c_{al}$ ([lines 142–143](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L142-L143)).
+5. Now take $P$ and $Q$ as in the statement. The coordinates $x+\varepsilon y$ satisfy $X_b=1$ and the model equations, so $X_l\mapsto x_l+\varepsilon y_l$ induces $\varphi:A\to R[\varepsilon]$ ([lines 145–154](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L145-L154)).
+6. The infinitesimal part of $\varphi$ is a derivation, so it factors through $\Omega_{A/k}$. This gives $\psi:A\oplus\Omega_{A/k}\to R[\varepsilon]$ with $\psi(t+dt)=\varphi(t)$, and with $\psi(t)$ the constant part of $\varphi(t)$ ([lines 37–83](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L37-L83)).
+7. By coordinate equality, $\varphi$ sends $P_0$ to $P$ and its constant part sends $P_0$ to $Q$, so $\psi$ sends $Z$ to $P-Q$ ([lines 160–168](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L160-L168)).
+8. The coordinates of $P-Q$ on $o$ are then $\psi(z_a)$. Its constant part is $e_a$, and $\psi(\sum_lc'_{al}\,du_l)=\sum_lc_{al}(x)\,y_l$, since $\varphi(u_l)=x_l+\varepsilon y_l$ ([lines 169–183](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L169-L183)).
 
 Consistently, neither `ClosedSetHomogeneousCuts` nor [`importedAdditionLawsExist`](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L32-L37) contains any bound on the number of equations, their degrees, or the laws: the finite generators come from Noetherianity, the homogenization from `Classical.choose`, and the reindexing from `equivFin` and `Fin.append`, none of which tracks size. The bounds $m+n+r\le g$, $\deg\le g$ appear only as *hypotheses* of `importedOffCosetsWith` ([lines 26–27](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L26-L27)), i.e. they must be verified from an explicit presentation before the height inequality can be applied.
 
