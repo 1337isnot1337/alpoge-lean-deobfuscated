@@ -543,7 +543,34 @@ This theorem only concatenates it: choose the law family for every pair $(b,b')$
 
 Completeness takes $b$ and $b'$ to be charts representing the two points, which exist by the point hypotheses, and reads the nonzero output entry from that pair's family ([lines 119–128](../Edition/P/Consequences/C/ChartwiseSubtractionLaw.lean#L119-L128)).
 
-The chart record axioms, point equivalence, derivative lemmas, additivity at the identity, infinitesimal difference coefficients, homogenization, identity chart subtraction, and chart coordinate uniqueness are used at their statements.
+The chart record axioms, the point equivalence, the derivative lemmas and the infinitesimal difference coefficients are used at their statements.
+Homogenization is traced in [the section on equations and laws](#how-a-closed-set-acquires-equations-and-laws-without-bounds).
+Chart coordinate uniqueness, additivity at the identity and identity chart subtraction are traced next.
+
+*Chart coordinates.* [`chart_coords_unique`](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L42-L45) says a point has at most one coordinate vector on each chart.
+If $P$ has coordinates $x$ and $y$ on the chart $j$, the record's compatibility axiom gives $x=x_j\cdot y$, and its point axiom gives $x_j=1$.
+Conversely, [`eq_of_chart_coords_eq`](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L55-L56) uses the record's extensionality axiom: two points with the same coordinates on one chart are equal.
+[`chart_coords_congr`](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L47-L48) only rewrites the coordinates of a chart statement along an equality.
+
+[`chart_of_invalid_chart`](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L120-L126) handles an index $j$ that is not a chart.
+If some point has coordinates on $j$, the ring is trivial, because over a nontrivial ring that would make $j$ a chart ([line 122](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L122)).
+Over the trivial ring the open condition of every point holds, so every chart statement holds ([lines 123–126](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L123-L126)).
+
+*Additivity at the identity.* [`additive_at_identity_of_zero_chart`](../Edition/P/Consequences/A/AdditivityOfInfinitesimalChartCoordinates.lean#L34-L61) proves [`AdditiveAtIdentity`](../Edition/P/Consequences/P/ProjectiveGroupFunctorCotangentCriteria.lean#L50-L54) from one fact: the zero point has coordinates $e$ on the chart $o$.
+Let $P$ and $Q$ be points over $R[\varepsilon]$ with coordinates $e+\varepsilon m$ and $e+\varepsilon m'$ on $o$.
+
+1. A point over $R[\varepsilon]$ whose coordinates on $o$ are the constants $e$ is $0$, by comparing with the base change of the zero point ([lines 30–32](../Edition/P/Consequences/A/AdditivityOfInfinitesimalChartCoordinates.lean#L30-L32), [`zero_chart_base_change`](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L50-L53)).
+2. Over $R[\varepsilon][\delta]$, set $Z=\iota_\delta(P)+\iota(Q)$, where $\iota_\delta$ sends $a+\varepsilon b$ to $a+\delta b$ and $\iota$ is the inclusion ([line 36](../Edition/P/Consequences/A/AdditivityOfInfinitesimalChartCoordinates.lean#L36), [`outerDualNumberHom`](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L84-L89)).
+3. Setting $\delta=0$ sends $\iota_\delta(P)$ to a point with constant coordinates, which is $0$ by step 1, so it sends $Z$ to $Q$ ([lines 37–40](../Edition/P/Consequences/A/AdditivityOfInfinitesimalChartCoordinates.lean#L37-L40)).
+4. The kernel of $\delta\mapsto0$ is nilpotent, so $Z$ has coordinates $z$ on $o$ ([`exists_chart_lift_of_nil_kernel`](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L64-L74), [lines 41–42](../Edition/P/Consequences/A/AdditivityOfInfinitesimalChartCoordinates.lean#L41-L42)). Uniqueness matches the image of $z$ with the coordinates of $Q$ ([line 43](../Edition/P/Consequences/A/AdditivityOfInfinitesimalChartCoordinates.lean#L43)).
+5. The map $\varepsilon\mapsto0$, $\delta\mapsto\varepsilon$ sends $Z$ to $P$ in the same way, and uniqueness matches the image of $z$ with the coordinates of $P$ ([lines 44–48](../Edition/P/Consequences/A/AdditivityOfInfinitesimalChartCoordinates.lean#L44-L48)).
+6. The map $\varepsilon,\delta\mapsto\varepsilon$ sends $Z$ to $P+Q$. By steps 4 and 5 its image of $z$ is $e+\varepsilon(m+m')$ ([lines 49–61](../Edition/P/Consequences/A/AdditivityOfInfinitesimalChartCoordinates.lean#L49-L61)).
+
+*Identity chart subtraction.* [`identity_chart_sub_of_additive`](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L107-L118) turns additivity into subtraction.
+If $P$ and $Q$ have coordinates $e+\varepsilon m$ and $e+\varepsilon m'$ on $o$, then $P-Q$ has $e+\varepsilon(m-m')$.
+The map $\varepsilon\mapsto-\varepsilon$ sends $Q$ to a point $N$ with coordinates $e-\varepsilon m'$ ([lines 100–105](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L100-L105), [lines 112–113](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L112-L113)).
+Additivity gives $Q+N$ the constant coordinates $e$, so $Q+N=0$ by comparing with the zero point ([lines 114–115](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L114-L115)).
+So $N=-Q$, and additivity for $P$ and $N$ gives the claim ([lines 116–118](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L116-L118)).
 
 Consistently, neither `ClosedSetHomogeneousCuts` nor [`importedAdditionLawsExist`](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L32-L37) contains any bound on the number of equations, their degrees, or the laws: the finite generators come from Noetherianity, the homogenization from `Classical.choose`, and the reindexing from `equivFin` and `Fin.append`, none of which tracks size. The bounds $m+n+r\le g$, $\deg\le g$ appear only as *hypotheses* of `importedOffCosetsWith` ([lines 26–27](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L26-L27)), i.e. they must be verified from an explicit presentation before the height inequality can be applied.
 
