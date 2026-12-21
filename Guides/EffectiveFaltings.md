@@ -543,9 +543,9 @@ This theorem only concatenates it: choose the law family for every pair $(b,b')$
 
 Completeness takes $b$ and $b'$ to be charts representing the two points, which exist by the point hypotheses, and reads the nonzero output entry from that pair's family ([lines 119–128](../Edition/P/Consequences/C/ChartwiseSubtractionLaw.lean#L119-L128)).
 
-The chart record axioms, the point equivalence and the derivative lemmas are used at their statements.
+The chart record axioms are used at their statements.
 Homogenization is traced in [the section on equations and laws](#how-a-closed-set-acquires-equations-and-laws-without-bounds).
-Chart coordinate uniqueness, additivity at the identity, identity chart subtraction and the infinitesimal difference coefficients are traced next.
+Chart coordinate uniqueness, additivity at the identity, identity chart subtraction, the infinitesimal difference coefficients, the derivative lemmas and the point equivalence are traced next.
 
 *Chart coordinates.* [`chart_coords_unique`](../Edition/P/Consequences/D/DualNumberMapsAndChartSubtraction.lean#L42-L45) says a point has at most one coordinate vector on each chart.
 If $P$ has coordinates $x$ and $y$ on the chart $j$, the record's compatibility axiom gives $x=x_j\cdot y$, and its point axiom gives $x_j=1$.
@@ -584,6 +584,19 @@ The proof treats one universal point and then specializes it.
 6. The infinitesimal part of $\varphi$ is a derivation, so it factors through $\Omega_{A/k}$. This gives $\psi:A\oplus\Omega_{A/k}\to R[\varepsilon]$ with $\psi(t+dt)=\varphi(t)$, and with $\psi(t)$ the constant part of $\varphi(t)$ ([lines 37–83](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L37-L83)).
 7. By coordinate equality, $\varphi$ sends $P_0$ to $P$ and its constant part sends $P_0$ to $Q$, so $\psi$ sends $Z$ to $P-Q$ ([lines 160–168](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L160-L168)).
 8. The coordinates of $P-Q$ on $o$ are then $\psi(z_a)$. Its constant part is $e_a$, and $\psi(\sum_lc'_{al}\,du_l)=\sum_lc_{al}(x)\,y_l$, since $\varphi(u_l)=x_l+\varepsilon y_l$ ([lines 169–183](../Edition/P/Consequences/K/KaehlerDifferentialsAndChartLinearization.lean#L169-L183)).
+
+*The derivative lemmas.* Three lemmas turn the coefficients into statements about a derivation $D$ of a field $L$.
+Write $D_*P$ for the image of $P$ under $t\mapsto t+\varepsilon D(t)$, and $\iota P$ for its image under the inclusion of $L$ in $L[\varepsilon]$.
+
+- [`chart_rep_derivation_difference`](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L21-L25): if $P$ has coordinates $x$ on the chart $b$, then $D_*P-\iota P$ has coordinates $e_a+\varepsilon\sum_lc_{abl}(x)D(x_l)$ on $o$. This is the infinitesimal difference description at $y=D(x)$.
+- [`differential_value_sub`](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L27-L39) is the invariance applied at [lines 49–52](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L49-L52). If $P$, $Q$ and $P-Q$ have coordinates $x$, $y$ and $z$ on their charts, the value $\sum_lc_{ab_3l}(z)D(z_l)$ is the value at $x$ minus the value at $y$. The map $P\mapsto D_*P-\iota P$ is additive, so at $P-Q$ it is the difference of its values at $P$ and $Q$ ([lines 34–38](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L34-L38)). Identity chart subtraction gives the coordinates of that difference, and uniqueness compares the $\varepsilon$ parts ([line 32](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L32), [line 39](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L39)).
+- [`deriv_eq_zero_of_values_eq_zero`](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L41-L51) is the spanning lemma applied at [lines 54–55](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L54-L55). If every value $\sum_lc_{abl}(x)D(x_l)$ vanishes, then $D_*P-\iota P$ has the constant coordinates $e$, so it is $0$ ([lines 44–47](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L44-L47)). Then $D_*P=\iota P$, and uniqueness compares the coordinates $x+\varepsilon D(x)$ with $x$, so every $D(x_l)$ is $0$ ([lines 48–51](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L48-L51)).
+
+*The point equivalence.* [`pointsEquiv`](../Edition/P/Consequences/D/DualNumberEvaluationAndPointEquivalence.lean#L110-L111) matches points of the functor with points of $\omega$ over a field.
+A functor point $P$ lies on some chart, and its coordinates there solve the model equations, so they define an $\omega$ point ([lines 78–86](../Edition/P/Consequences/D/DualNumberEvaluationAndPointEquivalence.lean#L78-L86)).
+The two points then share every coordinate vector up to a nonzero scalar ([lines 88–95](../Edition/P/Consequences/D/DualNumberEvaluationAndPointEquivalence.lean#L88-L95)).
+The map is injective because two functor points with a common coordinate vector are equal ([lines 72–74](../Edition/P/Consequences/D/DualNumberEvaluationAndPointEquivalence.lean#L72-L74), [lines 100–102](../Edition/P/Consequences/D/DualNumberEvaluationAndPointEquivalence.lean#L100-L102)).
+It is surjective because every index is a chart: scaling the coordinates of an $\omega$ point to make one nonzero entry $1$ gives a functor point ([lines 103–108](../Edition/P/Consequences/D/DualNumberEvaluationAndPointEquivalence.lean#L103-L108)).
 
 Consistently, neither `ClosedSetHomogeneousCuts` nor [`importedAdditionLawsExist`](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L32-L37) contains any bound on the number of equations, their degrees, or the laws: the finite generators come from Noetherianity, the homogenization from `Classical.choose`, and the reindexing from `equivFin` and `Fin.append`, none of which tracks size. The bounds $m+n+r\le g$, $\deg\le g$ appear only as *hypotheses* of `importedOffCosetsWith` ([lines 26–27](../Edition/P/AdditionalResults/A/AbelianDifferenceLawPresentations.lean#L26-L27)), i.e. they must be verified from an explicit presentation before the height inequality can be applied.
 
