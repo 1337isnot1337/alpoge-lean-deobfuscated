@@ -499,6 +499,20 @@ The first argument gives additivity at the identity, a degree `M`, form coeffici
 
 The log form package `ω` uses those coefficients, empty boundaries, and `g = r + 1` ([lines 20-29](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L20-L29)). Its unit field is vacuous because every boundary is empty. Its linear relation is the coefficient relation evaluated at `x`. Its glue field rewrites both sides as normalized sums and uses the [equality of the sums on overlapping charts](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L53-L57).
 
+*Gluing on overlaps.* Both rewrites are [`normalized_sum_eq_logValue`](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L106-L117).
+The coefficients $c_{abl}$ are homogeneous of degree $M$, so evaluating them at $x/x_b$ divides by $x_b^M$.
+The normalized sum $\sum_lc_{abl}(x/x_b)\,(y_lx_b-x_ly_b)/x_b^2$ then splits as $\sum_lc_{abl}(x)y_l/x_b^{M+1}$ minus $y_b/x_b^{M+2}$ times $\sum_lc_{abl}(x)x_l$ ([lines 110–115](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L110-L115)).
+The relation $\sum_lc_{abl}X_l=0$ kills the second term, which leaves the log form value ([lines 116–117](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L116-L117)).
+
+The equality itself is [`normalized_sum_eq_on_overlap`](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L53-L104).
+Let $(x,y)$ be tangent data, so $x$ solves the model equations and $y$ solves their linearization, and let $x_b$ and $x_{b'}$ be nonzero.
+
+1. The dual number vector $Z=x+\varepsilon y$ solves the model equations over $L[\varepsilon]$ ([lines 59–62](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L59-L62)).
+2. For $x_j\ne0$, the element $s_j=1/x_j-\varepsilon y_j/x_j^2$ inverts $Z_j$, and $s_jZ$ has entries $x_l/x_j+\varepsilon(y_lx_j-x_ly_j)/x_j^2$ ([lines 63–79](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L63-L79)).
+3. Homogeneity keeps $s_bZ$ a solution, so the record gives a point $P$ with coordinates $s_bZ$ on the chart $b$. The record's rescaling axiom moves $P$ to the chart $b'$ with coordinates $s_{b'}Z$ ([lines 80–93](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L80-L93)).
+4. In the same way, $x/x_b$ gives a point $Q$ over $L$ on the chart $b$, and $Q$ also has coordinates $x/x_{b'}$ on the chart $b'$ ([lines 94–99](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L94-L99)).
+5. The infinitesimal difference description, applied to $P$ and $\iota Q$ on the chart $b$ and again on the chart $b'$, gives two coordinate vectors for $P-\iota Q$ on $o$. Uniqueness equates their $\varepsilon$ parts, which are the two normalized sums ([lines 100–104](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L100-L104)).
+
 Points move between the functor and `ω` by a supplied equivalence `E` ([lines 31-36](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L31-L36)). The group structure on `ω` points is transported along `E`, so subtraction there matches subtraction of functor points ([lines 40-42](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L40-L42)).
 
 Completeness and soundness of the law then transfer through `E` ([lines 43-48](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L43-L48)). Invariance of differential values is a supplied lemma applied at the three chart positions ([lines 49-52](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L49-L52)).
