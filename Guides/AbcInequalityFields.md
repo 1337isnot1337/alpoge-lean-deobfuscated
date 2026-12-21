@@ -1496,7 +1496,7 @@ A cited assembly lemma then reduces the presentation clauses to one approximatio
 Given approximation data, a lemma traced below produces $h$ matching the trace data.
 The omitted generator $s'$ puts $h$ in the set that $a$ controls.
 For each $x\in\mathcal O_F$, the residue and decomposition blocks give an integer within $1/4$ of $\mathrm{Tr}(hx)$ by the total error estimate. Since this holds for every $x$, the traces are integral ([lines 454–490](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L454-L490)).
-The scale bounds and the assembly lemma are used at their statements.
+The scale bounds and the assembly lemma are traced at the end of this section.
 The four approximation lemmas of this last step are traced next.
 Throughout, $b'_i$ is the trace dual of the frame values $v_i$, the value of the frame coefficients $c_i$, with $\mathrm{house}(b'_i)G\le4$ and $|c_{iJ}|\le2G$.
 Since $\mathrm{Tr}(b'_iv_j)$ is $1$ for $i=j$ and $0$ otherwise, every $z$ is $\sum_i\mathrm{Tr}(b'_iz)\,v_i$ and also $\sum_i\mathrm{Tr}(zv_i)\,b'_i$ ([lines 31–52](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L31-L52)).
@@ -1533,6 +1533,48 @@ It is [`dual_of_near_integral_trace`](../Edition/P/NumberFields/T/TraceDualAppro
 Write $t(y)=\mathrm{Tr}(hy)$, within $1/4$ of an integer for every $y\in\mathcal O_F$ ([lines 143–146](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L143-L146)).
 Since $t(2y)=2t(y)$, the nearest integer to $2t(y)$ is twice the nearest integer to $t(y)$ ([lines 147–153](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L147-L153)).
 Induction then puts $t(y)$ within $1/(4\cdot2^n)$ of its nearest integer for every $n$, so $t(y)$ is an integer ([lines 154–195](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L154-L195)).
+
+**The parameter scale bounds.**
+They are four private lemmas, applied at [line 360](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L360) and [lines 385–387](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L385-L387).
+Write $\mu=2d^2e^\delta$ for the ideal approximation constant, with $\delta\ge0$ the log root discriminant, so $X=\log(3\mu)+\delta$ and $e^X=3\mu e^\delta$.
+
+The first is [`approximation_scale_bounds`](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L12-L65).
+It gives $\ell\ge2$, $X\ge1$, $d\le e^X$, $\mu\le e^X$, $g\ge1$ and $2g\le e^{3X}$.
+Here $\ell=\lceil\log_2d\rceil+2$ lies between $2$ and $3d$ ([lines 17–23](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L17-L23)).
+Since $\mu\ge2d^2\ge2$, the number $3\mu$ exceeds $e$, so $X\ge1$, and $d\le\mu\le3\mu\le e^X$ ([lines 24–48](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L24-L48)).
+For the ceiling $g=\lceil x\rceil$ with $x=8\ell d\mu$, the bounds $x\le24d^2\mu\le12\mu^2$ give $2g<2x+2\le(3\mu)^3\le e^{3X}$ ([lines 49–65](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L49-L65)).
+
+The second is [`log_parameter_bounds`](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L67-L90).
+With $G=(2g)^\ell g$, it gives $2\log(2dG)+2X+5\le D$, the scale hypothesis of the multiplier input at [line 388](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L388), and $X+\log(2G)\le A$, used at [line 405](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L405).
+The proof bounds $\log(2g)$, $\log g$ and $\log d$ by $3X$, $3X$ and $X$, so $\log G\le3\ell X+3X$, and $2X\le\ell X$ absorbs the constants ([lines 71–90](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L71-L90)).
+
+The third is [`exponential_parameter_bounds`](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L97-L217).
+Write $n=5\ell+3$ for the number of generators and $H=e^{200\ell X}$ for their house bound.
+It gives $e^{-\Lambda/4}\le e^{-9D}$, $e^{-\Lambda/2}(1+8d^22^{\ell+1}H^n)<1$, $(2^n)^2/e^{-\Lambda/2}\le e^\Lambda$ and $8d^2\le e^\Lambda$, together with a bound of $e^{-\Lambda/4}/(5dD+1)$ on $e^{-\Lambda/2}$ times the multiplier error ([lines 99–107](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L99-L107)).
+Each follows by bounding $d\le e^X$, $2^m\le e^m$ and $8\le e^3$, so that both sides are exponentials, and comparing exponents with $\ell X\le\ell^2X/2$ and $X\le\ell^2X/4$ ([lines 108–217](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L108-L217)).
+
+The fourth is [`total_error_le_quarter`](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L226-L355).
+It bounds the error of the last step by $1/4$.
+With $Q=\ell^2X$, the exponents $\Lambda/2$ and $\Lambda/4$ are $50000Q$ and $25000Q$, and the error is a sum of three products of exponentials ([lines 320–322](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L320-L322)).
+Each product is at most $e^{-4}\le1/16$, the third because $d\,e^{-25000Q}e^{640Q}\le e^{X-24360Q}$, so the sum is at most $3/16$ ([lines 316–355](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L316-L355)).
+
+**The assembly lemma.**
+It is [`bounded_presentation_of_approx`](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L105-L319).
+Its main hypothesis is the approximation obligation.
+For every rational linear map $Y$ and integers $\xi_J$ within $\eta\le\varepsilon$ of $Y$ at each squarefree monomial, some $h$ with integral traces on $\mathcal O_F$ has $|Y(x)-\mathrm{Tr}(hx)|\le\eta C\,\mathrm{house}(x)$ ([lines 111–114](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L111-L114)).
+The other inputs are the trace dual frame, the house bound $H_r$ for every squarefree monomial, $\varepsilon(1+CH_r)<1$, the integer kernel input, $(2^r)^2/\varepsilon\le e^\Lambda$ and $8d^2\le e^\Lambda$ ([lines 105–116](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L105-L116)).
+The call at [lines 452–453](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L452-L453) takes $\varepsilon=e^{-\Lambda/2}$, $C=8d^22^{\ell+1}$ and $H_r=H^n$, so the third scale lemma supplies the last three bounds.
+
+1. Let $M$ be the integer matrix whose column at $J$ lists the coordinates of the $J$-th squarefree monomial in the integral basis, so $Mk=0$ makes the value of $k$ zero ([lines 136–148](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L136-L148)).
+2. The integer kernel input applies to $M$ with tolerance $\varepsilon$. Its hypothesis asks that integers $\xi_J$ within $\varepsilon$ of $\sum_iy_iM_{iJ}$ pair to zero with every kernel vector ([lines 149–191](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L149-L191)).
+3. To check it, extend the coordinates $y$ to a rational linear map $Y$ ([lines 62–69](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L62-L69)), and let $h$ be the obligation's output. The traces $m_J=\mathrm{Tr}(h\,\cdot)$ of the monomials are integers within $\varepsilon+\varepsilon CH_r<1$ of $\xi_J$, so $\xi_J=m_J$ ([lines 156–177](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L156-L177)).
+4. Then $\sum_J\xi_Jk_J$ is the trace of $h$ times the value of $k$, which is $0$ ([lines 178–191](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L178-L191)).
+5. Real $t_J$ with $\sum_Jt_J\sigma(\text{monomial}_J)=0$ at every embedding $\sigma$ satisfy $Mt=0$, because the embeddings matrix of the integral basis has nonzero determinant ([`basis_repr_relation_of_embeddings`](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L15-L60)).
+6. The kernel input then gives an integer kernel vector within $(2^r)^2/\varepsilon\le e^\Lambda$ of $t$, which is the second field of the presentation ([lines 192–206](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L192-L206)).
+7. Every $x\in\mathcal O_F$ is a value. Otherwise a character of $\mathcal O_F$ modulo the values gives $Y$ with integer values on the monomials but not at $x$ ([`exists_functional_separating_subgroup`](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L71-L103)). The obligation at $\eta=0$ then gives $Y(x)=\mathrm{Tr}(hx)$, an integer ([lines 210–231](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L210-L231)).
+8. For the lift bound, take coefficients $c_0$ with value $x$ by step 7, set $q_i=\mathrm{Tr}(b'_ix)$, and let $X_J=\sum_iq_ic_{iJ}$ on the frame monomials and $0$ elsewhere. The expansion $x=\sum_iq_iv_i$ makes $X-c_0$ satisfy the embedding relation ([lines 233–296](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L233-L296)).
+9. Step 6 gives $c_1$ with value $0$ within $e^\Lambda$ of $X-c_0$, so $c_0+c_1$ has value $x$ ([lines 297–298](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L297-L298)).
+10. Since $|q_i|\le d\,(4/G)\,\mathrm{house}(x)$ and $|c_{iJ}|\le2G$, the bound $|X_J|\le8d^2\,\mathrm{house}(x)\le e^\Lambda\mathrm{house}(x)$ holds, and $|c_0+c_1|\le e^\Lambda(1+\mathrm{house}(x))$ ([lines 299–319](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L299-L319)).
 
 #### Squarefree remainder at infinite places
 
