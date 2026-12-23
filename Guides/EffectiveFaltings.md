@@ -501,7 +501,7 @@ The log form package `ω` uses those coefficients, empty boundaries, and `g = r 
 
 *Gluing on overlaps.* Both rewrites are [`normalized_sum_eq_logValue`](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L106-L117).
 The coefficients $c_{abl}$ are homogeneous of degree $M$, so evaluating them at $x/x_b$ divides by $x_b^M$.
-The normalized sum $\sum_lc_{abl}(x/x_b)\,(y_lx_b-x_ly_b)/x_b^2$ then splits as $\sum_lc_{abl}(x)y_l/x_b^{M+1}$ minus $y_b/x_b^{M+2}$ times $\sum_lc_{abl}(x)x_l$ ([lines 110–115](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L110-L115)).
+The normalized sum $`\sum_lc_{abl}(x/x_b)\,(y_lx_b-x_ly_b)/x_b^2`$ then splits as $\sum_lc_{abl}(x)y_l/x_b^{M+1}$ minus $y_b/x_b^{M+2}$ times $\sum_lc_{abl}(x)x_l$ ([lines 110–115](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L110-L115)).
 The relation $\sum_lc_{abl}X_l=0$ kills the second term, which leaves the log form value ([lines 116–117](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L116-L117)).
 
 The equality itself is [`normalized_sum_eq_on_overlap`](../Edition/P/Consequences/I/InvariantDifferentialsFromDualNumbers.lean#L53-L104).
