@@ -559,7 +559,9 @@ The budget bounds the log norm of $J$ plus the weighted terms $\mathrm{posLog}(e
 Set $p_w=\mathrm{posLog}(e^{4D}Z_w/\varepsilon)$ and $N_w=e^{4D-p_w-\log(3\mu)}$, where $\mu$ is the ideal approximation constant ([lines 46–49](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L46-L49)).
 The scale hypothesis gives $D\ge5$, hence $4e^{4D}\le e^{7D}$ and $p_w\le\mathrm{posLog}(e^{7D}Z_w/(4\varepsilon))$ ([lines 62–79](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L62-L79)).
 The budget then bounds the norm of $J$ by the product of the $N_w$ raised to the place multiplicities ([lines 80–106](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L80-L106)).
-The $\log(3\mu)$ term is absorbed by the scale hypothesis, through the discriminant constant bounds used at their statement ([line 41](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L41) and [lines 103–104](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L103-L104)).
+The $\log(3\mu)$ term is absorbed by the scale hypothesis.
+[`discriminant_constants_bounds`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L143-L161), traced below with the uniqueness of good approximants, gives $\log(3\mu)\ge0$ and $2\log(3\mu)+5\le D$ ([line 41](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L41)).
+So $`[F:\mathbb Q](2D-\log(3\mu))\ge0`$, which closes the norm comparison ([lines 103–104](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L103-L104)).
 The lattice step `small_ideal_element_of_approximation` is also traced at the end of this section.
 Applied to $J$ as a fractional ideal with radii $N_w$, it returns an element $a$ of $J$ with $\mu N_w\le w(a)\le3\mu N_w$ at every infinite place ([lines 107–109](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L107-L109)).
 The upper bound equals $e^{4D-p_w}$ by the choice of $N_w$ ([lines 51–56](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L51-L56) and [lines 110–111](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L110-L111)).
@@ -1112,7 +1114,8 @@ The uniformizer, span and gradient lemmas are private lemmas of the same file.
 
 **The relation lemma.** [`exists_relation_of_mem_gradientSpan`](../Edition/P/NumberFields/B/BoundedTaylorRelationsFromGradients.lean#L131-L149) says that every element of the gradient span is itself the gradient of one relation. Sums of relations are relations, and for $a=Q(s)$ the product $QP$ of a relation $P$ is a relation with gradient $a\nabla P$, because $P(s)=0$.
 
-The approximation lemma is used at its statement.
+The approximation lemma is [`principal_ideal_approximation`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L464-L480).
+It applies the [fractional ideal approximation theorem](#bounded-squarefree-trace-duals) to the principal ideal $(\delta^2)$ with weights $w(\delta^2)$, whose norm is $\prod_w w(\delta^2)^{\mathrm{mult}(w)}$, so the approximant of $y$ is $c\delta^2$ ([lines 467–480](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L467-L480)).
 
 #### Kernel generators from value lifts
 
