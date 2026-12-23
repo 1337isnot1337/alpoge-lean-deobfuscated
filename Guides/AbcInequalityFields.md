@@ -561,7 +561,7 @@ The scale hypothesis gives $D\ge5$, hence $4e^{4D}\le e^{7D}$ and $p_w\le\mathrm
 The budget then bounds the norm of $J$ by the product of the $N_w$ raised to the place multiplicities ([lines 80–106](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L80-L106)).
 The $\log(3\mu)$ term is absorbed by the scale hypothesis.
 [`discriminant_constants_bounds`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L143-L161), traced below with the uniqueness of good approximants, gives $\log(3\mu)\ge0$ and $2\log(3\mu)+5\le D$ ([line 41](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L41)).
-So $[F:\mathbb Q](2D-\log(3\mu))\ge0$, which closes the norm comparison ([lines 103–104](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L103-L104)).
+So $`[F:\mathbb Q](2D-\log(3\mu))\ge0`$, which closes the norm comparison ([lines 103–104](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L103-L104)).
 The lattice step `small_ideal_element_of_approximation` is also traced at the end of this section.
 Applied to $J$ as a fractional ideal with radii $N_w$, it returns an element $a$ of $J$ with $\mu N_w\le w(a)\le3\mu N_w$ at every infinite place ([lines 107–109](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L107-L109)).
 The upper bound equals $e^{4D-p_w}$ by the choice of $N_w$ ([lines 51–56](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L51-L56) and [lines 110–111](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L110-L111)).
