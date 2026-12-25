@@ -1,5 +1,7 @@
 """Run with python3 -m unittest discover -s scripts."""
+from contextlib import redirect_stdout
 from hashlib import sha256
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import tomllib
@@ -130,6 +132,22 @@ class RecoveryTest(unittest.TestCase):
         self.module.path.write_bytes(self.draft.replace(b"exact", b"apply"))
         with self.assertRaisesRegex(ValueError, "hash mismatch"):
             self.lib.recover(self.module)
+
+    def test_verify_rejects_one_changed_proof_among_many(self):
+        self.lib.by_name, self.lib.by_source = {}, {}
+        for n in range(20, 320):
+            raw = f"example := {n}\n".encode()
+            module = edition.Module(("a",), f"P.M{n:05}", f"P.Part{n}", ())
+            module.path.write_bytes(raw)
+            self.lib.by_name[module.reading] = self.lib.by_source["a", module.original] = module
+            self.lib.hashes["a", module.original] = sha256(raw).hexdigest()
+        self.module.path.unlink()
+        with redirect_stdout(StringIO()):
+            self.lib.verify()
+        changed = self.lib.by_name["P.Part300"].path
+        changed.write_bytes(b"example := 0\n")
+        with self.assertRaisesRegex(ValueError, "Original hash mismatch in P.Part300"):
+            self.lib.verify()
 
     def test_remaining_code(self):
         self.module.path.write_bytes(self.draft.replace(b"hLocal", b"w000123"))
