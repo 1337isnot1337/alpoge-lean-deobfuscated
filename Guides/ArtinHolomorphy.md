@@ -96,8 +96,8 @@ $\sigma$ at $Q$, [power congruences are inertia cosets](../Edition/P/Zeta/F/Frob
 $g(\sigma^j)^{-1}\in I_Q$, where the forward direction subtracts the congruence
 for $\sigma^j$ (`w714757`, proved by induction in the same module) from the
 congruence for $g$. The trace is conjugation-invariant
-([`w982732`](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L88-L94),
-`P.M43301 82–88`). For one fixed valid $(Q,\sigma,A)$,
+([`representationTrace_conj`](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L88-L94),
+`w982732`, `P.M43301 82–88`). For one fixed valid $(Q,\sigma,A)$,
 [the congruence-set sum](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L96-L104)
 (`P.M43301 90–98`, `w444526`) is the sum over $h\in I_Q$ of
 $\chi_\rho(h\sigma^j)$. Writing $S=\sum_{h\in I_Q}\rho(h)$, the proof shows
@@ -626,13 +626,13 @@ the order is $a$, and at a negative odd integer it is $b$. At every other point 
 not a standalone theorem. Averaging $\chi$ against the trivial character gives $\sum_i n_ie_i=m$, where
 $e_i=\mathtt{w684373}(\psi_i)$ ([the average](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L135-L138),
 `P.M29129 123–126`), using `w210161`, proved earlier in the same module
-([`w210161`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L43-L54), `P.M29129 31–42`). The half-sums are converted
+([`average_induced_combination`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L43-L54), `P.M29129 31–42`). The half-sums are converted
 by `w935115` (also proved there) to $(\sum n_ia_i:\mathbb C)=(\chi(1)+\chi(\tau))/2$ and $(\sum n_ib_i:\mathbb
 C)=(\chi(1)-\chi(\tau))/2$ ([the half-sum lemma](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L56-L65),
 `P.M29129 44–53`). The two real inequalities behind the signs are *called*, not proved in `P.M29129`: `w961033` applied to the
 positivity-compatible $\chi$ (`hpos`) and $\tau^2=1$ gives $0\le\Re((\chi(1)-\chi(\tau))/2)$ and
 $0\le\Re((\chi(1)+\chi(\tau))/2-|G|^{-1}\sum_g\chi(g))$; that lemma is proved in its own `project-zeros` module
-([`w961033`](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L86), `P.M14354 78–80`). No eigenspace is constructed in
+([`positivity_half_trace_bounds`](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L86), `P.M14354 78–80`). No eigenspace is constructed in
 `P.M29129`; the $\pm1$-eigenspace reading is the representation-theoretic gloss of these two half-trace quantities.
 
 The proof of [`positivity_half_trace_bounds`](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L103) (`w961033`) is short and uses only positivity. A class function
