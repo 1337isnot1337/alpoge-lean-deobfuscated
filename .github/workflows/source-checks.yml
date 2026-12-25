@@ -23,9 +23,39 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python3 scripts/check_guide_changes.py
+      # The full tree has 46,000 files, which GitHub takes over 30 seconds to send. Main saves
+      # its Git objects once a week. A run starts from the newest copy and fetches the rest.
+      # With no saved copy, it fetches everything.
+      - name: Choose the saved Git objects
+        id: week
+        if: steps.scope.outputs.guides_only != 'true'
+        run: date -u '+key=source-objects-%G-W%V' >> "$GITHUB_OUTPUT"
+      - name: Restore Git objects from main
+        id: objects
+        if: steps.scope.outputs.guides_only != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/source-objects.git
+          key: ${{ steps.week.outputs.key }}
+          restore-keys: source-objects-
+      - name: Check out all files
+        if: steps.scope.outputs.guides_only != 'true'
+        run: |
+          store=~/source-objects.git
+          git init -q --bare "$store"
+          git -C "$store" fetch --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+$GITHUB_SHA:refs/heads/source"
+          echo "$store/objects" > .git/objects/info/alternates
+          git -c checkout.workers=4 sparse-checkout disable
+      - name: Save Git objects from main
+        if: >-
+          steps.scope.outputs.guides_only != 'true' && github.ref == 'refs/heads/main'
+          && steps.objects.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/source-objects.git
+          key: ${{ steps.week.outputs.key }}
       - name: Check all source, import and build records
         if: steps.scope.outputs.guides_only != 'true'
         run: |
-          git sparse-checkout disable
           python3 -m unittest discover -s scripts
           python3 scripts/check.py
