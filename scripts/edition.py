@@ -10,6 +10,7 @@ import re
 import sys
 
 from inventory import IMPORT
+from workers import run_each
 
 ROOT = Path(__file__).resolve().parents[1]
 EDITION = ROOT / "Edition"
@@ -280,8 +281,11 @@ class Library:
         expected = {m.path for m in self.by_name.values()}
         require(len(expected) == len(self.by_name), "Overlapping reading paths")
         require(expected == set(EDITION.rglob("*.lean")), "Lean files differ from the index")
-        for module in self.by_name.values():
+
+        def recovers(module):
             self.recover(module, graph)
+
+        run_each(recovers, self.by_name.values(), chunk=128)
         print(f"Recovered {len(self.by_source):,}/{len(self.hashes):,} original files "
               f"from {len(self.by_name):,} reading modules")
         print(f"{len(set(self.inverse.values())):,} original spellings, {len(self.inverse):,} readings")

@@ -150,6 +150,7 @@ import check_recursive
 import check_selection
 import check_uniform
 from check_abc import ROOT
+from workers import run_each
 
 RECORDS = ROOT / "data/checked.tsv"
 FIELDS = ("suite", "module", "declarations", "values", "sha256")
@@ -397,6 +398,7 @@ def check_records(sources, whole_modules):
     tables = {suite: groups(suite) for suite in SUITES}
     stale = defaultdict(list)
     seen = set()
+    checks = []
     for actual in rows(RECORDS):
         suite, module = actual["suite"], actual["module"]
         if module in seen or module not in whole_modules or module not in notes:
@@ -406,10 +408,16 @@ def check_records(sources, whole_modules):
         mapped = tables[suite][module]
         if any(r["reading_file"].startswith("Integration/") for r in mapped):
             raise SystemExit(f"{module} requires an integration build before promotion")
-        expected = record(suite, module, mapped, sources[source_key(module)], notes[module])
-        if actual != expected:
-            stale[suite].append(module)
+        checks.append((actual, mapped, sources[source_key(module)], notes[module]))
         seen.add(module)
+
+    def is_current(check):
+        actual, mapped, source_hash, note = check
+        return actual == record(actual["suite"], actual["module"], mapped, source_hash, note)
+
+    for (actual, *_), current in zip(checks, run_each(is_current, checks, chunk=8), strict=True):
+        if not current:
+            stale[actual["suite"]].append(actual["module"])
     if seen != notes.keys():
         raise SystemExit("Review notes and data/checked.tsv disagree")
     if stale:

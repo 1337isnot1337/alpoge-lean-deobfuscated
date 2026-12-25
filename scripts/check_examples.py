@@ -9,6 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from inventory import IMPORT, strip_comments
+from workers import run_each
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -125,9 +126,12 @@ def read_records():
 def check_records():
     records = read_records()
     folders = examples(ROOT)
-    for name, digest in records.items():
-        if name not in folders or fingerprint(ROOT / name) != digest:
+
+    def check(name):
+        if name not in folders or fingerprint(ROOT / name) != records[name]:
             raise ValueError(f"Stale example check for {name}. Review the changes and replay with --record.")
+
+    run_each(check, records)
     return len(records)
 
 

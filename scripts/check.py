@@ -16,6 +16,7 @@ import routes
 import verification
 import verify_entry
 import update_progress
+from workers import run_each
 
 
 def check(condition, message):
@@ -318,8 +319,8 @@ def main():
     library = edition.Library(hashes)
     library.verify(graph)
     check_reading_bindings(library)
-    for guide in [Path("RATIONAL_ABC.md"), *sorted(Path("Guides").rglob("*.md"))]:
-        check_guide_citations(library, guide)
+    run_each(lambda guide: check_guide_citations(library, guide),
+             [Path("RATIONAL_ABC.md"), *sorted(Path("Guides").rglob("*.md"))])
     check_abc_guide(library, graph, Path("RATIONAL_ABC.md").read_text())
 
     def source(module):

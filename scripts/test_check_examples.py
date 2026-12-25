@@ -122,7 +122,7 @@ class ReplayTest(unittest.TestCase):
             root = Path(tmp)
             for directory in ("scripts", "data", "Example"):
                 (root / directory).mkdir()
-            for path in ("scripts/check_examples.py", "scripts/inventory.py",
+            for path in ("scripts/check_examples.py", "scripts/inventory.py", "scripts/workers.py",
                          "lean-toolchain", "lakefile.toml", "lake-manifest.json"):
                 shutil.copyfile(check_examples.ROOT / path, root / path)
             ledger = root / "data/example-checks.tsv"
